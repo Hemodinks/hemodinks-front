@@ -125,8 +125,13 @@ export function AppShell({
 
   const [navigationOpen, setNavigationOpen] = useState(false);
   const closeNavigation = useCallback(() => setNavigationOpen(false), []);
-  const sidebar = (
+  // Menu fixo do desktop: começa sempre expandido; recolhido, mostra só os ícones. Não é persistido.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const toggleSidebarCollapsed = useCallback(() => setSidebarCollapsed((current) => !current), []);
+  const renderSidebar = (desktop: boolean) => (
         <Sidebar
+          collapsed={desktop && sidebarCollapsed}
+          onToggleCollapsed={desktop ? toggleSidebarCollapsed : undefined}
           session={session}
           activeView={activeView}
           currentUserProfile={currentUserProfile}
@@ -164,7 +169,7 @@ export function AppShell({
   );
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${sidebarCollapsed ? 'is-sidebar-collapsed' : ''}`}>
       <LoadingOverlay active={isBusy || isSlowQuery} message={isBusy ? undefined : 'Carregando informações da clínica…'} />
       <datalist id={MEDICAL_USERS_DATALIST_ID}>
         {medicalUsers.map((user) => (
@@ -203,8 +208,8 @@ export function AppShell({
       <div className="app-tools-content">
       {banner && <div className="app-banner-shell">{banner}</div>}
 
-      <div className="app-layout">
-        <div className="app-navigation-slot">{!navigationOpen && sidebar}</div>
+      <div className={`app-layout ${sidebarCollapsed ? 'is-sidebar-collapsed' : ''}`}>
+        <div className="app-navigation-slot">{!navigationOpen && renderSidebar(true)}</div>
 
         <main id="main-content" className={`app-content ${activeView === 'dashboard' ? 'dashboard-content' : ''}`}>
           {children}
@@ -216,7 +221,7 @@ export function AppShell({
       <ContextualTools activeView={activeView} />
       </div>
       </div>
-      {navigationOpen && <NavigationDrawer onClose={closeNavigation}>{sidebar}</NavigationDrawer>}
+      {navigationOpen && <NavigationDrawer onClose={closeNavigation}>{renderSidebar(false)}</NavigationDrawer>}
 
       {modals}
     </div>

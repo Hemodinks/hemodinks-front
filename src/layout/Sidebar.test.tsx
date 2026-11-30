@@ -145,3 +145,41 @@ describe('menu lateral de pacientes', () => {
     expect(screen.queryByRole('button', { name: 'Auditoria' })).not.toBeInTheDocument();
   });
 });
+
+describe('menu lateral recolhível (desktop)', () => {
+  it('sem o controle de recolher (gaveta do mobile) não mostra o botão nem recolhe', () => {
+    render(<Sidebar {...createProps()} />);
+
+    expect(screen.queryByRole('button', { name: /Recolher menu|Expandir menu/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Menu da clínica' })).not.toHaveClass('is-collapsed');
+    expect(screen.getByRole('button', { name: /^Pacientes/ })).not.toHaveAttribute('title');
+  });
+
+  it('começa expandido e, recolhido, mantém os nomes acessíveis e mostra a dica com o nome', async () => {
+    const user = userEvent.setup();
+    const onToggleCollapsed = vi.fn();
+    const onOpenPatientsList = vi.fn();
+    const { rerender } = render(<Sidebar {...createProps({ onToggleCollapsed, onOpenPatientsList })} />);
+
+    await user.click(screen.getByRole('button', { name: 'Recolher menu' }));
+    expect(onToggleCollapsed).toHaveBeenCalledTimes(1);
+
+    rerender(<Sidebar {...createProps({ collapsed: true, onToggleCollapsed, onOpenPatientsList })} />);
+    expect(screen.getByRole('complementary', { name: 'Menu da clínica' })).toHaveClass('is-collapsed');
+    const patients = screen.getByRole('button', { name: /^Pacientes/ });
+    expect(patients).toHaveAttribute('title', 'Pacientes - Cirurgias');
+    await user.click(patients);
+    expect(onOpenPatientsList).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Expandir menu' })).toBeInTheDocument();
+  });
+
+  it('recolhido, mostra os subitens dos grupos sem repetir o ícone do grupo e limita o selo a 99+', () => {
+    render(<Sidebar {...createProps({ collapsed: true, onToggleCollapsed: vi.fn(), canAccessPatientAudit: true, onOpenPatientAudit: vi.fn(), pacientesCount: 209 })} />);
+    expect(screen.queryByRole('button', { name: /^Faturamento/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Pacientes - Cirurgias/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Opções de pacientes' })).toBeVisible();
+    expect(screen.getByRole('group', { name: 'Opções de faturamento' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Cadastro de Pacientes/ })).toHaveTextContent('99+');
+    expect(screen.getByRole('button', { name: /^Gestão de faturamento/ })).toHaveTextContent('7');
+  });
+});

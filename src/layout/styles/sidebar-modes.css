@@ -26,3 +26,19 @@
   .app-navigation-slot { position: sticky; top: 16px; align-self: start; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .app-navigation-slot .sidebar-card { height: auto; }
 }
+
+/* Recolher/expandir o menu fixo do desktop (a gaveta do mobile não tem o botão). Recolhido: só ícones; o texto
+   fica fora da tela mas continua no nome acessível, e a dica (title) mostra o nome. Contadores viram selo no ícone. */
+.sidebar-collapse-toggle { justify-self: end; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); box-shadow: none; cursor: pointer; }
+.sidebar-collapse-toggle:hover { background: var(--soft); }
+.sidebar-collapse-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.sidebar-panel.is-collapsed .sidebar-card { padding: 10px 8px; gap: 8px; }
+.sidebar-panel.is-collapsed .sidebar-collapse-toggle { justify-self: center; }
+.sidebar-panel.is-collapsed .sidebar-clinic { display: none; }
+.sidebar-panel.is-collapsed .side-nav-section { height: 1px; margin: 6px 4px; padding: 0; overflow: hidden; background: var(--line); color: transparent; }
+.sidebar-panel.is-collapsed .side-nav button, .sidebar-panel.is-collapsed .side-nav a { position: relative; justify-content: center; padding: 8px 0; }
+.sidebar-panel.is-collapsed .side-nav button > span:not(.side-nav-count), .sidebar-panel.is-collapsed .side-nav a > span { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Selo no canto do ícone, deslocado para fora para não cobrir o desenho; o card recolhido tem folga para ele. */
+.sidebar-panel.is-collapsed .side-nav-count { position: absolute; top: 2px; right: 2px; z-index: 1; margin: 0; padding: 0 4px; border: 1px solid var(--line); border-radius: 999px; font-size: .58rem; line-height: 1.35; transform: translate(35%, -25%); pointer-events: none; }
+.sidebar-panel.is-collapsed .side-nav-chevron { display: none; }
+.sidebar-panel.is-collapsed .side-nav-billing-submenu { padding-left: 0; }
