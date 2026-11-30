@@ -1,37 +1,85 @@
 .patient-list-panel { container: patient-list / inline-size; }
 .patient-filters-accordion { grid-column: 1 / -1; min-width: 0; }
 .patient-filters-accordion > summary { justify-content: flex-end; }
-.patient-list-panel .table-tools { grid-template-columns: auto minmax(0, 1fr) auto; }
+
+/* Barra do topo numa linha só: novo paciente, busca, filtros, exportar e atualizar. */
+.patient-list-panel .table-tools { grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; }
+.patient-list-panel .table-tools:not(:has([data-tour="patients-new"])) { grid-template-columns: minmax(0, 1fr) auto auto auto; }
 .patient-list-panel .table-tools > [data-tour="patients-search"] { max-width: none; min-width: 0; }
 .patient-list-panel .search-box { min-width: 0; }
 .patient-list-panel .search-box input { min-width: 0; width: 100%; }
-.patient-list-panel .table-tools:not(:has([data-tour="patients-new"])) { grid-template-columns: minmax(0, 1fr) auto; }
-.patient-list-panel .patient-filter-grid { padding-top: 16px; border-top: 1px solid var(--line); gap: 14px; }
-.patient-list-panel .patient-export-actions { padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); grid-template-columns: minmax(0, 1fr) auto auto; }
-.patient-list-panel .export-scope-field { min-width: 0; }
+.patient-list-panel :is(.patient-filters-toggle, .patient-export-trigger) { width: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; white-space: nowrap; }
+.patient-filters-toggle[aria-expanded="true"] { background: var(--soft); }
+.patient-filters-count { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--action-primary); color: #fff; font-size: .72rem; line-height: 1.4; text-align: center; }
+.patient-toolbar-chevron { transition: transform 180ms ease; }
+.patient-toolbar-chevron.is-open { transform: rotate(180deg); }
 .patient-export-feedback { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.patient-export-feedback:empty { display: none; }
+.patient-list-scope { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+
+/* Filtros aplicados como etiquetas removíveis; "Limpar filtros" é um link discreto, não uma ação destrutiva. */
+.patient-active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 14px; }
+.patient-filter-chip { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--ink); box-shadow: none; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.patient-filter-chip span { min-width: 0; overflow-wrap: anywhere; }
+.patient-filter-chip:hover { border-color: var(--ink); }
+.patient-clear-filters-link { min-height: 32px; padding: 4px 6px; border: 0; background: transparent; color: var(--teal); box-shadow: none; font-size: .8rem; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.patient-list-panel :is(.patient-filter-chip, .patient-clear-filters-link):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+.patient-filters-panel { margin-bottom: 16px; }
+.patient-filters-panel[hidden] { display: none; }
+.patient-list-panel .patient-filter-grid { padding-top: 16px; border-top: 1px solid var(--line); gap: 14px; }
+/* Rótulos iguais para select, combobox e data (antes cada componente tinha um tamanho). */
+.patient-filter-grid :is(.filter-field, .filter-field > label) { color: var(--muted); font-size: .78rem; font-weight: 800; }
+/* Mesma altura dos demais campos (44 px): o input interno do combobox múltiplo não herda os 44 px da listagem. */
+.patient-filter-grid .multi-combobox-control { min-height: 44px; padding-block: 3px; }
+.patient-list-panel .patient-filter-grid .multi-combobox-control input { min-height: 32px; padding-block: 4px; }
+
+/* Painel de exportação (abre pelo botão "Exportar"; fica fora da listagem, por isso sem o prefixo do painel). */
+.patient-export-panel { width: min(480px, calc(100vw - 16px)); }
+.patient-export-panel .patient-export-actions { grid-column: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 6px; }
+.patient-export-panel .export-scope-field { grid-column: 1 / -1; min-width: 0; }
+.patient-export-panel .export-scope-field select { min-height: 44px; font-size: 1rem; }
+.patient-export-panel .patient-export-actions .ghost-button { min-width: 0; width: 100%; min-height: 44px; padding-inline: 10px; gap: 6px; font-size: .86rem; white-space: nowrap; }
+@media (max-width: 420px) { .patient-export-panel .patient-export-actions .ghost-button { white-space: normal; } }
+.patient-export-hint { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .76rem; line-height: 1.5; }
+
 .patient-list-panel :is(input:not([type="checkbox"]), select) { min-width: 0; min-height: 44px; font-size: 1rem; }
-.patient-list-panel :is(.ghost-button, .icon-button, .status-info-button, .attachment-button, .patient-observation-button) { min-height: 44px; }
-.patient-list-panel :is(.icon-button, .status-info-button, .attachment-button, .patient-observation-button) { min-width: 44px; }
+.patient-list-panel :is(.ghost-button, .icon-button, .patient-row-menu-trigger) { min-height: 44px; }
+.patient-list-panel :is(.icon-button, .patient-row-menu-trigger) { min-width: 44px; }
 .patient-list-panel :is(.date-picker-button, .combobox-toggle) { width: 44px; min-height: 44px; }
 .patient-list-panel .date-input-control > input { padding-right: 52px; }
 .patient-list-panel :is(button, input, select):focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 .patient-list-panel .date-picker-button:focus-within { outline: 2px solid var(--teal); outline-offset: 3px; }
 .patient-list-panel .row-actions { justify-content: flex-start; }
-.patients-table-wrap { border-color: var(--line); background: var(--panel); }
+/* relative: o rótulo .sr-only do cabeçalho "Mais ações" fica preso à rolagem da tabela e não estica a página. */
+.patients-table-wrap { position: relative; border-color: var(--line); background: var(--panel); }
 .patients-table :is(th, td) { padding: 10px; border-color: var(--line); }
 .patients-table th { color: var(--muted); }
 .patients-table .sort-header-button { min-height: 44px; }
-.patients-table .name-cell { min-width: 150px; max-width: 260px; overflow-wrap: anywhere; }
-.patients-table td:nth-child(2) { width: 108px; }
+.patients-table .name-cell { min-width: 150px; max-width: 280px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; overflow-wrap: anywhere; }
+.patients-table td:nth-child(2) { width: 1%; white-space: nowrap; }
+.patients-table .row-actions { flex-wrap: nowrap; align-items: center; gap: 8px; }
+.patients-table .patients-table-menu-col, .patients-table .patients-table-menu-cell { width: 56px; text-align: right; }
+
+/* O nome abre as informações adicionais (antes coluna "Info"). */
+.patient-name-button { min-height: 32px; padding: 2px 0; border: 0; background: transparent; color: var(--ink); box-shadow: none; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere; }
+.patient-name-button:hover { text-decoration-color: currentColor; }
+
+/* Anexos e observações não lidas: selos ao lado de Editar, só quando existem (antes duas colunas quase sempre "0"). */
+.patient-row-badges { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.patient-row-badge { min-height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted); box-shadow: none; font-size: .74rem; font-weight: 800; }
+button.patient-row-badge { cursor: pointer; }
+button.patient-row-badge:hover { color: var(--ink); border-color: var(--ink); }
+.patient-row-badge.has-unread-observations { color: var(--blood); border-color: color-mix(in srgb, var(--blood) 45%, transparent); background: color-mix(in srgb, var(--blood) 8%, transparent); }
+.patient-row-menu-trigger { display: inline-flex; align-items: center; justify-content: center; }
+
 .patient-list-panel .pagination-bar { flex-wrap: wrap; gap: 12px; }
 .patient-list-panel .pagination-actions { flex-wrap: wrap; }
 
 @container patient-list (max-width: 800px) {
   .patient-list-panel .patient-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .patient-list-panel .patient-export-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .patient-list-panel .export-scope-field { grid-column: 1 / -1; }
-  .patient-list-panel .patient-export-actions .ghost-button { min-width: 0; width: 100%; white-space: normal; }
+  .patient-list-panel .table-tools { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+  .patient-list-panel [data-tour="patients-new"] { grid-column: 1 / -1; justify-self: start; }
 }
 
 /* Cards use the same rows and callbacks; name and actions stay first. */
@@ -51,6 +99,8 @@
   .patients-table .name-cell { min-width: 0; max-width: none; }
   .patients-table tbody td:nth-child(2) { display: block; padding-top: 6px; }
   .patients-table tbody td:nth-child(2)::before { display: none; }
+  .patients-table tbody td.patients-table-menu-cell { text-align: left; }
+  .patients-table tbody td.patients-table-menu-cell:empty { display: none; }
   .patients-table tbody tr:last-child td:not(:last-child):not(:first-child) { border-bottom: 1px solid var(--line); }
   .patients-table tbody td.empty-row { display: block; padding: 28px 16px; text-align: center; }
   .patients-table tbody td.empty-row::before { display: none; }
@@ -58,10 +108,11 @@
 }
 
 @container patient-list (max-width: 480px) {
-  .patient-list-panel .table-tools { grid-template-columns: minmax(0, 1fr) auto; }
-  .patient-list-panel [data-tour="patients-new"] { grid-column: 1 / -1; width: 100%; }
-  .patient-list-panel .patient-filter-grid,
-  .patient-list-panel .patient-export-actions { grid-template-columns: minmax(0, 1fr); }
+  .patient-list-panel .table-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .patient-list-panel [data-tour="patients-new"] { width: 100%; }
+  .patient-list-panel .table-tools > [data-tour="patients-search"] { grid-column: 1 / -1; }
+  .patient-list-panel :is(.patient-filters-toggle, .patient-export-trigger) { width: 100%; justify-content: center; }
+  .patient-list-panel .patient-filter-grid { grid-template-columns: minmax(0, 1fr); }
   .patient-list-panel .pagination-bar { justify-content: center; text-align: center; }
   .patient-list-panel .pagination-actions { justify-content: center; gap: 8px; }
 }

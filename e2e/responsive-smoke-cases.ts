@@ -25,6 +25,9 @@ async function expectNoOverflow(page: Page) {
 }
 
 async function downloadReport(page: Page, name: string, extension: 'pdf' | 'xlsx') {
+  // A exportação da listagem de pacientes fica no painel do botão "Exportar".
+  const opener = page.getByRole('button', { name: 'Exportar', exact: true });
+  if (await opener.count()) await opener.click();
   const button = page.getByRole('button', { name, exact: true });
   await expectWithinViewport(page, button);
   const pending = page.waitForEvent('download');
@@ -140,7 +143,7 @@ export function registerResponsiveSmokeCases({ setup, login }: Dependencies) {
       await login(page, '/pacientes');
       const rows = page.locator('.patients-table tbody tr');
       await expect(rows).toHaveCount(2);
-      await page.locator('.patient-filters-accordion > summary').click();
+      await page.getByRole('button', { name: /^Filtros de pacientes/ }).click();
       const procedure = page.getByLabel('Procedimento', { exact: true });
       await expectWithinViewport(page, procedure);
       await procedure.fill('Consulta');

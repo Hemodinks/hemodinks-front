@@ -188,7 +188,7 @@ export function registerAccessibilityAuditCases({ setup, login }: Dependencies) 
         for (let index = 1; index <= 24; index++) api.agreements.push({ idConvenio: 100 + index,
           descricaoConvenio: `Plano Auditoria ${String(index).padStart(2, '0')}` });
         await login(page, '/pacientes');
-        await page.locator('.patient-filters-accordion > summary').press('Enter');
+        await page.getByRole('button', { name: /^Filtros de pacientes/ }).press('Enter');
         const agreement = page.getByRole('combobox', { name: 'Convênio', exact: true });
         await agreement.fill('Part');
         await agreement.press('ArrowDown');
@@ -211,8 +211,22 @@ export function registerAccessibilityAuditCases({ setup, login }: Dependencies) 
         await expectOptionInsideList(page, lastAgreement);
         await agreement.press('Escape');
 
-        const opener = page.getByRole('button', { name: 'Inativar Paciente Hemodinks', exact: true });
-        await opener.focus();
+        // Escolher o convênio recarrega a lista; espera a tabela estabilizar antes de abrir o menu da linha.
+        let seenQueries = -1;
+        await expect.poll(() => {
+          const stable = api.queries.length === seenQueries;
+          seenQueries = api.queries.length;
+          return stable;
+        }, { intervals: [800] }).toBe(true);
+        await expect(page.locator('.patients-table-wrap')).toHaveAttribute('aria-busy', 'false');
+        const more = page.getByRole('button', { name: 'Mais ações de Paciente Hemodinks', exact: true });
+        await more.focus();
+        await more.press('Enter');
+        // O painel recebe o foco no primeiro item; Inativar é alcançado por Tab dentro do painel.
+        const actions = page.getByRole('group', { name: 'Ações de Paciente Hemodinks' });
+        await expect(actions.getByRole('button').first()).toBeFocused();
+        const opener = actions.getByRole('button', { name: 'Inativar Paciente Hemodinks', exact: true });
+        while (!await opener.evaluate((element) => element === document.activeElement)) await page.keyboard.press('Tab');
         await opener.press('Enter');
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
@@ -244,7 +258,8 @@ export function registerAccessibilityAuditCases({ setup, login }: Dependencies) 
         expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(900);
         await dialog.press('Escape');
         await expect(dialog).toHaveCount(0);
-        await expect(opener).toBeFocused();
+        // O menu da linha fecha ao abrir o diálogo; o foco volta ao botão que o abriu ("Mais ações").
+        await expect(more).toBeFocused();
         expect(api.deleteRequests).toBe(0);
       });
     }

@@ -28,7 +28,12 @@ export function registerPerformanceRefetchCases({ setup, login }: Dependencies) 
         await expect.poll(() => listReads).toBe(beforeRefresh + 1);
         const beforeDelete = listReads;
         const beforeSummary = summaryReads;
-        await row.getByRole('button', { name: scenario.remove }).click();
+        // Pacientes: inativar fica no menu "Mais ações" (painel fora da linha); usuários: botão direto na linha.
+        const more = row.getByRole('button', { name: /^Mais ações de / });
+        if (await more.count()) {
+          await more.click();
+          await page.getByRole('group', { name: /^Ações de / }).getByRole('button', { name: scenario.remove }).click();
+        } else await row.getByRole('button', { name: scenario.remove }).click();
         // Inativar paciente exige motivo; outras exclusões confirmam direto.
         const reason = page.getByRole('dialog').getByLabel('Motivo (obrigatório)');
         if (await reason.count()) await reason.fill('Paciente transferido');

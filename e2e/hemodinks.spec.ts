@@ -753,7 +753,20 @@ registerReportChecklistCases({ mockApi, loginViaUi, patient: paciente,
 
 test('accordions de filtros iniciam fechados e abrem por teclado em todas as telas', async ({ page }) => {
   await mockApi(page);
-  for (const route of ['/pacientes', '/faturamento-medico', '/relatorios']) {
+  // Pacientes: botão "Filtros" na barra do topo (aria-expanded) controla o painel.
+  await loginViaUi(page, '/pacientes');
+  const patientFilters = page.getByRole('button', { name: /^Filtros de pacientes/ });
+  const patientPanel = page.getByRole('group', { name: 'Filtros de pacientes e cirurgias' });
+  await expect(patientFilters).toHaveAttribute('aria-expanded', 'false');
+  await expect(patientPanel).toBeHidden();
+  await patientFilters.focus();
+  await patientFilters.press('Enter');
+  await expect(patientFilters).toHaveAttribute('aria-expanded', 'true');
+  await expect(patientPanel).toBeVisible();
+  await patientFilters.press('Enter');
+  await expect(patientFilters).toHaveAttribute('aria-expanded', 'false');
+  await expect(patientPanel).toBeHidden();
+  for (const route of ['/faturamento-medico', '/relatorios']) {
     await loginViaUi(page, route);
     const accordion = page.locator('details.billing-filters-accordion');
     await expect(accordion).toBeVisible();
@@ -1264,11 +1277,13 @@ test('exporta pacientes em planilha e PDF', async ({ page }) => {
   await expect(page.getByText('Paciente Hemodinks')).toBeVisible();
 
   const xlsxDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
   await page.getByRole('button', { name: 'Exportar Planilha' }).click();
   const xlsxDownload = await xlsxDownloadPromise;
   expect(xlsxDownload.suggestedFilename()).toMatch(/^pacientes-hemodinks-\d{4}-\d{2}-\d{2}\.xlsx$/);
 
   const pdfDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
   await page.getByRole('button', { name: 'Exportar PDF' }).click();
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toMatch(/^pacientes-hemodinks-\d{4}-\d{2}-\d{2}\.pdf$/);

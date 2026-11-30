@@ -107,16 +107,18 @@
   min-height: 38px;
 }
 
+/* Limpar filtros não é destrutivo: botão neutro (antes vermelho). */
 .patient-clear-filters {
   width: 100%;
   min-height: 38px;
   padding-inline: 12px;
-  background: color-mix(in srgb, var(--action-danger) var(--control-color-opacity), transparent);
-  border-color: color-mix(in srgb, var(--action-danger) 82%, black);
+  background: transparent;
+  border-color: var(--line);
+  box-shadow: none;
 }
 
 .patient-clear-filters:hover {
-  background: color-mix(in srgb, var(--action-danger-hover) var(--control-color-opacity), transparent);
+  background: var(--soft);
 }
 
 @media (min-width: 761px) and (max-width: 1180px) {

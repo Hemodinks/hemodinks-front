@@ -66,7 +66,8 @@ describe('App — pacientes e CBHPM', () => {
     await openPatientsModule(user);
 
     const patientRow = await screen.findByText('Paciente Hemodinks', {}, { timeout: 5_000 });
-    const observationButton = within(patientRow.closest('tr')!).getByRole('button', { name: /observações de paciente hemodinks/i });
+    // Observações não lidas aparecem como selo junto ao nome (antes numa coluna própria).
+    const observationButton = within(patientRow.closest('tr')!).getByRole('button', { name: /observações não lidas de paciente hemodinks/i });
     expect(within(observationButton).getByText('3')).toBeInTheDocument();
     expect(observationButton).toHaveClass('has-unread-observations');
 
@@ -86,7 +87,7 @@ describe('App — pacientes e CBHPM', () => {
     await openPatientsModule(user);
     const row = await screen.findByText('Paciente Hemodinks');
 
-    await user.click(within(row.closest('tr')!).getByRole('button', { name: /informações adicionais de paciente hemodinks/i }));
+    await user.click(within(row.closest('tr')!).getByRole('button', { name: 'Paciente Hemodinks', description: 'Abre as informações adicionais do paciente' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Paciente Hemodinks' });
     expect(within(dialog).getByText('Hospital')).toBeInTheDocument();
@@ -437,7 +438,7 @@ describe('App — pacientes e CBHPM', () => {
 
     await openPatientsModule(user);
     expect(await screen.findByText('Paciente Hemodinks')).toBeInTheDocument();
-    await user.click(screen.getByLabelText('Filtros de pacientes', { selector: 'summary' }));
+    await user.click(screen.getByRole('button', { name: /^Filtros de pacientes/ }));
 
     await user.type(screen.getByLabelText('Cirurgião'), 'Ana Hemodinks');
     await user.click(screen.getByRole('option', { name: 'Ana Hemodinks' }));

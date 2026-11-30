@@ -1,5 +1,12 @@
 # Listagem de pacientes — layout e responsividade
 
+> **Parcialmente obsoleto (30/11/2026).** A pedido, a listagem mudou: Editar continua direto logo após o nome, mas
+> Inativar/Reativar e Observações foram para o menu "Mais ações" (⋯) no fim da linha; a exportação (escopo, PDF e
+> planilha) saiu da faixa abaixo dos filtros e abre pelo botão "Exportar" na barra do topo; os filtros abrem pelo botão
+> "Filtros" da barra e os aplicados aparecem como etiquetas removíveis; as colunas Info, Arquivos e Obs. saíram (o nome
+> abre as informações; anexos e observações não lidas viram selos ao lado de Editar). A ordenação por quantidade de
+> arquivos deixou de existir na tabela. Os itens abaixo que contradizem isso ficam como registro histórico.
+
 ## Resultado
 
 A listagem preserva os componentes, callbacks e serviços existentes. Em telas largas, continua uma tabela; quando a área útil tem até 700 px, as mesmas linhas viram cartões empilhados. Todos os dados continuam disponíveis, com nome e ações no início de cada cartão. Os cabeçalhos ordenáveis continuam acessíveis em telas pequenas.

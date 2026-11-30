@@ -80,6 +80,7 @@ export function registerResponsiveA11yRefinementCases<TSession>({ setup, login, 
       await page.setViewportSize({ width: 320, height: 800 });
       await setup(page);
       await login(page, '/pacientes');
+      await page.getByRole('button', { name: /^Mais ações de / }).first().click();
       await page.getByRole('button', { name: /^Observações de / }).first().click();
       const dialog = page.locator('.patient-observacoes-modal');
       await expect(dialog.getByRole('button', { name: 'Enviar observação', exact: true })).toBeVisible();

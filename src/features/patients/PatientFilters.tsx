@@ -11,19 +11,20 @@ import { MAX_PROCEDURE_LENGTH } from '../../shared/utils/formatterConstants';
 
 type PatientFiltersProps = Pick<PatientListProps,
   'pacienteFilters' | 'medicalUsers' | 'convenios' | 'isAdmin' | 'isTeam' | 'onFiltersChange' | 'onClearFilters'
-> & { showSituacao?: boolean; children?: ReactNode };
+> & {
+  showSituacao?: boolean;
+  children?: ReactNode;
+  /** Modo controlado (listagem): o botão "Filtros" fica na barra do topo e "Limpar filtros" junto às etiquetas. */
+  expanded?: boolean;
+  panelId?: string;
+};
 
 // Também usado na tela de Auditoria (sem "Situação do cadastro" e com filtros extras em children).
 export function PatientFilters({ pacienteFilters, medicalUsers, convenios, isAdmin, isTeam, onFiltersChange, onClearFilters,
-  showSituacao = true, children }: PatientFiltersProps) {
+  showSituacao = true, children, expanded, panelId }: PatientFiltersProps) {
   const canUseExtendedFilters = isAdmin || isTeam;
-  return (
-    <>
-    <details className="billing-filters-accordion patient-filters-accordion">
-      <summary className="billing-filters-summary" aria-label="Filtros de pacientes">
-        <span className="billing-filters-toggle">Filtros</span>
-      </summary>
-      <div className="billing-filters-content">
+  const controlled = expanded !== undefined;
+  const grid = (
         <div className="patient-filter-grid" role="group" aria-label="Filtros de pacientes e cirurgias">
           <SurgeryTypeFilter className="filter-field" value={pacienteFilters.tipoCirurgia} onChange={(tipoCirurgia) => onFiltersChange((current) => ({ ...current, tipoCirurgia }))} />
           <SurgeryStatusFilter className="filter-field" value={pacienteFilters.statusCirurgia} onChange={(statusCirurgia) => onFiltersChange((current) => ({ ...current, statusCirurgia }))} />
@@ -56,10 +57,19 @@ export function PatientFilters({ pacienteFilters, medicalUsers, convenios, isAdm
           <DateInput id="patient-request-end-date" className="filter-field" label="Data final da solicitação" value={pacienteFilters.dataSolicitacaoFinal}
             min={pacienteFilters.dataSolicitacaoInicio || undefined} onChange={(value) => onFiltersChange((current) => ({ ...current, dataSolicitacaoFinal: value }))} />
           {children}
-          <Button className="patient-clear-filters" onClick={onClearFilters}><X size={17} />Limpar filtros</Button>
+          {!controlled && <Button className="patient-clear-filters" onClick={onClearFilters}><X size={17} />Limpar filtros</Button>}
         </div>
-      </div>
-    </details>
+  );
+  return (
+    <>
+    {controlled
+      ? <div id={panelId} className="patient-filters-panel" hidden={!expanded}>{grid}</div>
+      : <details className="billing-filters-accordion patient-filters-accordion">
+        <summary className="billing-filters-summary" aria-label="Filtros de pacientes">
+          <span className="billing-filters-toggle">Filtros</span>
+        </summary>
+        <div className="billing-filters-content">{grid}</div>
+      </details>}
     {pacienteFilters.pendenciaDataConsolidacao && (
       <p className="patient-pending-filter-chip" role="status">
         <AlertTriangle size={15} aria-hidden="true" />

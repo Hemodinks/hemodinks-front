@@ -75,6 +75,9 @@ async function noOverflow(page: Page) {
 }
 
 async function download(page: Page, label: string, extension: 'pdf' | 'xlsx') {
+  // Na listagem de pacientes a exportação fica no painel do botão "Exportar"; nas demais telas é direta.
+  const opener = page.getByRole('button', { name: 'Exportar', exact: true });
+  if (/^Exportar (PDF|Planilha)$/.test(label) && await opener.count()) await opener.click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: label, exact: true }).click();
   const file = await pending;
@@ -89,8 +92,14 @@ async function download(page: Page, label: string, extension: 'pdf' | 'xlsx') {
 }
 
 async function openFilters(page: Page) {
-  const details = page.locator('details.billing-filters-accordion');
-  if (await details.getAttribute('open') === null) await details.locator('summary').click();
+  // Pacientes: botão "Filtros" na barra do topo; faturamento e relatórios: acordeão <details>.
+  const patientToggle = page.getByRole('button', { name: /^Filtros de pacientes/ });
+  if (await patientToggle.count()) {
+    if (await patientToggle.getAttribute('aria-expanded') !== 'true') await patientToggle.click();
+  } else {
+    const details = page.locator('details.billing-filters-accordion');
+    if (await details.getAttribute('open') === null) await details.locator('summary').click();
+  }
   await expect(page.getByRole('combobox', { name: 'Tipo de cirurgia', exact: true })).toBeVisible();
 }
 

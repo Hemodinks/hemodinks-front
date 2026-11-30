@@ -41,8 +41,8 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     description: 'Gerencie pacientes, cirurgias, procedimentos, arquivos e observações.',
     flows: [
       { id: 'patients-create', title: 'Cadastrar paciente ou cirurgia', steps: ['Selecione “Novo paciente”.', 'Informe paciente, hospital, cirurgião e convênio.', 'Adicione um ou mais procedimentos.', 'Complete os demais dados e selecione “Cadastrar paciente”.'] },
-      { id: 'patients-filter-export', title: 'Filtrar e exportar', steps: ['Abra os filtros e informe os critérios desejados.', 'Aplique a consulta e confira a lista.', 'Escolha o escopo da exportação.', 'Selecione PDF ou Planilha.'] },
-      { id: 'patients-manage', title: 'Gerenciar um cadastro', steps: ['Localize o paciente na tabela.', 'Use as ações da linha para editar, consultar arquivos ou observações.', 'Salve as alterações ou confirme a ação solicitada.'] },
+      { id: 'patients-filter-export', title: 'Filtrar e exportar', steps: ['Selecione “Filtros” e informe os critérios desejados.', 'Confira a lista; os filtros aplicados aparecem como etiquetas acima da tabela.', 'Selecione “Exportar” e escolha o escopo da exportação.', 'Selecione PDF ou Planilha.'] },
+      { id: 'patients-manage', title: 'Gerenciar um cadastro', steps: ['Localize o paciente na tabela; selecione o nome para ver as informações adicionais.', 'Use o lápis para editar e “Mais ações” (⋯) para observações, inativar ou reativar. Anexos aparecem como selo ao lado do lápis.', 'Salve as alterações ou confirme a ação solicitada.'] },
     ],
   },
   billing: {
