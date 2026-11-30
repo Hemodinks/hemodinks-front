@@ -245,8 +245,10 @@ describe('App — acesso a pacientes por perfil', () => {
     await user.click(screen.getByRole('button', { name: /^pacientes/i }));
     expect(await screen.findByText('Paciente Hemodinks')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: /novo paciente/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Exportar' }));
     expect(screen.getByRole('button', { name: /exportar planilha/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /exportar pdf/i })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
     expect(screen.getByRole('button', { name: /editar paciente hemodinks/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /inativar paciente hemodinks/i })).not.toBeInTheDocument();
 

@@ -1264,11 +1264,13 @@ test('exporta pacientes em planilha e PDF', async ({ page }) => {
   await expect(page.getByText('Paciente Hemodinks')).toBeVisible();
 
   const xlsxDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
   await page.getByRole('button', { name: 'Exportar Planilha' }).click();
   const xlsxDownload = await xlsxDownloadPromise;
   expect(xlsxDownload.suggestedFilename()).toMatch(/^pacientes-hemodinks-\d{4}-\d{2}-\d{2}\.xlsx$/);
 
   const pdfDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
   await page.getByRole('button', { name: 'Exportar PDF' }).click();
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toMatch(/^pacientes-hemodinks-\d{4}-\d{2}-\d{2}\.pdf$/);

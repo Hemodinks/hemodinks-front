@@ -13,7 +13,6 @@ type Props = {
 export function PatientProceduresSection({ procedimentos, formReadOnly, onOpen, onRemove }: Props) {
   return (
     <div className="procedure-field">
-      <span className="field-label">Procedimento</span>
       <div className="procedure-selector">
         <Button className="procedure-select-button" onClick={onOpen} disabled={formReadOnly} data-tour="patients-procedure">
           <Search size={17} />

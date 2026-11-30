@@ -1,14 +1,24 @@
+import { useId, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { AlertMessage, DataPanel, ToastMessage } from '../../shared/components/ui';
+import { PatientActiveFilters } from './PatientActiveFilters';
 import { PatientFilters } from './PatientFilters';
 import { PatientListToolbar } from './PatientListToolbar';
 import { PatientPagination } from './PatientPagination';
 import { PatientTable } from './PatientTable';
+import { getActivePatientFilters } from './activePatientFilters';
 import type { PatientListProps } from './patientListTypes';
 
 export function PatientList(props: PatientListProps) {
+  // O painel de filtros começa fechado; os filtros aplicados continuam visíveis como etiquetas.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersPanelId = useId();
+  const activeFilters = getActivePatientFilters(props.pacienteFilters, props);
   return <DataPanel className="patient-list-panel" data-tour="patients-list">
-    <PatientListToolbar {...props}><PatientFilters {...props} /></PatientListToolbar>
+    <PatientListToolbar {...props} filtersOpen={filtersOpen} filtersPanelId={filtersPanelId} activeFilterCount={activeFilters.length}
+      onToggleFilters={() => setFiltersOpen((current) => !current)} />
+    <PatientActiveFilters filters={activeFilters} onFiltersChange={props.onFiltersChange} onClearFilters={props.onClearFilters} />
+    <PatientFilters {...props} expanded={filtersOpen} panelId={filtersPanelId} />
     {props.pacienteSuccessMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{props.pacienteSuccessMessage}</ToastMessage>}
     {props.pacientesError && <AlertMessage type="error">{props.pacientesError}</AlertMessage>}
     <PatientTable {...props} />

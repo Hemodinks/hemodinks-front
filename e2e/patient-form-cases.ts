@@ -16,6 +16,8 @@ async function addProcedure(page: Page) {
 }
 
 async function download(page: Page, label: string, extension: string, prefix: string) {
+  // A exportação da listagem fica no painel do botão "Exportar"; a da ficha é direta.
+  if (/^Exportar (PDF|Planilha)$/.test(label)) await page.getByRole('button', { name: 'Exportar', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: label, exact: true }).click();
   const file = await pending;
@@ -185,7 +187,8 @@ export function registerPatientFormTests({ setup, login }: Dependencies) {
       const api = await mockPatientFormApi(page, base.pacientes[0], base.token);
       await login(page, '/pacientes');
       await page.getByRole('button', { name: 'Novo paciente', exact: true }).click();
-      await expect(page.getByRole('button', { name: 'Exportar ficha PDF' })).toBeDisabled();
+      // Sem dados mínimos, a exportação da ficha nem aparece em "Novo paciente".
+      await expect(page.getByRole('button', { name: 'Exportar ficha PDF' })).toHaveCount(0);
       await page.getByRole('button', { name: 'Cadastrar paciente' }).click();
       await expect(page.getByLabel('Paciente', { exact: true })).toBeFocused();
       await page.getByLabel('Paciente', { exact: true }).fill('Paciente Fluxo Completo');
@@ -259,19 +262,21 @@ export function registerPatientFormTests({ setup, login }: Dependencies) {
       const api = await mockPatientFormApi(page, base.pacientes[0], base.token);
       api.patients.push({ ...api.patients[0], id: 22, nomePaciente: 'Paciente Outro', procedimento: 'Outro procedimento' });
       await login(page, '/pacientes');
-      await page.locator('.patient-filters-accordion > summary').click();
+      await page.getByRole('button', { name: /^Filtros de pacientes/ }).click();
       await page.getByLabel('Procedimento', { exact: true }).fill('Consulta');
       await expect(page.locator('.patients-table tbody tr')).toHaveCount(1);
       expect(api.queries.some((query) => query.get('procedimento') === 'Consulta')).toBe(true);
       const row = page.locator('.patients-table tbody tr').first();
       await expect(row.locator('td').nth(0)).toHaveText('Paciente Hemodinks');
       await expect(row.locator('td').nth(1).getByTitle('Editar')).toBeVisible();
-      await expect(row.locator('td').nth(1).getByTitle('Inativar', { exact: true })).toBeVisible();
+      await expect(row.locator('td').nth(1).getByTitle('Inativar', { exact: true })).toHaveCount(0);
+      await expect(row.getByRole('button', { name: 'Mais ações de Paciente Hemodinks', exact: true })).toBeVisible();
       const bytes = await download(page, 'Exportar Planilha', 'xlsx', 'pacientes-');
       expect(bytes.toString()).toContain('Paciente Hemodinks');
       expect(bytes.toString()).not.toContain('Paciente Outro');
       await download(page, 'Exportar PDF', 'pdf', 'pacientes-');
-      await row.getByTitle('Inativar', { exact: true }).click();
+      await row.getByRole('button', { name: 'Mais ações de Paciente Hemodinks', exact: true }).click();
+      await page.getByRole('button', { name: 'Inativar Paciente Hemodinks', exact: true }).click();
       await page.getByRole('dialog').getByLabel('Motivo (obrigatório)').fill('Paciente transferido');
       await page.getByRole('dialog').getByRole('button', { name: 'Sim', exact: true }).click();
       await expect(page.getByText('Paciente inativado.', { exact: true })).toBeVisible();
