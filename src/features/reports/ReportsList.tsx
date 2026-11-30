@@ -1,6 +1,7 @@
+import { Fragment, useState } from 'react';
 import { getSurgeryTypeLabel } from '../../shared/surgeryType';
 import { getSurgeryStatus, getSurgeryStatusLabel } from '../../shared/surgeryStatus';
-import { ChevronLeft, ChevronRight, FileText } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { Button, DataPanel, IconButton } from '../../shared/components/ui';
 import { formatCurrency } from '../../shared/utils/formatters';
 import { BillingChecklist, BillingProcedureList } from '../billing/BillingPageComponents';
@@ -22,87 +23,101 @@ type Props = {
   onOpenChecklist: (record: ReportRecord) => void;
 };
 
+const COLUMN_COUNT = 7;
+
 function tags(values: string[], fallback: string) {
   return values.length ? values.join(', ') : fallback;
 }
 
+function statusTone(record: ReportRecord) {
+  return record.status === 'paid' ? 'ok' : record.status === 'pending' ? 'warning' : 'inactive';
+}
+
+// Tabela com linha expansível (antes um card por cirurgia com dois acordeões: ~5 por tela). Os dados, valores,
+// procedimentos e checklist continuam todos disponíveis ao expandir "Detalhes".
 export function ReportsList(props: Props) {
+  const [expandedId, setExpandedId] = useState<number | null>(null);
   return (
     <DataPanel className="reports-results-panel" data-tour="reports-results">
       <div className="billing-section-heading">
-        <div><span className="eyebrow">Resultados detalhados</span><h3>Atendimentos e faturamento</h3></div>
+        <div><span className="eyebrow">Resultados</span><h3>Cirurgias e faturamento</h3></div>
         <span className="billing-inline-note">Somente dados necessários à análise financeira e operacional.</span>
       </div>
 
-      {props.isPending ? (
-        <p className="empty-row" role="status">Carregando relatórios...</p>
-      ) : props.records.length ? (
-        <div className="reports-list">
-          {props.records.map((record) => (
-            <article className="report-record-card" key={record.id}>
-              <header className="report-record-header">
-                <div>
-                  <span className="eyebrow">{record.surgeryDateLabel} · {record.hospitalName}</span>
-                  <h3>{record.patientName}</h3>
-                  <p>{record.doctorName} · {record.convenioName}</p>
-                </div>
-                <div className="report-record-actions">
-                  <Button
-                    className="reports-individual-pdf"
-                    type="button"
-                    disabled={props.exportBlocked || props.individualExportLoadingId != null}
-                    onClick={() => props.onExportIndividualPdf(record)}
-                  >
-                    <FileText size={16} />
-                    {props.individualExportLoadingId === record.id ? 'Gerando...' : 'PDF'}
-                  </Button>
-                  <span className={`status-pill ${record.status === 'paid' ? 'ok' : record.status === 'pending' ? 'warning' : 'inactive'}`}>{record.statusLabel}</span>
-                </div>
-              </header>
-
-              <details className="report-record-details report-record-info">
-                <summary>Ver dados e valores do atendimento</summary>
-                <div className="report-record-info-content">
-                  <dl className="report-record-grid">
-                    <div><dt>Tipo de cirurgia</dt><dd>{getSurgeryTypeLabel(record.paciente.tipoCirurgia)}</dd></div>
-                    <div><dt>Status da cirurgia</dt><dd>{getSurgeryStatusLabel(getSurgeryStatus(record.paciente))}</dd></div>
-                    <div><dt>Equipe</dt><dd>{tags(record.teamNames, 'Não vinculada')}</dd></div>
-                    <div><dt>Grupo médico</dt><dd>{tags(record.medicalGroupNames, 'Não vinculado')}</dd></div>
-                    <div><dt>Auxiliares</dt><dd>{tags(record.assistantNames, 'Não informados')}</dd></div>
-                    <div><dt>Fornecedor OPME</dt><dd>{record.opmeSupplier}</dd></div>
-                    <div><dt>Autorização</dt><dd>{record.authorizationCode || 'Não informada'}</dd></div>
-                    <div><dt>Data do pagamento</dt><dd>{record.paymentDateLabel}</dd></div>
-                    <div><dt>Anexos</dt><dd>{record.filesCount}</dd></div>
-                    <div><dt>Itens pendentes do checklist</dt><dd><button type="button" className="billing-checklist-count" title={CHECKLIST_COUNT_DESCRIPTION} aria-label={`Itens pendentes do checklist de ${record.patientName}: ${record.pendingChecklistItems}`} onClick={() => props.onOpenChecklist(record)}>{record.pendingChecklistItems} · Ver motivos</button></dd></div>
-                  </dl>
-
-                  <section className="report-financial-grid" aria-label={`Valores de ${record.patientName}`}>
-                    <div><span>Faturado</span><strong>{record.paymentHasNumericValue ? formatCurrency(record.paymentAmount) : record.paymentRaw || '-'}</strong></div>
-                    <div><span>Glosa</span><strong>{record.glosaHasNumericValue ? formatCurrency(record.glosaAmount) : record.glosaRaw || '-'}</strong></div>
-                    <div><span>Líquido</span><strong>{formatCurrency(record.netAmount)}</strong></div>
-                  </section>
-                </div>
-              </details>
-
-              <details className="report-record-details">
-                <summary>Ver procedimentos e checklist de faturamento</summary>
-                <div className="report-record-details-content">
-                  <section>
-                    <h4>Procedimentos</h4>
-                    {record.procedures.length ? <BillingProcedureList procedures={record.procedures} /> : <p>Nenhum procedimento informado.</p>}
-                  </section>
-                  <section>
-                    <h4>Checklist</h4>
-                    <BillingChecklist items={record.billingChecklist} />
-                  </section>
-                </div>
-              </details>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="empty-row">Nenhum atendimento encontrado para os filtros selecionados.</p>
-      )}
+      <div className="table-wrap reports-table-wrap">
+        <table className="reports-table" aria-label="Cirurgias e faturamento">
+          <thead>
+            <tr><th>Data</th><th>Paciente</th><th>Cirurgião</th><th>Convênio</th><th className="reports-amount-col">Faturado</th><th>Status</th><th className="reports-actions-col">Ações</th></tr>
+          </thead>
+          <tbody>
+            {props.isPending ? (
+              <tr><td colSpan={COLUMN_COUNT} className="empty-row"><span role="status">Carregando relatórios...</span></td></tr>
+            ) : props.records.length ? props.records.map((record) => {
+              const expanded = expandedId === record.id;
+              const detailsId = `report-details-${record.id}`;
+              return <Fragment key={record.id}>
+                <tr className={expanded ? 'is-expanded' : undefined}>
+                  <td data-label="Data">{record.surgeryDateLabel}</td>
+                  <td data-label="Paciente"><strong>{record.patientName}</strong><span className="reports-cell-note">{record.hospitalName}</span></td>
+                  <td data-label="Cirurgião">{record.doctorName}</td>
+                  <td data-label="Convênio">{record.convenioName}</td>
+                  <td data-label="Faturado" className="reports-amount-col">{record.paymentHasNumericValue ? formatCurrency(record.paymentAmount) : record.paymentRaw || '-'}</td>
+                  <td data-label="Status"><span className={`status-pill ${statusTone(record)}`}>{record.statusLabel}</span></td>
+                  <td data-label="Ações">
+                    <div className="row-actions reports-row-actions">
+                      <button type="button" className="ghost-button reports-details-toggle" aria-expanded={expanded} aria-controls={detailsId}
+                        aria-label={`Detalhes de ${record.patientName}`} onClick={() => setExpandedId(expanded ? null : record.id)}>
+                        Detalhes<ChevronDown size={15} aria-hidden="true" className={expanded ? 'is-open' : undefined} />
+                      </button>
+                      <Button className="reports-individual-pdf" type="button" aria-label={`PDF de ${record.patientName}`}
+                        disabled={props.exportBlocked || props.individualExportLoadingId != null} onClick={() => props.onExportIndividualPdf(record)}>
+                        <FileText size={16} />{props.individualExportLoadingId === record.id ? 'Gerando...' : 'PDF'}
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+                {expanded && (
+                  <tr className="reports-details-row">
+                    <td colSpan={COLUMN_COUNT} id={detailsId}>
+                      <div className="report-record-info-content">
+                        <dl className="report-record-grid">
+                          <div><dt>Tipo de cirurgia</dt><dd>{getSurgeryTypeLabel(record.paciente.tipoCirurgia)}</dd></div>
+                          <div><dt>Status da cirurgia</dt><dd>{getSurgeryStatusLabel(getSurgeryStatus(record.paciente))}</dd></div>
+                          <div><dt>Equipe</dt><dd>{tags(record.teamNames, 'Não vinculada')}</dd></div>
+                          <div><dt>Grupo médico</dt><dd>{tags(record.medicalGroupNames, 'Não vinculado')}</dd></div>
+                          <div><dt>Auxiliares</dt><dd>{tags(record.assistantNames, 'Não informados')}</dd></div>
+                          <div><dt>Fornecedor OPME</dt><dd>{record.opmeSupplier}</dd></div>
+                          <div><dt>Autorização</dt><dd>{record.authorizationCode || 'Não informada'}</dd></div>
+                          <div><dt>Data do pagamento</dt><dd>{record.paymentDateLabel}</dd></div>
+                          <div><dt>Anexos</dt><dd>{record.filesCount}</dd></div>
+                          <div><dt>Itens pendentes do checklist</dt><dd><button type="button" className="billing-checklist-count" title={CHECKLIST_COUNT_DESCRIPTION} aria-label={`Itens pendentes do checklist de ${record.patientName}: ${record.pendingChecklistItems}`} onClick={() => props.onOpenChecklist(record)}>{record.pendingChecklistItems} · Ver motivos</button></dd></div>
+                        </dl>
+                        <section className="report-financial-grid" aria-label={`Valores de ${record.patientName}`}>
+                          <div><span>Faturado</span><strong>{record.paymentHasNumericValue ? formatCurrency(record.paymentAmount) : record.paymentRaw || '-'}</strong></div>
+                          <div><span>Glosa</span><strong>{record.glosaHasNumericValue ? formatCurrency(record.glosaAmount) : record.glosaRaw || '-'}</strong></div>
+                          <div><span>Líquido</span><strong>{formatCurrency(record.netAmount)}</strong></div>
+                        </section>
+                        <div className="report-record-details-content">
+                          <section>
+                            <h4>Procedimentos</h4>
+                            {record.procedures.length ? <BillingProcedureList procedures={record.procedures} /> : <p>Nenhum procedimento informado.</p>}
+                          </section>
+                          <section>
+                            <h4>Checklist</h4>
+                            <BillingChecklist items={record.billingChecklist} />
+                          </section>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>;
+            }) : (
+              <tr><td colSpan={COLUMN_COUNT} className="empty-row">Nenhuma cirurgia encontrada para os filtros selecionados.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
 
       <div className="pagination-bar">
         <span>{props.visibleStart}-{props.visibleEnd} de {props.totalRecords}</span>

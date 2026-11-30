@@ -49,14 +49,14 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     title: 'Faturamento médico',
     description: 'Consulte a visão financeira consolidada dos atendimentos.',
     flows: [
-      { id: 'billing-query', title: 'Consultar faturamento', steps: ['Informe o período e os filtros necessários.', 'Selecione “Consultar”.', 'Confira os totais e a lista de cirurgias.', 'Abra uma linha para consultar seus detalhes.'] },
+      { id: 'billing-query', title: 'Consultar faturamento', steps: ['Busque pelo paciente ou selecione “Filtros” e informe o período e os critérios.', 'Selecione “Consultar”; os filtros aplicados aparecem como etiquetas.', 'Confira os indicadores e a lista de cirurgias.', 'Use as ações da linha para ver o resumo ou o faturamento completo.'] },
     ],
   },
   reports: {
     title: 'Relatórios',
     description: 'Monte consultas analíticas e gere arquivos para conferência.',
     flows: [
-      { id: 'reports-export', title: 'Consultar e exportar relatório', steps: ['Informe período, médicos, equipes ou outros filtros.', 'Selecione “Consultar”.', 'Confira a quantidade de atendimentos encontrada.', 'Selecione “Exportar PDF” ou “Exportar Planilha”.'] },
+      { id: 'reports-export', title: 'Consultar e exportar relatório', steps: ['Selecione “Filtros” e informe período, equipe, locais ou situação.', 'Selecione “Consultar” e confira a quantidade de cirurgias encontrada.', 'Use “Detalhes” na linha para ver valores, procedimentos e checklist.', 'Selecione “Exportar”, escolha o formato e depois PDF ou Planilha.'] },
     ],
   },
   tutorials: {

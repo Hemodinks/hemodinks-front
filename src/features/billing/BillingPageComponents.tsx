@@ -14,9 +14,11 @@ type BillingSummaryCardProps = {
   tone: 'gross' | 'net' | 'glosa' | 'records' | 'paid' | 'attention';
   icon: ReactNode;
   onClick?: () => void;
+  /** Texto visível da ação quando o card é clicável (ex.: "Ver motivos"). */
+  actionLabel?: string;
 };
 
-export function BillingSummaryCard({ title, value, caption, tone, icon, onClick }: BillingSummaryCardProps) {
+export function BillingSummaryCard({ title, value, caption, tone, icon, onClick, actionLabel }: BillingSummaryCardProps) {
   const Element = onClick ? 'button' : 'article';
   return (
     <Element className={`billing-summary-card billing-summary-${tone}`} {...(onClick ? { type: 'button' as const, onClick } : {})}>
@@ -24,6 +26,7 @@ export function BillingSummaryCard({ title, value, caption, tone, icon, onClick 
       <span className="billing-summary-title">{title}</span>
       <strong>{value}</strong>
       <span className="billing-summary-caption">{caption}</span>
+      {onClick && actionLabel && <span className="billing-summary-action">{actionLabel} ›</span>}
     </Element>
   );
 }
@@ -73,19 +76,36 @@ type BillingMonthFieldProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  /** Mês usado quando só o ano é escolhido (início: janeiro; fim: dezembro). */
+  defaultMonth?: string;
 };
 
-export function BillingMonthField({ id, label, value, onChange }: BillingMonthFieldProps) {
+const MONTH_OPTIONS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+// Competência (AAAA-MM) com dois selects, mês e ano: o <input type="month"> aparecia como "--------- de ----".
+export function BillingMonthField({ id, label, value, onChange, defaultMonth = '01' }: BillingMonthFieldProps) {
+  const [year = '', month = ''] = value ? value.split('-') : [];
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 8 }, (_, index) => String(currentYear + 1 - index));
+  if (year && !years.includes(year)) years.push(year);
+  const change = (nextMonth: string, nextYear: string) => {
+    if (!nextMonth && !nextYear) { onChange(''); return; }
+    onChange(`${nextYear || currentYear}-${nextMonth || defaultMonth}`);
+  };
   return (
-    <label className="filter-field billing-month-field" htmlFor={id}>
-      <span>{label}</span>
-      <input
-        id={id}
-        type="month"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </label>
+    <fieldset className="filter-field billing-month-field" id={id}>
+      <legend>{label}</legend>
+      <div className="billing-month-selects">
+        <select aria-label={`${label}: mês`} value={month} onChange={(event) => change(event.target.value, event.target.value ? year : '')}>
+          <option value="">Mês</option>
+          {MONTH_OPTIONS.map((name, index) => <option key={name} value={String(index + 1).padStart(2, '0')}>{name}</option>)}
+        </select>
+        <select aria-label={`${label}: ano`} value={year} onChange={(event) => change(event.target.value ? month : '', event.target.value)}>
+          <option value="">Ano</option>
+          {years.map((option) => <option key={option} value={option}>{option}</option>)}
+        </select>
+      </div>
+    </fieldset>
   );
 }
 

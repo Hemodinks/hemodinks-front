@@ -78,6 +78,14 @@ export function useReportsPage({ session, companyName, isMedical }: Options) {
     setCurrentPage(1);
   };
 
+  // Remover uma etiqueta aplica na hora: a etiqueta representa um filtro já aplicado.
+  const removeAppliedFilter = (remove: (current: ReportFilters) => ReportFilters) => {
+    setFilters((current) => remove(current));
+    setAppliedFilters((current) => remove(current));
+    setCurrentPage(1);
+  };
+  const hasPendingChanges = JSON.stringify(filters) !== JSON.stringify(appliedFilters);
+
   const clearFilters = () => {
     setFilters(emptyReportFilters);
     setAppliedFilters(emptyReportFilters);
@@ -106,6 +114,8 @@ export function useReportsPage({ session, companyName, isMedical }: Options) {
     refresh: () => void query.refetch(),
     applyFilters,
     clearFilters,
+    removeAppliedFilter,
+    hasPendingChanges,
     ...reportExport,
   };
 }

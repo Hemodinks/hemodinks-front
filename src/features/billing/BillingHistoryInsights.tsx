@@ -1,22 +1,33 @@
 import { useState } from 'react';
 import { BarChart3, CircleDollarSign, PieChart, ReceiptText, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { DataPanel } from '../../shared/components/ui';
 import { formatCurrency } from '../../shared/utils/formatters';
-import { getBillingQuarterHighlights, getBillingQuarterPerformanceTone } from './billingHistory';
+import { getBillingQuarterHighlights, getBillingQuarterPerformanceTone, getElapsedMonths, getPartialQuarters } from './billingHistory';
 import type { BillingHistoryMonth, BillingHistoryYear } from './billingHistory';
 
-const QUARTER_COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#c2410c'];
+// Cores categóricas validadas (claro e escuro) em billing-history-charts.css: --quarter-1..4.
+const QUARTER_COLORS = [1, 2, 3, 4].map((quarter) => `var(--quarter-${quarter})`);
 
 function formatPercentage(value: number) {
   return `${value.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 }
 
+// Teto = 4 passos "redondos" logo acima do maior valor, para os ticks saírem inteiros (R$ 21 mil -> eixo de
+// R$ 24 mil com passos de R$ 6 mil; antes virava R$ 50 mil e metade do gráfico ficava vazia).
 function getChartMaximum(value: number) {
   if (value <= 0) return 1;
-  const magnitude = 10 ** Math.floor(Math.log10(value));
-  const normalized = value / magnitude;
-  const multiplier = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
-  return multiplier * magnitude;
+  const rawStep = value / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
+  const normalized = rawStep / magnitude;
+  const step = ([1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((candidate) => normalized <= candidate) ?? 10) * magnitude;
+  return step * 4;
+}
+
+function formatVariation(value: number, average: number) {
+  if (average <= 0) return '';
+  const variation = ((value - average) / average) * 100;
+  return `${variation >= 0 ? '+' : '−'}${Math.abs(variation).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}% vs. média`;
 }
 
 function formatChartAxisValue(value: number) {
@@ -57,6 +68,7 @@ type QuarterlyDashboardProps = BillingHistoryYearPickerProps & {
 export function QuarterlyDashboard({ year, years, selectedYear, onChange }: QuarterlyDashboardProps) {
   const quarters = getBillingQuarterHighlights(year);
   const annualGrossAmount = year.summary.totalGrossAmount;
+  const partialQuarters = getPartialQuarters(year.year);
 
   return (
     <DataPanel className="billing-history-quarter-dashboard">
@@ -64,18 +76,18 @@ export function QuarterlyDashboard({ year, years, selectedYear, onChange }: Quar
         <div>
           <span className="eyebrow">Destaques trimestrais</span>
           <h3>Comparativo trimestral de faturamento</h3>
-          <p>Compare os maiores e menores faturamentos do ano. Empates e valores zerados permanecem neutros.</p>
+          <p>Destaca o trimestre de maior e o de menor faturamento entre os já encerrados. O trimestre em andamento fica fora da comparação.</p>
         </div>
         <BillingHistoryYearPicker years={years} selectedYear={selectedYear} onChange={onChange} />
       </div>
       <div className="billing-history-quarter-legend" aria-label="Legenda dos destaques trimestrais">
         <span className="is-most-profitable"><i />Maior faturamento</span>
         <span className="is-least-profitable"><i />Menor faturamento</span>
-        <span className="is-neutral"><i />Empate ou sem faturamento</span>
+        <span className="is-partial"><i />Em andamento (parcial)</span>
       </div>
       <div className="billing-history-quarter-grid">
         {quarters.map((quarter) => {
-          const tone = getBillingQuarterPerformanceTone(quarter.quarter, quarters);
+          const tone = getBillingQuarterPerformanceTone(quarter.quarter, quarters, partialQuarters);
           const participation = annualGrossAmount > 0 ? (quarter.totalGrossAmount / annualGrossAmount) * 100 : 0;
           const monthsWithBilling = quarter.months.filter((month) => month.summary.totalGrossAmount > 0);
           const highestAmount = Math.max(...monthsWithBilling.map((month) => month.summary.totalGrossAmount), 0);
@@ -88,12 +100,12 @@ export function QuarterlyDashboard({ year, years, selectedYear, onChange }: Quar
             ? 'Maior faturamento'
             : tone === 'least-profitable'
               ? 'Menor faturamento'
-              : quarter.totalGrossAmount === 0 ? 'Sem faturamento' : 'Empate';
+              : tone === 'partial' ? 'Parcial' : quarter.totalGrossAmount === 0 ? 'Sem faturamento' : '';
 
           return <article className={`billing-history-quarter-card is-${tone}`} key={quarter.quarter}>
             <div className="billing-history-quarter-title">
               <strong>{quarter.quarter}º trimestre</strong>
-              <span className={`billing-history-quarter-badge is-${tone}`}>{toneLabel}</span>
+              {toneLabel && <span className={`billing-history-quarter-badge is-${tone}`}>{toneLabel}</span>}
             </div>
             <div className="billing-history-quarter-total">
               <strong>{formatCurrency(quarter.totalGrossAmount)}</strong>
@@ -144,13 +156,15 @@ export function BillingHistoryCharts({ year, years, selectedYear, onChange }: Bi
   const chartMaximum = getChartMaximum(maximumMonthlyAmount);
   const chartTicks = Array.from({ length: 5 }, (_, index) => chartMaximum - (chartMaximum / 4) * index);
   const annualAmount = year.summary.totalGrossAmount;
-  const averageMonthlyAmount = annualAmount / 12;
+  const elapsedMonths = getElapsedMonths(year.year);
+  const averageMonthlyAmount = elapsedMonths > 0 ? annualAmount / elapsedMonths : 0;
   const highestMonth = positiveMonths.reduce<BillingHistoryMonth | null>((current, month) => (
     !current || month.summary.totalGrossAmount > current.summary.totalGrossAmount ? month : current
   ), null);
-  const lowestMonth = positiveMonths.reduce<BillingHistoryMonth | null>((current, month) => (
+  // Com um único mês faturado, ele não é também o "menor mês".
+  const lowestMonth = positiveMonths.length > 1 ? positiveMonths.reduce<BillingHistoryMonth | null>((current, month) => (
     !current || month.summary.totalGrossAmount < current.summary.totalGrossAmount ? month : current
-  ), null);
+  ), null) : null;
   const quarterPercentages = quarters.map((quarter) => (annualAmount > 0 ? (quarter.totalGrossAmount / annualAmount) * 100 : 0));
   const quarterMetrics = quarters.map((quarter, index) => ({
     quarter,
@@ -182,9 +196,9 @@ export function BillingHistoryCharts({ year, years, selectedYear, onChange }: Bi
 
       <section className="billing-history-chart-kpis" aria-label={`Indicadores de faturamento de ${year.year}`}>
         <article className="is-annual"><Wallet size={20} aria-hidden="true" /><span><small>Faturamento anual</small><strong>{formatCurrency(annualAmount)}</strong></span></article>
-        <article className="is-average"><CircleDollarSign size={20} aria-hidden="true" /><span><small>Média mensal · 12 meses</small><strong>{formatCurrency(averageMonthlyAmount)}</strong></span></article>
-        <article className="is-highest"><TrendingUp size={20} aria-hidden="true" /><span><small>Melhor mês</small><strong>{highestMonth ? highestMonth.name : 'Sem faturamento'}</strong>{highestMonth && <b>{formatCurrency(highestMonth.summary.totalGrossAmount)}</b>}</span></article>
-        <article className="is-lowest"><TrendingDown size={20} aria-hidden="true" /><span><small>Menor mês com faturamento</small><strong>{lowestMonth ? lowestMonth.name : 'Sem faturamento'}</strong>{lowestMonth && <b>{formatCurrency(lowestMonth.summary.totalGrossAmount)}</b>}</span></article>
+        <article className="is-average"><CircleDollarSign size={20} aria-hidden="true" /><span><small>Média mensal · {elapsedMonths} {elapsedMonths === 1 ? 'mês' : 'meses'}</small><strong>{formatCurrency(averageMonthlyAmount)}</strong></span></article>
+        <article className="is-highest"><TrendingUp size={20} aria-hidden="true" /><span><small>Melhor mês</small><strong>{highestMonth ? highestMonth.name : 'Sem faturamento'}</strong>{highestMonth && <b>{formatCurrency(highestMonth.summary.totalGrossAmount)} · {formatVariation(highestMonth.summary.totalGrossAmount, averageMonthlyAmount)}</b>}</span></article>
+        <article className="is-lowest"><TrendingDown size={20} aria-hidden="true" /><span><small>Menor mês com faturamento</small><strong>{lowestMonth ? lowestMonth.name : positiveMonths.length === 1 ? 'Só um mês faturado' : 'Sem faturamento'}</strong>{lowestMonth && <b>{formatCurrency(lowestMonth.summary.totalGrossAmount)} · {formatVariation(lowestMonth.summary.totalGrossAmount, averageMonthlyAmount)}</b>}</span></article>
       </section>
 
       <div className="billing-history-charts-grid">
@@ -216,72 +230,43 @@ export function BillingHistoryCharts({ year, years, selectedYear, onChange }: Bi
                     <small>{quarter}º trimestre</small>
                     <b>{formatCurrency(month.summary.totalGrossAmount)}</b>
                   </span>
-                  <span className="billing-history-bar-value">{month.summary.totalGrossAmount > 0 ? formatCurrency(month.summary.totalGrossAmount) : ''}</span>
-                  <div className="billing-history-bar-track"><span className={height === 0 ? 'is-zero' : ''} style={{ height: `${height}%` }} /></div>
+                  {/* Rótulo direto só no maior e no menor mês; os demais valores ficam na dica (mouse ou teclado). */}
+                  <div className="billing-history-bar-track">
+                    <span className={height === 0 ? 'is-zero' : ''} style={{ height: `${height}%` }} />
+                    {(month === highestMonth || month === lowestMonth) && height > 0 && (
+                      <span className="billing-history-bar-value" style={{ bottom: `${height}%` }}>{formatChartAxisValue(month.summary.totalGrossAmount)}</span>
+                    )}
+                  </div>
                   <strong>{month.name.slice(0, 3)}</strong>
                 </div>
               );
               })}
             </div>
           </div>
-          <p className="billing-history-chart-help">Passe o mouse ou use o teclado para consultar o valor completo de cada mês.</p>
+          <p className="billing-history-chart-help">Valores no maior e no menor mês. Passe o mouse ou use o teclado para ver os demais.</p>
         </DataPanel>
 
         <DataPanel className="billing-history-chart-panel billing-history-pie-panel">
           <div className="billing-history-chart-title"><PieChart size={21} /><div><h3>Participação por trimestre</h3><p>Distribuição do total anual</p></div></div>
           <div className="billing-history-pie-layout">
-            <div
-              className="billing-history-pie"
-              role="group"
-              aria-label={`Gráfico circular do faturamento trimestral de ${year.year}`}
-              onMouseLeave={() => setHoveredQuarter(null)}
-            >
-              <svg className="billing-history-pie-svg" viewBox="0 0 240 240" role="group" aria-label={`Participação dos trimestres no faturamento de ${year.year}`}>
-                <circle className="billing-history-pie-track" cx="120" cy="120" r="88" pathLength="100" />
-                {quarterMetrics.filter(({ percentage }) => percentage > 0).map(({ quarter, color, percentage, start }) => {
-                  const monthsLabel = `${quarter.months[0].name} a ${quarter.months[2].name}`;
-                  return (
-                    <circle
-                      className={`billing-history-pie-slice${quarter.totalGrossAmount === largestQuarterAmount ? ' is-largest' : ''}${activeQuarter === quarter.quarter ? ' is-active' : ''}${activeQuarter !== null && activeQuarter !== quarter.quarter ? ' is-muted' : ''}`}
-                      cx="120"
-                      cy="120"
-                      r="88"
-                      pathLength="100"
-                      fill="none"
-                      stroke={color}
-                      strokeDasharray={`${percentage} ${100 - percentage}`}
-                      strokeDashoffset={-start}
-                      tabIndex={0}
-                      role="button"
-                      aria-pressed={selectedQuarter === quarter.quarter}
-                      aria-label={`${quarter.quarter}º trimestre de ${year.year}, ${monthsLabel}, ${formatCurrency(quarter.totalGrossAmount)}, ${formatPercentage(percentage)} do total anual`}
-                      onMouseEnter={() => setHoveredQuarter(quarter.quarter)}
-                      onFocus={() => setHoveredQuarter(quarter.quarter)}
-                      onBlur={() => setHoveredQuarter(null)}
-                      onClick={() => toggleQuarter(quarter.quarter, true)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault();
-                          toggleQuarter(quarter.quarter, true);
-                        }
-                      }}
-                      key={quarter.quarter}
-                    />
-                  );
-                })}
-              </svg>
-              <span className="billing-history-pie-total">
+            {/* Barra 100% empilhada no lugar da rosca: mesma leitura em metade do espaço. */}
+            <div className="billing-history-share" onMouseLeave={() => setHoveredQuarter(null)}>
+              <p className="billing-history-share-total">
                 <small>{activeQuarterMetric ? `${activeQuarterMetric.quarter.quarter}º trimestre` : 'Total anual'}</small>
                 <strong>{formatCurrency(activeQuarterMetric?.quarter.totalGrossAmount ?? annualAmount)}</strong>
-              </span>
-              {activeQuarterMetric && (
-                <span className="billing-history-chart-tooltip is-pie is-visible" role="tooltip">
-                  <strong><i style={{ backgroundColor: activeQuarterMetric.color }} />{activeQuarterMetric.quarter.quarter}º trimestre de {year.year}</strong>
-                  <small>{activeQuarterMetric.quarter.months[0].name} a {activeQuarterMetric.quarter.months[2].name}</small>
-                  <b>{formatCurrency(activeQuarterMetric.quarter.totalGrossAmount)} · {formatPercentage(activeQuarterMetric.percentage)}</b>
-                  {activeQuarterMetric.percentage === 0 && <small>Sem participação no faturamento anual.</small>}
-                </span>
-              )}
+                {activeQuarterMetric && <span>{formatPercentage(activeQuarterMetric.percentage)} do ano</span>}
+              </p>
+              <div className="billing-history-share-bar" role="img"
+                aria-label={`Participação dos trimestres no faturamento de ${year.year}: ${quarterMetrics.map(({ quarter, percentage }) => `${quarter.quarter}º ${formatPercentage(percentage)}`).join(', ')}`}>
+                {quarterMetrics.filter(({ percentage }) => percentage > 0).map(({ quarter, color, percentage }) => (
+                  <span key={quarter.quarter}
+                    className={`billing-history-share-segment${quarter.totalGrossAmount === largestQuarterAmount ? ' is-largest' : ''}${activeQuarter === quarter.quarter ? ' is-active' : ''}${activeQuarter !== null && activeQuarter !== quarter.quarter ? ' is-muted' : ''}`}
+                    style={{ flexGrow: percentage, backgroundColor: color } as CSSProperties}
+                    onMouseEnter={() => setHoveredQuarter(quarter.quarter)}>
+                    {percentage >= 12 && <small>{quarter.quarter}º · {formatPercentage(percentage)}</small>}
+                  </span>
+                ))}
+              </div>
             </div>
             <ul className="billing-history-pie-legend">
               {quarterMetrics.map(({ quarter, color, percentage }) => {
@@ -306,7 +291,7 @@ export function BillingHistoryCharts({ year, years, selectedYear, onChange }: Bi
                 </li>;
               })}
             </ul>
-            <p className="billing-history-pie-note">Selecione um trimestre para destacar seus meses. Períodos sem faturamento não ocupam uma fatia.</p>
+            <p className="billing-history-pie-note">Selecione um trimestre para destacar seus meses no gráfico mensal.</p>
           </div>
         </DataPanel>
       </div>

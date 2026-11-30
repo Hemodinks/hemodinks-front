@@ -92,8 +92,9 @@ async function download(page: Page, label: string, extension: 'pdf' | 'xlsx') {
 }
 
 async function openFilters(page: Page) {
-  // Pacientes: botão "Filtros" na barra do topo; faturamento e relatórios: acordeão <details>.
-  const patientToggle = page.getByRole('button', { name: /^Filtros de pacientes/ });
+  // Pacientes, faturamento e relatórios: botão "Filtros" na barra (aria-expanded) controla o painel.
+  const patientToggle = page.getByRole('button', { name: /^Filtros (de pacientes|do faturamento|dos relatórios)/ });
+  await patientToggle.first().waitFor();
   if (await patientToggle.count()) {
     if (await patientToggle.getAttribute('aria-expanded') !== 'true') await patientToggle.click();
   } else {
@@ -207,9 +208,9 @@ export function registerSurgeryTypeCases(helpers: Helpers) {
   for (const path of ['/faturamento-medico', '/relatorios']) test(`issue173: ${path} aplica filtro na API e limpa Todos`, async ({ page }, testInfo) => {
     const api = await fixture(page, helpers);
     await helpers.loginViaUi(page, path);
-    // Em Relatórios, o botão de motivos fica no accordion fechado de cada atendimento.
+    // Em Relatórios, o botão de motivos fica nos "Detalhes" (linha expansível) de cada cirurgia.
     const openRecord = async (name: string) => {
-      if (path === '/relatorios') await page.getByRole('article').filter({ hasText: name }).getByText('Ver dados e valores do atendimento', { exact: true }).click();
+      if (path === '/relatorios') await page.getByRole('button', { name: `Detalhes de ${name}`, exact: true }).click();
     };
     await openRecord(elective);
     await expect(page.getByRole('button', { name: new RegExp(`Itens pendentes do checklist de ${elective}:`) })).toBeVisible();
@@ -241,9 +242,11 @@ export function registerSurgeryTypeCases(helpers: Helpers) {
     await openFilters(page);
     await page.getByRole('combobox', { name: 'Tipo de cirurgia', exact: true }).selectOption('Urgencia');
     await page.getByRole('button', { name: 'Consultar', exact: true }).click();
-    await expect(page.getByText('1 atendimento(s) encontrados', { exact: true })).toBeVisible();
+    await expect(page.getByText('1 cirurgia encontrada', { exact: true })).toBeVisible();
     for (const level of ['complete', 'synthetic']) {
+      await page.getByRole('button', { name: 'Exportar', exact: true }).click();
       await page.getByRole('combobox', { name: 'Formato do relatório', exact: true }).selectOption(level);
+      await page.keyboard.press('Escape');
       for (const [label, extension] of [['Exportar Planilha', 'xlsx'], ['Exportar PDF', 'pdf']] as const) {
         const text = await download(page, label, extension);
         expect(text).toContain(urgent);
@@ -267,13 +270,13 @@ export function registerSurgeryTypeCases(helpers: Helpers) {
     await page.getByRole('combobox', { name: 'Tipo de cirurgia', exact: true }).selectOption('Urgencia');
     await page.getByRole('button', { name: 'Consultar', exact: true }).click();
     await expect(page.getByText(elective, { exact: true })).toHaveCount(0);
-    await page.getByRole('article').filter({ hasText: urgent }).getByText('Ver dados e valores do atendimento', { exact: true }).click();
+    await page.getByRole('button', { name: `Detalhes de ${urgent}`, exact: true }).click();
     await expect(page.getByRole('button', { name: new RegExp(`Itens pendentes do checklist de ${urgent}:`) })).toBeVisible();
     const claims = JSON.parse(Buffer.from(current.token.split('.')[1], 'base64url').toString());
     const token = `test.${Buffer.from(JSON.stringify({ ...claims, clinicaId: 2, clinicaSlug: 'beta' })).toString('base64url')}.signature`;
     await page.route('**/api/session/restaurar', route => route.fulfill({ json: { ...current, clinicaId: 2, clinicaSlug: 'beta', token } }));
     await page.reload();
-    await page.getByRole('article').filter({ hasText: beta }).getByText('Ver dados e valores do atendimento', { exact: true }).click();
+    await page.getByRole('button', { name: `Detalhes de ${beta}`, exact: true }).click();
     await expect(page.getByRole('button', { name: new RegExp(`Itens pendentes do checklist de ${beta}:`) })).toBeVisible();
     await expect(page.getByText(urgent, { exact: true })).toHaveCount(0);
     await expect(page.getByText(elective, { exact: true })).toHaveCount(0);

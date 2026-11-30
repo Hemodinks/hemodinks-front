@@ -766,19 +766,20 @@ test('accordions de filtros iniciam fechados e abrem por teclado em todas as tel
   await patientFilters.press('Enter');
   await expect(patientFilters).toHaveAttribute('aria-expanded', 'false');
   await expect(patientPanel).toBeHidden();
-  for (const route of ['/faturamento-medico', '/relatorios']) {
+  // Faturamento e relatórios: botão "Filtros" na barra controla o painel (antes um <details>).
+  for (const [route, name] of [['/faturamento-medico', /^Filtros do faturamento/], ['/relatorios', /^Filtros dos relatórios/]] as const) {
     await loginViaUi(page, route);
-    const accordion = page.locator('details.billing-filters-accordion');
-    await expect(accordion).toBeVisible();
-    await expect(accordion).not.toHaveAttribute('open');
-    const summary = accordion.locator('summary');
-    await summary.focus();
-    await summary.press('Enter');
-    await expect(accordion).toHaveAttribute('open');
-    await expect(accordion.locator('.billing-filters-content')).toBeVisible();
-    await summary.press('Enter');
-    await expect(accordion).not.toHaveAttribute('open');
-    await expect(accordion.locator('.billing-filters-content')).not.toBeVisible();
+    const toggle = page.getByRole('button', { name });
+    const panel = page.locator(`[id="${await toggle.getAttribute('aria-controls')}"]`);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+    await toggle.focus();
+    await toggle.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel).toBeVisible();
+    await toggle.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
   }
 });
 
@@ -1061,14 +1062,14 @@ test('consulta o histórico de faturamento por ano e mês', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Histórico', level: 2 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Comparativo trimestral de faturamento' })).toBeVisible();
 
-  const yearButton = page.getByRole('button', { name: /2026 1 atendimento/i });
+  const yearButton = page.getByRole('button', { name: /2026 1 cirurgia/i });
   await expect(yearButton).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('button', { name: /^Janeiro 0 atendimento/i })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Dezembro 0 atendimento/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Janeiro 0 cirurgias/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Dezembro 0 cirurgias/i })).toBeVisible();
 
-  const juneButton = page.getByRole('button', { name: /^Junho 1 atendimento/i });
+  const juneButton = page.getByRole('button', { name: /^Junho 1 cirurgia/i });
   await expect(juneButton.locator('..')).toHaveClass(/is-highest/);
-  await expect(page.getByRole('button', { name: /^Abril 0 atendimento/i }).locator('..')).toHaveClass(/is-neutral/);
+  await expect(page.getByRole('button', { name: /^Abril 0 cirurgias/i }).locator('..')).toHaveClass(/is-neutral/);
   await juneButton.click();
   await expect(juneButton).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('heading', { name: 'Total faturado em Junho' })).toBeVisible();
@@ -1077,14 +1078,14 @@ test('consulta o histórico de faturamento por ano e mês', async ({ page }) => 
   await expect(patientCell.getByText('Eletiva', { exact: true })).toBeVisible();
   await expect(patientCell.getByText('Particular', { exact: true })).toBeVisible();
 
-  const mayButton = page.getByRole('button', { name: /^Maio 0 atendimento/i });
+  const mayButton = page.getByRole('button', { name: /^Maio 0 cirurgias/i });
   await mayButton.click();
   await expect(mayButton).toHaveAttribute('aria-expanded', 'true');
   await expect(juneButton).toHaveAttribute('aria-expanded', 'false');
 
   await page.getByRole('tab', { name: 'Gráficos' }).click();
   await expect(page.getByRole('heading', { name: 'Faturamento por mês' })).toBeVisible();
-  await expect(page.getByRole('group', { name: /Gráfico circular do faturamento trimestral de 2026/i })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Participação dos trimestres no faturamento de 2026/i })).toBeVisible();
   await expect(page.getByRole('region', { name: /Indicadores de faturamento de 2026/i })).toContainText('Faturamento anual');
   await expect(page.getByRole('region', { name: /Indicadores de faturamento de 2026/i })).toContainText('Melhor mês');
 
@@ -1093,29 +1094,18 @@ test('consulta o histórico de faturamento por ano e mês', async ({ page }) => 
   await expect(juneBar.getByRole('tooltip')).toContainText('Junho de 2026');
   await expect(juneBar.getByRole('tooltip')).toContainText('2º trimestre');
 
-  const secondQuarterSlice = page.getByLabel(/^2º trimestre de 2026, Abril a Junho/i);
-  await expect(secondQuarterSlice).toHaveAttribute('stroke', '#2563eb');
-  const pieSvg = page.getByRole('group', { name: /Participação dos trimestres no faturamento de 2026/i });
-  await pieSvg.scrollIntoViewIfNeeded();
-  const pieBox = await pieSvg.boundingBox();
-  expect(pieBox).not.toBeNull();
-  await page.mouse.move(pieBox!.x + pieBox!.width / 2, pieBox!.y + pieBox!.height * (32 / 240));
-  const pieTooltip = page.getByRole('group', { name: /Gráfico circular do faturamento trimestral de 2026/i }).getByRole('tooltip');
-  await expect(pieTooltip).toBeVisible();
-  await expect(pieTooltip).toContainText('2º trimestre de 2026');
-  await expect(pieTooltip).toContainText('Abril a Junho');
-
+  // Participação por trimestre: barra 100% empilhada; a legenda seleciona e o total mostra o trimestre ativo.
   const secondQuarterLegend = page.getByRole('button', { name: /Consultar 2º trimestre de 2026/i });
+  await secondQuarterLegend.hover();
+  await expect(page.locator('.billing-history-share-total')).toContainText('2º trimestre');
   await secondQuarterLegend.click();
   await expect(secondQuarterLegend).toHaveAttribute('aria-pressed', 'true');
-  await expect(secondQuarterSlice).toHaveAttribute('aria-pressed', 'true');
   await expect(juneBar).toHaveClass(/is-active/);
   await expect(page.getByLabel(/Janeiro de 2026, 1º trimestre/i)).toHaveClass(/is-muted/);
 
   const fourthQuarterLegend = page.getByRole('button', { name: /Consultar 4º trimestre de 2026/i });
   await expect(fourthQuarterLegend).toBeDisabled();
   await expect(fourthQuarterLegend.locator('..')).toHaveClass(/is-zero/);
-  await expect(pieSvg.getByRole('button', { name: /^4º trimestre de 2026/i })).toHaveCount(0);
 
   const barChart = page.getByRole('group', { name: /Gráfico de barras do faturamento mensal de 2026/i });
   const octoberBar = page.getByLabel(/Outubro de 2026, 4º trimestre/i);
@@ -1295,7 +1285,7 @@ test('consulta e exporta relatórios com filtros múltiplos', async ({ page }) =
   await expect(page).toHaveURL(/\/relatorios$/);
   await expect(page.getByRole('heading', { name: 'Relatórios', level: 1 })).toBeVisible();
   await expect(page.getByText('Paciente Hemodinks')).toBeVisible();
-  await page.locator('.billing-filters-summary').click();
+  await page.getByRole('button', { name: /^Filtros dos relatórios/ }).click();
 
   await page.getByRole('textbox', { name: 'Cirurgias Consolidadas - inicial', exact: true }).fill('01/06/2026');
   const doctorsFilter = page.getByRole('combobox', { name: 'Médicos', exact: true });
@@ -1305,13 +1295,15 @@ test('consulta e exporta relatórios com filtros múltiplos', async ({ page }) =
   await teamsFilter.fill('Equipe Azul');
   await teamsFilter.press('Enter');
   await page.getByRole('button', { name: 'Consultar' }).click();
-  await expect(page.getByText('1 atendimento(s) encontrados')).toBeVisible();
+  await expect(page.getByText('1 cirurgia encontrada')).toBeVisible();
 
   const xlsxDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
   await page.getByRole('button', { name: 'Exportar Planilha' }).click();
   expect((await xlsxDownloadPromise).suggestedFilename()).toMatch(/^relatorios-hemodinks-\d{4}-\d{2}-\d{2}\.xlsx$/);
 
   const pdfDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
   await page.getByRole('button', { name: 'Exportar PDF' }).click();
   expect((await pdfDownloadPromise).suggestedFilename()).toMatch(/^relatorios-hemodinks-\d{4}-\d{2}-\d{2}\.pdf$/);
 });
@@ -1925,9 +1917,10 @@ for (const tutorialId of Object.keys(libraryRecordingRoutes) as TutorialId[]) {
       await page.locator('#login-password').fill('credencial-ficticia');
     } else {
       await loginViaUi(page, route, recordingSession);
+      // Gravação estável: o painel de filtros já aberto, como antes (a missão também o abre sozinha no passo).
       if (tutorialId === 'billing-management') {
-        const summary = page.locator('.billing-filters-summary');
-        if (await summary.getAttribute('aria-expanded') !== 'true') await summary.click();
+        const filters = page.getByRole('button', { name: /^Filtros do faturamento/ });
+        if (await filters.getAttribute('aria-expanded') !== 'true') await filters.click();
       }
     }
     await page.waitForTimeout(700);

@@ -253,6 +253,15 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
           filters.open = true;
           filters = filters.parentElement?.closest<HTMLDetailsElement>('details.billing-filters-accordion') ?? null;
         }
+        // Painéis de filtro controlados por botão (Faturamento, Relatórios): abre pelo próprio botão e reposiciona.
+        const hiddenPanel = element.closest<HTMLElement>('[hidden][id]');
+        const panelToggle = hiddenPanel
+          ? document.querySelector<HTMLElement>(`[aria-controls="${hiddenPanel.id}"][aria-expanded="false"]`)
+          : null;
+        if (panelToggle) {
+          panelToggle.click();
+          window.setTimeout(() => options.driver.refresh(), 60);
+        }
         if (step.action === 'click') element.classList.add('tutorial-target-action');
         playStepNarration(step, tutorial);
       },

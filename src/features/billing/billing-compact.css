@@ -1,0 +1,46 @@
+/* Layout compacto do faturamento e dos relatórios (30/11/2026): barra com busca e "Filtros", painel recolhível,
+   campos com o mesmo tamanho, indicadores numa faixa e ações da tabela numa coluna. Importado por último. */
+
+.billing-filter-panel { display: grid; gap: 12px; }
+.billing-filters-header h2 { margin: 4px 0 0; font-size: 1.2rem; }
+.billing-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; }
+.billing-toolbar > [data-tour="billing-search"], .billing-toolbar .search-box { min-width: 0; width: 100%; max-width: none; }
+.billing-toolbar .search-box input { width: 100%; }
+.billing-filters-content { display: grid; gap: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.billing-filters-content[hidden] { display: none; }
+
+/* Campos iguais: rótulo .78rem, controles de 44 px e texto 1rem (antes o texto de exemplo era menor que o rótulo). */
+.billing-filter-panel :is(.filter-field, .filter-field > label, .date-field, .billing-month-field legend) { color: var(--muted); font-size: .78rem; font-weight: 800; }
+.billing-filter-panel :is(input:not([type="checkbox"]), select, .combobox-input) { min-height: 44px; font-size: 1rem; }
+.billing-filter-panel .multi-combobox-control { min-height: 44px; padding-block: 3px; }
+.billing-filter-panel .multi-combobox-control input { min-height: 32px; padding-block: 4px; }
+.billing-filter-panel :is(.combobox-toggle, .date-picker-button) { width: 44px; min-height: 44px; }
+.billing-month-field { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 5px; }
+.billing-month-field legend { padding: 0; margin-bottom: 5px; }
+.billing-month-selects { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 6px; }
+
+/* Indicadores numa faixa (6 no faturamento, 7 nos relatórios) em vez de duas ou três linhas de cards altos. */
+.billing-summary-grid { grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 10px; }
+.billing-summary-card { min-height: 0; gap: 4px; padding: 12px 14px; border-left-width: 4px; }
+.billing-summary-card:hover { transform: translateY(-2px); }
+.billing-summary-icon { width: 30px; height: 30px; border-radius: 8px; }
+.billing-summary-card strong { font-size: 1.22rem; }
+.billing-summary-caption { font-size: .76rem; line-height: 1.4; }
+.billing-summary-action { color: var(--action-primary); font-size: .78rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Tabela: selos de anexos/pendências junto ao nome e ações numa coluna. */
+.billing-table { min-width: 960px; }
+.billing-patient-cell { display: grid; gap: 6px; align-items: start; }
+.billing-row-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.billing-table td .billing-row-badge, .billing-row-badge { min-height: 28px; display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted); font-size: .74rem; font-weight: 800; }
+.billing-row-badge.billing-checklist-count { min-height: 28px; color: var(--action-primary); cursor: pointer; }
+.billing-actions-col { width: 1%; white-space: nowrap; }
+.billing-row-actions { justify-content: flex-start; gap: 8px; flex-wrap: nowrap; }
+.billing-row-actions .billing-row-action { margin: 0; }
+.billing-table-wrap { position: relative; }
+
+@media (max-width: 760px) {
+  .billing-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .billing-toolbar > [data-tour="billing-search"] { grid-column: 1 / -1; }
+  .billing-toolbar .filters-toggle { justify-content: center; }
+}

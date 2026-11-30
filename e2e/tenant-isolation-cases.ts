@@ -250,12 +250,16 @@ export function registerTenantIsolationCases(helpers: Helpers) {
     const other = await context.newPage();
     await setup(other, state.server);
     await other.goto('/relatorios');
-    await expect(other.getByRole('heading', { name: marker(1), exact: true })).toBeVisible();
+    // Relatórios em tabela: o nome do paciente fica na célula (antes era o título de um card).
+    await expect(other.locator('.reports-table').getByText(marker(1), { exact: true })).toBeVisible();
+    await expect(other.getByRole('button', { name: 'Exportar', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Menu do usuário', exact: true }).click();
     await page.getByRole('button', { name: 'Sair', exact: true }).click();
     await expect(other.getByRole('heading', { name: 'Acesso ao sistema' })).toBeVisible();
     await expect(other.getByText(marker(1), { exact: true })).toHaveCount(0);
     await expect(other.getByRole('button', { name: 'Exportar PDF', exact: true })).toHaveCount(0);
+    // "Exportar PDF" agora fica dentro do painel; o botão "Exportar" da barra é o que existia na sessão.
+    await expect(other.getByRole('button', { name: 'Exportar', exact: true })).toHaveCount(0);
     await other.close();
   });
 

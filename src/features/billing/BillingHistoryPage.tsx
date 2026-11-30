@@ -13,6 +13,7 @@ import { formatCurrency, toDisplayDate } from '../../shared/utils/formatters';
 import { BillingSummaryModal } from './BillingPageComponents';
 import { BillingHistoryCharts, BillingHistoryMonthSummary, QuarterlyDashboard } from './BillingHistoryInsights';
 import { buildBillingHistory, getBillingHistoryMonthTone, getBillingQuarterHighlights } from './billingHistory';
+import { pluralize } from '../../shared/utils/pluralize';
 import { loadBillingPatients, sortBillingRecords, type BillingDateSortField } from './billingPageUtils';
 import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
 import type { BillingPageProps } from './billingPageTypes';
@@ -218,10 +219,14 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
 
       {fileMessage && <ToastMessage type={fileMessage.type}>{fileMessage.text}</ToastMessage>}
 
+      {/* Aviso compacto (antes uma faixa amarela larga nas duas abas). */}
       {history.recordsWithoutAttendanceDate.length > 0 && (
-        <AlertMessage type="warning" icon={<TriangleAlert size={17} />}>
+        <p className="billing-history-invalid-note" role="status">
+          <TriangleAlert size={15} aria-hidden="true" />
           <span className="billing-history-invalid-alert-copy">
-            {history.recordsWithoutAttendanceDate.length} atendimento(s) não possuem uma data válida para Cirurgias Consolidadas e não foram agrupados.
+            {history.recordsWithoutAttendanceDate.length === 1
+              ? '1 cirurgia sem data de consolidação válida ficou fora do histórico.'
+              : `${history.recordsWithoutAttendanceDate.length} cirurgias sem data de consolidação válida ficaram fora do histórico.`}
           </span>
           <Button
             className="billing-history-invalid-toggle"
@@ -231,7 +236,7 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
           >
             {showInvalidRecords ? 'Ocultar atendimentos' : 'Ver atendimentos'}
           </Button>
-        </AlertMessage>
+        </p>
       )}
 
       {showInvalidRecords && history.recordsWithoutAttendanceDate.length > 0 && (
@@ -295,7 +300,7 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                   aria-controls={yearPanelId}
                   onClick={() => toggleYear(yearGroup.year)}
                 >
-                  <span className="billing-history-period"><strong>{yearGroup.year}</strong><small>{yearGroup.summary.totalRecords} atendimento(s)</small></span>
+                  <span className="billing-history-period"><strong>{yearGroup.year}</strong><small>{pluralize(yearGroup.summary.totalRecords, 'cirurgia', 'cirurgias')}</small></span>
                   <span className="billing-history-totals">
                     <span><Wallet size={16} />{formatCurrency(yearGroup.summary.totalGrossAmount)}</span>
                     <span><ReceiptText size={16} />Líquido {formatCurrency(yearGroup.summary.totalNetAmount)}</span>
@@ -319,7 +324,9 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                             aria-controls={monthPanelId}
                             onClick={() => toggleMonth(yearGroup.year, monthGroup.month)}
                           >
-                            <span className="billing-history-period"><strong>{monthGroup.name}</strong><small>{monthGroup.summary.totalRecords} atendimento(s)</small></span>
+                            <span className="billing-history-period"><strong>{monthGroup.name}</strong><small>{pluralize(monthGroup.summary.totalRecords, 'cirurgia', 'cirurgias')}</small></span>
+                            {/* Destaque com texto (antes só a cor da linha inteira indicava maior/menor do trimestre). */}
+                            {monthTone !== 'neutral' && <span className={`billing-history-month-badge is-${monthTone}`}>{monthTone === 'highest' ? 'Maior do trimestre' : 'Menor do trimestre'}</span>}
                             <span className="billing-history-month-value">{formatCurrency(monthGroup.summary.totalGrossAmount)}</span>
                             <ChevronDown className="billing-history-chevron" size={18} aria-hidden="true" />
                           </button>
