@@ -7,7 +7,6 @@ import { queryKeys } from '../../shared/queryKeys';
 import {
   formatProfileName,
   getErrorMessage,
-  PAGE_SIZE,
 } from '../../shared/utils/formatters';
 import {
   getPagedItems,
@@ -58,6 +57,8 @@ export function useUsersDomain({
     setCurrentPage,
     sortBy,
     sortDirection,
+    profileFilter,
+    pageSize,
     debouncedSearchTerm,
     setUsersTotalItems,
     setUsersTotalPages,
@@ -82,11 +83,12 @@ export function useUsersDomain({
   });
   const usersQueryParams = useMemo(() => ({
     page: currentPage,
-    pageSize: PAGE_SIZE,
+    pageSize,
     search: debouncedSearchTerm,
+    profileId: profileFilter || undefined,
     sortBy,
     sortDirection,
-  }), [currentPage, debouncedSearchTerm, sortBy, sortDirection]);
+  }), [currentPage, pageSize, debouncedSearchTerm, profileFilter, sortBy, sortDirection]);
   const usersQueryEnabled = Boolean(session && !session.user.precisaTrocarSenha && canAccessUsers && activeView === 'users' && moduleMode === 'list');
   const usersQuery = useQuery({
     queryKey: queryKeys.users(session?.token ?? '', usersQueryParams),

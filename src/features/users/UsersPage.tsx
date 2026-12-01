@@ -37,6 +37,10 @@ type UsersPageProps = {
   setFormData: Dispatch<SetStateAction<UserFormData>>;
   setSearchTerm: (value: string) => void;
   setCurrentPage: (page: number | ((current: number) => number)) => void;
+  profileFilter: number | '';
+  setProfileFilter: (value: number | '') => void;
+  pageSize: number;
+  setPageSize: (value: number) => void;
   onSortChange: (field: string) => void;
   closeUserForm: () => void;
   openNewUserForm: () => void;
@@ -85,6 +89,10 @@ export function UsersPage({
   setFormData,
   setSearchTerm,
   setCurrentPage,
+  profileFilter,
+  setProfileFilter,
+  pageSize,
+  setPageSize,
   onSortChange,
   closeUserForm,
   openNewUserForm,
@@ -148,6 +156,10 @@ export function UsersPage({
           isSuperAdmin={isSuperAdmin}
           onSearchChange={setSearchTerm}
           onPageChange={setCurrentPage}
+          profileFilter={profileFilter}
+          onProfileFilterChange={setProfileFilter}
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
           onSortChange={onSortChange}
           onRefresh={refreshUsers}
           onOpenNewUserForm={openNewUserForm}

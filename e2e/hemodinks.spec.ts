@@ -1163,7 +1163,7 @@ test('cadastra e edita usuario usando o formulario real', async ({ page }) => {
   await page.getByLabel('Email').fill('usuario.e2e@hemodinks.com');
   await page.getByLabel('Telefone').fill('81999999999');
   await page.locator('#user-birth-date').fill('10/05/1990');
-  await page.locator('.module-form-grid select').first().selectOption('1');
+  await page.getByRole('combobox', { name: /^Perfil/ }).selectOption('1');
   await page.getByRole('button', { name: 'Cadastrar usuário' }).click();
 
   await expect(page.getByText(/Usuário cadastrado/)).toBeVisible();
@@ -2366,10 +2366,13 @@ test('transparência é consistente entre módulos e controles de ação', async
   await expect(page.getByRole('heading', { name: 'Usuários', exact: true })).toBeVisible();
   await expect(page.locator('.row-actions .icon-button').first()).toBeVisible();
   await expectAlpha('.side-nav button', '0.3');
-  await expectAlpha('.row-actions .icon-button, .status-info-button', '0.4');
+  await expectAlpha('.row-actions .icon-button', '0.4');
+  // Excluir saiu da linha de usuários (menu "⋯"); o botão de perigo da linha é conferido em Grupos médicos.
+  await page.screenshot({ path: testInfo.outputPath('usuarios-transparencia.png'), fullPage: true });
+  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: /^Grupos médicos/ }).click();
   await page.locator('.row-actions .icon-button.danger').first().hover();
   await expectAlpha('.row-actions .icon-button.danger', '0.4');
-  await page.screenshot({ path: testInfo.outputPath('usuarios-transparencia.png'), fullPage: true });
+  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: /^Usuários/ }).click();
   await page.getByRole('button', { name: 'Novo usuário', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Novo usuário', exact: true })).toBeVisible();
   await expectAlpha('.date-picker-button, .form-panel .primary-action', '0.4');

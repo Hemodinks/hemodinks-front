@@ -268,8 +268,13 @@ describe('App — usuários e meu cadastro', () => {
     expect(screen.queryByRole('button', { name: /novo usuário/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /editar ana hemodinks/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /excluir ana hemodinks/i })).not.toBeInTheDocument();
+    // Detalhes e contato ficam no menu "⋯"; sem gestão, o menu não oferece senha temporária nem exclusão.
+    await user.click(screen.getByRole('button', { name: 'Mais ações de Ana Hemodinks' }));
     expect(screen.getByRole('button', { name: /detalhes de ana hemodinks/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /contato de ana hemodinks/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /gerar senha temporária para ana hemodinks/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /excluir ana hemodinks/i })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
 
     await user.click(within(sidebar).getByRole('button', { name: /pacientes - cirurgias/i }));
     expect(await screen.findByText('Paciente Hemodinks')).toBeInTheDocument();
@@ -305,7 +310,7 @@ describe('App — usuários e meu cadastro', () => {
     expect(screen.queryByText(/base de usuários/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /novo usuário/i })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /voltar para lista/i }));
+    await user.click(screen.getByRole('button', { name: /voltar para a lista/i }));
 
     await waitFor(() => {
       expect(window.location.pathname).toBe('/dashboard');
@@ -384,7 +389,8 @@ describe('App — usuários e meu cadastro', () => {
     const row = await screen.findByText('Ana Hemodinks');
     const tableRow = row.closest('tr')!;
 
-    await user.click(within(tableRow).getByLabelText('Detalhes de Ana Hemodinks'));
+    await user.click(within(tableRow).getByRole('button', { name: 'Mais ações de Ana Hemodinks' }));
+    await user.click(screen.getByRole('button', { name: 'Detalhes de Ana Hemodinks' }));
 
     const infoDialog = screen.getByRole('dialog', { name: 'Ana Hemodinks' });
     expect(infoDialog).toBeInTheDocument();
@@ -402,7 +408,8 @@ describe('App — usuários e meu cadastro', () => {
     expect(await within(infoDialog).findByText('Copiado')).toBeInTheDocument();
     await user.click(screen.getByTitle('Fechar'));
 
-    await user.click(within(tableRow).getByLabelText('Contato de Ana Hemodinks'));
+    await user.click(within(tableRow).getByRole('button', { name: 'Mais ações de Ana Hemodinks' }));
+    await user.click(screen.getByRole('button', { name: 'Contato de Ana Hemodinks' }));
 
     const contactDialog = screen.getByRole('dialog', { name: 'Ana Hemodinks' });
     expect(within(contactDialog).getByText('Email')).toBeInTheDocument();
@@ -423,9 +430,10 @@ describe('App — usuários e meu cadastro', () => {
     expect(screen.getByLabelText('CRM')).toHaveValue('12345');
     expect(screen.getByLabelText('UF do CRM')).toHaveValue('PE');
 
-    await user.click(screen.getByTitle('Voltar para lista'));
+    await user.click(screen.getByRole('button', { name: 'Voltar para a lista' }));
     const deleteRow = (await screen.findByText('Ana Hemodinks')).closest('tr')!;
-    await user.click(within(deleteRow).getByTitle('Excluir'));
+    await user.click(within(deleteRow).getByRole('button', { name: 'Mais ações de Ana Hemodinks' }));
+    await user.click(screen.getByRole('button', { name: 'Excluir Ana Hemodinks' }));
 
     const confirmDialog = await screen.findByRole('dialog', { name: 'Excluir usuário?' });
     expect(within(confirmDialog).getByText(/Deseja excluir "Ana Hemodinks"/i)).toBeInTheDocument();

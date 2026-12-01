@@ -8,7 +8,11 @@ import { mockSession, toLoginResponse } from './appTestData';
 
 export function getVisibleFirstColumnValues() {
   const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
-  return rows.map((row) => within(row).getAllByRole('cell')[0].textContent?.trim() ?? '');
+  // Na lista de usuários o e-mail aparece abaixo do nome; o valor da coluna é o nome.
+  return rows.map((row) => {
+    const cell = within(row).getAllByRole('cell')[0];
+    return (cell.querySelector('.users-name-text strong') ?? cell).textContent?.trim() ?? '';
+  });
 }
 
 export async function renderAuthenticatedApp(options?: {

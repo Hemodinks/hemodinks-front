@@ -44,17 +44,24 @@ describe('cadastro de SuperAdministrador para perfis inferiores', () => {
     expect(screen.queryByRole('button', { name: 'Editar George Marcone' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Excluir George Marcone' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Gerar senha temporária para George Marcone' })).not.toBeInTheDocument();
+    // Exclusão e senha temporária ficam no menu "⋯": no SuperAdministrador o menu não as oferece ao Administrador.
+    fireEvent.click(screen.getByRole('button', { name: 'Mais ações de George Marcone' }));
+    expect(screen.queryByRole('button', { name: 'Excluir George Marcone' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Gerar senha temporária para George Marcone' })).not.toBeInTheDocument();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     fireEvent.click(screen.getByRole('button', { name: 'Visualizar George Marcone' }));
     expect(handlers.onEditUser).toHaveBeenCalledWith(superUser);
     expect(screen.getByRole('button', { name: 'Editar George Santos' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Mais ações de George Santos' }));
     expect(screen.getByRole('button', { name: 'Excluir George Santos' })).toBeInTheDocument();
   });
 
   it('SuperAdministrador continua podendo editar e excluir outro SuperAdministrador', () => {
     renderList(true);
     expect(screen.getByRole('button', { name: 'Editar George Marcone' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Excluir George Marcone' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Visualizar George Marcone' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Mais ações de George Marcone' }));
+    expect(screen.getByRole('button', { name: 'Excluir George Marcone' })).toBeInTheDocument();
   });
 
   it('formulário abre em modo consulta, sem salvar, trocar foto ou mudar status', () => {

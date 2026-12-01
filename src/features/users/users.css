@@ -1,19 +1,97 @@
-.users-table {
-  min-width: 620px;
-}
+/* ---------- Listagem ---------- */
+.users-list-panel .table-tools { flex-wrap: wrap; justify-content: flex-end; }
+.users-list-panel .table-tools .users-new { width: auto; }
+.users-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.users-filters > [data-tour="users-search"] { flex: 1 1 260px; max-width: 420px; min-width: 0; }
+.users-profile-filter { width: auto; min-width: 190px; min-height: 42px; }
+/* Tabela simples (sem a moldura colorida dupla do carrossel). */
+.users-table-wrap { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.users-table { width: 100%; min-width: 620px; }
+.users-table :is(th, td) { padding: 10px 12px; vertical-align: middle; }
+.users-name-cell { min-width: 0; }
+.users-name-text { display: grid; min-width: 0; }
+.users-name-text strong { color: var(--ink); font-weight: 800; }
+.users-name-text small { overflow: hidden; color: var(--muted); font-size: .78rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.users-actions-col { width: 1%; white-space: nowrap; }
+.users-row-actions { flex-wrap: nowrap; justify-content: flex-start; gap: 6px; }
+.users-list-panel :is(.icon-button, .users-row-menu-trigger) { min-width: 40px; min-height: 40px; }
+.users-pagination { flex-wrap: wrap; gap: 10px 16px; }
+.users-page-size { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: .82rem; }
+.users-page-size select { width: auto; min-height: 38px; padding: 4px 28px 4px 10px; }
 
 .contact-modal {
   width: min(500px, 100%);
 }
 
-.user-form-columns {
-  align-items: start;
+/* ---------- Cadastro ---------- */
+/* Foco em turquesa: a cor de seleção padrão do tema é vermelha e parecia erro no campo Perfil. */
+.user-form-panel {
+  --selection-accent: var(--teal);
+  --selection-accent-soft: color-mix(in srgb, var(--teal) 18%, transparent);
 }
+.user-form-panel .panel-title { align-items: center; }
+.user-form-back { width: auto; }
+.user-form { gap: 16px; }
+.user-form-section { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
+.user-form-section legend { padding: 0 6px; color: var(--ink); font-weight: 900; }
+.user-form-section > * { min-width: 0; }
+.user-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; align-items: start; }
+.user-form-grid > * { min-width: 0; }
+.user-form-wide { grid-column: 1 / -1; }
+.user-form-hint { display: block; margin-top: 6px; color: var(--muted); font-size: .78rem; font-weight: 700; line-height: 1.45; }
 
-.user-form-column {
-  display: grid;
-  gap: 12px;
-  align-content: start;
+/* Foto compacta: avatar ao lado das ações. */
+.user-photo-row { display: flex; align-items: center; gap: 14px; }
+.user-photo-copy { display: grid; gap: 6px; min-width: 0; }
+.user-photo-copy .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Obrigatórios: asterisco só visual (fora do nome acessível). */
+.user-form label:has(> :is(input, select)[required]) { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 4px; }
+.user-form label:has(> :is(input, select)[required]) > :is(input, select) { grid-column: 1 / -1; }
+.user-form label:has(> :is(input, select)[required])::after { content: "*" / ""; grid-row: 1; grid-column: 2; color: var(--action-danger, #b91c1c); }
+
+/* "Usuário ativo" como interruptor com legenda. */
+.user-switch { display: grid; gap: 2px; }
+.user-switch small { padding-left: 52px; color: var(--muted); font-size: .78rem; font-weight: 700; line-height: 1.45; }
+.user-switch .toggle-row { min-height: 36px; }
+.user-switch-input input[type="checkbox"] { appearance: none; width: 40px; height: 22px; flex: 0 0 40px; margin: 0 4px 0 0; border: 1px solid var(--line);
+  border-radius: 999px; background: color-mix(in srgb, var(--ink) 14%, var(--input-bg)); position: relative; cursor: pointer; transition: background 140ms ease; }
+.user-switch-input input[type="checkbox"]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform 140ms ease; }
+.user-switch-input input[type="checkbox"]:checked { border-color: var(--teal); background: var(--teal); }
+.user-switch-input input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.user-switch-input input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .6; }
+.user-switch-input input[type="checkbox"]:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+/* Documentos: área de seleção compacta e lista dos arquivos. */
+.user-documents { display: grid; gap: 8px; }
+.user-documents-drop { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px dashed color-mix(in srgb, var(--teal) 55%, var(--line));
+  border-radius: 8px; color: var(--ink); background: color-mix(in srgb, var(--teal) 5%, var(--input-bg)); cursor: pointer; }
+.user-documents-drop:hover { background: color-mix(in srgb, var(--teal) 10%, var(--input-bg)); }
+.user-documents-drop span { display: grid; gap: 2px; }
+.user-documents-drop small { color: var(--muted); font-size: .78rem; font-weight: 700; }
+#user-file-input:focus-visible + .user-documents-drop, .user-documents-drop:focus-within { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+/* Ações: barra fixa no rodapé com Cancelar e o botão principal à direita. */
+.user-form-actions { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px;
+  margin: 0 -2px; padding: 12px 2px; border-top: 1px solid var(--line); background: var(--panel-strong); }
+.user-form-actions button, .user-form-actions .primary-action { width: auto; min-width: 140px; min-height: 44px; margin-top: 0; }
+
+@media (max-width: 760px) {
+  /* A regra global vira as linhas em cartões e zera a largura mínima; estas classes eram mais específicas que ela. */
+  .users-table { min-width: 0; }
+  .users-table td .status-pill { justify-self: start; }
+  .users-table-wrap { border: 0; background: transparent; }
+  .user-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .user-form-section { padding: 12px; }
+  .user-form-actions button { flex: 1 1 140px; min-width: 0; }
+  .users-page-size { margin-left: 0; }
+  .users-filters > [data-tour="users-search"], .users-profile-filter { flex: 1 1 100%; max-width: none; }
+}
+@media (max-width: 520px) {
+  .user-switch small { padding-left: 0; }
+  .user-photo-row { align-items: flex-start; }
+  .user-form-actions { position: static; }
 }
 
 .detail-active {

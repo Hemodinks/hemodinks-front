@@ -25,8 +25,8 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     title: 'Usuários',
     description: 'Cadastre, localize e mantenha os acessos dos usuários da clínica.',
     flows: [
-      { id: 'users-create', title: 'Cadastrar usuário', steps: ['Selecione “Novo usuário”.', 'Preencha os dados pessoais e escolha o perfil.', 'Adicione foto ou documentos, se necessário.', 'Selecione “Cadastrar usuário”.'] },
-      { id: 'users-manage', title: 'Editar ou excluir usuário', steps: ['Localize o usuário pela busca ou pela tabela.', 'Use o lápis para editar e salve as alterações.', 'Use a lixeira para excluir e confirme a operação.'] },
+      { id: 'users-create', title: 'Cadastrar usuário', steps: ['Selecione “Novo usuário”.', 'Preencha os dados pessoais e escolha o perfil (abaixo dele aparece o que o perfil acessa).', 'Adicione foto ou documentos, se necessário.', 'Selecione “Cadastrar usuário”.'] },
+      { id: 'users-manage', title: 'Editar ou excluir usuário', steps: ['Localize o usuário pela busca ou pelo filtro de perfil.', 'Use o lápis para editar e salve as alterações.', 'Em “⋯”, veja detalhes e contato, gere uma senha temporária ou exclua o usuário.'] },
     ],
   },
   profile: {

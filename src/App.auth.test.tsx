@@ -118,7 +118,8 @@ describe('App — login, sessão e troca de clínica', () => {
     expect(within(userRow).queryByText('529.982.247-25')).not.toBeInTheDocument();
     expect(api.getUsers).toHaveBeenCalledWith('jwt-token', { page: 1, pageSize: 10, search: '', sortBy: 'recent', sortDirection: 'desc' });
 
-    await user.click(within(userRow).getByLabelText('Contato de Ana Hemodinks'));
+    await user.click(within(userRow).getByRole('button', { name: 'Mais ações de Ana Hemodinks' }));
+    await user.click(screen.getByRole('button', { name: 'Contato de Ana Hemodinks' }));
 
     const contactDialog = screen.getByRole('dialog', { name: 'Ana Hemodinks' });
     expect(within(contactDialog).getByText('ana@hemodinks.com')).toBeInTheDocument();

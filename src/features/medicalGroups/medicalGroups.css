@@ -79,6 +79,9 @@
 .medical-group-actions button, .medical-group-actions .primary-action { width: auto; min-width: 140px; min-height: 44px; margin-top: 0; }
 
 @media (max-width: 760px) {
+  /* A regra global vira as linhas em cartões e zera a largura mínima; estas classes eram mais específicas que ela. */
+  .medical-groups-table { min-width: 0; }
+  .medical-groups-table-wrap { border: 0; background: transparent; }
   .medical-group-main-fields { grid-template-columns: minmax(0, 1fr); }
   .medical-group-switch { padding-top: 0; }
   .medical-group-members-tools > label { max-width: none; }
