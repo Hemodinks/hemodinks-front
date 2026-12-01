@@ -1,10 +1,13 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Plus, RefreshCw } from 'lucide-react';
 import type { AuthSession, SelectClinicResponse } from '../../types';
-import { AlertMessage, Button, DataPanel, IconButton, ToastMessage } from '../../shared/components/ui';
+import { AlertMessage, Button, DataPanel, IconButton, SearchField, ToastMessage } from '../../shared/components/ui';
+import { pluralize } from '../../shared/utils/pluralize';
 import { ClinicForm } from './ClinicForm';
 import { ClinicsTable } from './ClinicsTable';
+import { ClinicSummary } from './ClinicSummary';
+import { matchesClinicSearch } from './clinicDisplay';
 import { useClinicsPage } from './useClinicsPage';
 import { SUPER_ADMIN_PROFILE_ID } from '../../shared/utils/formatters';
 import './clinics.css';
@@ -14,9 +17,12 @@ type ClinicsPageProps = {
   onClinicSelected: (result: SelectClinicResponse) => void;
 };
 
+// SuperAdministrador: lista de clínicas com busca. Administrador: resumo da própria clínica. O formulário abre no
+// lugar da lista (antes abria embaixo dela, exigindo rolar a página).
 export function ClinicsPage({ session, onClinicSelected }: ClinicsPageProps) {
   const page = useClinicsPage({ session, onClinicSelected });
   const isSuperAdmin = session.user.perfilId === SUPER_ADMIN_PROFILE_ID;
+  const [search, setSearch] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedClinicId = Number(searchParams.get('editar'));
 
@@ -30,34 +36,18 @@ export function ClinicsPage({ session, onClinicSelected }: ClinicsPageProps) {
     setSearchParams({}, { replace: true });
   }, [page.loading, page.formOpen, page.clinics, requestedClinicId, setSearchParams]);
 
-  return (
-    <section className="workspace clinics-workspace" data-tour="clinics-overview">
-      <DataPanel>
-        <div className="data-header">
-          <div><span className="eyebrow">Plataforma multiclinica</span><h2>{page.clinics.length} clinicas cadastradas</h2></div>
-          <div className="table-tools">
-            {isSuperAdmin && <Button onClick={page.openNew} data-tour="clinics-new"><Plus size={17} />Nova clinica</Button>}
-            <IconButton label="Atualizar clinicas" onClick={() => void page.loadClinics()}><RefreshCw size={18} /></IconButton>
-          </div>
-        </div>
-        {page.success && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{page.success}</ToastMessage>}
+  const messages = <>
+    {page.success && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{page.success}</ToastMessage>}
+    {page.error && <div id="clinic-password-api-error"><AlertMessage type="error">{page.error}</AlertMessage></div>}
+  </>;
+
+  if (page.formOpen) {
+    return (
+      <section className="workspace clinics-workspace" data-tour="clinics-overview">
         {page.error && <div id="clinic-password-api-error"><AlertMessage type="error">{page.error}</AlertMessage></div>}
-        <ClinicsTable
-          clinics={page.sortedClinics}
-          loading={page.loading}
-          currentClinicId={session.user.clinicaId}
-          canManagePlatformClinics={isSuperAdmin}
-          sortBy={page.sortBy}
-          sortDirection={page.sortDirection}
-          onSortChange={page.changeSort}
-          onEdit={page.openEdit}
-          onDeactivate={page.deactivate}
-          onSwitch={page.switchClinic}
-        />
-      </DataPanel>
-      {page.formOpen && (
         <ClinicForm
           session={session}
+          isSuperAdmin={isSuperAdmin}
           editing={page.editing}
           form={page.form}
           setForm={page.setForm}
@@ -69,7 +59,46 @@ export function ClinicsPage({ session, onClinicSelected }: ClinicsPageProps) {
           onSubmit={page.submit}
           onClose={page.closeForm}
         />
-      )}
+        {page.confirmationDialog}
+      </section>
+    );
+  }
+
+  const visibleClinics = page.sortedClinics.filter((clinic) => matchesClinicSearch(clinic, search));
+  const ownClinic = !isSuperAdmin && page.clinics.length === 1 ? page.clinics[0] : null;
+  const title = ownClinic ? 'Dados da clínica'
+    : page.clinics.length ? pluralize(page.clinics.length, 'clínica cadastrada', 'clínicas cadastradas') : 'Nenhuma clínica cadastrada';
+
+  return (
+    <section className="workspace clinics-workspace" data-tour="clinics-overview">
+      <DataPanel className="clinics-panel">
+        <div className="data-header">
+          <div><span className="eyebrow">{isSuperAdmin ? 'Plataforma multiclínica' : 'Clínica'}</span><h2>{title}</h2></div>
+          <div className="table-tools">
+            {isSuperAdmin && <Button variant="primary" className="clinics-new" onClick={page.openNew} data-tour="clinics-new"><Plus size={17} />Nova clínica</Button>}
+            <IconButton label="Atualizar clínicas" onClick={() => void page.loadClinics()}><RefreshCw size={18} /></IconButton>
+          </div>
+        </div>
+        {messages}
+        {ownClinic ? <ClinicSummary clinic={ownClinic} onEdit={page.openEdit} /> : <>
+          {isSuperAdmin && page.clinics.length > 1 && <div className="clinics-filters">
+            <SearchField label="Buscar clínicas" value={search} onValueChange={setSearch} />
+          </div>}
+          <ClinicsTable
+            clinics={visibleClinics}
+            loading={page.loading}
+            emptyLabel={search.trim() ? 'Nenhuma clínica encontrada para a busca.' : 'Nenhuma clínica cadastrada.'}
+            currentClinicId={session.user.clinicaId}
+            canManagePlatformClinics={isSuperAdmin}
+            sortBy={page.sortBy}
+            sortDirection={page.sortDirection}
+            onSortChange={page.changeSort}
+            onEdit={page.openEdit}
+            onDeactivate={page.deactivate}
+            onSwitch={page.switchClinic}
+          />
+        </>}
+      </DataPanel>
       {page.confirmationDialog}
     </section>
   );

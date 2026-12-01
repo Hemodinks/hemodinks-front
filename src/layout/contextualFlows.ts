@@ -115,8 +115,8 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     description: 'Administre tenants, planos, módulos, identidade visual e equipes.',
     flows: [
       { id: 'clinics-create', title: 'Cadastrar clínica', steps: ['Selecione a opção para adicionar uma clínica.', 'Informe identidade, plano, módulos e limites.', 'Cadastre o administrador e, se necessário, a equipe inicial.', 'Selecione “Salvar clínica”.'] },
-      { id: 'clinics-switch', title: 'Entrar em outra clínica', steps: ['Localize a clínica na listagem.', 'Selecione a ação para acessar a clínica.', 'Confirme a troca e aguarde o painel ser atualizado.'] },
-      { id: 'clinics-manage', title: 'Editar ou desativar clínica', steps: ['Localize a clínica desejada.', 'Abra a edição para ajustar dados, módulos ou foto.', 'Salve as alterações ou confirme a desativação.'] },
+      { id: 'clinics-switch', title: 'Entrar em outra clínica', steps: ['Localize a clínica na listagem (a busca aceita nome, identificador ou CNPJ).', 'Selecione “Acessar” na linha da clínica.', 'Confirme a troca e aguarde o painel ser atualizado.'] },
+      { id: 'clinics-manage', title: 'Editar ou desativar clínica', steps: ['Localize a clínica desejada (o Administrador vê o resumo da própria clínica).', 'Abra a edição para ajustar dados, logo ou equipes; plano, módulos e assinatura só o SuperAdministrador altera.', 'Salve as alterações ou, em “⋯”, confirme a desativação.'] },
     ],
   },
 };

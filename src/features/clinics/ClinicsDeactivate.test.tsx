@@ -21,7 +21,9 @@ async function setup() {
   vi.mocked(deactivatePlatformClinic).mockResolvedValue(undefined as never);
   render(<MemoryRouter><ClinicsPage session={mockSession({ perfilId: SUPER_ADMIN_PROFILE_ID, clinicaId: 1 })} onClinicSelected={vi.fn()} /></MemoryRouter>);
   const user = userEvent.setup();
-  await user.click(await screen.findByRole('button', { name: 'Desativar Clinica Beta' }));
+  // Desativar fica no menu "⋯" da linha (antes era um botão com lixeira).
+  await user.click(await screen.findByRole('button', { name: 'Mais ações de Clinica Beta' }));
+  await user.click(screen.getByRole('button', { name: 'Desativar Clinica Beta' }));
   return user;
 }
 
@@ -44,7 +46,7 @@ describe('clínicas: desativar', () => {
     await screen.findByRole('dialog', { name: 'Desativar clínica?' });
     await user.click(screen.getByRole('button', { name: 'Desativar' }));
     await waitFor(() => expect(deactivatePlatformClinic).toHaveBeenCalledWith(2, expect.any(String)));
-    expect(await screen.findByText('Clinica desativada.')).toBeInTheDocument();
+    expect(await screen.findByText('Clínica desativada.')).toBeInTheDocument();
     expect(listPlatformClinics).toHaveBeenCalledTimes(2);
   });
 });

@@ -221,7 +221,9 @@ test('equipes: UI e API listam somente equipes da clínica selecionada', async (
   expect(await response.text()).toContain(f.a.teamName);
   expect(await response.text()).not.toContain(f.b.teamName);
   await navigate(page, 'Clínicas');
-  await page.getByRole('button', { name: `Editar ${f.a.nome}`, exact: true }).click();
+  // Administrador vê o resumo da própria clínica (sem tabela) e abre a edição por ele.
+  await expect(page.getByRole('heading', { name: f.a.nome, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Editar dados da clínica', exact: true }).click();
   await expect(page.getByText(f.a.teamName, { exact: true }).first()).toBeVisible();
   await expect(page.getByText(f.b.teamName, { exact: true })).toHaveCount(0);
 });

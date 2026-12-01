@@ -45,16 +45,16 @@ describe('App — navegação, permissões, agenda e configurações', () => {
 
     await user.click(within(sidebar).getByRole('button', { name: /^clínicas$/i }));
     expect(await screen.findByRole('heading', { name: 'Clínicas', level: 1 })).toBeInTheDocument();
-    expect(await screen.findByText('0 clinicas cadastradas')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /nova clinica/i }));
+    expect(await screen.findByText('Nenhuma clínica cadastrada')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /nova clínica/i }));
     const planSelect = screen.getByLabelText('Plano');
     expect(planSelect).toHaveValue('Trial');
     expect(within(planSelect).getByRole('option', { name: 'Completa' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Trial ate')).toBeInTheDocument();
+    expect(screen.getByLabelText('Trial até')).toBeInTheDocument();
     await user.selectOptions(planSelect, 'Completa');
-    expect(screen.queryByLabelText('Trial ate')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Trial até')).not.toBeInTheDocument();
     await user.selectOptions(planSelect, 'Parcial');
-    expect(screen.queryByLabelText('Trial ate')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Trial até')).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Módulos contratados' })).toBeInTheDocument();
     expect(screen.getByLabelText('Pacientes')).toBeInTheDocument();
     const clinicPassword = screen.getByLabelText('Senha inicial');

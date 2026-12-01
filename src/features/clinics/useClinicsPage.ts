@@ -12,6 +12,7 @@ import {
   isValidBrazilMobilePhone,
   MAX_PROFILE_PHOTO_BYTES,
   normalizePhoneForPayload,
+  SUPER_ADMIN_PROFILE_ID,
 } from '../../shared/utils/formatters';
 import { clinicToForm, EMPTY_CLINIC_FORM, type ClinicFormData, type ClinicSortField } from './clinicFormModel';
 import { isValidCnpj, normalizeCnpj } from '../../shared/utils/cnpj';
@@ -116,7 +117,7 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
     if (!file) return;
     setPasswordError(false);
     if (!ALLOWED_PROFILE_PHOTO_TYPES.has(file.type)) return setError('Use uma foto PNG, JPG ou WEBP.');
-    if (file.size > MAX_PROFILE_PHOTO_BYTES) return setError('A foto deve ter no maximo 2 MB.');
+    if (file.size > MAX_PROFILE_PHOTO_BYTES) return setError('A foto deve ter no máximo 2 MB.');
     const requestId = ++photoRequestId.current;
     try {
       const photo = await readProfilePhoto(file);
@@ -147,11 +148,15 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
     setSuccess('');
     const createsTeam = form.criarEquipeInicial;
     const currentEditing = editing;
-    const payload: ClinicPayload = {
-      nome: form.nome.trim(), slug: form.slug.trim().toLowerCase(), cnpj: normalizeCnpj(form.cnpj), plano: form.plano.trim(),
-      modulosLiberados: form.plano === 'Parcial' ? form.modulosLiberados : [], assinaturaStatus: form.assinaturaStatus,
+    // #444: plano, módulos, assinatura, limite, datas e situação só vão quando quem salva é o SuperAdministrador
+    // (a API recusa a mudança vinda do Administrador; não enviar evita 403 por valor desatualizado no formulário).
+    const platformFields = session.user.perfilId === SUPER_ADMIN_PROFILE_ID ? {
+      plano: form.plano.trim(), modulosLiberados: form.plano === 'Parcial' ? form.modulosLiberados : [], assinaturaStatus: form.assinaturaStatus,
       ativa: form.ativa, limiteUsuarios: form.limiteUsuarios ? Number(form.limiteUsuarios) : null,
       trialAte: form.plano === 'Trial' ? form.trialAte || null : null, assinaturaValidaAte: form.assinaturaValidaAte || null,
+    } : {};
+    const payload: ClinicPayload = {
+      nome: form.nome.trim(), slug: form.slug.trim().toLowerCase(), cnpj: normalizeCnpj(form.cnpj), ...platformFields,
       fotoClinica: form.fotoClinica,
       ...(!currentEditing ? {
         administradorNome: form.administradorNome.trim(), administradorEmail: form.administradorEmail.trim(), administradorSenha: form.administradorSenha,
@@ -167,10 +172,10 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
       if (currentEditing) {
         const updatedClinic = await updatePlatformClinic(currentEditing.id, payload, session.token);
         queryClient.setQueryData(queryKeys.currentClinic(session.token, currentEditing.id), updatedClinic);
-        setSuccess(createsTeam ? 'Clinica atualizada e nova equipe adicionada com sucesso.' : 'Clinica atualizada com sucesso.');
+        setSuccess(createsTeam ? 'Clínica atualizada e nova equipe adicionada com sucesso.' : 'Clínica atualizada com sucesso.');
       } else {
         await createPlatformClinic(payload, session.token);
-        setSuccess(createsTeam ? 'Clinica e equipe inicial criadas com sucesso.' : 'Clinica criada com sucesso.');
+        setSuccess(createsTeam ? 'Clínica e equipe inicial criadas com sucesso.' : 'Clínica criada com sucesso.');
       }
       closeForm();
       await loadClinics();
@@ -194,7 +199,7 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
     onConfirm: async () => {
       setPasswordError(false);
       setError('');
-      try { await deactivatePlatformClinic(clinic.id, session.token); setSuccess('Clinica desativada.'); await loadClinics(); }
+      try { await deactivatePlatformClinic(clinic.id, session.token); setSuccess('Clínica desativada.'); await loadClinics(); }
       catch (requestError) { setError(getErrorMessage(requestError)); }
     },
   });
