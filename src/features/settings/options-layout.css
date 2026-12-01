@@ -1,0 +1,85 @@
+/* Revisão de layout de Opções (abas, Configurações, Monitoramento, Eventos de segurança e Sessões ativas).
+   Importado depois de settings.css. */
+
+.options-workspace { --selection-accent: var(--teal); --selection-accent-soft: color-mix(in srgb, var(--teal) 18%, transparent); gap: 14px; }
+
+/* ---------- Abas: seletor segmentado neutro ---------- */
+.options-navigation { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-self: start; max-width: 100%; padding: 4px; border-radius: 10px; }
+.options-navigation button { min-height: 38px; padding: 0 14px; border-radius: 7px; color: var(--muted); font-size: .9rem; }
+.options-navigation button:hover { color: var(--ink); border-color: transparent; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.options-navigation button.active { color: var(--ink); border-color: var(--line); background: var(--panel-strong);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .12), inset 0 -2px 0 var(--teal); }
+
+/* ---------- Painéis das abas (Monitoramento, Eventos de segurança) ---------- */
+.options-panel { display: grid; gap: 14px; }
+.options-panel-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; }
+.options-panel-header > div:first-child { display: grid; gap: 2px; min-width: 0; flex: 1 1 320px; }
+.options-panel-header h2 { margin: 0; }
+.options-panel-hint { margin: 2px 0 0; color: var(--muted); font-size: .84rem; font-weight: 700; line-height: 1.45; }
+.options-panel-actions { display: flex; align-items: center; gap: 8px; }
+.options-panel-actions .danger-ghost, .options-panel-actions button { width: auto; }
+.options-empty { display: grid; justify-items: center; gap: 6px; margin: 0; padding: 28px 16px; border: 1px dashed var(--line); border-radius: 8px;
+  color: var(--muted); background: var(--input-bg); font-weight: 700; text-align: center; }
+.options-empty strong { color: var(--ink); }
+.options-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .84rem; font-weight: 800; }
+.options-pagination > div { display: flex; gap: 6px; }
+.options-table-wrap { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.options-table-wrap table { width: 100%; }
+.options-table-wrap :is(th, td) { padding: 10px 12px; vertical-align: middle; }
+
+/* Monitoramento: uma linha por erro; detalhes ao expandir. */
+.monitoring-list { gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+.monitoring-list > .options-empty { border: 0; border-radius: 0; }
+.monitoring-error-row { border-bottom: 1px solid var(--line); background: var(--panel); }
+.monitoring-error-row:last-child { border-bottom: 0; }
+.monitoring-error-row > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(120px, auto) auto 20px; align-items: center; gap: 12px;
+  padding: 10px 14px; cursor: pointer; list-style: none; }
+.monitoring-error-row > summary::-webkit-details-marker { display: none; }
+.monitoring-error-row > summary:hover { background: color-mix(in srgb, var(--action-danger, #b91c1c) 4%, transparent); }
+.monitoring-error-row > summary:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.monitoring-error-row[open] > summary { background: color-mix(in srgb, var(--action-danger, #b91c1c) 6%, transparent); border-bottom: 1px solid var(--line); }
+.monitoring-error-row .monitoring-error-icon { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 8px;
+  color: var(--action-danger, #b91c1c); background: color-mix(in srgb, var(--action-danger, #b91c1c) 12%, transparent); }
+.monitoring-error-main { display: grid; gap: 1px; min-width: 0; }
+.monitoring-error-module { color: var(--muted); font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+.monitoring-error-main strong { overflow: hidden; color: var(--ink); font-size: .88rem; white-space: nowrap; text-overflow: ellipsis; }
+.monitoring-error-user { overflow: hidden; color: var(--muted); font-size: .8rem; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.monitoring-error-row time { color: var(--muted); font-size: .78rem; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.monitoring-error-chevron { color: var(--muted); transition: transform 160ms ease; }
+.monitoring-error-row[open] .monitoring-error-chevron { transform: rotate(180deg); }
+.monitoring-error-details { display: grid; gap: 12px; padding: 14px; }
+
+/* Eventos de segurança: etiqueta pelo tipo do evento. */
+.security-events-table td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 700; }
+.security-event-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800;
+  white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.security-event-badge.is-success { color: color-mix(in srgb, var(--teal) 70%, var(--ink)); background: color-mix(in srgb, var(--teal) 14%, transparent); }
+.security-event-badge.is-refused { color: var(--action-danger, #b91c1c); background: color-mix(in srgb, var(--action-danger, #b91c1c) 12%, transparent); }
+.security-event-badge.is-warning { color: color-mix(in srgb, var(--amber) 75%, var(--ink)); background: color-mix(in srgb, var(--amber) 16%, transparent); }
+
+/* Sessões ativas: resumo em cartões, clínicas com contagem e busca. */
+.active-sessions-summary li { border-radius: 8px; }
+.active-sessions-clinics li { align-items: center; gap: 8px; background: var(--input-bg); }
+.active-sessions-clinics li strong { color: var(--muted); font-size: .8rem; }
+.active-sessions-filters { max-width: 420px; }
+
+/* ---------- Configurações ---------- */
+.settings-preferences-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.options-workspace .theme-choice { min-height: 76px; }
+.options-workspace .theme-choice.active { color: var(--ink); background: color-mix(in srgb, var(--teal) 10%, var(--input-bg)); }
+.options-workspace .helper-text { margin: 0; color: var(--muted); font-size: .8rem; font-weight: 700; line-height: 1.45; }
+.options-workspace .system-settings-panel :is(.primary-action, .secondary-action) { width: auto; justify-self: end; min-width: 180px; }
+.options-workspace .system-settings-panel p:not(.helper-text) { color: var(--muted); font-size: .84rem; line-height: 1.45; }
+
+@media (max-width: 1100px) {
+  .settings-preferences-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .options-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-self: stretch; }
+  .settings-preferences-grid { grid-template-columns: minmax(0, 1fr); }
+  .monitoring-error-row > summary { grid-template-columns: auto minmax(0, 1fr) 20px; }
+  .monitoring-error-user, .monitoring-error-row > summary > time { grid-column: 2; }
+  .options-workspace .system-settings-panel :is(.primary-action, .secondary-action) { width: 100%; justify-self: stretch; }
+  .options-table-wrap { border: 0; background: transparent; }
+  .security-events-table { min-width: 0; }
+}
