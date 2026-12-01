@@ -1014,7 +1014,7 @@ test('clínica legada: administrador cadastra CNPJ e o alerta permanente desapar
     window.scrollTo(0, 1800);
   });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Salvar clinica' }).click();
+  await page.getByRole('button', { name: 'Salvar clínica' }).click();
   const fieldValidation = page.locator('#clinic-cnpj-error');
   await expect(fieldValidation).toBeVisible();
   await expect(cnpj).toBeFocused();
@@ -1026,8 +1026,8 @@ test('clínica legada: administrador cadastra CNPJ e o alerta permanente desapar
   await cnpj.fill('11.222.333/0001-81');
   await page.evaluate(() => window.scrollTo(0, 1800));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Salvar clinica' }).click();
-  const successToast = page.getByRole('status').filter({ hasText: 'Clinica atualizada com sucesso.' });
+  await page.getByRole('button', { name: 'Salvar clínica' }).click();
+  const successToast = page.getByRole('status').filter({ hasText: 'Clínica atualizada com sucesso.' });
   await expect(successToast).toBeVisible();
   await expect(successToast).toBeFocused();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
