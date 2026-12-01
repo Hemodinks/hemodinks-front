@@ -88,7 +88,7 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     title: 'Grupos médicos',
     description: 'Organize médicos em grupos utilizados pela agenda e pelas notificações.',
     flows: [
-      { id: 'groups-create', title: 'Cadastrar grupo médico', steps: ['Selecione “Novo grupo médico”.', 'Informe o nome do grupo.', 'Selecione os médicos participantes.', 'Selecione “Cadastrar grupo médico”.'] },
+      { id: 'groups-create', title: 'Cadastrar grupo médico', steps: ['Selecione “Novo grupo médico”.', 'Informe o nome do grupo.', 'Selecione os médicos participantes (use a busca ou “Selecionar todos”; ao menos um é obrigatório).', 'Selecione “Cadastrar grupo médico”.'] },
       { id: 'groups-manage', title: 'Editar ou excluir grupo', steps: ['Localize o grupo pela busca ou pela tabela.', 'Use o lápis para alterar nome ou participantes.', 'Use a lixeira para excluir e confirme a operação.'] },
     ],
   },
