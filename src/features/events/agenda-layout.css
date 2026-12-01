@@ -123,7 +123,9 @@
 .agenda-recipient-filters > * { min-width: 0; }
 .agenda-recipient-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .agenda-recipient-summary p { margin: 0; color: var(--ink); font-size: .84rem; font-weight: 800; }
-.agenda-recipient-select-page, .agenda-recipient-clear { width: auto; min-height: 34px; padding: 0 10px; font-size: .8rem; }
+.agenda-recipient-select-page, .agenda-recipient-clear { width: auto; max-width: 100%; min-height: 34px; padding: 0 10px; font-size: .8rem;
+  white-space: normal; overflow-wrap: anywhere; text-align: left; }
+/* Pode quebrar em duas linhas: em 320 px o texto passava 2 px da tela no build de produção (fonte do Linux). */
 .agenda-recipient-clear { justify-self: start; }
 .agenda-recipient-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0; padding: 0; border: 1px solid var(--line);
   border-radius: 8px; overflow: hidden; }
