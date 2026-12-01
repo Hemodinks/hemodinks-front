@@ -17,9 +17,13 @@
 .reports-filter-group legend { padding: 0 6px; color: var(--ink); font-size: .84rem; font-weight: 800; }
 .reports-filter-group-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; align-items: end; }
 .reports-filter-group-fields > * { min-width: 0; }
-.reports-period-tour-target { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+.reports-period-group .reports-filter-group-fields { grid-template-columns: repeat(auto-fill, minmax(min(100%, 452px), 1fr)); }
+.reports-date-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
 .reports-pending-filter { grid-column: span 2; }
-.reports-query-actions { justify-content: flex-end; }
+/* A regra do faturamento (.billing-filter-actions { grid-column: 3 / -1 }) criava colunas implícitas aqui e
+   dividia os grupos em duas colunas desiguais quando o menu lateral estava expandido. */
+.reports-query-actions { grid-column: 1 / -1; justify-content: flex-end; }
+.reports-filter-group .multi-combobox-field :is(label, .multi-combobox-control, .multi-combobox-control > input) { min-width: 0; }
 .reports-filter-panel .multi-combobox-control:focus-within { border-color: var(--action-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action-accent) 20%, transparent); }
 .reports-filter-panel .multi-combobox-toggle { right: 4px; color: var(--ink); background: color-mix(in srgb, var(--action-accent) var(--control-color-opacity), transparent); }
 .reports-filter-panel .multi-combobox-toggle:hover { color: var(--ink); background: color-mix(in srgb, var(--action-accent-hover) var(--control-color-opacity), transparent); }
@@ -76,8 +80,8 @@
   .reports-toolbar { flex-wrap: nowrap; }
   .reports-toolbar > :is(.filters-toggle, .reports-export-anchor) { flex: 1 1 0; min-width: 0; }
   .reports-toolbar .reports-export-trigger, .reports-toolbar .filters-toggle { width: 100%; justify-content: center; }
-  .reports-filter-group-fields, .reports-period-tour-target, .report-record-grid, .report-financial-grid, .report-record-details-content { grid-template-columns: 1fr; }
-  .reports-period-tour-target, .reports-pending-filter { grid-column: 1; }
+  .reports-filter-group-fields, .reports-period-group .reports-filter-group-fields, .reports-date-pair, .report-record-grid, .report-financial-grid, .report-record-details-content { grid-template-columns: 1fr; }
+  .reports-pending-filter { grid-column: 1; }
 }
 
 /* Em áreas estreitas, cada linha vira um cartão (mesmos dados e ações). */

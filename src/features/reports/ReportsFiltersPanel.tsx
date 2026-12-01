@@ -43,8 +43,8 @@ const LIST_FIELDS: Record<'team' | 'places', Array<{ key: ReportOptionKey; label
   ],
 };
 
-function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
-  return <fieldset className="reports-filter-group"><legend>{title}</legend><div className="reports-filter-group-fields">{children}</div></fieldset>;
+function FilterGroup({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
+  return <fieldset className={className ? `reports-filter-group ${className}` : 'reports-filter-group'}><legend>{title}</legend><div className="reports-filter-group-fields">{children}</div></fieldset>;
 }
 
 // Barra: Filtros (painel recolhível, agrupado), Exportar (formato, PDF e planilha num painel) e Atualizar.
@@ -95,15 +95,20 @@ export function ReportsFiltersPanel(props: Props) {
       </div>
       <ActiveFilterChips chips={props.appliedChips} onClear={props.onClear} hasPendingChanges={props.hasPendingChanges} showClear={!open} />
       <div id={panelId} className="billing-filters-content reports-filters-content" hidden={!open}>
-        <FilterGroup title="Período">
-          <DateInput id="report-request-start-date" label="Data inicial da solicitação" value={props.filters.requestStartDate} onChange={(requestStartDate) => set({ requestStartDate })} />
-          <DateInput id="report-request-end-date" label="Data final da solicitação" value={props.filters.requestEndDate} onChange={(requestEndDate) => set({ requestEndDate })} />
-          <div className="reports-period-tour-target" data-tour="reports-period">
+        {/* Cada par inicial/final fica sempre lado a lado (antes os pares se partiam entre linhas). */}
+        <FilterGroup title="Período" className="reports-period-group">
+          <div className="reports-date-pair">
+            <DateInput id="report-request-start-date" label="Data inicial da solicitação" value={props.filters.requestStartDate} onChange={(requestStartDate) => set({ requestStartDate })} />
+            <DateInput id="report-request-end-date" label="Data final da solicitação" value={props.filters.requestEndDate} onChange={(requestEndDate) => set({ requestEndDate })} />
+          </div>
+          <div className="reports-date-pair reports-period-tour-target" data-tour="reports-period">
             <DateInput id="report-start-date" label="Cirurgias Consolidadas - inicial" value={props.filters.startDate} onChange={(startDate) => set({ startDate })} />
             <DateInput id="report-end-date" label="Cirurgias Consolidadas - final" value={props.filters.endDate} onChange={(endDate) => set({ endDate })} />
           </div>
-          <DateInput id="report-payment-start-date" label="Data inicial do pagamento" value={props.filters.paymentStartDate} max={props.filters.paymentEndDate || undefined} onChange={(paymentStartDate) => set({ paymentStartDate })} />
-          <DateInput id="report-payment-end-date" label="Data final do pagamento" value={props.filters.paymentEndDate} min={props.filters.paymentStartDate || undefined} onChange={(paymentEndDate) => set({ paymentEndDate })} />
+          <div className="reports-date-pair">
+            <DateInput id="report-payment-start-date" label="Data inicial do pagamento" value={props.filters.paymentStartDate} max={props.filters.paymentEndDate || undefined} onChange={(paymentStartDate) => set({ paymentStartDate })} />
+            <DateInput id="report-payment-end-date" label="Data final do pagamento" value={props.filters.paymentEndDate} min={props.filters.paymentStartDate || undefined} onChange={(paymentEndDate) => set({ paymentEndDate })} />
+          </div>
         </FilterGroup>
         <FilterGroup title="Equipe">{LIST_FIELDS.team.map(listField)}</FilterGroup>
         <FilterGroup title="Locais e pagadores">{LIST_FIELDS.places.map(listField)}</FilterGroup>

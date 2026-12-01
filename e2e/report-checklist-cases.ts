@@ -33,6 +33,37 @@ async function openReportExport(page: Page) {
 
 export function registerReportChecklistCases(helpers: Helpers) {
   registerExportConsistencyCases(helpers);
+  // Regressão: com o menu lateral expandido, a regra de ações do faturamento (grid-column: 3 / -1) criava colunas
+  // implícitas e os grupos de filtros ficavam em duas colunas desiguais, com campos sobrepostos.
+  for (const width of [1280, 1440]) {
+    test(`relatórios: filtros agrupados sem sobreposição com menu expandido em ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await mockRecords(page, helpers);
+      await helpers.loginViaUi(page, '/relatorios');
+      await page.getByRole('button', { name: /^Filtros dos relatórios/ }).click();
+      await expect(page.getByRole('group', { name: 'Período', exact: true })).toBeVisible();
+      const layout = await page.evaluate(() => {
+        const content = document.querySelector('.reports-filters-content') as HTMLElement;
+        const columns = getComputedStyle(content).gridTemplateColumns.split(' ').length;
+        const problems: string[] = [];
+        for (const group of document.querySelectorAll('.reports-filter-group-fields')) {
+          const boxes = [...group.children].map((field) => ({ field, box: field.getBoundingClientRect() }));
+          for (const { field, box } of boxes) {
+            if (field.scrollWidth > box.width + 1) problems.push(`estouro: ${field.textContent?.slice(0, 40)}`);
+            for (const other of boxes) {
+              if (other.field === field) continue;
+              const overlap = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left) > 1
+                && Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top) > 1;
+              if (overlap) problems.push(`sobreposição: ${field.textContent?.slice(0, 40)}`);
+            }
+          }
+        }
+        return { columns, problems };
+      });
+      expect(layout.columns).toBe(1);
+      expect(layout.problems).toEqual([]);
+    });
+  }
   for (const width of [390, 820, 1440]) {
     test(`relatórios: dados e valores do atendimento fechados em ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
