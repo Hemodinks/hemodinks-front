@@ -66,7 +66,7 @@ it('pagina sem inventar totais, apresenta vazio e permite voltar', async () => {
   const request = vi.spyOn(apiClient, 'request').mockResolvedValueOnce(page(Array.from({ length: 25 }, () => event)))
     .mockResolvedValueOnce(page([], 2)).mockResolvedValueOnce(page([event]));
   render(<SecurityMonitoringPanel session={mockSession({ perfilId: 1, clinicaId: 1 })} />);
-  await screen.findByText('Página 1 · 25 evento(s) nesta página');
+  await screen.findByText('Página 1 · 25 eventos nesta página');
   fireEvent.click(screen.getByRole('button', { name: 'Próxima página de eventos' }));
   expect(await screen.findByText('Nenhum evento de segurança nesta página.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Próxima página de eventos' })).toBeDisabled();
@@ -75,7 +75,7 @@ it('pagina sem inventar totais, apresenta vazio e permite voltar', async () => {
   if (!(params instanceof URLSearchParams)) throw new Error('Parâmetros de paginação inválidos');
   expect(params.toString()).toBe('page=2&pageSize=25');
   fireEvent.click(screen.getByRole('button', { name: 'Página anterior de eventos' }));
-  await screen.findByText('Página 1 · 1 evento(s) nesta página');
+  await screen.findByText('Página 1 · 1 evento nesta página');
 });
 
 it('troca de clínica oculta dados imediatamente, cancela consulta e ignora resposta atrasada', async () => {

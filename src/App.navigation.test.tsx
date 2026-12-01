@@ -322,6 +322,14 @@ describe('App — navegação, permissões, agenda e configurações', () => {
     expect(screen.queryByText('System.InvalidOperationException: Falha técnica')).not.toBeInTheDocument();
   });
 
+  it('nao abre sessoes ativas para administrador mesmo pela URL', async () => {
+    await renderAuthenticatedApp({ initialPath: '/opcoes?aba=sessoes' });
+
+    expect(await screen.findByRole('group', { name: 'Tema do sistema' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Monitoramento' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sessões ativas' })).not.toBeInTheDocument();
+  });
+
   it('oculta configuracao para medico e bloqueia a rota direta', async () => {
     await renderAuthenticatedApp({
       initialPath: '/configuracoes',

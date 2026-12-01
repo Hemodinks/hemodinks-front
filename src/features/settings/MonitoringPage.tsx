@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Database, RefreshCw, Trash2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Database, RefreshCw, Trash2 } from 'lucide-react';
 import { clearMonitoringErrors, getMonitoringErrors } from '../../services';
 import type { AuthSession, MonitoringErrorPage } from '../../types';
 import { useConfirmationDialog } from '../../shared/components/ConfirmationDialog';
-import { AlertMessage, DataPanel, ToastMessage } from '../../shared/components/ui';
+import { AlertMessage, Button, DataPanel, IconButton, ToastMessage } from '../../shared/components/ui';
+import { pluralize } from '../../shared/utils/pluralize';
 
 type MonitoringPageProps = {
   session: AuthSession;
@@ -78,85 +79,86 @@ export function MonitoringPage({ session }: MonitoringPageProps) {
     });
   };
 
+  const total = result.totalItems;
+  // Lista compacta: uma linha por erro (horário, módulo, exceção e usuário) e os detalhes técnicos ao expandir
+  // (antes cada erro era um cartão alto com seis caixas e o fluxo de classes sempre aberto).
   return (
     <section className="monitoring-workspace" aria-labelledby="monitoring-title">
-      <DataPanel className="monitoring-hero">
-        <div>
-          <span className="eyebrow">Logs de erro</span>
-          <h2 id="monitoring-title">Monitoramento</h2>
-          <p>Diagnóstico técnico dos erros registrados na clínica.</p>
-        </div>
-        <div className="monitoring-hero-actions">
-          <button type="button" className="ghost-button danger-text" onClick={requestClear} disabled={loading || result.totalItems === 0}>
-            <Trash2 size={17} />
-            Limpar logs
-          </button>
-          <button type="button" className="secondary-action" onClick={() => void loadErrors()} disabled={loading}>
-            <RefreshCw size={17} className={loading ? 'is-spinning' : ''} />
-            Atualizar
-          </button>
-        </div>
-      </DataPanel>
-
-      {error && <AlertMessage type="error" icon={<AlertTriangle size={17} />}>{error}</AlertMessage>}
-      {success && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{success}</ToastMessage>}
-
-      {!loading && !error && result.items.length === 0 && (
-        <DataPanel className="monitoring-empty">
-          <AlertTriangle size={28} />
-          <strong>Nenhum erro registrado</strong>
-          <span>Os novos eventos técnicos aparecerão aqui automaticamente.</span>
-        </DataPanel>
-      )}
-
-      <div className="monitoring-list" aria-live="polite" aria-busy={loading}>
-        {loading && <DataPanel className="monitoring-empty"><span>Carregando erros...</span></DataPanel>}
-        {!loading && result.items.map((item, index) => (
-          <DataPanel className="monitoring-error-card" key={`${item.timestamp}-${item.requestId ?? index}`}>
-            <header>
-              <span className="monitoring-error-icon"><AlertTriangle size={19} /></span>
-              <div>
-                <span className="eyebrow">{item.module}</span>
-                <h3>{item.technicalDescription}</h3>
-              </div>
-              <time dateTime={item.timestamp}>{formatTimestamp(item.timestamp)}</time>
-            </header>
-
-            <dl className="monitoring-metadata">
-              <div><dt>Método</dt><dd>{item.method || 'Não identificado'}</dd></div>
-              <div><dt>Linha</dt><dd>{item.line ?? 'Não disponível'}</dd></div>
-              <div><dt>Usuário</dt><dd>{item.userName || 'Não identificado'}</dd></div>
-              <div><dt>E-mail</dt><dd>{item.userEmail || 'Não identificado'}</dd></div>
-              <div><dt>Operação</dt><dd>{item.databaseOperation ?? 'Sem query'}</dd></div>
-              <div><dt>Requisição</dt><dd>{item.requestId || 'Não disponível'}</dd></div>
-            </dl>
-
-            <div className="monitoring-flow">
-              <strong>Sequência do fluxo de classes</strong>
-              {item.classFlow.length ? (
-                <ol>{item.classFlow.map((className) => <li key={className}>{className}</li>)}</ol>
-              ) : <span>Fluxo não disponível.</span>}
-            </div>
-
-            {item.query && (
-              <details className="monitoring-query">
-                <summary><Database size={16} /> Query {item.databaseOperation ? `(${item.databaseOperation})` : ''}</summary>
-                <pre>{item.query}</pre>
-              </details>
-            )}
-          </DataPanel>
-        ))}
-      </div>
-
-      {!loading && result.totalPages > 0 && (
-        <div className="monitoring-pagination">
-          <span>{result.totalItems} erro(s) · página {result.page} de {result.totalPages}</span>
+      <DataPanel className="options-panel">
+        <div className="options-panel-header">
           <div>
-            <button type="button" className="secondary-action" aria-label="Página anterior" disabled={page <= 1} onClick={() => goToPage((current) => current - 1)}><ChevronLeft size={17} /></button>
-            <button type="button" className="secondary-action" aria-label="Próxima página" disabled={page >= result.totalPages} onClick={() => goToPage((current) => current + 1)}><ChevronRight size={17} /></button>
+            <span className="eyebrow">Logs de erro</span>
+            <h2 id="monitoring-title">Monitoramento</h2>
+            <p className="options-panel-hint">Diagnóstico técnico dos erros registrados na clínica. Clique em um erro para ver os detalhes.</p>
+          </div>
+          <div className="options-panel-actions">
+            <Button variant="danger-ghost" onClick={requestClear} disabled={loading || total === 0}>
+              <Trash2 size={16} aria-hidden="true" />Limpar logs
+            </Button>
+            <IconButton label="Atualizar erros" title="Atualizar" onClick={() => void loadErrors()} disabled={loading}>
+              <RefreshCw size={18} className={loading ? 'is-spinning' : ''} />
+            </IconButton>
           </div>
         </div>
-      )}
+
+        {error && <AlertMessage type="error" icon={<AlertTriangle size={17} />}>{error}</AlertMessage>}
+        {success && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{success}</ToastMessage>}
+
+        <div className="monitoring-list" aria-live="polite" aria-busy={loading}>
+          {loading ? <p className="options-empty">Carregando erros...</p>
+            : !error && result.items.length === 0 ? <div className="options-empty">
+              <CheckCircle2 size={22} aria-hidden="true" />
+              <strong>Nenhum erro registrado</strong>
+              <span>Os novos eventos técnicos aparecerão aqui automaticamente.</span>
+            </div>
+            : result.items.map((item, index) => (
+              <details className="monitoring-error-row" key={`${item.timestamp}-${item.requestId ?? index}`}>
+                <summary>
+                  <span className="monitoring-error-icon" aria-hidden="true"><AlertTriangle size={16} /></span>
+                  <span className="monitoring-error-main">
+                    <span className="monitoring-error-module">{item.module}</span>
+                    <strong title={item.technicalDescription}>{item.technicalDescription}</strong>
+                  </span>
+                  <span className="monitoring-error-user">{item.userName || 'Usuário não identificado'}</span>
+                  <time dateTime={item.timestamp}>{formatTimestamp(item.timestamp)}</time>
+                  <ChevronDown size={16} className="monitoring-error-chevron" aria-hidden="true" />
+                </summary>
+                <div className="monitoring-error-details">
+                  <dl className="monitoring-metadata">
+                    <div><dt>Método</dt><dd>{item.method || 'Não identificado'}</dd></div>
+                    <div><dt>Linha</dt><dd>{item.line ?? 'Não disponível'}</dd></div>
+                    <div><dt>Usuário</dt><dd>{item.userName || 'Não identificado'}</dd></div>
+                    <div><dt>E-mail</dt><dd>{item.userEmail || 'Não identificado'}</dd></div>
+                    <div><dt>Operação</dt><dd>{item.databaseOperation ?? 'Sem query'}</dd></div>
+                    <div><dt>Requisição</dt><dd>{item.requestId || 'Não disponível'}</dd></div>
+                  </dl>
+                  <div className="monitoring-flow">
+                    <strong>Sequência do fluxo de classes</strong>
+                    {item.classFlow.length ? (
+                      <ol>{item.classFlow.map((className) => <li key={className}>{className}</li>)}</ol>
+                    ) : <span>Fluxo não disponível.</span>}
+                  </div>
+                  {item.query && (
+                    <details className="monitoring-query">
+                      <summary><Database size={16} /> Query {item.databaseOperation ? `(${item.databaseOperation})` : ''}</summary>
+                      <pre>{item.query}</pre>
+                    </details>
+                  )}
+                </div>
+              </details>
+            ))}
+        </div>
+
+        {!loading && total > 0 && (
+          <div className="options-pagination">
+            <span>{pluralize(total, 'erro registrado', 'erros registrados')}{result.totalPages > 1 ? ` · página ${result.page} de ${result.totalPages}` : ''}</span>
+            {result.totalPages > 1 && <div>
+              <IconButton label="Página anterior" disabled={page <= 1} onClick={() => goToPage((current) => current - 1)}><ChevronLeft size={17} /></IconButton>
+              <IconButton label="Próxima página" disabled={page >= result.totalPages} onClick={() => goToPage((current) => current + 1)}><ChevronRight size={17} /></IconButton>
+            </div>}
+          </div>
+        )}
+      </DataPanel>
       {confirmationDialog}
     </section>
   );

@@ -269,7 +269,7 @@ export function registerAuthRateLimitCases<TSession extends Session>({ setup, lo
       if (/\/api\/session\/(sair|renovar|restaurar)$/.test(path) || path === '/api/monitoramento/seguranca') calls.push(path);
     });
     await page.route('**/api/monitoramento/seguranca?**', route => limited(route));
-    await page.getByRole('button', { name: 'Segurança', exact: true }).click();
+    await page.getByRole('button', { name: 'Eventos de segurança', exact: true }).click();
     await expect(page.locator('.security-monitoring').getByRole('alert')).toBeVisible();
     const initialReads = calls.filter(path => path === '/api/monitoramento/seguranca').length;
     expect(initialReads).toBeGreaterThanOrEqual(1);

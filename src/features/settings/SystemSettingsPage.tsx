@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { IdentityChangedHandler } from "../../shared/identityChange";
-import { AtSign, Calculator, CheckCircle2, KeyRound, Moon, Palette, SlidersHorizontal, Sun, SwatchBook } from "lucide-react";
+import { AtSign, Calculator, CheckCircle2, KeyRound, Moon, Palette, Sun, SwatchBook } from "lucide-react";
 import { useOptionalColorStylePreference } from "../appearance/ColorStylePreferenceProvider";
 import type { Theme } from "../../appTypes";
 import type { AuthSession } from "../../types";
@@ -36,20 +36,11 @@ export function SystemSettingsPage({
 
   return (
     <section className="workspace system-settings-workspace">
-      <DataPanel className="system-settings-hero">
-        <div className="settings-hero-copy">
-          <span className="eyebrow">Opções</span>
-          <h2>Configurações</h2>
-          <p>Preferências da sua conta, segurança de acesso{isAdmin ? ' e opções da clínica' : ''}.</p>
-        </div>
-        <span className="settings-hero-icon" aria-hidden="true">
-          <SlidersHorizontal size={24} />
-        </span>
-      </DataPanel>
-
+      {/* Sem o cartão "Opções / Configurações", que repetia o título da página e a aba. */}
+      <h2 className="sr-only">Configurações</h2>
       <SettingsGroup id="settings-group-preferences" title="Aparência e preferências"
         description="Valem só para você, neste navegador.">
-        <div className="settings-group-grid">
+        <div className="settings-group-grid settings-preferences-grid">
           <DataPanel className="system-settings-panel">
             <SettingsCardHeading icon={<Palette size={19} />} eyebrow="Aparência" title="Tema"
               description="Escolha o visual claro ou escuro do sistema." />

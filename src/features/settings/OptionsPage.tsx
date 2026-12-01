@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from 'react';
+import type { ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { IdentityChangedHandler } from '../../shared/identityChange';
 import { Activity, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import type { Theme } from '../../appTypes';
@@ -9,6 +10,7 @@ import { SecurityMonitoringPanel } from './SecurityMonitoringPanel';
 import { ActiveSessionsPanel } from './ActiveSessionsPanel';
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID } from '../../shared/utils/formatterConstants';
 import './settings.css';
+import './options-layout.css';
 
 type OptionsPageProps = {
   session: AuthSession;
@@ -17,49 +19,44 @@ type OptionsPageProps = {
   onPasswordChanged: IdentityChangedHandler;
 };
 
-type OptionsSection = 'settings' | 'monitoring' | 'security' | 'sessions';
+type OptionsSection = 'configuracoes' | 'monitoramento' | 'seguranca' | 'sessoes';
 
+// Abas num seletor segmentado único (antes quatro botões coloridos). A aba fica no endereço (?aba=) para recarregar
+// ou voltar sem perder o lugar. Monitoramento e Eventos de segurança só aparecem para Administrador e
+// SuperAdministrador (a API já recusa os demais; antes a aba aparecia e mostrava só um erro).
 export function OptionsPage(props: OptionsPageProps) {
-  const [section, setSection] = useState<OptionsSection>('settings');
   const isSuperAdmin = props.session.user.perfilId === SUPER_ADMIN_PROFILE_ID;
-  const canObserveSecurity = props.session.user.perfilId === ADMIN_PROFILE_ID || isSuperAdmin;
+  const isAdministrative = props.session.user.perfilId === ADMIN_PROFILE_ID || isSuperAdmin;
+  const tabs: Array<{ id: OptionsSection; label: string; icon: ReactNode; visible: boolean }> = [
+    { id: 'configuracoes', label: 'Configurações', icon: <SlidersHorizontal size={17} aria-hidden="true" />, visible: true },
+    { id: 'monitoramento', label: 'Monitoramento', icon: <Activity size={17} aria-hidden="true" />, visible: isAdministrative },
+    { id: 'seguranca', label: 'Eventos de segurança', icon: <Shield size={17} aria-hidden="true" />, visible: isAdministrative },
+    { id: 'sessoes', label: 'Sessões ativas', icon: <Users size={17} aria-hidden="true" />, visible: isSuperAdmin },
+  ];
+  const visibleTabs = tabs.filter((tab) => tab.visible);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const requested = new URLSearchParams(location.search).get('aba');
+  const section: OptionsSection = visibleTabs.some((tab) => tab.id === requested) ? requested as OptionsSection : 'configuracoes';
+  // Caminho explícito: o AppContent fica numa rota "*", e um destino só com "?aba=" seria resolvido a partir de "/".
+  const select = (id: OptionsSection) => navigate(
+    { pathname: location.pathname, search: id === 'configuracoes' ? '' : `?aba=${id}` }, { replace: true });
 
   return (
     <section className="workspace options-workspace">
-      <nav className="options-navigation" aria-label="Seções de opções">
-        <button
-          type="button"
-          className={section === 'settings' ? 'active' : ''}
-          style={{ '--tab-tint': '#2563eb' } as CSSProperties}
-          aria-current={section === 'settings' ? 'page' : undefined}
-          onClick={() => setSection('settings')}
-        >
-          <SlidersHorizontal size={18} />
-          Configurações
-        </button>
-        <button
-          type="button"
-          className={section === 'monitoring' ? 'active' : ''}
-          style={{ '--tab-tint': '#0f766e' } as CSSProperties}
-          aria-current={section === 'monitoring' ? 'page' : undefined}
-          onClick={() => setSection('monitoring')}
-        >
-          <Activity size={18} />
-          Monitoramento
-        </button>
-        {canObserveSecurity && <button type="button" className={section === 'security' ? 'active' : ''} style={{ '--tab-tint': '#b45309' } as CSSProperties}
-          aria-current={section === 'security' ? 'page' : undefined} onClick={() => setSection('security')}>
-          <Shield size={18} />Segurança
-        </button>}
-        {isSuperAdmin && <button type="button" className={section === 'sessions' ? 'active' : ''} style={{ '--tab-tint': '#7c3aed' } as CSSProperties}
-          aria-current={section === 'sessions' ? 'page' : undefined} onClick={() => setSection('sessions')}>
-          <Users size={18} />Sessões ativas
-        </button>}
-      </nav>
+      {visibleTabs.length > 1 && <nav className="options-navigation" aria-label="Seções de opções">
+        {visibleTabs.map((tab) => (
+          <button key={tab.id} type="button" className={section === tab.id ? 'active' : ''}
+            aria-current={section === tab.id ? 'page' : undefined} onClick={() => select(tab.id)}>
+            {tab.icon}{tab.label}
+          </button>
+        ))}
+      </nav>}
 
-      {section === 'sessions' && isSuperAdmin ? <ActiveSessionsPanel session={props.session} />
-        : section === 'security' ? <SecurityMonitoringPanel session={props.session} />
-        : section === 'settings' ? <SystemSettingsPage {...props} /> : <MonitoringPage session={props.session} />}
+      {section === 'sessoes' ? <ActiveSessionsPanel session={props.session} />
+        : section === 'seguranca' ? <SecurityMonitoringPanel session={props.session} />
+        : section === 'monitoramento' ? <MonitoringPage session={props.session} />
+        : <SystemSettingsPage {...props} />}
     </section>
   );
 }

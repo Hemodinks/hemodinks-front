@@ -41,3 +41,14 @@ export const securityReasonLabels: Record<string, string> = {
 export function securityLabel(labels: Record<string, string>, value: string, fallback: string) {
   return Object.hasOwn(labels, value) ? labels[value] : fallback;
 }
+
+// Tom da etiqueta do evento: sucesso, recusa/negação ou alerta (padrões, falhas e conflitos); o resto é neutro.
+const SUCCESS_EVENTS = new Set(['AuthenticationSucceeded', 'CredentialValidated', 'RecoveryCompleted', 'CredentialChanged', 'SessionValidated']);
+const REFUSED_EVENTS = new Set(['AuthenticationRefused', 'RecoveryRefused', 'SessionRejected', 'AuthorizationDenied', 'Throttled']);
+const WARNING_EVENTS = new Set(['SuspiciousPattern', 'InfrastructureFailure', 'TemporaryConflict']);
+
+export function securityEventTone(kind: string): 'success' | 'refused' | 'warning' | 'neutral' {
+  if (SUCCESS_EVENTS.has(kind)) return 'success';
+  if (REFUSED_EVENTS.has(kind)) return 'refused';
+  return WARNING_EVENTS.has(kind) ? 'warning' : 'neutral';
+}
