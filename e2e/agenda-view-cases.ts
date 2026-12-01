@@ -71,9 +71,9 @@ export function registerAgendaViewCases({ mockApi, loginViaUi }: Helpers) {
     expect(queries).toHaveLength(beforeWeek + 1);
     await modes.getByRole('button', { name: 'Lista', exact: true }).click();
     await expect(list).toContainText('Nenhum evento neste período.');
-    await page.getByRole('button', { name: 'Mes anterior', exact: true }).click();
+    await page.getByRole('button', { name: 'Mês anterior', exact: true }).click();
     await expect(list.getByRole('article')).toHaveCount(3);
-    await list.getByRole('button', { name: 'domingo, 27 de setembro', exact: true }).click();
+    await list.getByRole('button', { name: 'Domingo, 27 de setembro', exact: true }).click();
     await page.getByRole('button', { name: 'Novo evento', exact: true }).click();
     await expect(page.getByLabel('Início', { exact: true })).toHaveValue('2026-09-27');
     await page.getByRole('button', { name: 'Cancelar', exact: true }).click();

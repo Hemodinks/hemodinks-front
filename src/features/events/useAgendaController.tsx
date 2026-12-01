@@ -128,6 +128,8 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
     notificationGroupIds: current.notificationGroupIds.includes(groupId) ? current.notificationGroupIds.filter((id) => id !== groupId) : [...current.notificationGroupIds, groupId],
   }));
   const openDraftForSelectedDate = () => { resetForm(selectedDate); openCadastroSection(); };
+  // "+" de um dia no calendário: seleciona o dia e abre o cadastro já com a data (sem depender do estado ainda não aplicado).
+  const openDraftForDate = (date: Date) => { handleSelectDate(date); resetForm(toDateKey(date)); openCadastroSection(); };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setError(''); setSuccessMessage('');
@@ -198,6 +200,6 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
     notificationRecipientsLoading, notificationRecipientsError, recipientSearch, loading, holidayLoading, formLoading, error: error || eventsError, holidayError,
     successMessage, editingEventId, formData, setFormData, fieldErrors, changeScheduleField, days, holidayByDate, selectedHoliday, selectedEvents, pendingEventsCount,
     loadEvents, openCalendarSection, openCadastroSection, handleSelectDate, handlePreviousMonth, handleNextMonth, handleToday,
-    resetForm, toggleNotificationUser, toggleNotificationGroup, openDraftForSelectedDate, handleSubmit, handleEdit, handleComplete,
+    resetForm, toggleNotificationUser, toggleNotificationGroup, openDraftForSelectedDate, openDraftForDate, handleSubmit, handleEdit, handleComplete,
     handleDelete, confirmationDialog };
 }

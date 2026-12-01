@@ -54,19 +54,26 @@ export function AgendaEventForm({
     <div className="panel-title">
       <div><span className="eyebrow">{editingEventId ? 'Edição' : 'Cadastro'}</span>
         <h2>{editingEventId ? 'Editar evento' : 'Novo evento'}</h2></div>
-      <Button type="button" variant="ghost" onClick={onOpenCalendarSection} disabled={formLoading}>
-        <ChevronLeft size={17} />Calendário
+      <Button type="button" variant="ghost" className="agenda-back-button" onClick={onOpenCalendarSection} disabled={formLoading}>
+        <ChevronLeft size={17} />Voltar ao calendário
       </Button>
     </div>
     <form className="stack agenda-form" onSubmit={onSubmit} noValidate aria-busy={formLoading}>
-      <AgendaScheduleFields formData={formData} errors={fieldErrors} onChange={onScheduleChange}
-        onAllDayChange={value => setFormData(current => ({ ...current, isAllDay: value }))}
-        onDescriptionChange={value => setFormData(current => ({ ...current, description: value }))} />
-      <AgendaReminderSettings formData={formData} medicalUsers={medicalUsers} setFormData={setFormData} />
-      <AgendaRecipients recipientSearch={recipientSearch} editing={Boolean(editingEventId)} formData={formData} setFormData={setFormData}
-        notificationRecipientOptions={notificationRecipientOptions} notificationRecipientsLoading={notificationRecipientsLoading}
-        notificationRecipientsError={notificationRecipientsError} onToggleNotificationUser={onToggleNotificationUser}
-        onToggleNotificationGroup={onToggleNotificationGroup} />
+      {/* Desktop: evento, data e lembretes à esquerda; destinatários à direita. Telas menores: uma coluna. */}
+      <div className="agenda-form-columns">
+        <div className="agenda-form-column">
+          <AgendaScheduleFields formData={formData} errors={fieldErrors} onChange={onScheduleChange}
+            onAllDayChange={value => setFormData(current => ({ ...current, isAllDay: value }))}
+            onDescriptionChange={value => setFormData(current => ({ ...current, description: value }))} />
+          <AgendaReminderSettings formData={formData} medicalUsers={medicalUsers} setFormData={setFormData} />
+        </div>
+        <div className="agenda-form-column">
+          <AgendaRecipients recipientSearch={recipientSearch} editing={Boolean(editingEventId)} formData={formData} setFormData={setFormData}
+            notificationRecipientOptions={notificationRecipientOptions} notificationRecipientsLoading={notificationRecipientsLoading}
+            notificationRecipientsError={notificationRecipientsError} onToggleNotificationUser={onToggleNotificationUser}
+            onToggleNotificationGroup={onToggleNotificationGroup} />
+        </div>
+      </div>
       <AgendaFormActions editing={Boolean(editingEventId)} loading={formLoading} onCancel={cancel} />
     </form>
   </FormPanel>;

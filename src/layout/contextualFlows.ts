@@ -96,7 +96,7 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     title: 'Agenda e notificações',
     description: 'Cadastre compromissos e controle seus lembretes e destinatários.',
     flows: [
-      { id: 'agenda-create', title: 'Cadastrar evento', steps: ['Selecione “Novo evento”.', 'Preencha título, início e término.', 'Defina lembrete e destinatários, se necessário.', 'Selecione “Criar evento”.'] },
+      { id: 'agenda-create', title: 'Cadastrar evento', steps: ['Selecione “Novo evento” ou o “+” de um dia no calendário.', 'Preencha título, início e término (os atalhos de duração ajustam o término).', 'Defina lembretes e destinatários, se necessário; a mensagem aparece depois de escolher os destinatários.', 'Selecione “Criar evento”.'] },
       { id: 'agenda-manage', title: 'Gerenciar evento', steps: ['Localize o evento no calendário ou na lista.', 'Abra o evento para editar seus dados.', 'Salve, marque como concluído ou exclua o evento.'] },
     ],
   },

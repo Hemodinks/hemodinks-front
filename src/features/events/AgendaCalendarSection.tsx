@@ -1,19 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { CalendarPlus, Plus } from 'lucide-react';
 import { AgendaMonthGrid } from './AgendaMonthGrid';
 import { AgendaEventCard } from './AgendaEventCard';
 import { AgendaMobileDatePicker } from './AgendaMobileDatePicker';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-} from 'lucide-react';
 import type { AgendaEvent, PublicHoliday } from '../../types';
-import { Button, IconButton } from '../../shared/components/ui';
-import {
-  fromDateKey,
-  getHolidayTitle,
-  monthTitle,
-} from './agendaUtils';
+import { Button } from '../../shared/components/ui';
+import { fromDateKey, getHolidayTitle, selectedDayTitle } from './agendaUtils';
 
 type AgendaCalendarSectionProps = {
   visibleMonth: Date;
@@ -28,37 +20,19 @@ type AgendaCalendarSectionProps = {
   holidayLoading: boolean;
   isAdmin: boolean;
   currentUserId: number;
-  onPreviousMonth: () => void;
-  onNextMonth: () => void;
   onSelectDate: (date: Date) => void;
   onOpenDraftForSelectedDate: () => void;
+  onCreateOnDate: (date: Date) => void;
   onNotifyEmail?: (event: AgendaEvent) => void;
   onComplete: (agendaEvent: AgendaEvent) => void;
   onEdit: (agendaEvent: AgendaEvent) => void;
   onDelete: (agendaEvent: AgendaEvent) => void;
 };
 
+// Grade do mês e, ao lado (desktop) ou abaixo (telas menores), a agenda do dia selecionado.
 export function AgendaCalendarSection({
-  visibleMonth,
-  days,
-  events,
-  selectedDate,
-  selectedEvents,
-  selectedHoliday,
-  holidayByDate,
-  todayKey,
-  loading,
-  holidayLoading,
-  isAdmin,
-  currentUserId,
-  onPreviousMonth,
-  onNextMonth,
-  onSelectDate,
-  onOpenDraftForSelectedDate,
-  onNotifyEmail,
-  onComplete,
-  onEdit,
-  onDelete,
+  visibleMonth, days, events, selectedDate, selectedEvents, selectedHoliday, holidayByDate, todayKey, loading, holidayLoading,
+  isAdmin, currentUserId, onSelectDate, onOpenDraftForSelectedDate, onCreateOnDate, onNotifyEmail, onComplete, onEdit, onDelete,
 }: AgendaCalendarSectionProps) {
   const selectedPanel = useRef<HTMLDivElement>(null);
   const [reveal, setReveal] = useState<{ id?: number } | null>(null);
@@ -74,54 +48,44 @@ export function AgendaCalendarSection({
     return () => cancelAnimationFrame(frame);
   }, [reveal, selectedDate, selectedEvents, loading]);
   return (
-    <>
-      <div className="agenda-monthbar">
-        <IconButton label="Mes anterior" onClick={onPreviousMonth}>
-          <ChevronLeft size={18} />
-        </IconButton>
-        <strong>{monthTitle(visibleMonth)}</strong>
-        <IconButton label="Proximo mes" onClick={onNextMonth}>
-          <ChevronRight size={18} />
-        </IconButton>
+    <div className="agenda-month-layout">
+      <div className="agenda-month-main">
+        <AgendaMobileDatePicker selectedDate={selectedDate} onSelectDate={onSelectDate} />
+        <AgendaMonthGrid days={days} visibleMonth={visibleMonth} events={events} selectedDate={selectedDate}
+          todayKey={todayKey} holidayByDate={holidayByDate} loading={loading || holidayLoading}
+          onSelectDate={onSelectDate} onCreateOnDate={onCreateOnDate}
+          onReveal={(date, id) => { onSelectDate(date); setReveal({ id }); }} />
       </div>
 
-      <AgendaMobileDatePicker selectedDate={selectedDate} onSelectDate={onSelectDate} />
-      <AgendaMonthGrid days={days} visibleMonth={visibleMonth} events={events} selectedDate={selectedDate}
-        todayKey={todayKey} holidayByDate={holidayByDate} loading={loading || holidayLoading}
-        onSelectDate={onSelectDate} onReveal={(date, id) => { onSelectDate(date); setReveal({ id }); }} />
-
       <div className="agenda-selected" ref={selectedPanel} tabIndex={-1} role="region" aria-label="Eventos da data selecionada">
-        <div className="agenda-selected-title">
-          <span>{new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }).format(fromDateKey(selectedDate))}</span>
-          {selectedHoliday && <strong>{getHolidayTitle(selectedHoliday)}</strong>}
-        </div>
-
-        <div className="agenda-day-actions">
-          <div className="agenda-day-actions-copy">
-            <strong>Adicionar neste dia</strong>
-            <span>Clique para criar um evento ou uma notificação com a data já preenchida.</span>
+        <div className="agenda-selected-header">
+          <div className="agenda-selected-title">
+            <h3>{selectedDayTitle(fromDateKey(selectedDate))}</h3>
+            {selectedHoliday && <span className="agenda-holiday-tag">{getHolidayTitle(selectedHoliday)}</span>}
           </div>
-          <div className="agenda-day-actions-buttons">
-            <Button type="button" variant="ghost" onClick={onOpenDraftForSelectedDate}>
-              <Plus size={17} />
-              Novo evento
-            </Button>
-          </div>
+          <Button type="button" variant="ghost" className="agenda-day-new-event" onClick={onOpenDraftForSelectedDate}>
+            <Plus size={16} aria-hidden="true" />Novo evento
+          </Button>
         </div>
 
         <div className="agenda-event-list">
           {loading ? (
             <p className="agenda-empty">Carregando eventos...</p>
           ) : selectedEvents.length ? (
-            selectedEvents.map((agendaEvent) => {
-              return <AgendaEventCard key={agendaEvent.id} agendaEvent={agendaEvent} isAdmin={isAdmin} currentUserId={currentUserId}
-                onNotifyEmail={onNotifyEmail} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} />;
-            })
-          ) : (
+            selectedEvents.map((agendaEvent) => <AgendaEventCard key={agendaEvent.id} agendaEvent={agendaEvent} isAdmin={isAdmin}
+              currentUserId={currentUserId} onNotifyEmail={onNotifyEmail} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} />)
+          ) : events.length ? (
             <p className="agenda-empty">Nenhum evento nesta data.</p>
+          ) : (
+            // Calendário vazio: em vez de só "nada nesta data", convida a criar o primeiro evento.
+            <div className="agenda-empty agenda-empty-calendar">
+              <CalendarPlus size={22} aria-hidden="true" />
+              <p>Nenhum evento nesta data.</p>
+              <span>Ainda não há eventos neste período. Crie o primeiro com "Novo evento".</span>
+            </div>
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

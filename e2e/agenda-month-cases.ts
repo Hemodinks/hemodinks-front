@@ -29,10 +29,12 @@ export function registerAgendaMonthCases({ mockApi, loginViaUi }: Helpers) {
     await expect(cell).toHaveClass(/today/); await expect(cell).toHaveClass(/selected/); await expect(cell).toHaveClass(/has-events/);
     await expect(cell.getByRole('button', { name: 'sábado, 26 de setembro de 2026', exact: true })).toHaveAttribute('aria-current', 'date');
     await expect(page.locator('.agenda-day[data-date="2026-08-30"]')).toHaveClass(/muted/);
-    await expect(page.locator('.agenda-day[data-date="2026-10-10"]')).toHaveClass(/muted/);
+    // Só as semanas que tocam setembro: a grade termina em 03/10 (sem a linha inteira de outubro).
+    await expect(page.locator('.agenda-day[data-date="2026-10-03"]')).toHaveClass(/muted/);
+    await expect(page.locator('.agenda-day[data-date="2026-10-04"]')).toHaveCount(0);
     expect(queries).toHaveLength(1);
     const loginAndRenderMs = Date.now() - started;
-    await cell.getByRole('button', { name: '+2 eventos', exact: true }).click();
+    await cell.getByRole('button', { name: '+2 mais', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Eventos da data selecionada' })).toBeFocused();
     await expect(page.locator('.agenda-event-list article')).toHaveCount(4);
     await cell.getByRole('button', { name: '09:00 Compromisso 1', exact: true }).click();
@@ -41,18 +43,18 @@ export function registerAgendaMonthCases({ mockApi, loginViaUi }: Helpers) {
     await page.locator('.agenda-day[data-date="2026-09-27"] .agenda-day-select').click();
     await expect(page.getByText('Nenhum evento nesta data.', { exact: true })).toBeVisible();
     expect(queries).toHaveLength(1);
-    await page.getByRole('button', { name: 'Proximo mes', exact: true }).click();
-    await expect(page.locator('.agenda-monthbar')).toContainText('outubro');
+    await page.getByRole('button', { name: 'Próximo mês', exact: true }).click();
+    await expect(page.locator('.agenda-monthbar')).toContainText('Outubro de 2026');
     await expect(page.locator('.agenda-calendar')).toHaveAttribute('aria-busy', 'false');
     await expect(page.locator('.agenda-event-preview')).toHaveCount(0);
     expect(queries).toHaveLength(2);
-    await page.getByRole('button', { name: 'Mes anterior', exact: true }).click();
+    await page.getByRole('button', { name: 'Mês anterior', exact: true }).click();
     await expect(cell.locator('.agenda-event-preview')).toHaveCount(2);
     expect(queries).toHaveLength(3);
     const audit = await new AxeBuilder({ page }).include('.agenda-calendar').analyze();
     expect(audit.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
     await page.locator('.agenda-day[data-date="2026-08-30"] .agenda-event-preview').click();
-    await expect(page.locator('.agenda-monthbar')).toContainText('agosto');
+    await expect(page.locator('.agenda-monthbar')).toContainText('Agosto de 2026');
     await expect(page.locator('#agenda-event-300')).toBeFocused();
     expect(queries).toHaveLength(4);
     const metrics = JSON.stringify({ fixtureEvents: events.length,
