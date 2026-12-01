@@ -112,6 +112,8 @@ export function resetAppTestState() {
     dataAtualizacao: '2026-06-22T12:00:00Z',
   });
   vi.mocked(api.getAgendaEvents).mockResolvedValue([]);
+  vi.mocked(api.getAuditoriaConfiguracao).mockResolvedValue({ auditarAtendimentos: false });
+  vi.mocked(api.updateAuditoriaConfiguracao).mockResolvedValue({ auditarAtendimentos: false });
   vi.mocked(api.getAgendaMedicalUsers).mockResolvedValue([]);
   vi.mocked(api.getAgendaNotificationRecipientOptions).mockResolvedValue({
     canNotifyAllAllowedRecipients: true,

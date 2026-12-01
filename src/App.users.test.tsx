@@ -284,12 +284,13 @@ describe('App — usuários e meu cadastro', () => {
 
     await user.click(within(sidebar).getByRole('button', { name: /agenda e notificações/i }));
     expect(await screen.findByRole('heading', { name: 'Agenda e notificações', level: 1 })).toBeInTheDocument();
-    expect(api.getAgendaEvents).toHaveBeenCalledWith('jwt-token', expect.any(String), expect.any(String));
-    expect(api.getAgendaNotificationRecipientOptions).toHaveBeenCalledWith('jwt-token', {
+    // O título da página sai na troca de rota; o módulo da agenda carrega depois e só então consulta a API (#345).
+    await waitFor(() => expect(api.getAgendaEvents).toHaveBeenCalledWith('jwt-token', expect.any(String), expect.any(String)));
+    await waitFor(() => expect(api.getAgendaNotificationRecipientOptions).toHaveBeenCalledWith('jwt-token', {
       search: '',
       profile: 'all',
       page: 1,
-    });
+    }));
     expect(window.location.pathname).toBe('/agenda');
   });
 

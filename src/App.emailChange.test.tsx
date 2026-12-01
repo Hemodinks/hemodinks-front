@@ -20,6 +20,8 @@ function mockEmailChangeApi(sessionRenewed: boolean) {
   return vi.spyOn(apiClient, 'request').mockImplementation(async (config: AxiosRequestConfig) => {
     if (config.url === '/api/users/email/change') return ok({ requestId, expiresAt: new Date(Date.now() + 600_000).toISOString() });
     if (config.url === '/api/users/email/change/confirm') return ok({ code: 'identity_changed', sessionRenewed });
+    // Status de MFA válido: com undefined a consulta falhava ("Query data cannot be undefined") e a tela de Opções oscilava.
+    if (config.url === '/api/users/me/mfa') return ok({ elegivel: true, habilitado: false, habilitadoEm: null, codigosRecuperacaoRestantes: 0 });
     return ok(undefined);
   });
 }

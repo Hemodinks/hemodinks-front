@@ -24,6 +24,9 @@ export function createServicesMock() {
     createAgendaEvent: vi.fn(),
     deleteAgendaEvent: vi.fn(),
     getAgendaEvents: vi.fn(),
+    // Painel de auditoria em Opções: sem estes mocks a consulta quebrava e o erro remontava a tela no meio dos testes.
+    getAuditoriaConfiguracao: vi.fn(),
+    updateAuditoriaConfiguracao: vi.fn(),
     getAgendaMedicalUsers: vi.fn(),
     getAgendaNotificationRecipientOptions: vi.fn(),
     getBrazilPublicHolidays: vi.fn(),
