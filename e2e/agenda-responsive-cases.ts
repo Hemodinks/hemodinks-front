@@ -33,8 +33,10 @@ export function registerAgendaResponsiveCases({ mockApi, loginViaUi }: Helpers) 
       await page.getByLabel('Descrição', { exact: true }).fill('Cadastro responsivo com destinatários');
       await page.getByLabel('Hora', { exact: true }).first().fill('09:00');
       await expect(page.getByLabel('Hora', { exact: true }).nth(1)).toHaveValue('10:00');
-      await page.getByLabel('Mensagem da notificação').fill('Reunião da clínica selecionada');
+      // A mensagem aparece depois de escolher o destinatário (para quem → mensagem → e-mail).
+      await expect(page.getByLabel('Mensagem da notificação')).toHaveCount(0);
       await page.locator('.agenda-recipient-list input[type="checkbox"]').first().check();
+      await page.getByLabel('Mensagem da notificação').fill('Reunião da clínica selecionada');
       const bounds = await page.getByLabel('Início', { exact: true }).boundingBox();
       const timeBounds = await page.getByLabel('Hora', { exact: true }).first().boundingBox();
       if (viewport.width <= 760) expect(timeBounds!.y).toBeGreaterThan(bounds!.y + bounds!.height);

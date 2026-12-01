@@ -48,10 +48,10 @@ export function validateAgendaSchedule(form: AgendaFormData): AgendaFieldErrors 
   return errors;
 }
 
-export function suggestAgendaEnd(dateValue: string, timeValue: string) {
+export function suggestAgendaEnd(dateValue: string, timeValue: string, minutes = 60) {
   const start = parseAgendaDateTime(dateValue, timeValue);
   if (!start) return null;
-  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  const end = new Date(start.getTime() + minutes * 60 * 1000);
   if (end.getFullYear() > 9999) return null;
   const pad = (value: number) => String(value).padStart(2, '0');
   return { endDate: `${String(end.getFullYear()).padStart(4, '0')}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}`,

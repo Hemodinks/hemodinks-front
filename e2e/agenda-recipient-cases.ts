@@ -47,7 +47,8 @@ export function registerAgendaRecipientCases({ mockApi, loginViaUi }: Helpers) {
     await card.getByRole('button', { name: 'Editar', exact: true }).click();
     await expect(page.getByLabel('Médicos que receberão lembretes')).toHaveValue('1');
     await expect(page.getByLabel('Repetir lembrete')).toHaveValue('15');
-    await expect(page.getByLabel('Mensagem da notificação')).toHaveValue('');
+    // Na edição a seleção começa vazia, então a mensagem só aparece ao escolher destinatários.
+    await expect(page.getByLabel('Mensagem da notificação')).toHaveCount(0);
     await page.getByLabel('Receber lembretes').uncheck();
     await expect(page.getByLabel('Repetir lembrete')).toBeVisible();
     await page.getByLabel('Enviar lembretes aos médicos').uncheck();
