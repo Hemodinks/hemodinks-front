@@ -914,15 +914,23 @@ test('abre o módulo de tutoriais interativos e carrega o vídeo de Relatórios'
   await expect(page).toHaveURL(/\/tutoriais-interativos$/);
   await expect(page.getByRole('heading', { name: 'Tutoriais interativos', level: 2 })).toBeVisible();
   await expect(page.getByText('12', { exact: true })).toBeVisible();
-  await expect(page.locator('.tutorial-video-card')).toHaveCount(12);
-  await expect(page.getByRole('heading', { name: 'Relatórios — consulta analítica' })).toBeVisible();
+  await expect(page.locator('.tutorial-gallery-card')).toHaveCount(12);
+  // Um único player na página; a galeria só troca o vídeo em destaque.
+  await expect(page.locator('video')).toHaveCount(1);
+
+  await page.getByRole('group', { name: 'Filtrar tutoriais por categoria' }).getByRole('button', { name: 'Faturamento' }).click();
+  await expect(page.locator('.tutorial-gallery-card')).toHaveCount(3);
+  await page.getByRole('button', { name: /Relatórios — consulta analítica/ }).click();
+  await expect(page).toHaveURL(/\/tutoriais-interativos\?tutorial=relatorios$/);
+  await expect(page.getByRole('heading', { name: 'Relatórios — consulta analítica', level: 3 })).toBeVisible();
 
   const video = page.getByLabel('Tutorial: Relatórios — consulta analítica');
   await expect(video).toBeVisible();
+  await expect(video).toHaveAttribute('poster', '/tutorials/reports/poster.webp');
   await expect(video.locator('source[type="video/webm"]')).toHaveCount(0);
   await expect(video.locator('source[type="video/mp4"]')).toHaveAttribute('src', '/tutorials/reports/tutorial-relatorios-narrado.mp4');
   await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.duration)).toBeGreaterThan(80);
-  await page.getByLabel('Velocidade: Relatórios — consulta analítica').selectOption('1.5');
+  await page.getByLabel('Velocidade do vídeo e da narração').selectOption('1.5');
   await expect.poll(() => video.evaluate((element: HTMLVideoElement) => ({
     playbackRate: element.playbackRate,
     defaultPlaybackRate: element.defaultPlaybackRate,
@@ -934,6 +942,15 @@ test('abre o módulo de tutoriais interativos e carrega o vídeo de Relatórios'
   await expect(page.getByRole('heading', { name: 'Tutoriais interativos', level: 2 })).toBeVisible();
   await expect(page.getByLabel('Tutorial: Relatórios — consulta analítica')).toBeVisible();
   await expectNoGlobalHorizontalOverflow(page);
+});
+
+test('pratica no sistema o tour do tutorial escolhido na biblioteca', async ({ page }) => {
+  await mockApi(page);
+  await loginViaUi(page, '/tutoriais-interativos?tutorial=relatorios');
+
+  await page.getByRole('button', { name: 'Praticar no sistema: Relatórios — consulta analítica' }).click();
+  await expect(page).toHaveURL(/\/relatorios$/);
+  await expect(page.locator('.tutorial-runtime-state')).toHaveAttribute('data-tutorial-id', 'reports-analytics');
 });
 
 test('todos os tutoriais registrados possuem configuração e alvos estáveis', async ({ page }) => {

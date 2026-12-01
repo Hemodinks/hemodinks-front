@@ -15,9 +15,15 @@ type TutorialContextValue = {
   completedTutorials: Set<string>;
   dismissNotice: () => void;
   getTutorialsForView: (view: AppView) => TutorialConfig[];
+  isTutorialAllowed: (id: string) => boolean;
   notice: string;
+  // Inicia o tour assim que a tela dele estiver ativa e com a primeira área na página (usado pela biblioteca,
+  // que navega até a tela antes de pedir o tour).
+  queueTutorial: (id: string) => void;
   startTutorial: (id: string) => void;
 };
+
+const QUEUED_TUTORIAL_TIMEOUT_MS = 8000;
 
 const TutorialContext = createContext<TutorialContextValue | null>(null);
 
@@ -57,6 +63,7 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
   const [activeTutorialId, setActiveTutorialId] = useState<string | null>(null);
   const [completedTutorials, setCompletedTutorials] = useState(() => getCompletedTutorials());
   const [notice, setNotice] = useState('');
+  const [queuedTutorialId, setQueuedTutorialId] = useState<string | null>(null);
   const [activeStepId, setActiveStepId] = useState('');
   const [audioState, setAudioState] = useState<TutorialAudioState>('idle');
   const audioStateRef = useRef<TutorialAudioState>('idle');
@@ -308,12 +315,29 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
     tutorialDriver.drive();
   }, [activeView, allowedTutorialIds, playStepNarration, renderExtraControls, stop]);
 
+  useEffect(() => {
+    const tutorial = queuedTutorialId ? getTutorial(queuedTutorialId) : null;
+    if (!queuedTutorialId || !tutorial || tutorial.view !== activeView) return undefined;
+    const firstTarget = tutorial.steps[0]?.target;
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      const ready = firstTarget != null && document.querySelector(firstTarget) != null;
+      if (!ready && Date.now() - startedAt < QUEUED_TUTORIAL_TIMEOUT_MS) return;
+      window.clearInterval(timer);
+      setQueuedTutorialId(null);
+      startTutorial(queuedTutorialId);
+    }, 150);
+    return () => window.clearInterval(timer);
+  }, [activeView, queuedTutorialId, startTutorial]);
+
   const value = useMemo<TutorialContextValue>(() => ({
     activeTutorialId,
     completedTutorials,
     dismissNotice: () => setNotice(''),
     getTutorialsForView: (view) => Object.values(TUTORIALS).filter((tutorial) => tutorial.view === view && allowedTutorialIds.some((id) => id === tutorial.id)),
+    isTutorialAllowed: (id) => allowedTutorialIds.some((allowedId) => allowedId === id),
     notice,
+    queueTutorial: setQueuedTutorialId,
     startTutorial,
   }), [activeTutorialId, allowedTutorialIds, completedTutorials, notice, startTutorial]);
 
