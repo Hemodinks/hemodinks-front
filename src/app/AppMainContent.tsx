@@ -200,6 +200,10 @@ export function AppMainContent({
           setFormData={usersDomain.setFormData}
           setSearchTerm={usersDomain.setSearchTerm}
           setCurrentPage={usersDomain.setCurrentPage}
+          profileFilter={usersDomain.profileFilter}
+          setProfileFilter={usersDomain.setProfileFilter}
+          pageSize={usersDomain.pageSize}
+          setPageSize={usersDomain.setPageSize}
           onSortChange={sortHandlers.handleUserSortChange}
           closeUserForm={usersDomain.closeUserForm}
           openNewUserForm={usersDomain.openNewUserForm}

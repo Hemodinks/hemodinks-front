@@ -134,3 +134,13 @@ export const SUPER_ADMIN_READ_ONLY_MESSAGE = 'Somente um SuperAdministrador pode
 export function isReadOnlySuperAdmin(targetPerfilId: number | null | undefined, viewerIsSuperAdmin: boolean) {
   return !viewerIsSuperAdmin && targetPerfilId === SUPER_ADMIN_PROFILE_ID;
 }
+
+// Resumo do que cada perfil acessa, exibido no cadastro para evitar dar acesso a mais por engano.
+// Fonte: "Regras principais" do README da hemodinks-api; a autorização real continua no backend.
+export const PROFILE_DESCRIPTIONS: Partial<Record<number, string>> = {
+  1: 'Gerencia usuários, pacientes, agenda, grupos médicos e configurações da clínica, inclusive exclusões.',
+  2: 'Acessa o próprio cadastro e, no seu escopo, os pacientes vinculados, o faturamento e a agenda.',
+  4: 'Acessa pacientes, faturamento, financeiro, grupos médicos e a própria agenda; não exclui pacientes.',
+  5: 'Administra a plataforma: cria, desativa e alterna entre clínicas.',
+  6: 'Identidade coletiva da equipe, com identificação individual do operador; acessa só os dados da equipe configurada.',
+};
