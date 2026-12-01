@@ -1,0 +1,15 @@
+/* Etiquetas de filtros aplicados e botão "Filtros" (faturamento e relatórios). */
+.active-filter-chips { display: grid; gap: 6px; }
+.active-filter-chips-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.active-filter-chip { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--ink); box-shadow: none; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.active-filter-chip span { min-width: 0; overflow-wrap: anywhere; }
+.active-filter-chip:hover { border-color: var(--ink); }
+.active-filter-clear { min-height: 32px; padding: 4px 6px; border: 0; background: transparent; color: var(--teal); box-shadow: none; font-size: .8rem; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.active-filter-pending { margin: 0; color: var(--amber, #b7791f); font-size: .8rem; font-weight: 700; }
+:is(.active-filter-chip, .active-filter-clear):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+.filters-toggle { width: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; white-space: nowrap; }
+.filters-toggle[aria-expanded="true"] { background: var(--soft); }
+.filters-toggle-count { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--action-primary); color: #fff; font-size: .72rem; line-height: 1.4; text-align: center; }
+.filters-toggle-chevron { transition: transform 180ms ease; }
+.filters-toggle-chevron.is-open { transform: rotate(180deg); }

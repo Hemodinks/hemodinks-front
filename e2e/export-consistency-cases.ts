@@ -31,17 +31,18 @@ export function registerExportConsistencyCases(helpers: Helpers) {
     });
     await helpers.loginViaUi(page, '/relatorios');
     await expect(page.getByText('Caso 001', { exact: true }).first()).toBeVisible();
-    await expect(page.locator('.report-record-card')).toHaveCount(10);
+    await expect(page.locator('.reports-table tbody tr:not(.reports-details-row)')).toHaveCount(10);
     await page.getByRole('button', { name: 'Próxima página dos relatórios', exact: true }).click();
     await expect(page.getByText('Caso 011', { exact: true }).first()).toBeVisible();
-    await page.getByRole('button', { name: /Atendimentos com checklist incompleto/ }).click();
+    await page.getByRole('button', { name: /Checklist incompleto/ }).click();
     const modal = page.getByRole('dialog', { name: 'Itens pendentes do checklist', exact: true });
     await expect(modal).toContainText('101 atendimento(s) com checklist incompleto');
     await expect(modal).toContainText('Caso 101');
     await expect(modal).toContainText('Pagamentos pendentes: 0');
     await page.keyboard.press('Escape');
-    await page.locator('summary').filter({ hasText: 'Filtros' }).click();
     for (const [label, extension] of [['Exportar Planilha', 'xlsx'], ['Exportar PDF', 'pdf']]) {
+      // Exportação fica no painel do botão "Exportar", que fecha a cada arquivo gerado.
+      await page.getByRole('button', { name: 'Exportar', exact: true }).click();
       const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: label, exact: true }).click()]);
       const raw = (await readFile((await download.path())!)).toString(extension === 'pdf' ? 'latin1' : 'utf8');
       const text = extension === 'pdf'
@@ -56,12 +57,16 @@ export function registerExportConsistencyCases(helpers: Helpers) {
     drift = true;
     await page.getByRole('button', { name: 'Atualizar dados dos relatórios', exact: true }).click();
     await expect(page.getByRole('alert').filter({ hasText: /Os dados da consulta mudaram/ })).toBeVisible({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Exportar Planilha', exact: true })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Exportar PDF', exact: true })).toBeDisabled();
+    await page.keyboard.press('Escape');
     drift = false;
     patients[0].nomePaciente = 'Caso 001 Atualizado';
     await page.getByRole('button', { name: 'Atualizar dados dos relatórios', exact: true }).click();
+    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Exportar Planilha', exact: true })).toBeEnabled();
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Página anterior dos relatórios', exact: true }).click();
     await expect(page.getByText('Caso 001 Atualizado', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Caso 001', { exact: true })).toHaveCount(0);
@@ -80,10 +85,11 @@ export function registerExportConsistencyCases(helpers: Helpers) {
     await page.route('**/api/configuracoes-sistema/current/foto-empresa', route => route.fulfill({ status: 404, body: '' }));
     await helpers.loginViaUi(page, '/relatorios');
     await expect(page.getByText('Caso 196', { exact: true }).first()).toBeVisible();
-    await page.locator('summary').filter({ hasText: 'Filtros' }).click();
+    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
     const button = page.getByRole('button', { name: label, exact: true });
     const [download] = await Promise.all([page.waitForEvent('download', { timeout: 25_000 }), button.click()]);
     expect(await download.failure()).toBeNull();
+    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
     await expect(button).toBeEnabled();
   });
 
@@ -99,11 +105,12 @@ export function registerExportConsistencyCases(helpers: Helpers) {
     await page.route('**/api/configuracoes-sistema/current/foto-empresa', () => { photoRequests += 1; });
     await helpers.loginViaUi(page, '/relatorios');
     await expect(page.getByText('Caso 195', { exact: true }).first()).toBeVisible();
-    await page.locator('summary').filter({ hasText: 'Filtros' }).click();
+    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
     const button = page.getByRole('button', { name: label, exact: true });
     const [download] = await Promise.all([page.waitForEvent('download', { timeout: 25_000 }), button.click()]);
     expect(await download.failure()).toBeNull();
     expect(photoRequests).toBeGreaterThan(0);
+    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
     await expect(button).toBeEnabled();
   });
 }

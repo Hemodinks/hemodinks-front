@@ -168,7 +168,7 @@ export function registerAccessibilityAuditCases({ setup, login }: Dependencies) 
 
         // Relatórios também usa DateInput, sem os estilos específicos da ficha de paciente.
         await login(page, '/relatorios');
-        await page.locator('.billing-filters-summary').press('Enter');
+        await page.getByRole('button', { name: /^Filtros dos relatórios/ }).press('Enter');
         const reportDate = page.getByLabel('Data inicial da solicitação', { exact: true });
         const reportPicker = page.getByLabel('Selecionar data inicial da solicitação', { exact: true });
         await reportDate.focus();

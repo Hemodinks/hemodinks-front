@@ -35,18 +35,18 @@ describe('histórico ao filtrar tipo de cirurgia', () => {
     expect(within(picker).getByRole('button', { name: '2026' })).toHaveAttribute('aria-pressed', 'true');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo de cirurgia' }), 'Urgencia');
     await waitFor(() => expect(within(screen.getByRole('group', { name: 'Ano exibido' })).getByRole('button', { name: '2025' })).toHaveAttribute('aria-pressed', 'true'));
-    expect(screen.getByRole('button', { name: /^2025.*1 atendimento/ })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: /^2024.*1 atendimento/ })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: /^2025.*1 cirurgia/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^2024.*1 cirurgia/ })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('preserva seleção e expansão quando o ano continua presente no filtro', async () => {
     const user = setup();
     await screen.findByRole('group', { name: 'Ano exibido' });
-    await user.click(screen.getByRole('button', { name: /^2024.*1 atendimento/ }));
+    await user.click(screen.getByRole('button', { name: /^2024.*1 cirurgia/ }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo de cirurgia' }), 'Urgencia');
     await waitFor(() => expect(within(screen.getByRole('group', { name: 'Ano exibido' })).queryByRole('button', { name: '2026' })).not.toBeInTheDocument());
     expect(within(screen.getByRole('group', { name: 'Ano exibido' })).getByRole('button', { name: '2024' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: /^2024.*1 atendimento/ })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: /^2025.*1 atendimento/ })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: /^2024.*1 cirurgia/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^2025.*1 cirurgia/ })).toHaveAttribute('aria-expanded', 'false');
   });
 });

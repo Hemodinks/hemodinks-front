@@ -183,7 +183,7 @@ O front e apenas UX: a autorizacao e da API (matriz completa em `hemodinks-api/d
 - exportacao de pacientes, faturamento e relatorios em XLSX e PDF no navegador, respeitando os filtros (inclusive tipo e status da cirurgia)
 - relatorios analiticos com filtros combinados
 - faturamento medico derivado dos dados de pacientes e procedimentos
-- histórico de faturamento por data de atendimento, com dashboard trimestral, gráfico de barras mensal e gráfico circular trimestral
+- histórico de faturamento por data de atendimento, com dashboard trimestral, gráfico de barras mensal e barra de participação por trimestre (o trimestre em andamento aparece como parcial)
 - destaques verde/vermelho para maior e menor faturamento de cada trimestre e composição financeira no accordion mensal
 - tooltips acessíveis nos gráficos e arquivos vinculados por ano/mês
 - grupos medicos usados como destinatarios de notificacao

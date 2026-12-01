@@ -1,39 +1,102 @@
 .reports-workspace { gap: 16px; }
-.reports-filter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: end; }
-.reports-period-tour-target { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.reports-filter-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.reports-filter-actions button { min-height: 44px; }
-.reports-query-actions { grid-column: 3 / -1; }
+.reports-status-note:empty { display: none; }
+
+/* Barra: Filtros, Exportar e Atualizar à direita do título. */
+.reports-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.reports-export-anchor { display: inline-flex; }
+.reports-export-trigger { width: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; white-space: nowrap; }
+.reports-filter-panel { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.reports-filter-panel > .billing-filters-header { grid-column: 1; }
+.reports-filter-panel > .reports-toolbar { grid-column: 2; grid-row: 1; }
+.reports-filter-panel > :is(.active-filter-chips, .billing-filters-content) { grid-column: 1 / -1; }
+
+/* Filtros agrupados por assunto (antes 17 campos soltos numa grade). */
+.reports-filters-content { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.reports-filters-content > * { min-width: 0; }
+.reports-filter-group { display: block; width: 100%; min-width: 0; margin: 0; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 8px; }
+.reports-filter-group legend { padding: 0 6px; color: var(--ink); font-size: .84rem; font-weight: 800; }
+.reports-filter-group-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; align-items: end; }
+.reports-filter-group-fields > * { min-width: 0; }
+.reports-period-group .reports-filter-group-fields { grid-template-columns: repeat(auto-fill, minmax(min(100%, 452px), 1fr)); }
+.reports-date-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
 .reports-pending-filter { grid-column: span 2; }
+/* A regra do faturamento (.billing-filter-actions { grid-column: 3 / -1 }) criava colunas implícitas aqui e
+   dividia os grupos em duas colunas desiguais quando o menu lateral estava expandido. */
+.reports-query-actions { grid-column: 1 / -1; justify-content: flex-end; }
+.reports-filter-group .multi-combobox-field :is(label, .multi-combobox-control, .multi-combobox-control > input) { min-width: 0; }
 .reports-filter-panel .multi-combobox-control:focus-within { border-color: var(--action-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action-accent) 20%, transparent); }
 .reports-filter-panel .multi-combobox-toggle { right: 4px; color: var(--ink); background: color-mix(in srgb, var(--action-accent) var(--control-color-opacity), transparent); }
 .reports-filter-panel .multi-combobox-toggle:hover { color: var(--ink); background: color-mix(in srgb, var(--action-accent-hover) var(--control-color-opacity), transparent); }
 .reports-filter-panel .multi-combobox-chip { color: var(--action-accent-hover); background: color-mix(in srgb, var(--action-accent) 14%, var(--panel)); }
 .reports-filter-panel .multi-combobox-option:hover,
 .reports-filter-panel .multi-combobox-option.is-selected { background: color-mix(in srgb, var(--action-accent) 14%, var(--panel)); }
-.reports-export-button { min-width: 168px; color: var(--ink); font-weight: 900; }
+
+/* Painel de exportação (fica fora do painel de filtros, por isso sem prefixo). */
+.reports-export-panel { width: min(440px, calc(100vw - 16px)); }
+.reports-export-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 6px; }
+.reports-export-actions > label { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; font-weight: 800; }
+.reports-export-actions select { min-height: 44px; font-size: 1rem; }
+.reports-export-hint { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .76rem; line-height: 1.5; }
+.reports-export-button { min-width: 0; width: 100%; min-height: 44px; padding-inline: 10px; color: var(--ink); font-size: .86rem; font-weight: 900; white-space: nowrap; }
 .reports-export-pdf { background: color-mix(in srgb, var(--action-accent) var(--control-color-opacity), transparent); border-color: color-mix(in srgb, var(--action-accent) 82%, black); }
 .reports-export-pdf:hover { background: color-mix(in srgb, var(--action-accent-hover) var(--control-color-opacity), transparent); }
 .reports-export-xlsx { background: color-mix(in srgb, var(--action-success) var(--control-color-opacity), transparent); border-color: color-mix(in srgb, var(--action-success) 82%, black); }
 .reports-export-xlsx:hover { background: color-mix(in srgb, var(--action-success-hover) var(--control-color-opacity), transparent); }
-.reports-results-panel, .reports-list { display: grid; gap: 14px; }
-.report-record-card { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--line); border-left: 5px solid var(--action-primary); border-radius: 8px; background: var(--panel); }
-.report-record-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.report-record-header h3 { margin: 4px 0; }
-.report-record-header p { margin: 0; color: var(--muted); font-weight: 700; }
-.report-record-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-.reports-individual-pdf { min-width: 92px; color: var(--ink); background: color-mix(in srgb, var(--action-accent) var(--control-color-opacity), transparent); border-color: color-mix(in srgb, var(--action-accent) 82%, black); font-weight: 900; }
+
+/* Resultados em tabela com linha expansível. */
+.reports-results-panel { display: grid; gap: 14px; container: reports-results / inline-size; }
+.reports-table-wrap { position: relative; }
+.reports-table { width: 100%; min-width: 900px; }
+.reports-table :is(th, td) { padding: 10px; vertical-align: middle; }
+.reports-table td strong { display: block; color: var(--ink); }
+.reports-cell-note { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; }
+.reports-amount-col { text-align: right; white-space: nowrap; }
+.reports-actions-col { width: 1%; white-space: nowrap; }
+.reports-row-actions { justify-content: flex-start; gap: 8px; flex-wrap: nowrap; }
+.reports-details-toggle { width: auto; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap; }
+.reports-details-toggle svg { transition: transform 180ms ease; }
+.reports-details-toggle svg.is-open { transform: rotate(180deg); }
+.reports-table tr.is-expanded > td { background: color-mix(in srgb, var(--action-primary) 6%, transparent); }
+.reports-details-row > td { padding: 14px; background: color-mix(in srgb, var(--action-primary) 3%, transparent); }
+.reports-individual-pdf { min-width: 0; min-height: 40px; color: var(--ink); background: color-mix(in srgb, var(--action-accent) var(--control-color-opacity), transparent); border-color: color-mix(in srgb, var(--action-accent) 82%, black); font-weight: 900; }
 .reports-individual-pdf:hover:not(:disabled) { background: color-mix(in srgb, var(--action-accent-hover) var(--control-color-opacity), transparent); }
-.report-record-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.report-record-grid div, .report-financial-grid div { display: grid; gap: 5px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); }
-.report-record-grid dt, .report-financial-grid span { color: var(--muted); font-size: .74rem; font-weight: 900; text-transform: uppercase; }
+.report-record-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.report-record-grid div, .report-financial-grid div { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); }
+.report-record-grid dt, .report-financial-grid span { color: var(--muted); font-size: .72rem; font-weight: 900; text-transform: uppercase; }
 .report-record-grid dd { margin: 0; color: var(--ink); font-weight: 800; overflow-wrap: anywhere; }
-.report-financial-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.report-financial-grid strong { color: var(--teal); font-size: 1.08rem; }
-.report-record-details { border-top: 1px solid var(--line); padding-top: 12px; }
-.report-record-details > summary { min-height: 24px; color: var(--action-primary); cursor: pointer; font-weight: 900; }
-.report-record-details-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-top: 14px; }
+.report-financial-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.report-financial-grid strong { color: var(--teal); font-size: 1.05rem; }
+.report-record-details-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .report-record-details-content h4 { margin: 0 0 10px; }
-.report-record-info-content { display: grid; gap: 10px; padding-top: 14px; }
-@media (max-width: 1180px) { .reports-filter-grid, .report-record-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .reports-query-actions { grid-column: 1 / -1; } }
-@media (max-width: 760px) { .reports-filter-grid, .reports-period-tour-target, .report-record-grid, .report-financial-grid, .report-record-details-content { grid-template-columns: 1fr; } .reports-period-tour-target, .reports-pending-filter, .reports-query-actions { grid-column: 1; } .reports-filter-actions button { flex: 1 1 150px; } .reports-export-button { min-width: 0; } .report-record-header { flex-direction: column; } }
+.report-record-info-content { display: grid; gap: 12px; }
+
+@media (max-width: 1180px) {
+  .report-record-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .reports-filter-panel { grid-template-columns: minmax(0, 1fr); }
+  .reports-filter-panel > .reports-toolbar { grid-column: 1; grid-row: auto; justify-content: stretch; }
+  .reports-toolbar { flex-wrap: nowrap; }
+  .reports-toolbar > :is(.filters-toggle, .reports-export-anchor) { flex: 1 1 0; min-width: 0; }
+  .reports-toolbar .reports-export-trigger, .reports-toolbar .filters-toggle { width: 100%; justify-content: center; }
+  .reports-filter-group-fields, .reports-period-group .reports-filter-group-fields, .reports-date-pair, .report-record-grid, .report-financial-grid, .report-record-details-content { grid-template-columns: 1fr; }
+  .reports-pending-filter { grid-column: 1; }
+}
+
+/* Em áreas estreitas, cada linha vira um cartão (mesmos dados e ações). */
+@container reports-results (max-width: 760px) {
+  .reports-table-wrap { overflow: visible; border: 0; }
+  .reports-table { display: block; min-width: 0; }
+  .reports-table thead { display: none; }
+  .reports-table tbody { display: grid; gap: 12px; }
+  .reports-table tbody tr { display: grid; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
+  .reports-table tbody td { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); gap: 10px; padding: 8px 12px; text-align: left; }
+  .reports-table tbody td::before { content: attr(data-label); color: var(--muted); font-size: .74rem; font-weight: 800; }
+  .reports-table tbody td > .reports-cell-note { grid-column: 2; margin-top: -8px; }
+  .reports-table tbody td .reports-row-actions { flex-wrap: wrap; }
+  .reports-table tbody td .reports-individual-pdf { min-width: 72px; }
+  .reports-table tbody tr.reports-details-row { border-top: 0; margin-top: -12px; border-radius: 0 0 8px 8px; }
+  .reports-table tbody tr.reports-details-row > td, .reports-table tbody td.empty-row { display: block; }
+  .reports-table tbody tr.reports-details-row > td::before, .reports-table tbody td.empty-row::before { display: none; }
+}

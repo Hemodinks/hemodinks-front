@@ -21,32 +21,70 @@ async function mockRecords(page: Page, helpers: Helpers, medical = false) {
   await page.route('**/api/faturamentos-medicos/**', route => route.fulfill({ json: { items: records, page: 1, pageSize: 100, totalItems: records.length, totalPages: 1 } }));
 }
 
-// Em Relatórios, o botão de motivos fica no accordion fechado de cada atendimento.
+// Em Relatórios, o botão de motivos fica nos "Detalhes" (linha expansível) de cada cirurgia.
 async function openReportRecord(page: Page, patientName: string) {
-  await page.getByRole('article').filter({ hasText: patientName }).getByText('Ver dados e valores do atendimento', { exact: true }).click();
+  await page.getByRole('button', { name: `Detalhes de ${patientName}`, exact: true }).click();
+}
+
+// Exportação dos relatórios: painel aberto pelo botão "Exportar" (fecha a cada arquivo gerado).
+async function openReportExport(page: Page) {
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
 }
 
 export function registerReportChecklistCases(helpers: Helpers) {
   registerExportConsistencyCases(helpers);
+  // Regressão: com o menu lateral expandido, a regra de ações do faturamento (grid-column: 3 / -1) criava colunas
+  // implícitas e os grupos de filtros ficavam em duas colunas desiguais, com campos sobrepostos.
+  for (const width of [1280, 1440]) {
+    test(`relatórios: filtros agrupados sem sobreposição com menu expandido em ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await mockRecords(page, helpers);
+      await helpers.loginViaUi(page, '/relatorios');
+      await page.getByRole('button', { name: /^Filtros dos relatórios/ }).click();
+      await expect(page.getByRole('group', { name: 'Período', exact: true })).toBeVisible();
+      const layout = await page.evaluate(() => {
+        const content = document.querySelector('.reports-filters-content') as HTMLElement;
+        const columns = getComputedStyle(content).gridTemplateColumns.split(' ').length;
+        const problems: string[] = [];
+        for (const group of document.querySelectorAll('.reports-filter-group-fields')) {
+          const boxes = [...group.children].map((field) => ({ field, box: field.getBoundingClientRect() }));
+          for (const { field, box } of boxes) {
+            if (field.scrollWidth > box.width + 1) problems.push(`estouro: ${field.textContent?.slice(0, 40)}`);
+            for (const other of boxes) {
+              if (other.field === field) continue;
+              const overlap = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left) > 1
+                && Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top) > 1;
+              if (overlap) problems.push(`sobreposição: ${field.textContent?.slice(0, 40)}`);
+            }
+          }
+        }
+        return { columns, problems };
+      });
+      expect(layout.columns).toBe(1);
+      expect(layout.problems).toEqual([]);
+    });
+  }
   for (const width of [390, 820, 1440]) {
     test(`relatórios: dados e valores do atendimento fechados em ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await mockRecords(page, helpers);
       await helpers.loginViaUi(page, '/relatorios');
-      const card = page.getByRole('article').filter({ hasText: 'Paciente Checklist Pago' });
-      await expect(card.getByRole('heading', { name: 'Paciente Checklist Pago', exact: true })).toBeVisible();
-      await expect(card.getByRole('button', { name: 'PDF', exact: true })).toBeVisible();
-      await expect(card.getByText('Pago', { exact: true })).toBeVisible();
-      await expect(card.getByText('Ver procedimentos e checklist de faturamento', { exact: true })).toBeVisible();
-      const values = card.getByRole('region', { name: 'Valores de Paciente Checklist Pago', exact: true });
+      // Resultados em tabela: a linha mostra o essencial e "Detalhes" expande dados, valores e checklist.
+      const row = page.locator('.reports-table tbody tr').filter({ hasText: 'Paciente Checklist Pago' }).first();
+      await expect(row.getByText('Paciente Checklist Pago', { exact: true })).toBeVisible();
+      await expect(row.getByRole('button', { name: 'PDF de Paciente Checklist Pago', exact: true })).toBeVisible();
+      await expect(row.getByText('Pago', { exact: true })).toBeVisible();
+      const toggle = row.getByRole('button', { name: 'Detalhes de Paciente Checklist Pago', exact: true });
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      const values = page.getByRole('region', { name: 'Valores de Paciente Checklist Pago', exact: true });
       await expect(values).toHaveCount(0);
-      const closedHeight = (await card.boundingBox())!.height;
 
-      await card.locator('summary').filter({ hasText: 'Ver dados e valores do atendimento' }).focus();
+      await toggle.focus();
       await page.keyboard.press('Enter');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
       await expect(values).toBeVisible();
-      await expect(card.getByText('Tipo de cirurgia', { exact: true })).toBeVisible();
-      expect((await card.boundingBox())!.height).toBeGreaterThan(closedHeight);
+      await expect(page.getByText('Tipo de cirurgia', { exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Procedimentos', level: 4 })).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(overflow).toBeLessThanOrEqual(1);
 
@@ -103,7 +141,7 @@ export function registerReportChecklistCases(helpers: Helpers) {
       await expect(modal).toBeVisible();
       await expect(modal.getByText('Pagamentos pendentes: 0', { exact: false })).toBeVisible();
       await expect(modal.locator('.billing-checklist-row')).toHaveCount(count);
-      await expect(modal.getByText('Líquido estimado a partir de pagamento menos glosa.', { exact: true })).toBeVisible();
+      await expect(modal.getByText('Líquido estimado: faturado menos glosa.', { exact: true })).toBeVisible();
       await expect(modal.getByText('Código TUSS/CBHPM/AMB', { exact: true })).toHaveCount(0);
       await expect(modal.getByText('Paciente Outro Atendimento', { exact: true })).toHaveCount(0);
       const box = await modal.boundingBox();
@@ -122,7 +160,7 @@ export function registerReportChecklistCases(helpers: Helpers) {
       await expect(modal).toHaveCount(0);
       await expect(trigger).toBeFocused();
 
-      await page.getByRole('button', { name: /Atendimentos com checklist incompleto/ }).click();
+      await page.getByRole('button', { name: /Checklist incompleto/ }).click();
       await expect(modal).toContainText('2 atendimento(s) com checklist incompleto no filtro atual.');
       const paidSummary = modal.locator('summary').filter({ hasText: 'Paciente Checklist Pago · #171' });
       const otherSummary = modal.locator('summary').filter({ hasText: 'Paciente Outro Atendimento · #172' });
@@ -130,7 +168,7 @@ export function registerReportChecklistCases(helpers: Helpers) {
       await page.keyboard.press('Tab');
       await expect(paidSummary).toBeFocused();
       await page.keyboard.press('Enter');
-      await expect(modal.getByText('Líquido estimado a partir de pagamento menos glosa.', { exact: true }).first()).toBeVisible();
+      await expect(modal.getByText('Líquido estimado: faturado menos glosa.', { exact: true }).first()).toBeVisible();
       await page.keyboard.press('Tab');
       await expect(otherSummary).toBeFocused();
       await page.keyboard.press('Tab');
@@ -152,16 +190,16 @@ export function registerReportChecklistCases(helpers: Helpers) {
     await helpers.loginViaUi(page, '/relatorios');
     await openReportRecord(page, 'Paciente Outro Atendimento');
     await expect(page.getByRole('button', { name: /Itens pendentes do checklist de Paciente Outro Atendimento/ })).toBeVisible();
-    await page.locator('.billing-filters-summary').click();
+    await page.getByRole('button', { name: /^Filtros dos relatórios/ }).click();
     await page.getByRole('checkbox', { name: 'Mostrar apenas atendimentos com checklist incompleto', exact: true }).check();
     await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('paid');
     // Alterar o rascunho não deve modificar os resultados antes de Consultar.
     await expect(page.getByRole('button', { name: /Itens pendentes do checklist de Paciente Outro Atendimento/ })).toBeVisible();
     await page.getByRole('button', { name: 'Consultar', exact: true }).click();
-    await expect(page.getByText('1 atendimento(s) encontrados', { exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Paciente Outro Atendimento', exact: true })).toHaveCount(0);
+    await expect(page.getByText('1 cirurgia encontrada', { exact: true })).toBeVisible();
+    await expect(page.locator('.reports-table').getByText('Paciente Outro Atendimento', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Itens pendentes do checklist de Paciente Outro Atendimento/ })).toHaveCount(0);
-    await page.getByRole('button', { name: /Atendimentos com checklist incompleto/ }).click();
+    await page.getByRole('button', { name: /Checklist incompleto/ }).click();
     const modal = page.getByRole('dialog', { name: 'Itens pendentes do checklist', exact: true });
     await expect(modal.locator('summary')).toHaveCount(1);
     await expect(modal).toContainText('Paciente Checklist Pago');
@@ -179,7 +217,7 @@ export function registerReportChecklistCases(helpers: Helpers) {
     await expect(page.getByRole('button', { name: /Itens pendentes do checklist de Paciente Checklist Pago/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Paciente Outro Atendimento', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Itens pendentes do checklist de Paciente Outro Atendimento/ })).toHaveCount(0);
-    await page.getByRole('button', { name: /Atendimentos com checklist incompleto/ }).click();
+    await page.getByRole('button', { name: /Checklist incompleto/ }).click();
     const modal = page.getByRole('dialog', { name: 'Itens pendentes do checklist', exact: true });
     await expect(modal.locator('summary')).toHaveCount(1);
     await expect(modal).not.toContainText('Paciente Outro Atendimento');
@@ -202,7 +240,7 @@ export function registerReportChecklistCases(helpers: Helpers) {
     await expect(page.getByRole('button', { name: /Itens pendentes do checklist de Paciente Clínica Beta/ })).toBeVisible();
     await expect(page.getByRole('dialog', { name: 'Itens pendentes do checklist', exact: true })).toHaveCount(0);
     await expect(page.getByText('Paciente Checklist Pago', { exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: /Atendimentos com checklist incompleto/ }).click();
+    await page.getByRole('button', { name: /Checklist incompleto/ }).click();
     const modal = page.getByRole('dialog', { name: 'Itens pendentes do checklist', exact: true });
     await expect(modal).toContainText('Paciente Clínica Beta');
     await expect(modal).not.toContainText('Paciente Checklist Pago');
@@ -214,14 +252,17 @@ export function registerReportChecklistCases(helpers: Helpers) {
     await helpers.loginViaUi(page, '/relatorios');
     await openReportRecord(page, 'Paciente Checklist Pago');
     await expect(page.getByRole('button', { name: /Itens pendentes do checklist de Paciente Checklist Pago/ })).toBeVisible();
-    await page.locator('.billing-filters-summary').click();
-    const format = page.getByRole('combobox', { name: 'Formato do relatório', exact: true });
-    await expect(format).toHaveValue('complete');
+    await page.getByRole('button', { name: /^Filtros dos relatórios/ }).click();
     await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('paid');
     await page.getByRole('button', { name: 'Consultar', exact: true }).click();
-    await expect(page.getByText('1 atendimento(s) encontrados', { exact: true })).toBeVisible();
+    await expect(page.getByText('1 cirurgia encontrada', { exact: true })).toBeVisible();
+    await openReportExport(page);
+    const format = page.getByRole('combobox', { name: 'Formato do relatório', exact: true });
+    await expect(format).toHaveValue('complete');
     await format.selectOption(level);
+    await page.keyboard.press('Escape');
     for (const [label, extension] of [['Exportar Planilha', 'xlsx'], ['Exportar PDF', 'pdf']]) {
+      await openReportExport(page);
       const downloaded = page.waitForEvent('download');
       await page.getByRole('button', { name: label, exact: true }).click();
       const download = await downloaded;
@@ -245,7 +286,7 @@ export function registerReportChecklistCases(helpers: Helpers) {
         expect(text).not.toContain('Paciente Outro Atendimento');
         expect(text).toContain('Pagamentos pendentes: 0');
         expect(text.includes('Detalhamento de pendências')).toBe(level === 'complete');
-        expect(text.includes('Líquido estimado a partir de pagamento menos glosa.')).toBe(level === 'complete');
+        expect(text.includes('Líquido estimado: faturado menos glosa.')).toBe(level === 'complete');
       }
     }
   });

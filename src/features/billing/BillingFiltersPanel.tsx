@@ -1,6 +1,6 @@
 import { SurgeryStatusFilter } from '../../shared/components/SurgeryStatusFilter';
 import { SurgeryTypeFilter } from '../../shared/components/SurgeryTypeField';
-import type { Dispatch, SetStateAction } from 'react';
+import { type Dispatch, type FormEvent, type SetStateAction, useId, useState } from 'react';
 import { RefreshCw, Search } from 'lucide-react';
 import {
   Button,
@@ -13,6 +13,8 @@ import {
 } from '../../shared/components/ui';
 import { formatPersonName } from '../../shared/utils/formatters';
 import { DateInput } from '../../shared/components/DateInput';
+import { ActiveFilterChips, FiltersToggle, type ActiveFilterChip } from '../../shared/components/ActiveFilterChips';
+import { pluralize } from '../../shared/utils/pluralize';
 import { BillingMonthField } from './BillingPageComponents';
 import {
   BILLING_REGIME_FILTER_OPTIONS,
@@ -39,6 +41,9 @@ type BillingFiltersPanelProps = {
   onClear: () => void;
   onStartMonthChange: (value: string) => void;
   onEndMonthChange: (value: string) => void;
+  /** Filtros aplicados (etiquetas removíveis). */
+  appliedChips: ActiveFilterChip[];
+  hasPendingChanges: boolean;
 };
 
 export function BillingFiltersPanel({
@@ -59,27 +64,33 @@ export function BillingFiltersPanel({
   onClear,
   onStartMonthChange,
   onEndMonthChange,
+  appliedChips,
+  hasPendingChanges,
 }: BillingFiltersPanelProps) {
+  // Painel começa fechado; os filtros aplicados ficam visíveis como etiquetas. A busca aplica com Enter.
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); onApply(); };
   return (
     <DataPanel className="billing-filter-panel" data-tour="billing-filters">
-      <details className="billing-filters-accordion">
-        <summary className="billing-filters-summary">
-          <div><span className="eyebrow">Consulta de faturamento</span><h2>{resultCount} cirurgia(s) encontradas</h2></div>
-          <span className="billing-filters-toggle">Filtros</span>
-        </summary>
-        <div className="billing-filters-content">
-          <div className="table-tools billing-toolbar">
-            <div data-tour="billing-search"><SearchField
-              label="Buscar cirurgia faturada"
-              value={filters.search}
-              onValueChange={(search) => setFilters((current) => ({ ...current, search }))}
-              placeholder="Paciente, procedimento, código, hospital..."
-            /></div>
-            <IconButton label="Atualizar faturamento médico" title="Atualizar faturamento" onClick={onRefresh} disabled={isFetching}>
-              <RefreshCw size={18} />
-            </IconButton>
-          </div>
-
+      <div className="billing-filters-header">
+        <span className="eyebrow">Consulta de faturamento</span>
+        <h2>{pluralize(resultCount, 'cirurgia encontrada', 'cirurgias encontradas')}</h2>
+      </div>
+      <form className="billing-toolbar" role="search" aria-label="Buscar no faturamento" onSubmit={submitSearch}>
+        <div data-tour="billing-search"><SearchField
+          label="Buscar cirurgia faturada"
+          value={filters.search}
+          onValueChange={(search) => setFilters((current) => ({ ...current, search }))}
+          placeholder="Paciente, procedimento, código ou hospital"
+        /></div>
+        <FiltersToggle label="Filtros do faturamento" expanded={open} controls={panelId} activeCount={appliedChips.length} onToggle={() => setOpen((current) => !current)} />
+        <IconButton label="Atualizar faturamento médico" title="Atualizar faturamento" onClick={onRefresh} disabled={isFetching}>
+          <RefreshCw size={18} />
+        </IconButton>
+      </form>
+      <ActiveFilterChips chips={appliedChips} onClear={onClear} hasPendingChanges={hasPendingChanges} showClear={!open} />
+      <div id={panelId} className="billing-filters-content" hidden={!open}>
           <div className="billing-filter-grid">
             <ComboboxField
               className="filter-field"
@@ -103,7 +114,7 @@ export function BillingFiltersPanel({
               {BILLING_REGIME_FILTER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </SelectField>
             <BillingMonthField id="billing-period-start" label="Competência inicial" value={filters.competenciaInicio} onChange={onStartMonthChange} />
-            <BillingMonthField id="billing-period-end" label="Competência final" value={filters.competenciaFinal} onChange={onEndMonthChange} />
+            <BillingMonthField id="billing-period-end" label="Competência final" value={filters.competenciaFinal} onChange={onEndMonthChange} defaultMonth="12" />
             <DateInput id="billing-payment-start-date" className="filter-field" label="Data inicial do pagamento" value={filters.paymentStartDate} max={filters.paymentEndDate || undefined} onChange={(paymentStartDate) => setFilters((current) => ({ ...current, paymentStartDate }))} />
             <DateInput id="billing-payment-end-date" className="filter-field" label="Data final do pagamento" value={filters.paymentEndDate} min={filters.paymentStartDate || undefined} onChange={(paymentEndDate) => setFilters((current) => ({ ...current, paymentEndDate }))} />
             <CheckboxField className="billing-checkbox" label="Mostrar apenas atendimentos com checklist incompleto" checked={filters.onlyPendingItems} onCheckedChange={(onlyPendingItems) => setFilters((current) => ({ ...current, onlyPendingItems }))} />
@@ -112,8 +123,7 @@ export function BillingFiltersPanel({
               <Button className="billing-clear-filters" onClick={onClear}>Limpar filtros</Button>
             </div>
           </div>
-        </div>
-      </details>
+      </div>
     </DataPanel>
   );
 }

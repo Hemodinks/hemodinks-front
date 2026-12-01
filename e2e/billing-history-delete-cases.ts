@@ -24,7 +24,7 @@ export function registerBillingHistoryDeleteCases({ setup, login }: { setup: Set
       });
       await login(page, '/historico-faturamento');
 
-      const june = page.getByRole('button', { name: /^Junho 1 atendimento/i });
+      const june = page.getByRole('button', { name: /^Junho 1 cirurgia/i });
       await june.click();
       const remove = page.getByRole('button', { name: 'Excluir lote-junho.pdf' });
       await remove.click();

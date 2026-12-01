@@ -192,8 +192,9 @@ test('exportações: PDF e XLSX da UI contêm A e excluem B usando dados reais',
   await login(page);
   await navigate(page, 'Relatórios');
   await expect(page.getByText(f.a.patientName, { exact: true }).first()).toBeVisible();
-  await page.locator('summary').filter({ hasText: 'Filtros' }).click();
   for (const [label, extension] of [['Exportar Planilha', 'xlsx'], ['Exportar PDF', 'pdf']]) {
+    // A exportação fica no painel do botão "Exportar", que fecha a cada arquivo gerado.
+    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', { name: label, exact: true }).click(),

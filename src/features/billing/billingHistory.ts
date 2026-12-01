@@ -39,7 +39,21 @@ export type BillingQuarterHighlight = {
 };
 
 export type BillingHistoryMonthTone = 'highest' | 'lowest' | 'neutral';
-export type BillingQuarterPerformanceTone = 'most-profitable' | 'least-profitable' | 'neutral';
+export type BillingQuarterPerformanceTone = 'most-profitable' | 'least-profitable' | 'neutral' | 'partial';
+
+// Trimestres ainda em andamento (o atual e os seguintes do ano corrente): ficam fora da comparação.
+export function getPartialQuarters(year: number, today = new Date()) {
+  if (year !== today.getFullYear()) return new Set<number>();
+  const currentQuarter = Math.floor(today.getMonth() / 3) + 1;
+  return new Set([1, 2, 3, 4].filter((quarter) => quarter >= currentQuarter));
+}
+
+// Meses decorridos do ano para a média mensal: ano corrente conta até o mês atual; anos anteriores, 12.
+export function getElapsedMonths(year: number, today = new Date()) {
+  if (year < today.getFullYear()) return 12;
+  if (year > today.getFullYear()) return 0;
+  return today.getMonth() + 1;
+}
 
 function getBillingHistoryDate(record: BillingRecord) {
   return record.attendanceDate;
@@ -151,29 +165,20 @@ export function getBillingHistoryMonthTone(
   return 'neutral';
 }
 
+// Só um trimestre "maior" e um "menor" entre os completos com faturamento (antes eram dois de cada, o que pintava
+// todos os quatro). Empates e trimestres zerados ficam neutros; o trimestre em andamento aparece como parcial.
 export function getBillingQuarterPerformanceTone(
   quarter: number,
   highlights: BillingQuarterHighlight[],
+  partialQuarters: Set<number> = new Set(),
 ): BillingQuarterPerformanceTone {
-  const positiveQuarters = highlights.filter((item) => item.totalGrossAmount > 0);
+  if (partialQuarters.has(quarter)) return 'partial';
+  const positiveQuarters = highlights.filter((item) => item.totalGrossAmount > 0 && !partialQuarters.has(item.quarter));
   const uniquePositiveQuarters = positiveQuarters.filter((item) => (
     positiveQuarters.filter((candidate) => candidate.totalGrossAmount === item.totalGrossAmount).length === 1
   ));
-  const rankedQuarters = uniquePositiveQuarters.sort((left, right) => {
-    const grossDifference = right.totalGrossAmount - left.totalGrossAmount;
-    if (grossDifference !== 0) return grossDifference;
-
-    const rightRecords = right.months.reduce((total, month) => total + month.summary.totalRecords, 0);
-    const leftRecords = left.months.reduce((total, month) => total + month.summary.totalRecords, 0);
-    return rightRecords - leftRecords || left.quarter - right.quarter;
-  });
-  const mostProfitableCount = Math.min(2, Math.ceil(rankedQuarters.length / 2));
-  const leastProfitableCount = Math.min(2, Math.floor(rankedQuarters.length / 2));
-  const twoMostProfitable = new Set(rankedQuarters.slice(0, mostProfitableCount).map((item) => item.quarter));
-  const leastProfitableQuarters = leastProfitableCount > 0 ? rankedQuarters.slice(-leastProfitableCount) : [];
-  const twoLeastProfitable = new Set(leastProfitableQuarters.map((item) => item.quarter));
-
-  if (twoMostProfitable.has(quarter)) return 'most-profitable';
-  if (twoLeastProfitable.has(quarter)) return 'least-profitable';
+  const rankedQuarters = uniquePositiveQuarters.sort((left, right) => right.totalGrossAmount - left.totalGrossAmount || left.quarter - right.quarter);
+  if (rankedQuarters[0]?.quarter === quarter) return 'most-profitable';
+  if (rankedQuarters.length > 1 && rankedQuarters.at(-1)?.quarter === quarter) return 'least-profitable';
   return 'neutral';
 }
