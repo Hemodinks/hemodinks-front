@@ -34,7 +34,6 @@ export function ClinicSelectionScreen({
   return (
     <main className="auth-screen">
       <LoginLoadingOverlay active={loading} stage="Entrando na clínica selecionada…" onCancel={onCancelLogin} />
-      <TechCredit />
       <AppearanceMenu theme={theme} onToggle={onThemeToggle} floating />
       <section className="auth-panel login-panel clinic-selection-panel" aria-busy={loading}>
         <div className="brand-block">
@@ -69,6 +68,7 @@ export function ClinicSelectionScreen({
           Voltar ao login
         </button>
       </section>
+      <TechCredit />
     </main>
   );
 }

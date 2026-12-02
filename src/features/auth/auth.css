@@ -115,7 +115,17 @@
 
 .login-entry-actions { display: grid; gap: 8px; }
 .login-entry-actions > .primary-action { width: 100%; justify-content: center; min-height: 48px; }
-.login-help { margin: 12px 0 0; text-align: center; font-size: 0.9rem; }
+.login-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin: 12px 0 0; font-size: 0.9rem; }
+
+/* Tela de acesso: "Entrar" preenchido (ação principal clara, também em "Cores neutras"); nome em tom de destaque. */
+.login-entry-actions > .primary-action { color: #fff; background: var(--action-primary-hover); border-color: transparent; }
+.login-entry-actions > .primary-action:hover { filter: brightness(.9); }
+.brand-block .eyebrow { color: var(--teal); }
+
+/* Fundo: camada suave e leve desfoque, para a imagem não competir com o cartão. Crédito da GM Tech abaixo do cartão. */
+.auth-screen { align-content: center; row-gap: 14px; }
+.auth-screen::before { content: ""; position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, var(--background-overlay), transparent 75%); backdrop-filter: blur(2px); }
 .ghost-button.login-help-link,
 a.login-help-link {
   display: inline-flex;
@@ -146,29 +156,8 @@ a.login-help-link {
 }
 .login-recovery-intro svg { flex: none; margin-top: 2px; color: var(--action-primary); }
 .ghost-button.login-help-link.login-back-link { align-items: center; gap: 6px; }
-.login-support {
-  margin-top: 12px;
-  padding: 12px 10px 8px;
-  border: 1px solid color-mix(in srgb, var(--teal) 20%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--teal) 5%, var(--panel));
-  line-height: 1.5;
-}
-.login-support .login-help-link {
-  display: flex;
-  flex-direction: column;
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
-  min-height: 44px;
-  align-items: center;
-  gap: 4px;
-  border-radius: 4px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.login-support-label { display: inline-flex; align-items: center; gap: 6px; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
-.login-support .login-help-link svg { flex: 0 0 auto; }
+.login-support-label { display: inline-flex; align-items: center; gap: 5px; }
+.login-support-label svg { flex: 0 0 auto; }
 .team-login-description { line-height: 1.5; }
 .team-pin-input { text-align: center; letter-spacing: 0.45em; font-size: 1.25rem; }
 
@@ -215,8 +204,9 @@ a.login-help-link {
     min-height: 100dvh;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "credit theme"
-      "auth auth";
+      "theme theme"
+      "auth auth"
+      "credit credit";
     align-content: safe center;
     align-items: center;
     justify-content: stretch;
@@ -233,17 +223,7 @@ a.login-help-link {
     justify-self: center;
   }
 
-  .auth-screen .tech-credit {
-    position: static;
-    grid-area: credit;
-    justify-self: start;
-    width: auto;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    text-align: left;
-    transform: none;
-  }
+  .auth-screen > .tech-credit { grid-area: credit; }
 
   .auth-screen .appearance-menu.floating {
     position: relative;

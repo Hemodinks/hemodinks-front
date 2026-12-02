@@ -27,7 +27,6 @@ export function PasswordRequiredScreen({
   return (
     <main className="auth-screen compact">
       <LoadingOverlay active={isBusy} />
-      <TechCredit />
       <AppearanceMenu theme={theme} onToggle={onThemeToggle} floating />
       <section className="auth-panel password-required">
         <div className="brand-block">
@@ -45,6 +44,7 @@ export function PasswordRequiredScreen({
           onCancel={onLogout}
         />
       </section>
+      <TechCredit />
     </main>
   );
 }

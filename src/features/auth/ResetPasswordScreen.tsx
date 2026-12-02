@@ -91,7 +91,6 @@ export function ResetPasswordScreen({
   return (
     <main className="auth-screen compact">
       <LoadingOverlay active={loading} />
-      <TechCredit />
       <AppearanceMenu theme={theme} onToggle={onThemeToggle} floating />
       <section className="auth-panel password-required">
         <div className="brand-block">
@@ -152,6 +151,7 @@ export function ResetPasswordScreen({
           </div>
         </form>
       </section>
+      <TechCredit />
     </main>
   );
 }

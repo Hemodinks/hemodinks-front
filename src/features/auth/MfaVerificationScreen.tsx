@@ -46,7 +46,6 @@ export function MfaVerificationScreen({
   return (
     <main className="auth-screen">
       <LoginLoadingOverlay active={loading} stage="Confirmando o código…" onCancel={onCancelLogin} />
-      <TechCredit />
       <AppearanceMenu theme={theme} onToggle={onThemeToggle} floating />
       <section className="auth-panel login-panel mfa-verification-panel" aria-busy={loading}>
         <div className="brand-block">
@@ -96,6 +95,7 @@ export function MfaVerificationScreen({
           </div>
         </form>
       </section>
+      <TechCredit />
     </main>
   );
 }

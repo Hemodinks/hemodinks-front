@@ -37,6 +37,8 @@ describe('App — login, sessão e troca de clínica', () => {
     await waitFor(() => expect(submit).toBeEnabled());
     expect(submit).toHaveAccessibleName('Entrar');
     expect(submit).toHaveAccessibleDescription('Você já pode clicar em Entrar.');
+    // Pronto para entrar: a mensagem continua para leitores de tela, mas sai da tela.
+    expect(screen.getByRole('status')).toHaveClass('sr-only');
     expect(email).toHaveValue('person@example.com');
     expect(password).toHaveValue('ExamplePassword123!');
     expect(screen.queryByText(/Verificando sessão/)).not.toBeInTheDocument();
@@ -81,6 +83,7 @@ describe('App — login, sessão e troca de clínica', () => {
     render(<App />);
 
     expect(await screen.findByText('GM Tech Solutions')).toBeInTheDocument();
+    expect(screen.getByText('Desenvolvido por')).toBeInTheDocument();
 
     await user.type(await screen.findByLabelText('Email'), 'multi-clinica@example.com');
     await user.type(screen.getByLabelText('Senha'), 'SenhaAlterada@123');
