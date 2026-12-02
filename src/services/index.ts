@@ -19,3 +19,4 @@ export * from "./publicHolidaysService";
 export * from "./systemSettingsService";
 export * from "./teamsService";
 export * from "./usersService";
+export * from "./supportService";

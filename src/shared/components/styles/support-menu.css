@@ -71,6 +71,7 @@
   text-decoration: none;
   cursor: pointer;
 }
+.support-panel-action[data-tone="message"] { --tone: var(--support-accent); }
 .support-panel-action[data-tone="email"] { --tone: var(--tone-email); }
 .support-panel-action[data-tone="copy"] { --tone: var(--tone-copy); }
 .support-panel-action[data-tone="tutorials"] { --tone: var(--tone-tutorials); }

@@ -100,6 +100,42 @@ export function registerSupportLayoutCases(helpers: Helpers) {
     });
   }
 
+  for (const width of [390, 1440]) {
+    test(`formulário "Deixe sua mensagem" em ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await helpers.setup(page);
+      let body = '';
+      await page.route('**/api/suporte/mensagens', async (route) => {
+        body = route.request().postDataBuffer()?.toString('latin1') ?? '';
+        await route.fulfill({ json: { message: 'Mensagem enviada ao suporte.', anexos: 1 } });
+      });
+      await helpers.login(page, '/relatorios');
+      if (width < 1000) await page.getByRole('button', { name: 'Abrir menu' }).click();
+      await page.getByRole('button', { name: 'Falar com o suporte' }).click();
+      await page.getByRole('group', { name: 'Suporte' }).getByRole('button', { name: /^Deixe sua mensagem/ }).click();
+      const dialog = page.getByRole('dialog', { name: 'Deixe sua mensagem' });
+      await expect(dialog).toBeVisible();
+      await dialog.getByText('Sugestão').click();
+      await dialog.getByLabel('Assunto', { exact: true }).fill('Relatório por convênio');
+      await dialog.getByLabel('Mensagem', { exact: true }).fill('Seria ótimo ter um relatório agrupado por convênio.');
+      await dialog.getByLabel(/Anexar arquivos/).setInputFiles({ name: 'print.png', mimeType: 'image/png',
+        buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) });
+      await expect(dialog.getByRole('list', { name: 'Anexos' })).toContainText('print.png');
+      await noHorizontalOverflow(page);
+      await shot(page, `support-form-${width}`);
+      await dialog.getByRole('button', { name: 'Enviar mensagem' }).click();
+      await expect(dialog.getByText('Mensagem enviada')).toBeVisible();
+      expect(body).toContain('name="tipo"');
+      expect(body).toContain('sugestao');
+      expect(body).toContain('filename="print.png"');
+      // Nome e email não vão no formulário: o servidor usa a sessão.
+      expect(body).not.toContain('name="email"');
+      await shot(page, `support-form-${width}-sent`);
+      await dialog.getByRole('button', { name: 'Fechar', exact: true }).click();
+      await expect(dialog).toHaveCount(0);
+    });
+  }
+
   test('painel de suporte com o menu recolhido', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await helpers.setup(page);

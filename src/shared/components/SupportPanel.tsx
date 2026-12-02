@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Check, Clock3, Copy, LifeBuoy, Mail, ShieldCheck } from 'lucide-react';
+import { BookOpen, Check, Clock3, Copy, LifeBuoy, Mail, MessageSquareText, ShieldCheck } from 'lucide-react';
 import { copyText } from './CopyValue';
 import { buildSupportMailto, SUPPORT_EMAIL, SUPPORT_HOURS, type SupportContext } from '../support';
 import './styles/support-menu.css';
 
-type SupportPanelProps = { getContext: () => SupportContext; onOpenTutorials?: () => void };
+type SupportPanelProps = { getContext: () => SupportContext; onOpenTutorials?: () => void; onOpenMessageForm?: () => void };
 
 // Conteúdo do painel "Falar com o suporte", carregado só quando o painel abre (fica fora do CSS/JS inicial).
 // Cores pelo "Visual do sistema": tons suaves por ação; em "Cores neutras" a cor fica só no ícone.
-export default function SupportPanel({ getContext, onOpenTutorials }: SupportPanelProps) {
+export default function SupportPanel({ getContext, onOpenTutorials, onOpenMessageForm }: SupportPanelProps) {
   const [copied, setCopied] = useState(false);
   const [mailto, setMailto] = useState(() => buildSupportMailto(getContext()));
   const rootRef = useRef<HTMLDivElement>(null);
@@ -42,6 +42,12 @@ export default function SupportPanel({ getContext, onOpenTutorials }: SupportPan
         </div>
       </div>
       <span className="support-panel-hours"><Clock3 size={13} aria-hidden="true" />{SUPPORT_HOURS}</span>
+      {onOpenMessageForm && (
+        <button type="button" className="support-panel-action" data-tone="message" onClick={onOpenMessageForm}>
+          <span className="support-panel-icon" aria-hidden="true"><MessageSquareText size={17} /></span>
+          <span className="support-panel-text"><strong>Deixe sua mensagem</strong><small>Formulário com anexos (prints e logs)</small></span>
+        </button>
+      )}
       <a className="support-panel-action" data-tone="email" href={mailto} onPointerDown={refresh} onFocus={refresh}>
         <span className="support-panel-icon" aria-hidden="true"><Mail size={17} /></span>
         <span className="support-panel-text"><strong>Escrever email</strong><small>Já leva a tela, a data e a versão</small></span>

@@ -5,6 +5,7 @@ export const queryKeys = {
   systemSettings: (token = '') => ['systemSettings', token] as const,
   dashboardSummary: (token: string) => ['dashboardSummary', token] as const,
   dashboardNotifications: (token: string) => ['dashboardNotifications', token] as const,
+  platformNotifications: (token: string) => ['platformNotifications', token] as const,
   users: (token: string, query?: { page: number; pageSize: number; search: string }) => ['users', token, query] as const,
   usersRoot: (token: string) => ['users', token] as const,
   medicalUsers: (token: string) => ['medicalUsers', token] as const,

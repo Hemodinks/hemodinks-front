@@ -64,6 +64,16 @@ describe('SupportMenu', () => {
     expect(screen.queryByRole('group', { name: 'Suporte' })).not.toBeInTheDocument();
   });
 
+  it('mostra "Deixe sua mensagem" só quando o formulário está disponível', async () => {
+    const user = userEvent.setup();
+    const onOpenMessageForm = vi.fn();
+    render(<SupportMenu trigger="Falar com o suporte" getContext={() => ({ screen: 'Painel' })} onOpenMessageForm={onOpenMessageForm} />);
+    await user.click(screen.getByRole('button', { name: 'Falar com o suporte' }));
+    const panel = screen.getByRole('group', { name: 'Suporte' });
+    await user.click(await within(panel).findByRole('button', { name: /^Deixe sua mensagem/ }));
+    expect(onOpenMessageForm).toHaveBeenCalledOnce();
+  });
+
   it('sem tutoriais (tela de login) mostra só email e cópia', async () => {
     const user = userEvent.setup();
     render(<SupportMenu trigger="Falar com o suporte" getContext={() => ({ screen: 'Login' })} />);
@@ -71,6 +81,7 @@ describe('SupportMenu', () => {
     const panel = screen.getByRole('group', { name: 'Suporte' });
     const mail = await within(panel).findByRole('link', { name: /^Escrever email/ });
     expect(within(panel).queryByRole('button', { name: /^Ver tutoriais/ })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: /^Deixe sua mensagem/ })).not.toBeInTheDocument();
     expect(decode(mail.getAttribute('href'))).toContain('Tela: Login');
   });
 });

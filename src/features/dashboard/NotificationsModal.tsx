@@ -50,7 +50,9 @@ export function NotificationsModal({ notifications, loading, error, totalCount, 
                     <p>{notification.mensagem}</p>
                     <div className="notification-meta-row">
                       {notification.nomePaciente && <span>{formatPersonName(notification.nomePaciente)}</span>}
-                      {notification.autor && <span>De: {formatPersonName(notification.autor)}</span>}
+                      {notification.autor && (notification.tipo === 'SuportePlataforma'
+                        ? <span>Clínica: {notification.autor}</span>
+                        : <span>De: {formatPersonName(notification.autor)}</span>)}
                       {notification.medico && <span>Médico: {formatPersonName(notification.medico)}</span>}
                       {notification.procedimento && <span>Procedimento: {notification.procedimento}</span>}
                       {date && <span>{date}</span>}

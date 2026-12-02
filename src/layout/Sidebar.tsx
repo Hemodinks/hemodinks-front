@@ -41,6 +41,7 @@ type SidebarProps = {
   onOpenAgenda: () => void;
   onOpenSettings: () => void;
   onOpenClinics: () => void;
+  onOpenSupportMessage?: () => void;
   /** Só o menu fixo do desktop recebe: recolhido, mostra apenas os ícones. A gaveta do mobile não usa. */
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -80,6 +81,7 @@ export function Sidebar({
   onOpenAgenda,
   onOpenSettings,
   onOpenClinics,
+  onOpenSupportMessage,
   collapsed = false,
   onToggleCollapsed,
 }: SidebarProps) {
@@ -369,6 +371,7 @@ export function Sidebar({
             trigger={<><Mail size={18} aria-hidden="true" /><span>Falar com o suporte</span></>}
             getContext={() => ({ screen: APP_MODULES[activeView].title, clinic: clinicName, profile: currentUserProfile })}
             onOpenTutorials={onOpenTutorials}
+            onOpenMessageForm={onOpenSupportMessage}
           />
         </nav>
       </div>
