@@ -45,19 +45,21 @@ describe('SupportMenu', () => {
 
     await user.click(screen.getByRole('button', { name: 'Falar com o suporte' }));
     const panel = screen.getByRole('group', { name: 'Suporte' });
-    expect(within(panel).getByText('Atendimento em horário comercial.')).toBeVisible();
+    // Conteúdo carregado sob demanda; ao chegar, o foco vai para a primeira ação.
+    const mail = await within(panel).findByRole('link', { name: /^Escrever email/ });
+    expect(mail).toHaveFocus();
+    expect(within(panel).getByText('Atendimento em horário comercial')).toBeVisible();
     expect(within(panel).getByText(SUPPORT_EMAIL)).toBeVisible();
-    const mail = within(panel).getByRole('link', { name: 'Escrever email' });
     expect(decode(mail.getAttribute('href'))).toContain('Tela: Agenda e notificações');
     expect(decode(mail.getAttribute('href'))).toContain('Clínica: Clínica Alfa');
 
     // Copiar não fecha o painel: a pessoa precisa ver a confirmação.
-    await user.click(within(panel).getByRole('button', { name: 'Copiar endereço de email' }));
+    await user.click(within(panel).getByRole('button', { name: /^Copiar endereço de email/ }));
     expect(writeText).toHaveBeenCalledWith(SUPPORT_EMAIL);
-    expect(await within(panel).findByRole('button', { name: 'Endereço copiado' })).toBeVisible();
+    expect(await within(panel).findByRole('button', { name: /^Endereço copiado/ })).toBeVisible();
     expect(screen.getByRole('status')).toHaveTextContent('Endereço de email do suporte copiado.');
 
-    await user.click(within(panel).getByRole('button', { name: 'Ver tutoriais' }));
+    await user.click(within(panel).getByRole('button', { name: /^Ver tutoriais/ }));
     expect(onOpenTutorials).toHaveBeenCalledOnce();
     expect(screen.queryByRole('group', { name: 'Suporte' })).not.toBeInTheDocument();
   });
@@ -67,7 +69,8 @@ describe('SupportMenu', () => {
     render(<SupportMenu trigger="Falar com o suporte" getContext={() => ({ screen: 'Login' })} />);
     await user.click(screen.getByRole('button', { name: 'Falar com o suporte' }));
     const panel = screen.getByRole('group', { name: 'Suporte' });
-    expect(within(panel).queryByRole('button', { name: 'Ver tutoriais' })).not.toBeInTheDocument();
-    expect(decode(within(panel).getByRole('link', { name: 'Escrever email' }).getAttribute('href'))).toContain('Tela: Login');
+    const mail = await within(panel).findByRole('link', { name: /^Escrever email/ });
+    expect(within(panel).queryByRole('button', { name: /^Ver tutoriais/ })).not.toBeInTheDocument();
+    expect(decode(mail.getAttribute('href'))).toContain('Tela: Login');
   });
 });

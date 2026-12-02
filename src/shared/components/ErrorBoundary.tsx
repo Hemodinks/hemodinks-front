@@ -47,19 +47,19 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <h1>Não foi possível continuar</h1>
             <p>Atualize a página para tentar novamente. O erro foi registrado para análise técnica.</p>
           </div>
-          <p className="error-boundary-code">Código do erro: <strong>{this.state.supportCode}</strong></p>
+          <p>Código do erro: <strong>{this.state.supportCode}</strong></p>
           <div className="error-boundary-actions">
             <button type="button" className="primary-action" onClick={this.handleReload}>
               <RotateCw size={18} />
               Atualizar página
             </button>
-            <a className="ghost-button error-boundary-support"
+            <a className="ghost-button"
               href={buildSupportMailto({ screen: 'Erro inesperado', details: [`Código do erro: ${this.state.supportCode}`] })}>
               <Mail size={18} aria-hidden="true" />
               Falar com o suporte
             </a>
           </div>
-          <p className="error-boundary-hint">Se o erro continuar, escreva para {SUPPORT_EMAIL} informando o código acima. {SUPPORT_HOURS}</p>
+          <p>Se o erro continuar, escreva para {SUPPORT_EMAIL} informando o código acima. {SUPPORT_HOURS}.</p>
         </section>
       </main>
     );

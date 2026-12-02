@@ -1,5 +1,5 @@
 export const SUPPORT_EMAIL = 'gmtechsolutions@outlook.com.br';
-export const SUPPORT_HOURS = 'Atendimento em horário comercial.';
+export const SUPPORT_HOURS = 'Atendimento em horário comercial';
 
 // Contexto que vai no email ao suporte. Só dados operacionais: nunca CPF, token, email de login, senha ou dado de
 // paciente. A pessoa pode acrescentar o que quiser ao escrever, mas o sistema não preenche nada disso.

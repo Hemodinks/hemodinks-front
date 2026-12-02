@@ -362,6 +362,8 @@ export function Sidebar({
           </button>
           <SupportMenu
             triggerClassName="side-nav-support"
+            placement="side"
+            sideBoundary=".sidebar-card"
             triggerStyle={{ '--side-nav-color': APP_MODULES.tutorials.color } as CSSProperties}
             title={tip('Falar com o suporte')}
             trigger={<><Mail size={18} aria-hidden="true" /><span>Falar com o suporte</span></>}

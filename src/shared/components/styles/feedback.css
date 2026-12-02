@@ -152,12 +152,9 @@
   line-height: 1.5;
 }
 
-.error-boundary-panel p.error-boundary-code { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
-.error-boundary-code strong { letter-spacing: .04em; user-select: all; }
 .error-boundary-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .error-boundary-actions > * { flex: 1 1 180px; }
-.error-boundary-panel .error-boundary-support { padding: 0 16px; border-color: var(--line); color: var(--ink); text-decoration: none; }
-.error-boundary-panel p.error-boundary-hint { margin: 0; font-size: .84rem; font-weight: 600; overflow-wrap: anywhere; }
+.error-boundary-actions > a { border-color: var(--line); color: var(--ink); text-decoration: none; }
 
 .vital-line {
   grid-column: 1 / -1;

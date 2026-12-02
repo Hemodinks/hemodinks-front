@@ -5,7 +5,7 @@ import type { AgendaEvent, AuthSession } from '../../types';
 import { Modal } from '../../shared/components/Modal';
 import { AlertMessage, Button, IconButton } from '../../shared/components/ui';
 import { useAgendaEventEmail } from './useAgendaEventEmail';
-import { SupportReportLink } from '../../shared/components/SupportMenu';
+import { SupportReportLink } from '../../shared/components/SupportReportLink';
 import './agenda-email.css';
 
 const statusLabels = {
