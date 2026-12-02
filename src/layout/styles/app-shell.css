@@ -60,16 +60,10 @@
   --app-chip-border: rgba(82, 121, 174, 0.32);
 }
 
-.tech-credit {
-  position: fixed;
-  top: 18px;
-  left: clamp(16px, 2.5vw, 40px);
-  z-index: 40;
-  color: var(--blood);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0;
-}
+.tech-credit { justify-self: center; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 12px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--panel); font-size: .74rem; font-weight: 700; }
+.tech-credit strong { color: var(--ink); font-weight: 800; }
+.tech-credit-mark { width: 16px; height: 16px; flex: 0 0 auto; }
 
 .app-layout {
   width: min(var(--app-layout-max-width), calc(100% - var(--app-layout-gutter)));
@@ -112,10 +106,6 @@
 }
 
 @media (max-width: 1180px) {
-  .tech-credit {
-    padding-top: 12px;
-  }
-
   .app-layout {
     width: min(1160px, calc(100% - 32px));
     gap: 16px;

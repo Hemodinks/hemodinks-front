@@ -43,6 +43,27 @@ export function registerSupportLayoutCases(helpers: Helpers) {
       await page.setViewportSize({ width, height: 900 });
       await helpers.setup(page);
       await page.goto('/');
+      // Crédito da GM Tech abaixo do cartão, sem sobrepor nada; "Entrar" preenchido (fundo opaco).
+      const card = (await page.locator('.login-panel').boundingBox())!;
+      const credit = page.locator('.tech-credit');
+      await expect(credit).toContainText('Desenvolvido por');
+      await expect(credit).toContainText('GM Tech Solutions');
+      expect((await credit.boundingBox())!.y).toBeGreaterThanOrEqual(card.y + card.height);
+      const entrar = page.getByRole('button', { name: 'Entrar', exact: true });
+      await expect(entrar).toBeEnabled();
+      expect(await entrar.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(/^rgb\(/);
+      await noHorizontalOverflow(page);
+      await shot(page, `login-${width}`);
+      for (const [name, apply] of [
+        ['light', () => document.documentElement.removeAttribute('data-theme')],
+        ['light-neutral', () => { document.documentElement.dataset.colorStyle = 'neutral'; }],
+        ['dark-neutral', () => { document.documentElement.dataset.theme = 'dark'; }],
+      ] as const) {
+        await page.evaluate(apply);
+        await page.waitForTimeout(300); // transição de cor dos botões
+        await shot(page, `login-${width}-${name}`);
+      }
+      await page.evaluate(() => { document.documentElement.removeAttribute('data-color-style'); document.documentElement.dataset.theme = 'dark'; });
       // No login o acionador é carregado sob demanda; o provisório fica com aria-busy.
       const trigger = page.getByRole('button', { name: 'Falar com o suporte' });
       await expect(trigger).toHaveAttribute('aria-expanded', 'false');

@@ -326,3 +326,4 @@ textarea::placeholder {
     min-height: 40px;
   }
 }
+.password-caps-lock { margin: 0; color: color-mix(in srgb, var(--amber) 70%, var(--ink)); font-size: .8rem; font-weight: 700; }

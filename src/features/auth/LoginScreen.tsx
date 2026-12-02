@@ -1,5 +1,5 @@
 import { lazy, Suspense, type FormEvent } from 'react';
-import { ArrowLeft, KeyRound, LoaderCircle, LogIn, Mail, Send } from 'lucide-react';
+import { ArrowLeft, KeyRound, LoaderCircle, LogIn, Mail, PlayCircle, Send } from 'lucide-react';
 import type { Theme } from '../../appTypes';
 import type { PublicClinic } from '../../types';
 import { CompanyLogo } from '../../shared/components/CompanyLogo';
@@ -84,6 +84,7 @@ export function LoginScreen({
 }: LoginScreenProps) {
   const waitDescribedBy = loginWaitMessage || recoveryWaitMessage ? 'auth-wait-status' : undefined;
   const recoverySent = recoveryMode && Boolean(loginInfo);
+  const loginReady = !recoveryMode && !sessionRestoring && loginWaitSeconds <= 0;
   const submitForm = (event: FormEvent<HTMLFormElement>) => {
     if (!recoveryMode) return onSubmit(event);
     event.preventDefault();
@@ -95,7 +96,6 @@ export function LoginScreen({
       <LoginLoadingOverlay active={loginLoading} onCancel={onCancelLogin}
         stage={loginPreparing ? "Preparando o ambiente…" : undefined} />
       <LoadingOverlay active={isBusy && !loginLoading} />
-      <TechCredit />
       <AppearanceMenu theme={theme} onToggle={onThemeToggle} floating />
       <section className="auth-panel login-panel" data-tour="login-overview" inert={isBusy} aria-busy={loginLoading}>
         <div className="brand-block">
@@ -138,6 +138,7 @@ export function LoginScreen({
             autoComplete="current-password"
             maxLength={MAX_PASSWORD_LENGTH}
             required
+            warnCapsLock
           /></div>}
 
           {recoveryMode && recoveryClinics.length > 1 && (
@@ -159,7 +160,8 @@ export function LoginScreen({
           {loginError && <AlertMessage type="error">{loginError}</AlertMessage>}
           {loginInfo && <ToastMessage type="success">{loginInfo}</ToastMessage>}
 
-          {!recoverySent && <p id="login-session-status" className="login-session-status" role="status" aria-live="polite" aria-atomic="true">
+          {/* "Você já pode clicar em Entrar." só para leitores de tela; na tela aparece quando há algo a esperar. */}
+          {!recoverySent && <p id="login-session-status" className={`login-session-status${loginReady ? ' sr-only' : ''}`} role="status" aria-live="polite" aria-atomic="true">
             {recoveryMode
               ? recoveryClinics.length > 1
                 ? 'Selecione a clínica e clique em Enviar instruções.'
@@ -201,9 +203,11 @@ export function LoginScreen({
             </div>
           )}
         </form>
-        <p className="login-help">Primeiro acesso? <button type="button" className="ghost-button login-help-link" onClick={onStartTutorial}>Tutorial de acesso</button></p>
-        <p className="login-help login-support">
-          Precisa de ajuda?{' '}
+        {/* Ajuda: tutorial do primeiro acesso e suporte, sem o quadro separado. */}
+        <p className="login-help">
+          <button type="button" className="ghost-button login-help-link" onClick={onStartTutorial}>
+            <span className="login-support-label"><PlayCircle size={16} aria-hidden="true" />Tutorial de acesso</span>
+          </button>
           <Suspense fallback={(
             <button type="button" className="ghost-button login-help-link" aria-busy="true">
               <span className="login-support-label"><Mail size={16} aria-hidden="true" />Falar com o suporte</span>
@@ -219,6 +223,7 @@ export function LoginScreen({
         </p>
         <LegalFooter className="login-legal-footer" />
       </section>
+      <TechCredit />
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { type ClipboardEvent, type HTMLAttributes, useState } from 'react';
+import { type ClipboardEvent, type HTMLAttributes, type KeyboardEvent, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
 type PasswordInputProps = {
@@ -15,6 +15,8 @@ type PasswordInputProps = {
   pattern?: string;
   title?: string;
   onPaste?: (event: ClipboardEvent<HTMLInputElement>) => void;
+  /** Avisa quando o Caps Lock está ativado enquanto a pessoa digita (evita tentativas erradas). */
+  warnCapsLock?: boolean;
 };
 
 export function PasswordInput({
@@ -31,8 +33,15 @@ export function PasswordInput({
   pattern,
   title,
   onPaste,
+  warnCapsLock = false,
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
+  const capsLockId = `${id}-caps-lock`;
+  const checkCapsLock = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (warnCapsLock && typeof event.getModifierState === 'function') setCapsLock(event.getModifierState('CapsLock'));
+  };
+  const describedBy = [errorId, warnCapsLock && capsLock ? capsLockId : null].filter(Boolean).join(' ') || undefined;
   const toggleLabel = visible ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`;
 
   return (
@@ -55,7 +64,10 @@ export function PasswordInput({
           title={title}
           required={required}
           aria-invalid={errorId ? true : undefined}
-          aria-describedby={errorId}
+          aria-describedby={describedBy}
+          onKeyDown={warnCapsLock ? checkCapsLock : undefined}
+          onKeyUp={warnCapsLock ? checkCapsLock : undefined}
+          onBlur={warnCapsLock ? () => setCapsLock(false) : undefined}
         />
         <button
           type="button"
@@ -67,6 +79,7 @@ export function PasswordInput({
           {visible ? <EyeOff size={17} /> : <Eye size={17} />}
         </button>
       </div>
+      {warnCapsLock && <p id={capsLockId} className="password-caps-lock" aria-live="polite">{capsLock ? 'Caps Lock está ativado.' : ''}</p>}
     </div>
   );
 }
