@@ -3,6 +3,7 @@ import type { IdentityChangedHandler } from '../../shared/identityChange';
 import type { AuthSession, User, UserFormData } from '../../types';
 import { UserForm } from './UserForm';
 import { UserList } from './UserList';
+import type { UserStatusFilter } from './useUserList';
 import './users.css';
 
 type UsersPageProps = {
@@ -39,6 +40,9 @@ type UsersPageProps = {
   setCurrentPage: (page: number | ((current: number) => number)) => void;
   profileFilter: number | '';
   setProfileFilter: (value: number | '') => void;
+  statusFilter: UserStatusFilter;
+  setStatusFilter: (value: UserStatusFilter) => void;
+  usersSummary: { ativos: number; inativos: number } | null;
   pageSize: number;
   setPageSize: (value: number) => void;
   onSortChange: (field: string) => void;
@@ -91,6 +95,9 @@ export function UsersPage({
   setCurrentPage,
   profileFilter,
   setProfileFilter,
+  statusFilter,
+  setStatusFilter,
+  usersSummary,
   pageSize,
   setPageSize,
   onSortChange,
@@ -158,6 +165,9 @@ export function UsersPage({
           onPageChange={setCurrentPage}
           profileFilter={profileFilter}
           onProfileFilterChange={setProfileFilter}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          usersSummary={usersSummary}
           pageSize={pageSize}
           onPageSizeChange={setPageSize}
           onSortChange={onSortChange}

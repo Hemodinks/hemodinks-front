@@ -58,6 +58,7 @@ export function useUsersDomain({
     sortBy,
     sortDirection,
     profileFilter,
+    statusFilter,
     pageSize,
     debouncedSearchTerm,
     setUsersTotalItems,
@@ -86,9 +87,10 @@ export function useUsersDomain({
     pageSize,
     search: debouncedSearchTerm,
     profileId: profileFilter || undefined,
+    ativo: statusFilter === '' ? undefined : statusFilter === 'ativos',
     sortBy,
     sortDirection,
-  }), [currentPage, pageSize, debouncedSearchTerm, profileFilter, sortBy, sortDirection]);
+  }), [currentPage, pageSize, debouncedSearchTerm, profileFilter, statusFilter, sortBy, sortDirection]);
   const usersQueryEnabled = Boolean(session && !session.user.precisaTrocarSenha && canAccessUsers && activeView === 'users' && moduleMode === 'list');
   const usersQuery = useQuery({
     queryKey: queryKeys.users(session?.token ?? '', usersQueryParams),
@@ -283,8 +285,13 @@ export function useUsersDomain({
     }
   }, [currentPage, totalPages, setCurrentPage]);
 
+  // Panorama de situação no escopo da lista (vem da API; ausente em respostas antigas).
+  const usersSummary = typeof usersQuery.data?.totalAtivos === 'number' && typeof usersQuery.data?.totalInativos === 'number'
+    ? { ativos: usersQuery.data.totalAtivos, inativos: usersQuery.data.totalInativos } : null;
+
   return {
     ...userList,
+    usersSummary,
     usersError: usersError || recordLoadError,
     ...userForm,
     ...userFileInputs,
