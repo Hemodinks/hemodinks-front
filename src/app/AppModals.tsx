@@ -21,9 +21,11 @@ type AppModalsProps = {
   notifications: DashboardNotification[];
   notificationsLoading: boolean;
   notificationsError: string;
-  notificationCount: number;
+  markedReadCount: number;
   onCloseNotifications: () => void;
   onOpenObservation: (pacienteId: number) => void;
+  onOpenBilling?: () => void;
+  onOpenAgenda?: () => void;
   onCbhpmSortChange: (field: string) => void;
   onPasswordChanged: (message: string) => void;
   confirmationDialog: ReactNode;
@@ -38,9 +40,11 @@ export function AppModals({
   notifications,
   notificationsLoading,
   notificationsError,
-  notificationCount,
+  markedReadCount,
   onCloseNotifications,
   onOpenObservation,
+  onOpenBilling,
+  onOpenAgenda,
   onCbhpmSortChange,
   onPasswordChanged,
   confirmationDialog,
@@ -60,8 +64,10 @@ export function AppModals({
           notifications={notifications}
           loading={notificationsLoading}
           error={notificationsError}
-          totalCount={notificationCount}
+          markedReadCount={markedReadCount}
           onOpenObservation={onOpenObservation}
+          onOpenBilling={onOpenBilling}
+          onOpenAgenda={onOpenAgenda}
           onClose={onCloseNotifications}
         />
       )}

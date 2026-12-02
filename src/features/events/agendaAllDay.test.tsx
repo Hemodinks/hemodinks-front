@@ -41,6 +41,6 @@ it('hides times while retaining dates and restores typed times when unchecked', 
 });
 it('notifications show date-only boundaries instead of converting the UTC projection', () => {
   render(<NotificationsModal notifications={[{ id: 1, tipo: 'EventoAgenda', titulo: 'Evento', mensagem: 'Descrição', pacienteId: 0, nomePaciente: '', data: allDay.start, allDayStartDate: allDay.allDayStartDate, allDayEndDate: allDay.allDayEndDate }]}
-    loading={false} error="" totalCount={1} onClose={() => {}} onOpenObservation={() => {}} />);
+    loading={false} error="" onClose={() => {}} onOpenObservation={() => {}} />);
   expect(within(screen.getByRole('dialog')).getByText('Dia inteiro · 26/09/2026 a 28/09/2026')).toBeInTheDocument();
 });
