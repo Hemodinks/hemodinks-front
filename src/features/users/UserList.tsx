@@ -10,7 +10,7 @@ import { pluralize } from '../../shared/utils/pluralize';
 import { UserAvatar } from './UserAvatar';
 import { canGenerateTemporaryPassword } from './TemporaryPasswordAction';
 import { TemporaryPasswordDialog } from './TemporaryPasswordDialog';
-import { USER_PAGE_SIZE_OPTIONS } from './useUserList';
+import { USER_PAGE_SIZE_OPTIONS, type UserStatusFilter } from './useUserList';
 import { isReadOnlySuperAdmin } from './userUtils';
 
 type UserListProps = {
@@ -34,6 +34,10 @@ type UserListProps = {
   onSearchChange: (value: string) => void;
   onPageChange: (page: number | ((current: number) => number)) => void;
   onProfileFilterChange?: (value: number | '') => void;
+  statusFilter?: UserStatusFilter;
+  onStatusFilterChange?: (value: UserStatusFilter) => void;
+  /** Ativos e inativos no escopo da lista (sem os filtros); sem ele, o cabeçalho mostra só o total. */
+  usersSummary?: { ativos: number; inativos: number } | null;
   onPageSizeChange?: (value: number) => void;
   onSortChange: (field: string) => void;
   onRefresh: () => void;
@@ -52,12 +56,13 @@ const FILTER_PROFILES = PROFILE_OPTIONS.filter((profile) => profile.id !== PATIE
 export function UserList({
   users, usersLoading, usersError, successMessage, usersTotalItems, visibleStart, visibleEnd, currentPage, totalPages,
   searchTerm, sortBy, sortDirection, sessionToken, canManageUsers, isSuperAdmin = false, profileFilter = '', pageSize = USER_PAGE_SIZE_OPTIONS[0],
+  statusFilter = '', onStatusFilterChange, usersSummary = null,
   onSearchChange, onPageChange, onProfileFilterChange, onPageSizeChange, onSortChange, onRefresh, onOpenNewUserForm,
   onEditUser, onDeleteUser, onSelectInfoUser, onSelectContactUser,
 }: UserListProps) {
   // A janela de senha temporária fica aqui: o menu "⋯" fecha ao clicar e desmontaria a janela se ela estivesse nele.
   const [passwordUser, setPasswordUser] = useState<User | null>(null);
-  const filtered = searchTerm.trim().length > 0 || profileFilter !== '';
+  const filtered = searchTerm.trim().length > 0 || profileFilter !== '' || statusFilter !== '';
   const title = usersTotalItems ? pluralize(usersTotalItems, 'usuário cadastrado', 'usuários cadastrados')
     : filtered ? 'Nenhum usuário encontrado' : 'Nenhum usuário cadastrado';
   return (
@@ -66,6 +71,14 @@ export function UserList({
         <div>
           <span className="eyebrow">Usuários</span>
           <h2>{title}</h2>
+          {/* Panorama do escopo inteiro: ativos · inativos (o total só aparece quando há filtro, senão repete o título). */}
+          {usersSummary && usersSummary.ativos + usersSummary.inativos > 0 && (
+            <p className="users-summary">
+              {filtered && <span>{pluralize(usersSummary.ativos + usersSummary.inativos, 'usuário', 'usuários')} no total</span>}
+              <span className="is-active">{pluralize(usersSummary.ativos, 'ativo', 'ativos')}</span>
+              <span className="is-inactive">{pluralize(usersSummary.inativos, 'inativo', 'inativos')}</span>
+            </p>
+          )}
         </div>
 
         <div className="table-tools">
@@ -89,6 +102,12 @@ export function UserList({
           onChange={(event) => onProfileFilterChange(event.target.value ? Number(event.target.value) : '')}>
           <option value="">Todos os perfis</option>
           {FILTER_PROFILES.map((profile) => <option key={profile.id} value={profile.id}>{profile.nome}</option>)}
+        </select>}
+        {onStatusFilterChange && <select className="users-status-filter" aria-label="Filtrar por situação" value={statusFilter}
+          onChange={(event) => onStatusFilterChange(event.target.value as UserStatusFilter)}>
+          <option value="">Todas as situações</option>
+          <option value="ativos">Ativos</option>
+          <option value="inativos">Inativos</option>
         </select>}
       </div>
 

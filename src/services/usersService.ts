@@ -1,9 +1,9 @@
-import type { ChangePasswordPayload, ListQuery, PagedResult, User, UserArquivo, UserPayload } from '../types';
+import type { ChangePasswordPayload, User, UserArquivo, UserListQuery, UserListResult, UserPayload } from '../types';
 import { del, get, getBlob, post, put, upload } from './api';
 import { buildListQueryParams } from './queryParams';
 
-export function getUsers(token: string, query?: ListQuery) {
-  return get<PagedResult<User>>('/api/users/', token, {
+export function getUsers(token: string, query?: UserListQuery) {
+  return get<UserListResult<User>>('/api/users/', token, {
     params: buildListQueryParams(query),
   });
 }

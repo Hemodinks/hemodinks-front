@@ -1,6 +1,6 @@
-import type { CbhpmListQuery, ListQuery, PacienteListQuery } from '../types';
+import type { CbhpmListQuery, ListQuery, PacienteListQuery, UserListQuery } from '../types';
 
-export function buildListQueryParams(query?: ListQuery | PacienteListQuery | CbhpmListQuery) {
+export function buildListQueryParams(query?: ListQuery | PacienteListQuery | CbhpmListQuery | UserListQuery) {
   const params = new URLSearchParams();
 
   if (query?.page) {
@@ -17,6 +17,10 @@ export function buildListQueryParams(query?: ListQuery | PacienteListQuery | Cbh
 
   if (query && 'profileId' in query && query.profileId) {
     params.set('profileId', String(query.profileId));
+  }
+
+  if (query && 'ativo' in query && typeof query.ativo === 'boolean') {
+    params.set('ativo', String(query.ativo));
   }
 
   if (query && 'tipoCirurgia' in query && query.tipoCirurgia) {

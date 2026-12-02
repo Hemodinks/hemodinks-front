@@ -46,6 +46,27 @@ describe('lista de usuários', () => {
     expect(screen.getByText('Página 1 de 2')).toBeInTheDocument();
   });
 
+  it('filtra por situação e mostra o panorama de ativos e inativos no cabeçalho', () => {
+    const onStatusFilterChange = vi.fn();
+    renderList({ onStatusFilterChange, usersSummary: { ativos: 10, inativos: 2 } });
+    // Sem filtro o total não se repete (já está no título); com filtro ele aparece.
+    expect(screen.queryByText('12 usuários no total')).not.toBeInTheDocument();
+    expect(screen.getByText('10 ativos')).toBeInTheDocument();
+    expect(screen.getByText('2 inativos')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Filtrar por situação'), { target: { value: 'inativos' } });
+    expect(onStatusFilterChange).toHaveBeenCalledWith('inativos');
+  });
+
+  it('com filtro, o panorama mostra também o total da clínica', () => {
+    renderList({ statusFilter: 'inativos', usersSummary: { ativos: 10, inativos: 2 } });
+    expect(screen.getByText('12 usuários no total')).toBeInTheDocument();
+  });
+
+  it('sem panorama (resposta antiga da API) mostra só o título', () => {
+    renderList({ usersSummary: null });
+    expect(screen.queryByText(/no total/)).not.toBeInTheDocument();
+  });
+
   it('menu "⋯" abre detalhes, contato e senha temporária só para usuário ativo', () => {
     const props = renderList();
     fireEvent.click(screen.getByRole('button', { name: 'Mais ações de Ana Costa' }));

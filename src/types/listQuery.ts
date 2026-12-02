@@ -18,6 +18,10 @@ export type ListQuery = {
   sortDirection?: "asc" | "desc";
 };
 
+// Lista de usuários: situação (true = ativos, false = inativos) e o panorama devolvido pela API.
+export type UserListQuery = ListQuery & { ativo?: boolean };
+export type UserListResult<T> = PagedResult<T> & { totalAtivos?: number; totalInativos?: number };
+
 // Situacao do cadastro na listagem; inativos/todos so tem efeito para Administrador (a API ignora para os demais).
 export type PacienteSituacao = 'ativos' | 'inativos' | 'todos';
 

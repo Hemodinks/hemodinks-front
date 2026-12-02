@@ -34,8 +34,9 @@
   height: 48px;
 }
 
+/* Rótulo acima dos títulos: verde-azulado (antes vermelho, a cor de alerta, que parecia erro). */
 .eyebrow {
-  color: var(--blood);
+  color: var(--teal);
   display: block;
   font-size: 0.74rem;
   font-weight: 800;

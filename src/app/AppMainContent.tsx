@@ -202,6 +202,9 @@ export function AppMainContent({
           setCurrentPage={usersDomain.setCurrentPage}
           profileFilter={usersDomain.profileFilter}
           setProfileFilter={usersDomain.setProfileFilter}
+          statusFilter={usersDomain.statusFilter}
+          setStatusFilter={usersDomain.setStatusFilter}
+          usersSummary={usersDomain.usersSummary}
           pageSize={usersDomain.pageSize}
           setPageSize={usersDomain.setPageSize}
           onSortChange={sortHandlers.handleUserSortChange}
