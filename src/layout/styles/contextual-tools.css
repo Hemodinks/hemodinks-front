@@ -97,3 +97,104 @@
 @media (prefers-reduced-motion: reduce) {
   .contextual-tools.contextual-flow-drawer .contextual-tool-help { animation: none; transform: none; }
 }
+
+/* ---------- Revisão de layout: trilho mais fino, botões arredondados e painéis com cabeçalho comum ---------- */
+.contextual-tools.contextual-flow-drawer { --contextual-tool-rail: 52px; --contextual-trigger-height: 136px; }
+.contextual-tools.contextual-flow-drawer .contextual-tool-triggers .contextual-flow-trigger {
+  width: 44px;
+  min-width: 44px;
+  padding: 14px 6px;
+  border: 1px solid color-mix(in srgb, var(--contextual-flow-color) 55%, var(--line));
+  border-radius: 14px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--contextual-flow-color) 16%, var(--panel-strong));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--contextual-flow-color) 18%, transparent);
+  font-size: .86rem;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.contextual-tools .contextual-flow-trigger svg { color: color-mix(in srgb, var(--contextual-flow-color) 65%, var(--ink)); }
+.contextual-tools .contextual-flow-trigger:hover,
+.contextual-tools .contextual-flow-trigger:focus-visible {
+  background: color-mix(in srgb, var(--contextual-flow-color) 26%, var(--panel-strong));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--contextual-flow-color) 26%, transparent);
+}
+.contextual-tools .contextual-flow-trigger:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+/* Ferramenta aberta: botão preenchido. A calculadora usa o tom do sistema, não o da tela. */
+.contextual-tools .contextual-flow-trigger[aria-expanded="true"] {
+  border-color: var(--contextual-flow-color);
+  background: color-mix(in srgb, var(--contextual-flow-color) 34%, var(--panel-strong));
+}
+.contextual-tools .contextual-tool-triggers .contextual-flow-trigger:not(.contextual-tool-help) { --contextual-flow-color: var(--teal); }
+:root[data-color-style="neutral"] .contextual-tools .contextual-flow-trigger { --contextual-flow-color: #64748b; }
+
+/* Painel como cartão flutuante, com cantos arredondados e sombra suave. */
+.contextual-tools .contextual-flow-panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel-strong);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, .18);
+}
+.contextual-tools.contextual-flow-drawer.is-open { width: 372px; }
+
+/* Ajuda: cabeçalho com selo na cor da tela; rótulos em verde-azulado (não vermelho). */
+.contextual-tools .tool-panel-badge {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  color: color-mix(in srgb, var(--contextual-flow-color) 70%, var(--ink));
+  background: color-mix(in srgb, var(--contextual-flow-color) 16%, transparent);
+}
+.contextual-tools .contextual-flow-heading { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 10px;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.contextual-tools .contextual-flow-heading > div { display: grid; gap: 1px; min-width: 0; }
+.contextual-tools .contextual-flow-heading h2 { font-size: 1.08rem; }
+.contextual-tools .contextual-flow-heading p { grid-column: 1 / -1; color: var(--muted); font-size: .86rem; font-weight: 600; opacity: 1; }
+.contextual-tools .contextual-flow-panel .eyebrow { color: var(--teal); }
+
+/* Tutoriais: lista compacta, título + descrição e um botão curto. */
+.contextual-tools .contextual-tutorial-mission { gap: 6px; padding: 10px 12px; border-radius: 12px;
+  border-color: color-mix(in srgb, var(--contextual-flow-color) 35%, var(--line));
+  background: color-mix(in srgb, var(--contextual-flow-color) 7%, transparent); }
+.contextual-tools .contextual-tutorial-option { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.contextual-tools .contextual-tutorial-option + .contextual-tutorial-option { border-top: 1px solid var(--line); }
+.contextual-tools .contextual-tutorial-option > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.contextual-tools .contextual-tutorial-mission h3 { font-size: .9rem; line-height: 1.3; }
+.contextual-tools .contextual-tutorial-mission p { font-size: .8rem; line-height: 1.4; }
+.contextual-tools .contextual-tutorial-start { flex: 0 0 auto; width: auto; min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: .82rem; font-weight: 800;
+  color: #fff; background: var(--action-primary-hover); border-color: transparent; }
+.contextual-tools .contextual-tutorial-start:disabled { opacity: .55; }
+
+/* Passo a passo: item aberto com destaque suave na cor da tela, sem contorno de alerta; passos numerados. */
+.contextual-tools .contextual-flow-item { border-radius: 12px; background: transparent; }
+.contextual-tools .contextual-flow-item.is-open {
+  border-color: color-mix(in srgb, var(--contextual-flow-color) 50%, var(--line));
+  background: color-mix(in srgb, var(--contextual-flow-color) 7%, transparent);
+  box-shadow: none;
+  animation: none;
+}
+.contextual-tools .contextual-flow-item.is-open .contextual-flow-toggle { color: var(--ink); font-weight: 900; }
+.contextual-tools .contextual-flow-toggle::after { display: none; }
+.contextual-tools .contextual-flow-content li { grid-template-columns: 22px minmax(0, 1fr); align-items: start; font-weight: 600; }
+.contextual-tools .contextual-step-number {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%;
+  color: color-mix(in srgb, var(--contextual-flow-color) 70%, var(--ink));
+  background: color-mix(in srgb, var(--contextual-flow-color) 16%, transparent);
+  font-size: .74rem; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+:root[data-color-style="neutral"] .contextual-tools :is(.tool-panel-badge, .contextual-step-number) { color: var(--ink); background: var(--soft); }
+:root[data-color-style="neutral"] .contextual-tools :is(.contextual-tutorial-mission, .contextual-flow-item.is-open) { border-color: var(--line); background: var(--soft); }
+
+/* Pulso do "Como usar" mais discreto (mesmo nome de animação; movimento reduzido continua sem animação). */
+@keyframes contextual-tool-help-invite {
+  0%, 82%, 100% { transform: scale(1); }
+  90% { transform: scale(1.02); }
+}
+
+/* Celular: só ícones (o nome continua no rótulo acessível), liberando espaço para o conteúdo. */
+@media (max-width: 760px) {
+  .contextual-tools.contextual-flow-drawer { --contextual-tool-rail: 44px; --contextual-trigger-height: 44px; --contextual-tool-gap: 10px; }
+  .contextual-tools.contextual-flow-drawer .contextual-tool-triggers .contextual-flow-trigger { width: 40px; min-width: 40px; padding: 0; border-radius: 12px; }
+  .contextual-tools .contextual-tool-triggers .contextual-flow-trigger > span {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .contextual-tools .contextual-flow-panel { border-radius: 14px; }
+}
