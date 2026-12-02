@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { CheckCircle2, ChevronDown, CircleHelp, Play, RotateCcw, X } from 'lucide-react';
+import { ChevronDown, CircleHelp, Play, RotateCcw, X } from 'lucide-react';
 import type { AppView } from '../appTypes';
 import { useTutorials } from '../features/tutorials/TutorialProvider';
 import { CONTEXTUAL_FLOWS } from './contextualFlows';
@@ -40,18 +40,23 @@ export function ContextualFlowDrawer({ activeView, embedded = false, open, onOpe
 
       <div id={panelId} className="contextual-flow-panel" hidden={!isOpen}>
         <header className="contextual-flow-heading">
-          <span className="eyebrow">Guia da tela atual</span>
-          <h2>{viewFlows.title}</h2>
+          <span className="tool-panel-badge" aria-hidden="true"><CircleHelp size={18} /></span>
+          <div>
+            <span className="eyebrow">Guia da tela atual</span>
+            <h2>{viewFlows.title}</h2>
+          </div>
           <p>{viewFlows.description}</p>
         </header>
 
         {tutorials.length > 0 && (
           <section className="contextual-tutorial-mission" aria-label="Tutoriais interativos desta tela">
-            <span className="eyebrow">Missão interativa</span>
+            <span className="eyebrow">{tutorials.length === 1 ? 'Tutorial guiado' : 'Tutoriais guiados'}</span>
             {tutorials.map((tutorial) => (
               <div className="contextual-tutorial-option" key={tutorial.id}>
-                <h3>{tutorial.title}</h3>
-                <p>{tutorial.description}</p>
+                <div>
+                  <h3>{tutorial.title}</h3>
+                  <p>{tutorial.description}</p>
+                </div>
                 <button
                   type="button"
                   className="contextual-tutorial-start"
@@ -60,8 +65,8 @@ export function ContextualFlowDrawer({ activeView, embedded = false, open, onOpe
                   data-tour={tutorial.id === 'reports-analytics' ? 'start-reports-tutorial' : `start-${tutorial.id}-tutorial`}
                   aria-label={completedTutorials.has(tutorial.id) ? `Reiniciar ${tutorial.title}` : `Iniciar ${tutorial.title}`}
                 >
-                  {completedTutorials.has(tutorial.id) ? <RotateCcw size={17} /> : <Play size={17} />}
-                  <span>{completedTutorials.has(tutorial.id) ? 'Reiniciar tutorial' : 'Iniciar tutorial'}</span>
+                  {completedTutorials.has(tutorial.id) ? <RotateCcw size={16} /> : <Play size={16} />}
+                  <span>{completedTutorials.has(tutorial.id) ? 'Refazer' : 'Iniciar'}</span>
                 </button>
               </div>
             ))}
@@ -87,9 +92,9 @@ export function ContextualFlowDrawer({ activeView, embedded = false, open, onOpe
                 <div id={contentId} className="contextual-flow-content" aria-hidden={!flowIsOpen}>
                   <div className="contextual-flow-content-inner">
                     <ol>
-                      {flow.steps.map((step) => (
+                      {flow.steps.map((step, index) => (
                         <li key={step}>
-                          <CheckCircle2 size={17} aria-hidden="true" />
+                          <span className="contextual-step-number" aria-hidden="true">{index + 1}</span>
                           <span>{step}</span>
                         </li>
                       ))}
