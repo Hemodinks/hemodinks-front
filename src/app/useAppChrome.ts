@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   DEFAULT_SYSTEM_SETTINGS,
@@ -45,6 +45,8 @@ type UseAppChromeOptions = {
 
 export function useAppChrome({ session }: UseAppChromeOptions) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  // Quantas mensagens a abertura da central marcou como lidas (aviso discreto na janela).
+  const [markedReadCount, setMarkedReadCount] = useState(0);
 
   const sessionReady = Boolean(session && !session.user.precisaTrocarSenha);
   const dashboardSummaryQuery = useQuery({
@@ -114,28 +116,49 @@ export function useAppChrome({ session }: UseAppChromeOptions) {
 
     const nextOpen = !notificationsOpen;
     setNotificationsOpen(nextOpen);
+    setMarkedReadCount(0);
 
     if (!nextOpen) {
       return;
     }
 
-    if (isSuperAdmin) {
-      try {
-        await markPlatformNotificationsAsRead(session.token);
-        await queryClient.invalidateQueries({ queryKey: queryKeys.platformNotifications(session.token) });
-      } catch {
-        // Igual à agenda: falha ao marcar como lida não impede abrir a central.
-      }
+    const token = session.token;
+    // Carrega a lista antes de marcar: assim a janela mostra quais mensagens eram novas (o ponto de "não lida"
+    // fica até fechar). Ao fechar, as listas são invalidadas e a próxima abertura já vem atualizada.
+    try {
+      await Promise.all([
+        queryClient.fetchQuery({ queryKey: queryKeys.dashboardNotifications(token), queryFn: () => getDashboardNotifications(token), staleTime: 0 }),
+        isSuperAdmin
+          ? queryClient.fetchQuery({ queryKey: queryKeys.platformNotifications(token), queryFn: () => getPlatformNotifications(token), staleTime: 0 })
+          : Promise.resolve(null),
+      ]);
+    } catch {
+      // A lista mostra o próprio erro; marcar como lida continua abaixo.
     }
 
+    const [agenda, platform] = await Promise.allSettled([
+      markAgendaNotificationsAsRead(token),
+      isSuperAdmin ? markPlatformNotificationsAsRead(token) : Promise.resolve({ updated: 0 }),
+    ]);
+    // Falha ao marcar como lida não impede ler a central.
+    setMarkedReadCount((agenda.status === 'fulfilled' ? agenda.value?.updatedCount ?? 0 : 0)
+      + (platform.status === 'fulfilled' ? platform.value?.updated ?? 0 : 0));
     try {
-      await markAgendaNotificationsAsRead(session.token);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.dashboardNotifications(session.token) });
-      await loadDashboardSummary(session.token, true);
+      await loadDashboardSummary(token, true);
     } catch {
-      // A failed acknowledgement must not prevent reading the notification center.
+      // Indicadores atualizam na próxima consulta.
     }
   };
+
+  // Fechou a central (por qualquer caminho): a próxima abertura busca o estado de leitura atualizado.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !notificationsOpen && session) {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboardNotifications(session.token) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.platformNotifications(session.token) });
+    }
+    wasOpen.current = notificationsOpen;
+  }, [notificationsOpen, session]);
 
   const resetAppChrome = () => {
     setNotificationsOpen(false);
@@ -148,6 +171,7 @@ export function useAppChrome({ session }: UseAppChromeOptions) {
     notificationsOpen,
     setNotificationsOpen,
     notifications,
+    markedReadCount,
     unreadPlatformNotificationCount,
     notificationsLoading,
     notificationsError,
