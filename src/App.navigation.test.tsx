@@ -394,7 +394,11 @@ describe('App — navegação, permissões, agenda e configurações', () => {
     expect(api.getDashboardNotifications).toHaveBeenCalledWith('jwt-token');
 
     const dialog = await screen.findByRole('dialog', { name: 'Notificações' });
-    expect(within(dialog).getByText('1 aviso encontrado')).toBeInTheDocument();
+    expect(await within(dialog).findByRole('button', { name: 'Todas 1' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(dialog).getByRole('button', { name: 'Pendências 1' })).toBeInTheDocument();
+    // Pendência (pagamento) não tem estado de leitura e leva ao faturamento.
+    expect(within(dialog).queryByText('Não lida')).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: /Pagamento pendente.*Abrir faturamento/ })).toBeInTheDocument();
     expect(within(dialog).getByText('Pagamento pendente')).toBeInTheDocument();
     expect(within(dialog).getByText('Paciente Hemodinks')).toBeInTheDocument();
     expect(within(dialog).getByText('Médico: Dra. Ana')).toBeInTheDocument();

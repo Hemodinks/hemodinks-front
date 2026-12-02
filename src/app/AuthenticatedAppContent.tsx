@@ -153,8 +153,10 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
           notifications={appChrome.notifications}
           notificationsLoading={appChrome.notificationsLoading}
           notificationsError={appChrome.notificationsError}
-          notificationCount={notificationCount}
+          markedReadCount={appChrome.markedReadCount}
           onCloseNotifications={() => appChrome.setNotificationsOpen(false)}
+          onOpenBilling={access.canAccessBilling ? navigation.openBilling : undefined}
+          onOpenAgenda={access.canAccessAgenda ? navigation.openAgenda : undefined}
           onOpenObservation={(pacienteId) => { appChrome.setNotificationsOpen(false); void patientsDomain.handleOpenPacienteObservacoesById(pacienteId); }}
           onCbhpmSortChange={sortHandlers.handleCbhpmSortChange}
           onPasswordChanged={usersDomain.handlePasswordChanged}
