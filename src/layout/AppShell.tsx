@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useCallback, useState } from 'react';
 import { useIsFetching } from '@tanstack/react-query';
 import type { AppView, BreadcrumbItem, Theme } from '../appTypes';
 import type { AuthSession, Convenio, MedicalUserOption, OpmeFornecedor } from '../types';
@@ -15,7 +15,11 @@ import { NavigationDrawer } from './NavigationDrawer';
 import { Topbar } from './Topbar';
 import { ContextualTools } from './ContextualTools';
 import { LegalFooter } from '../features/legal/LegalFooter';
+import { PATIENT_PROFILE_ID } from '../shared/utils/formatterConstants';
 import './styles/app-shell-modes.css';
+
+const SupportMessageDialog = lazy(() => import('../features/support/SupportMessageDialog')
+  .then((module) => ({ default: module.SupportMessageDialog })));
 
 type AppShellProps = {
   children: ReactNode;
@@ -128,6 +132,12 @@ export function AppShell({
   // Menu fixo do desktop: começa sempre expandido; recolhido, mostra só os ícones. Não é persistido.
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const toggleSidebarCollapsed = useCallback(() => setSidebarCollapsed((current) => !current), []);
+  // "Deixe sua mensagem": fora da gaveta do celular (fecha a gaveta antes) para não empilhar janelas. Paciente usa só o email.
+  const [supportMessageOpen, setSupportMessageOpen] = useState(false);
+  const openSupportMessage = session.user.perfilId === PATIENT_PROFILE_ID ? undefined : () => {
+    setNavigationOpen(false);
+    setSupportMessageOpen(true);
+  };
   const renderSidebar = (desktop: boolean) => (
         <Sidebar
           collapsed={desktop && sidebarCollapsed}
@@ -165,6 +175,7 @@ export function AppShell({
           onOpenAgenda={onOpenAgenda}
           onOpenSettings={onOpenSettings}
           onOpenClinics={onOpenClinics}
+          onOpenSupportMessage={openSupportMessage}
         />
   );
 
@@ -224,6 +235,11 @@ export function AppShell({
       {navigationOpen && <NavigationDrawer onClose={closeNavigation}>{renderSidebar(false)}</NavigationDrawer>}
 
       {modals}
+      {supportMessageOpen && (
+        <Suspense fallback={null}>
+          <SupportMessageDialog session={session} onClose={() => setSupportMessageOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

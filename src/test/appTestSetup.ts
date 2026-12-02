@@ -86,6 +86,8 @@ export function resetAppTestState() {
     upcomingEventsCount: 0,
   });
   vi.mocked(api.getDashboardNotifications).mockResolvedValue([]);
+  vi.mocked(api.getPlatformNotifications).mockResolvedValue({ naoLidas: 0, itens: [] });
+  vi.mocked(api.markPlatformNotificationsAsRead).mockResolvedValue({ updated: 0 });
   vi.mocked(api.getCurrentLicenca).mockResolvedValue(buildMedicalLicense());
   vi.mocked(api.getSystemSettings).mockResolvedValue({
     id: 1,

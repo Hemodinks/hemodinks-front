@@ -401,6 +401,27 @@ describe('App — navegação, permissões, agenda e configurações', () => {
     expect(within(dialog).getByText('Procedimento: Consulta')).toBeInTheDocument();
   });
 
+  it('mostra ao SuperAdmin os avisos da plataforma no sino e marca como lidos ao abrir', async () => {
+    vi.mocked(api.getPlatformNotifications).mockResolvedValue({ naoLidas: 1, itens: [{
+      id: 3, tipo: 'suporte-duvida', titulo: 'Dra. Ana (Clínica Beta) enviou uma dúvida sobre "Erro ao salvar"',
+      resumo: 'O cadastro não salva.', clinicaNome: 'Clínica Beta', dataCadastro: '2026-12-02T12:00:00Z', lidaEm: null,
+    }] });
+    const { user } = await renderAuthenticatedApp({ sessionOverrides: { perfilId: 5, perfilNome: 'SuperAdministrador' } });
+    expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: /^notificações/i })).toHaveTextContent('1'));
+    await user.click(screen.getByRole('button', { name: /^notificações/i }));
+    const dialog = await screen.findByRole('dialog', { name: 'Notificações' });
+    expect(within(dialog).getByText('Dra. Ana (Clínica Beta) enviou uma dúvida sobre "Erro ao salvar"')).toBeInTheDocument();
+    expect(within(dialog).getByText('Clínica: Clínica Beta')).toBeInTheDocument();
+    expect(api.markPlatformNotificationsAsRead).toHaveBeenCalledWith('jwt-token');
+  });
+
+  it('não consulta avisos da plataforma para quem não é SuperAdmin', async () => {
+    await renderAuthenticatedApp();
+    expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeInTheDocument();
+    expect(api.getPlatformNotifications).not.toHaveBeenCalled();
+  });
+
   it('redireciona medico que tenta acessar usuarios pela URL', async () => {
     await renderAuthenticatedApp({
       initialPath: '/usuarios',

@@ -62,7 +62,8 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
   const unreadAgendaNotificationCount = appChrome.dashboardSummary?.unreadAgendaNotificationCount ?? 0;
   const notificationCount = appChrome.notificationsOpen && appChrome.notifications.length
     ? appChrome.notifications.length
-    : pendingPaymentsCount + upcomingEventsCount + (appChrome.dashboardSummary?.unreadObservationCount ?? 0) + unreadAgendaNotificationCount;
+    : pendingPaymentsCount + upcomingEventsCount + (appChrome.dashboardSummary?.unreadObservationCount ?? 0) + unreadAgendaNotificationCount
+      + appChrome.unreadPlatformNotificationCount;
   const usersCount = appChrome.dashboardSummary?.usersCount ?? usersDomain.usersTotalItems;
   const pacientesCount = appChrome.dashboardSummary?.pacientesCount ?? patientsDomain.pacientesTotalItems;
   const currentClinicPhoto = appChrome.systemSettings.fotoEmpresa && session.user.clinicaSlug
