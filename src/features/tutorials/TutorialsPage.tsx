@@ -1,94 +1,150 @@
-import { Captions, Clock3, PlayCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Captions, Clock3, MousePointerClick, PlayCircle, ShieldCheck } from 'lucide-react';
+import { VIEW_PATHS } from '../../routes';
+import { getTutorial, type TutorialId } from './tutorialRegistry';
+import { useTutorials } from './TutorialProvider';
 import './tutorials-page.css';
 
-const TUTORIAL_VIDEOS = [
-  { slug: 'login-clinica', category: 'Acesso', title: 'Seleção de clínica e entrada', description: 'Escolha o ambiente correto e faça uma autenticação segura.' },
-  { slug: 'cadastro-clinica', category: 'Plataforma', title: 'Cadastro de uma clínica', description: 'Configure identidade, plano e administrador inicial.' },
-  { slug: 'equipe-identificacao', category: 'Plataforma', title: 'Equipe e tipos de identificação', description: 'Entenda o acesso coletivo e os modos de identificação.' },
-  { slug: 'cadastro-paciente', category: 'Pacientes', title: 'Cadastro de paciente', description: 'Abra e revise os campos essenciais de um cadastro.' },
-  { slug: 'atendimento-cirurgia', category: 'Pacientes', title: 'Cadastro de atendimento e cirurgia', description: 'Associe datas, equipe e procedimentos ao atendimento.' },
-  { slug: 'gestao-faturamento', category: 'Faturamento', title: 'Gestão de faturamento', description: 'Consulte filtros, indicadores e registros financeiros.' },
-  { slug: 'relatorios', category: 'Faturamento', title: 'Relatórios — consulta analítica', description: 'Combine filtros e confira os resultados detalhados.', legacy: true },
-  { slug: 'exportacao-relatorios', category: 'Faturamento', title: 'Exportação em PDF e planilha', description: 'Prepare a consulta e escolha o formato de exportação.' },
-  { slug: 'pesquisa-inteligente', category: 'Pesquisa', title: 'Pesquisa textual inteligente', description: 'Localize registros com diferentes termos de pesquisa.' },
-  { slug: 'usuarios-perfis', category: 'Acessos', title: 'Usuários e perfis de acesso', description: 'Cadastre uma conta e entenda seu perfil.' },
-  { slug: 'troca-clinica', category: 'Plataforma', title: 'Troca de clínica', description: 'Alterne o contexto da sessão com segurança.' },
-  { slug: 'agenda-notificacoes', category: 'Agenda', title: 'Agenda e notificações', description: 'Cadastre eventos e configure os avisos.' },
-] as const;
+type TutorialVideo = {
+  slug: string;
+  category: string;
+  title: string;
+  description: string;
+  duration: string;
+  // Tour guiado do mesmo fluxo; também define quem vê o vídeo (mesma regra de perfil do tour).
+  tourId: TutorialId | null;
+  folder?: string;
+  file?: string;
+};
 
+const TUTORIAL_VIDEOS: TutorialVideo[] = [
+  { slug: 'login-clinica', category: 'Acesso', title: 'Seleção de clínica e entrada', description: 'Escolha o ambiente correto e faça uma autenticação segura.', duration: '0:47', tourId: null },
+  { slug: 'usuarios-perfis', category: 'Acesso', title: 'Usuários e perfis de acesso', description: 'Cadastre uma conta e entenda seu perfil.', duration: '0:58', tourId: 'user-access' },
+  { slug: 'cadastro-paciente', category: 'Pacientes', title: 'Cadastro de paciente', description: 'Abra e revise os campos essenciais de um cadastro.', duration: '1:00', tourId: 'patient-registration' },
+  { slug: 'atendimento-cirurgia', category: 'Pacientes', title: 'Cadastro de atendimento e cirurgia', description: 'Associe datas, equipe e procedimentos ao atendimento.', duration: '1:03', tourId: 'surgery-registration' },
+  { slug: 'pesquisa-inteligente', category: 'Pacientes', title: 'Pesquisa textual inteligente', description: 'Localize registros com diferentes termos de pesquisa.', duration: '0:40', tourId: 'full-text-search' },
+  { slug: 'gestao-faturamento', category: 'Faturamento', title: 'Gestão de faturamento', description: 'Consulte filtros, indicadores e registros financeiros.', duration: '1:06', tourId: 'billing-management' },
+  { slug: 'relatorios', category: 'Faturamento', title: 'Relatórios — consulta analítica', description: 'Combine filtros e confira os resultados detalhados.', duration: '1:46', tourId: 'reports-analytics', folder: 'reports', file: 'tutorial-relatorios-narrado' },
+  { slug: 'exportacao-relatorios', category: 'Faturamento', title: 'Exportação em PDF e planilha', description: 'Prepare a consulta e escolha o formato de exportação.', duration: '0:52', tourId: 'report-export' },
+  { slug: 'agenda-notificacoes', category: 'Agenda', title: 'Agenda e notificações', description: 'Cadastre eventos e configure os avisos.', duration: '0:58', tourId: 'agenda-notifications' },
+  { slug: 'cadastro-clinica', category: 'Plataforma', title: 'Cadastro de uma clínica', description: 'Configure identidade, plano e administrador inicial.', duration: '0:53', tourId: 'clinic-registration' },
+  { slug: 'equipe-identificacao', category: 'Plataforma', title: 'Equipe e tipos de identificação', description: 'Entenda o acesso coletivo e os modos de identificação.', duration: '0:51', tourId: 'team-identification' },
+  { slug: 'troca-clinica', category: 'Plataforma', title: 'Troca de clínica', description: 'Alterne o contexto da sessão com segurança.', duration: '0:38', tourId: 'clinic-switch' },
+];
+
+const ALL_CATEGORIES = 'Todos';
+const RATES = [['0.75', '0,75×'], ['1', 'Normal — 1×'], ['1.25', '1,25×'], ['1.5', '1,5×'], ['2', '2×']] as const;
+
+const folderOf = (video: TutorialVideo) => `/tutorials/${video.folder ?? video.slug}`;
+const sourceOf = (video: TutorialVideo) => `${folderOf(video)}/${video.file ?? `tutorial-${video.slug}-narrado`}.mp4`;
+const posterOf = (video: TutorialVideo) => `${folderOf(video)}/poster.webp`;
+
+// Biblioteca: galeria de cartões e um único player em destaque (antes 12 players na página, cada um baixando
+// metadados). O tutorial escolhido fica no endereço (?tutorial=), e só aparecem os fluxos que o perfil pode usar.
 export function TutorialsPage() {
+  const { isTutorialAllowed, queueTutorial } = useTutorials();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const videos = TUTORIAL_VIDEOS.filter((video) => video.tourId === null || isTutorialAllowed(video.tourId));
+  const categories = [ALL_CATEGORIES, ...new Set(videos.map((video) => video.category))];
+  const [category, setCategory] = useState<string>(ALL_CATEGORIES);
+  const [rate, setRate] = useState('1');
+  const playerRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const requested = new URLSearchParams(location.search).get('tutorial');
+  const selected = videos.find((video) => video.slug === requested) ?? videos[0];
+  const shown = category === ALL_CATEGORIES ? videos : videos.filter((video) => video.category === category);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video) { video.defaultPlaybackRate = Number(rate); video.playbackRate = Number(rate); }
+  }, [rate, selected?.slug]);
+
+  if (!selected) return null;
+  const tour = selected.tourId ? getTutorial(selected.tourId) : null;
+  const practicePath = tour && tour.view !== 'login' ? VIEW_PATHS[tour.view] : null;
+
+  const choose = (slug: string) => {
+    // Caminho explícito: o AppContent fica numa rota "*", e um destino só com "?" seria resolvido a partir de "/".
+    navigate({ pathname: location.pathname, search: `?tutorial=${slug}` }, { replace: true });
+    playerRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
+  const practice = () => {
+    if (!selected.tourId || !practicePath) return;
+    queueTutorial(selected.tourId);
+    navigate(practicePath);
+  };
+
   return (
     <section className="workspace tutorials-library" aria-labelledby="tutorials-title">
       <header className="tutorials-library-header">
         <div>
           <span className="eyebrow">Central de aprendizagem</span>
           <h2 id="tutorials-title">Tutoriais interativos</h2>
-          <p>Assista às demonstrações gravadas e pratique os fluxos com segurança dentro do Hemodinks.</p>
+          <p>Assista às demonstrações e depois pratique o mesmo fluxo com o tour guiado, dentro do Hemodinks.</p>
         </div>
-        <div className="tutorials-library-count" aria-label="12 tutoriais disponíveis">
-          <PlayCircle aria-hidden="true" size={22} />
-          <strong>12</strong>
-          <span>disponíveis</span>
-        </div>
+        <ul className="tutorials-library-facts" aria-label="Sobre os tutoriais">
+          <li><PlayCircle aria-hidden="true" size={16} /><strong>{videos.length}</strong> {videos.length === 1 ? 'tutorial disponível' : 'tutoriais disponíveis'}</li>
+          <li><Captions aria-hidden="true" size={16} />Legendas em português</li>
+          <li><ShieldCheck aria-hidden="true" size={16} />Somente dados fictícios</li>
+        </ul>
       </header>
 
-      <div className="tutorial-video-grid">
-      {TUTORIAL_VIDEOS.map((tutorial) => {
-        const base = 'legacy' in tutorial && tutorial.legacy ? '/tutorials/reports/tutorial-relatorios-narrado' : `/tutorials/${tutorial.slug}/tutorial-${tutorial.slug}-narrado`;
-        return <article className="tutorial-video-card" key={tutorial.slug}>
-        <div className="tutorial-video-heading">
-          <div className="tutorial-video-icon" aria-hidden="true">
-            <PlayCircle size={24} />
-          </div>
-          <div>
-            <span className="eyebrow">{tutorial.category}</span>
-            <h3>{tutorial.title}</h3>
-            <p>{tutorial.description}</p>
-          </div>
-          <div className="tutorial-video-meta">
-            <span><Clock3 aria-hidden="true" size={16} /> Tutorial curto</span>
-            <span><Captions aria-hidden="true" size={16} /> Legendas em português</span>
-          </div>
-        </div>
-
-        <div className="tutorial-video-frame">
+      <article className="tutorial-player" ref={playerRef} aria-labelledby="tutorial-player-title">
+        <div className="tutorial-player-frame">
           {/* Legendas abertas: gravadas no próprio vídeo (ffmpeg subtitles=, scripts/tutorials); não há faixa <track>. */}
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-          <video controls preload="metadata" playsInline aria-label={`Tutorial: ${tutorial.title}`}>
+          <video key={selected.slug} ref={videoRef} controls preload="metadata" playsInline poster={posterOf(selected)}
+            aria-label={`Tutorial: ${selected.title}`}
+            onLoadedMetadata={(event) => { event.currentTarget.playbackRate = Number(rate); }}>
             {/* #308: so MP4 (H.264 + AAC), que toca em todos os navegadores atuais; WebM duplicava ~40 MB no deploy. */}
-            <source src={`${base}.mp4`} type="video/mp4" />
+            <source src={sourceOf(selected)} type="video/mp4" />
             Seu navegador não oferece suporte à reprodução deste tutorial.
           </video>
         </div>
+        <div className="tutorial-player-info">
+          <span className="eyebrow">{selected.category}</span>
+          <h3 id="tutorial-player-title">{selected.title}</h3>
+          <p>{selected.description}</p>
+          <span className="tutorial-duration"><Clock3 aria-hidden="true" size={15} />{selected.duration}</span>
+          <label className="tutorial-playback-rate">
+            <span>Velocidade do vídeo e da narração</span>
+            <select value={rate} onChange={(event) => setRate(event.currentTarget.value)}>
+              {RATES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          {practicePath && (
+            <button type="button" className="primary-action tutorial-practice" onClick={practice}
+              aria-label={`Praticar no sistema: ${selected.title}`}>
+              <MousePointerClick aria-hidden="true" size={17} />Praticar no sistema
+            </button>
+          )}
+        </div>
+      </article>
 
-        <label className="tutorial-playback-rate">
-          <span>Velocidade do vídeo e da narração</span>
-          <select
-            defaultValue="1"
-            aria-label={`Velocidade: ${tutorial.title}`}
-            onChange={(event) => {
-              const video = event.currentTarget.closest('.tutorial-video-card')?.querySelector('video');
-              if (video) {
-                const rate = Number(event.currentTarget.value);
-                video.defaultPlaybackRate = rate;
-                video.playbackRate = rate;
-              }
-            }}
-          >
-            <option value="0.75">0,75×</option>
-            <option value="1">Normal — 1×</option>
-            <option value="1.25">1,25×</option>
-            <option value="1.5">1,5×</option>
-            <option value="2">2×</option>
-          </select>
-        </label>
-
-        <p className="tutorial-video-note">
-          A gravação utiliza exclusivamente dados fictícios e sanitizados.
-        </p>
-      </article>;
-      })}
+      <div className="tutorial-categories" role="group" aria-label="Filtrar tutoriais por categoria">
+        {categories.map((item) => (
+          <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>
+        ))}
       </div>
+
+      <ul className="tutorial-gallery" aria-label="Tutoriais">
+        {shown.map((video) => (
+          <li key={video.slug}>
+            <button type="button" className="tutorial-gallery-card" aria-current={video.slug === selected.slug ? 'true' : undefined}
+              onClick={() => choose(video.slug)}>
+              <span className="tutorial-gallery-thumb">
+                <img src={posterOf(video)} alt="" loading="lazy" width={640} height={360} />
+                <span className="tutorial-gallery-duration">{video.duration}</span>
+              </span>
+              <span className="eyebrow">{video.category}</span>
+              <strong>{video.title}</strong>
+              <span className="tutorial-gallery-description">{video.description}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
