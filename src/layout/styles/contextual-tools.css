@@ -183,12 +183,6 @@
 :root[data-color-style="neutral"] .contextual-tools :is(.tool-panel-badge, .contextual-step-number) { color: var(--ink); background: var(--soft); }
 :root[data-color-style="neutral"] .contextual-tools :is(.contextual-tutorial-mission, .contextual-flow-item.is-open) { border-color: var(--line); background: var(--soft); }
 
-/* Pulso do "Como usar" mais discreto (mesmo nome de animação; movimento reduzido continua sem animação). */
-@keyframes contextual-tool-help-invite {
-  0%, 82%, 100% { transform: scale(1); }
-  90% { transform: scale(1.02); }
-}
-
 /* Celular: só ícones (o nome continua no rótulo acessível), liberando espaço para o conteúdo. */
 @media (max-width: 760px) {
   .contextual-tools.contextual-flow-drawer { --contextual-tool-rail: 44px; --contextual-trigger-height: 44px; --contextual-tool-gap: 10px; }
