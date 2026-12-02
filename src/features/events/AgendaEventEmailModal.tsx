@@ -5,6 +5,7 @@ import type { AgendaEvent, AuthSession } from '../../types';
 import { Modal } from '../../shared/components/Modal';
 import { AlertMessage, Button, IconButton } from '../../shared/components/ui';
 import { useAgendaEventEmail } from './useAgendaEventEmail';
+import { SupportReportLink } from '../../shared/components/SupportReportLink';
 import './agenda-email.css';
 
 const statusLabels = {
@@ -26,6 +27,8 @@ export function AgendaEventEmailModal({ event, session, onClose }: Props) {
   const reasonId = useId();
   const email = useAgendaEventEmail(event.id, session);
   const preview = email.preview;
+  // Só o número do evento: o título pode citar paciente e não vai no email automático.
+  const supportContext = () => ({ screen: 'Agenda — notificar por e-mail', details: [`Evento: nº ${event.id}`] });
   const creator = preview?.creatorCopy;
   const unavailableCopy = !creator ? 'A cópia ao criador ainda não está disponível neste ambiente.'
     : creator.unavailableReason ? creatorReasons[creator.unavailableReason] ?? 'A cópia não está disponível para este evento.' : '';
@@ -57,7 +60,7 @@ export function AgendaEventEmailModal({ event, session, onClose }: Props) {
     <div className="agenda-email-body" role="region" aria-label="Detalhes do envio por e-mail" tabIndex={0}>
       <p id={descriptionId} className="agenda-email-description">Confira os destinatários de “{event.title}”. Cada pessoa recebe uma mensagem individual, sem alterar os lembretes do evento.</p>
       {email.loading && <p role="status">Carregando destinatários...</p>}
-      {email.error && <AlertMessage type="error">{email.error} Atualize os destinatários ou tente novamente. Se persistir, informe ao suporte o evento e o horário da tentativa.</AlertMessage>}
+      {email.error && <AlertMessage type="error">{email.error} Atualize os destinatários ou tente novamente. Se persistir, informe ao suporte o evento e o horário da tentativa. <SupportReportLink getContext={supportContext} /></AlertMessage>}
       {email.result && <AlertMessage type="success">{email.result.queuedCount > 0
         ? email.result.queuedCount + ' destinatário(s) na fila de envio. Isso ainda não confirma a entrega dos e-mails.'
         : 'Nenhum novo envio solicitado. Confira os estados abaixo.'}</AlertMessage>}
@@ -77,7 +80,7 @@ export function AgendaEventEmailModal({ event, session, onClose }: Props) {
             : 'A cópia é opcional. Se o criador já estiver na lista, receberá apenas uma mensagem.')}</p>
           {creator?.recipient && <p>{creator.recipient.nome} · {creator.recipient.email} · {statusLabels[creator.recipient.status]}</p>}
         </div>
-        {preview.failedCount > 0 && <AlertMessage type="warning">{preview.failedCount} envio(s) falharam. Atualize o status; se a falha persistir, informe ao suporte o evento e o horário da tentativa. Nenhum envio já solicitado será duplicado por este modal.</AlertMessage>}
+        {preview.failedCount > 0 && <AlertMessage type="warning">{preview.failedCount} envio(s) falharam. Atualize o status; se a falha persistir, informe ao suporte o evento e o horário da tentativa. Nenhum envio já solicitado será duplicado por este modal. <SupportReportLink getContext={supportContext} /></AlertMessage>}
         {preview.excludedCount > 0 && <p className="agenda-email-note">Alguns destinatários foram excluídos por indisponibilidade ou falta de permissão atual.</p>}
         {preview.recipients.length ? <ul className="agenda-email-recipients" aria-label="Destinatários do e-mail">
           {preview.recipients.map(recipient => <li key={recipient.userId}>

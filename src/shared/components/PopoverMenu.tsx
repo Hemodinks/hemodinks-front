@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './styles/popover-menu.css';
 
@@ -8,13 +8,18 @@ type PopoverMenuProps = {
   /** Conteúdo visível do acionador (ícone e/ou texto). */
   trigger: ReactNode;
   triggerClassName?: string;
+  triggerStyle?: CSSProperties;
   title?: string;
   disabled?: boolean;
   /** Nome do grupo exibido ao abrir. */
   panelLabel: string;
   panelClassName?: string;
-  align?: 'start' | 'end';
-  /** Itens do painel. Clicar num botão do painel fecha o painel (depois da ação do botão). */
+  align?: 'start' | 'center' | 'end';
+  /** 'side': abre à direita do acionador (ex.: menu lateral); sem espaço, volta para abaixo/acima. */
+  placement?: 'below' | 'side';
+  /** Com placement 'side': seletor de um ancestral cuja borda direita é a referência (ex.: o cartão do menu). */
+  sideBoundary?: string;
+  /** Itens do painel. Clicar num botão ou link do painel fecha o painel (depois da ação), exceto botões com data-keep-open. */
   children: ReactNode;
 };
 
@@ -25,7 +30,7 @@ const MARGIN = 8;
 // Botão com aria-expanded que abre um grupo de ações. O painel sai da árvore local (posição fixa) para não ser
 // cortado por áreas com rolagem, como a tabela. Fecha com Escape, clique fora ou foco saindo; Tab nas pontas
 // devolve o foco ao acionador, já que o painel fica no fim do documento.
-export function PopoverMenu({ label, trigger, triggerClassName, title, disabled, panelLabel, panelClassName, align = 'end', children }: PopoverMenuProps) {
+export function PopoverMenu({ label, trigger, triggerClassName, triggerStyle, title, disabled, panelLabel, panelClassName, align = 'end', placement = 'below', sideBoundary, children }: PopoverMenuProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const [container, setContainer] = useState<Element | null>(null);
@@ -44,12 +49,19 @@ export function PopoverMenu({ label, trigger, triggerClassName, title, disabled,
     const panel = panelRef.current;
     if (!anchor || !panel) return;
     const { offsetWidth: width, offsetHeight: height } = panel;
+    const sideLeft = (sideBoundary ? triggerRef.current?.closest(sideBoundary)?.getBoundingClientRect().right : undefined) ?? anchor.right;
+    if (placement === 'side' && sideLeft + GAP + width <= window.innerWidth - MARGIN) {
+      // Ao lado, alinhado pela base do acionador e sem sair da janela.
+      const sideTop = Math.min(Math.max(MARGIN, anchor.bottom - height), Math.max(MARGIN, window.innerHeight - height - MARGIN));
+      setPosition({ top: sideTop, left: sideLeft + GAP });
+      return;
+    }
     const below = anchor.bottom + GAP;
     const top = below + height > window.innerHeight - MARGIN && anchor.top - GAP - height >= MARGIN ? anchor.top - GAP - height : below;
-    const preferredLeft = align === 'end' ? anchor.right - width : anchor.left;
+    const preferredLeft = align === 'end' ? anchor.right - width : align === 'center' ? anchor.left + (anchor.width - width) / 2 : anchor.left;
     const left = Math.min(Math.max(MARGIN, preferredLeft), Math.max(MARGIN, window.innerWidth - width - MARGIN));
     setPosition({ top, left });
-  }, [align]);
+  }, [align, placement, sideBoundary]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -66,7 +78,11 @@ export function PopoverMenu({ label, trigger, triggerClassName, title, disabled,
     document.addEventListener('pointerdown', dismiss);
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, true);
+    // Conteúdo carregado depois de abrir (ex.: lazy) muda o tamanho do painel: reposiciona.
+    const resize = typeof ResizeObserver === 'undefined' || !panelRef.current ? null : new ResizeObserver(() => place());
+    if (resize && panelRef.current) resize.observe(panelRef.current);
     return () => {
+      resize?.disconnect();
       document.removeEventListener('pointerdown', dismiss);
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
@@ -82,7 +98,7 @@ export function PopoverMenu({ label, trigger, triggerClassName, title, disabled,
   };
 
   return <>
-    <button type="button" ref={triggerRef} className={triggerClassName} aria-label={label} title={title ?? label}
+    <button type="button" ref={triggerRef} className={triggerClassName} style={triggerStyle} aria-label={label} title={title ?? label}
       aria-expanded={open} aria-controls={open ? id : undefined} disabled={disabled}
       onClick={(event) => {
         if (open) { close(); return; }
@@ -100,7 +116,7 @@ export function PopoverMenu({ label, trigger, triggerClassName, title, disabled,
         className={['popover-menu-panel', panelClassName].filter(Boolean).join(' ')}
         style={position ?? { top: -9999, left: -9999 }}
         onKeyDown={onPanelKeyDown}
-        onClick={(event) => { if ((event.target as Element).closest('button')) close(true); }}
+        onClick={(event) => { if ((event.target as Element).closest('button:not([data-keep-open]), a[href]')) close(true); }}
         onBlur={(event) => {
           const next = event.relatedTarget as Node | null;
           if (next && !panelRef.current?.contains(next) && !triggerRef.current?.contains(next)) close();

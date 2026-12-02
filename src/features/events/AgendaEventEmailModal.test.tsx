@@ -112,6 +112,11 @@ it('explains a pending delivery and preserves sent and failed recipient states',
   expect(screen.getByText('Falha no envio', { exact: true })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Confirmar envio por e-mail' })).toBeDisabled();
   expect(screen.getByText(/O envio já foi solicitado e está na fila/i)).toBeVisible();
+  // O email ao suporte leva o número do evento, nunca o título (que pode citar paciente).
+  const support = decodeURIComponent(screen.getByRole('link', { name: 'Informar ao suporte' }).getAttribute('href') ?? '');
+  expect(support).toMatch(/^mailto:/);
+  expect(support).toContain('Evento: nº 10');
+  expect(support).not.toContain('Reunião');
   expect(service.queueEventEmailNotification).not.toHaveBeenCalled();
 });
 

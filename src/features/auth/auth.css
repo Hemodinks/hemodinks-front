@@ -168,7 +168,6 @@ a.login-help-link {
   text-decoration: none;
 }
 .login-support-label { display: inline-flex; align-items: center; gap: 6px; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
-.login-support .login-help-link small { max-width: 100%; font-size: .78rem; font-weight: 400; overflow-wrap: anywhere; }
 .login-support .login-help-link svg { flex: 0 0 auto; }
 .team-login-description { line-height: 1.5; }
 .team-pin-input { text-align: center; letter-spacing: 0.45em; font-size: 1.25rem; }

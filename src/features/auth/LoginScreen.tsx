@@ -1,4 +1,4 @@
-import { type FormEvent } from 'react';
+import { lazy, Suspense, type FormEvent } from 'react';
 import { ArrowLeft, KeyRound, LoaderCircle, LogIn, Mail, Send } from 'lucide-react';
 import type { Theme } from '../../appTypes';
 import type { PublicClinic } from '../../types';
@@ -8,13 +8,15 @@ import { PasswordInput } from '../../shared/components/PasswordInput';
 import { TechCredit } from '../../shared/components/TechCredit';
 import { AppearanceMenu } from '../appearance/AppearanceMenu';
 import { AlertMessage, ToastMessage } from '../../shared/components/ui';
-import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '../../shared/support';
 import { focusFirstInvalidFormField } from '../../shared/utils/focusInvalidFormField';
 import { LegalFooter } from '../legal/LegalFooter';
 import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from '../../shared/utils/formatters';
 import './auth.css';
 import { LoginLoadingOverlay } from './LoginLoadingOverlay';
 import { AuthWaitMessage } from './AuthWaitMessage';
+
+// Sob demanda: o menu de suporte (e o CSS do PopoverMenu) fica fora do carregamento inicial da tela de login.
+const SupportMenu = lazy(() => import('../../shared/components/SupportMenu').then((module) => ({ default: module.SupportMenu })));
 
 type LoginScreenProps = {
   companyName: string;
@@ -202,13 +204,18 @@ export function LoginScreen({
         <p className="login-help">Primeiro acesso? <button type="button" className="ghost-button login-help-link" onClick={onStartTutorial}>Tutorial de acesso</button></p>
         <p className="login-help login-support">
           Precisa de ajuda?{' '}
-          <a className="login-help-link" href={SUPPORT_MAILTO} title={SUPPORT_EMAIL}>
-            <span className="login-support-label">
-              <Mail size={16} aria-hidden="true" />
-              Fale com o suporte
-            </span>
-            <small>{SUPPORT_EMAIL}</small>
-          </a>
+          <Suspense fallback={(
+            <button type="button" className="ghost-button login-help-link" aria-busy="true">
+              <span className="login-support-label"><Mail size={16} aria-hidden="true" />Falar com o suporte</span>
+            </button>
+          )}>
+            <SupportMenu
+              triggerClassName="ghost-button login-help-link"
+              align="center"
+              trigger={<span className="login-support-label"><Mail size={16} aria-hidden="true" />Falar com o suporte</span>}
+              getContext={() => ({ screen: recoveryMode ? 'Recuperar senha' : 'Login' })}
+            />
+          </Suspense>
         </p>
         <LegalFooter className="login-legal-footer" />
       </section>

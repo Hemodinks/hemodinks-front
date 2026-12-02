@@ -8,8 +8,6 @@
 .side-nav-section:first-child { padding-top: 4px; }
 .side-nav button, .side-nav a { min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); box-shadow: none; text-align: left; font-size: .82rem; font-weight: 600; }
 .side-nav a { text-decoration: none; }
-.side-nav-support-copy { display: grid; gap: 4px; min-width: 0; }
-.side-nav-support-copy small { font-size: .72rem; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; }
 .side-nav button > svg, .side-nav a > svg { flex-shrink: 0; color: var(--muted); }
 .side-nav button > span, .side-nav a > span { overflow-wrap: anywhere; }
 .side-nav button.active { background: var(--soft); color: var(--teal); border-left: 3px solid var(--teal); }

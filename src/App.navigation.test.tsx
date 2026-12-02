@@ -63,7 +63,10 @@ describe('App — navegação, permissões, agenda e configurações', () => {
     expect(clinicPassword).toHaveAttribute('type', 'text');
 
     const navigationButtons = within(within(sidebar).getByRole('navigation', { name: 'Navegação principal' })).getAllByRole('button');
-    expect(navigationButtons.at(-1)).toHaveTextContent('Tutoriais interativos');
+    expect(navigationButtons.at(-2)).toHaveTextContent('Tutoriais interativos');
+    // O suporte agora abre um painel (botão), e não mais um link mailto direto.
+    expect(navigationButtons.at(-1)).toHaveAccessibleName('Falar com o suporte');
+    expect(navigationButtons.at(-1)).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('permite ao superadministrador editar o próprio perfil sem rebaixá-lo', async () => {
