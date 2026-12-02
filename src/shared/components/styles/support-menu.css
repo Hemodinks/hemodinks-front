@@ -1,0 +1,18 @@
+/* Painel "Falar com o suporte" (barra lateral e login). Herda o visual do PopoverMenu. */
+/* O fundo do painel é levemente translúcido no app; o desfoque evita que o menu por trás atrapalhe a leitura. */
+.support-menu-panel { width: min(300px, calc(100vw - 16px)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.support-menu-panel a.popover-menu-item { text-decoration: none; }
+.support-menu-panel :is(a, button):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+.support-menu-header { display: grid; gap: 3px; padding: 8px 12px 10px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
+.support-menu-header strong { font-size: .92rem; }
+.support-menu-header > span { color: var(--muted); font-size: .78rem; font-weight: 600; overflow-wrap: anywhere; }
+.support-menu-hours { display: inline-flex; align-items: center; gap: 6px; }
+.support-menu-hours svg { flex: 0 0 auto; }
+
+.support-menu-hint { margin: 2px 0 0; padding: 8px 12px 4px; border-top: 1px solid var(--line); color: var(--muted); font-size: .74rem; line-height: 1.45; }
+
+/* Link "Informar ao suporte" dentro de alertas. */
+.support-report-link { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.support-report-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 3px; }
+.support-report-link svg { flex: 0 0 auto; }

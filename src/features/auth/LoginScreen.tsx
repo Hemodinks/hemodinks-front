@@ -8,7 +8,7 @@ import { PasswordInput } from '../../shared/components/PasswordInput';
 import { TechCredit } from '../../shared/components/TechCredit';
 import { AppearanceMenu } from '../appearance/AppearanceMenu';
 import { AlertMessage, ToastMessage } from '../../shared/components/ui';
-import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '../../shared/support';
+import { SupportMenu } from '../../shared/components/SupportMenu';
 import { focusFirstInvalidFormField } from '../../shared/utils/focusInvalidFormField';
 import { LegalFooter } from '../legal/LegalFooter';
 import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from '../../shared/utils/formatters';
@@ -202,13 +202,12 @@ export function LoginScreen({
         <p className="login-help">Primeiro acesso? <button type="button" className="ghost-button login-help-link" onClick={onStartTutorial}>Tutorial de acesso</button></p>
         <p className="login-help login-support">
           Precisa de ajuda?{' '}
-          <a className="login-help-link" href={SUPPORT_MAILTO} title={SUPPORT_EMAIL}>
-            <span className="login-support-label">
-              <Mail size={16} aria-hidden="true" />
-              Fale com o suporte
-            </span>
-            <small>{SUPPORT_EMAIL}</small>
-          </a>
+          <SupportMenu
+            triggerClassName="ghost-button login-help-link"
+            align="start"
+            trigger={<span className="login-support-label"><Mail size={16} aria-hidden="true" />Falar com o suporte</span>}
+            getContext={() => ({ screen: recoveryMode ? 'Recuperar senha' : 'Login' })}
+          />
         </p>
         <LegalFooter className="login-legal-footer" />
       </section>

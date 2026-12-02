@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { ChevronDown, Mail, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { APP_MODULES } from '../shared/navigation/appModules';
-import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '../shared/support';
+import { SupportMenu } from '../shared/components/SupportMenu';
 import type { AppView } from '../appTypes';
 import type { AuthSession } from '../types';
 import './styles/sidebar-modes.css';
@@ -49,6 +49,7 @@ type SidebarProps = {
 export function Sidebar({
   session,
   activeView,
+  currentUserProfile,
   clinicName,
   canAccessDashboard,
   canAccessPatients,
@@ -359,18 +360,14 @@ export function Sidebar({
             <APP_MODULES.tutorials.icon size={18} />
             <span>{APP_MODULES.tutorials.navLabel}</span>
           </button>
-          <a
-            className="side-nav-support"
-            style={{ '--side-nav-color': APP_MODULES.tutorials.color } as CSSProperties}
-            href={SUPPORT_MAILTO}
-            title={SUPPORT_EMAIL}
-          >
-            <Mail size={18} aria-hidden="true" />
-            <span className="side-nav-support-copy">
-              <span>Falar com o suporte</span>
-              <small>{SUPPORT_EMAIL}</small>
-            </span>
-          </a>
+          <SupportMenu
+            triggerClassName="side-nav-support"
+            triggerStyle={{ '--side-nav-color': APP_MODULES.tutorials.color } as CSSProperties}
+            title={tip('Falar com o suporte')}
+            trigger={<><Mail size={18} aria-hidden="true" /><span>Falar com o suporte</span></>}
+            getContext={() => ({ screen: APP_MODULES[activeView].title, clinic: clinicName, profile: currentUserProfile })}
+            onOpenTutorials={onOpenTutorials}
+          />
         </nav>
       </div>
     </aside>
