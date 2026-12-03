@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Stethoscope } from 'lucide-react';
 import type { AgendaEvent, PublicHoliday } from '../../types';
 import { getHolidayTitle, toDateKey, weekdayLabels } from './agendaUtils';
 import { eventTime, indexMonthEvents, visibleEventsPerDay } from './agendaMonth';
@@ -10,12 +10,16 @@ type Props = {
   onSelectDate: (date: Date) => void;
   onCreateOnDate: (date: Date) => void;
   onReveal: (date: Date, eventId?: number) => void;
+  // Cirurgias solicitadas por dia (yyyy-MM-dd); ausente quando o perfil não acessa pacientes.
+  surgeryCounts?: Map<string, number>;
+  onOpenSurgeries?: (dateKey: string) => void;
 };
 const shortDate = (date: Date) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' }).format(date);
 
 // Hoje = número num círculo (sem o texto "Hoje", que ficava sobreposto); feriado = etiqueta discreta dentro do dia
 // (antes pintava a célula inteira e se confundia com a seleção); "+" no canto cria um evento já com a data.
-export function AgendaMonthGrid({ days, visibleMonth, events, selectedDate, todayKey, holidayByDate, loading, onSelectDate, onCreateOnDate, onReveal }: Props) {
+export function AgendaMonthGrid({ days, visibleMonth, events, selectedDate, todayKey, holidayByDate, loading, onSelectDate, onCreateOnDate, onReveal,
+  surgeryCounts, onOpenSurgeries }: Props) {
   const byDay = useMemo(() => indexMonthEvents(days, events), [days, events]);
   return <div className="agenda-calendar" aria-busy={loading}>
     {weekdayLabels.map(label => <span className="agenda-weekday" key={label}>{label}</span>)}
@@ -24,6 +28,7 @@ export function AgendaMonthGrid({ days, visibleMonth, events, selectedDate, toda
       const label = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full' }).format(date);
       const items = byDay.get(key) ?? [];
       const holiday = holidayByDate.get(key);
+      const surgeries = surgeryCounts?.get(key) ?? 0;
       const today = key === todayKey;
       const selected = key === selectedDate;
       const outside = date.getMonth() !== visibleMonth.getMonth() || date.getFullYear() !== visibleMonth.getFullYear();
@@ -40,6 +45,11 @@ export function AgendaMonthGrid({ days, visibleMonth, events, selectedDate, toda
             title="Novo evento neste dia" onClick={() => onCreateOnDate(date)}><Plus size={14} aria-hidden="true" /></button>
         </div>
         {holiday && <span className="agenda-holiday-dot" title={getHolidayTitle(holiday)}>{getHolidayTitle(holiday)}</span>}
+        {surgeries > 0 && onOpenSurgeries && <button type="button" className="agenda-surgery-chip"
+          aria-label={`${surgeries === 1 ? '1 cirurgia solicitada' : `${surgeries} cirurgias solicitadas`} em ${shortDate(date)}`}
+          title="Ver cirurgias solicitadas neste dia" onClick={() => { onSelectDate(date); onOpenSurgeries(key); }}>
+          <Stethoscope size={12} aria-hidden="true" />{surgeries}<span className="agenda-surgery-chip-label">{surgeries === 1 ? ' cirurgia' : ' cirurgias'}</span>
+        </button>}
         <div className="agenda-day-previews">
           {items.slice(0, visibleEventsPerDay).map(event => <button type="button" className="agenda-event-preview" key={event.id}
             title={`${event.isAllDay ? 'Dia inteiro' : eventTime(event.start)} ${event.title}`} onClick={() => onReveal(date, event.id)}>

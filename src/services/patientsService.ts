@@ -16,6 +16,15 @@ export function getPacientes(token: string, query?: PacienteListQuery) {
   });
 }
 
+export type SolicitacoesCirurgiaDia = { data: string; total: number };
+
+// Quantas cirurgias foram solicitadas em cada dia (datas yyyy-MM-dd, até 62 dias); mesmo escopo da listagem.
+export function getSolicitacoesCirurgiaCalendario(token: string, inicio: string, fim: string) {
+  return get<SolicitacoesCirurgiaDia[]>('/api/pacientes/calendario/solicitacoes', token, {
+    params: new URLSearchParams({ inicio, fim }),
+  });
+}
+
 export type DataConsolidacaoPendencias = { total: number; anoMinimo: number; anoMaximo: number };
 
 export function getDataConsolidacaoPendencias(token: string) {

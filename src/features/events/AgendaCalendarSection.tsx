@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarPlus, Plus } from 'lucide-react';
+import { CalendarPlus, ChevronRight, Plus, Stethoscope } from 'lucide-react';
 import { AgendaMonthGrid } from './AgendaMonthGrid';
 import { AgendaEventCard } from './AgendaEventCard';
 import { AgendaMobileDatePicker } from './AgendaMobileDatePicker';
@@ -27,15 +27,19 @@ type AgendaCalendarSectionProps = {
   onComplete: (agendaEvent: AgendaEvent) => void;
   onEdit: (agendaEvent: AgendaEvent) => void;
   onDelete: (agendaEvent: AgendaEvent) => void;
+  surgeryCounts?: Map<string, number>;
+  onOpenSurgeries?: (dateKey: string) => void;
 };
 
 // Grade do mês e, ao lado (desktop) ou abaixo (telas menores), a agenda do dia selecionado.
 export function AgendaCalendarSection({
   visibleMonth, days, events, selectedDate, selectedEvents, selectedHoliday, holidayByDate, todayKey, loading, holidayLoading,
   isAdmin, currentUserId, onSelectDate, onOpenDraftForSelectedDate, onCreateOnDate, onNotifyEmail, onComplete, onEdit, onDelete,
+  surgeryCounts, onOpenSurgeries,
 }: AgendaCalendarSectionProps) {
   const selectedPanel = useRef<HTMLDivElement>(null);
   const [reveal, setReveal] = useState<{ id?: number } | null>(null);
+  const selectedSurgeries = surgeryCounts?.get(selectedDate) ?? 0;
   useEffect(() => {
     if (!reveal || loading) return;
     const frame = requestAnimationFrame(() => {
@@ -53,7 +57,7 @@ export function AgendaCalendarSection({
         <AgendaMobileDatePicker selectedDate={selectedDate} onSelectDate={onSelectDate} />
         <AgendaMonthGrid days={days} visibleMonth={visibleMonth} events={events} selectedDate={selectedDate}
           todayKey={todayKey} holidayByDate={holidayByDate} loading={loading || holidayLoading}
-          onSelectDate={onSelectDate} onCreateOnDate={onCreateOnDate}
+          onSelectDate={onSelectDate} onCreateOnDate={onCreateOnDate} surgeryCounts={surgeryCounts} onOpenSurgeries={onOpenSurgeries}
           onReveal={(date, id) => { onSelectDate(date); setReveal({ id }); }} />
       </div>
 
@@ -67,6 +71,16 @@ export function AgendaCalendarSection({
             <Plus size={16} aria-hidden="true" />Novo evento
           </Button>
         </div>
+
+        {/* Também no celular, onde a grade dá lugar à navegação diária. */}
+        {selectedSurgeries > 0 && onOpenSurgeries && <button type="button" className="agenda-selected-surgeries" onClick={() => onOpenSurgeries(selectedDate)}>
+          <span className="agenda-selected-surgeries-icon" aria-hidden="true"><Stethoscope size={18} /></span>
+          <span className="agenda-selected-surgeries-text">
+            <strong>{selectedSurgeries === 1 ? '1 cirurgia solicitada' : `${selectedSurgeries} cirurgias solicitadas`}</strong>
+            <small>Ver pacientes do dia</small>
+          </span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>}
 
         <div className="agenda-event-list">
           {loading ? (

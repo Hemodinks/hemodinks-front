@@ -358,6 +358,7 @@ export function AppMainContent({
           session={session}
           isAdmin={isAdmin}
           isMedical={isMedical}
+          canViewSurgeries={canAccessPatients}
         />
       )}
     </Suspense>
