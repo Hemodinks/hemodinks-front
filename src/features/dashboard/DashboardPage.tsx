@@ -8,6 +8,7 @@ import { formatCurrency } from '../../shared/utils/formatters';
 import { DashboardStats } from './DashboardStats';
 import { DashboardPendingItems } from './DashboardPendingItems';
 import { DashboardQuickActions, type DashboardAction } from './DashboardQuickActions';
+import { useGreeting } from './greeting';
 
 // Carregado sob demanda: o gráfico (e o CSS dele) fica fora do pacote inicial (orçamento de CSS do CI).
 const DashboardMonthlyChart = lazy(() => import('./DashboardMonthlyChart').then((module) => ({ default: module.DashboardMonthlyChart })));
@@ -79,11 +80,13 @@ export function DashboardPage(props: DashboardPageProps) {
     ...(canAccessPatients ? [{ label: 'Arquivos', value: props.patientFilesCount, color: APP_MODULES.settings.color, icon: FileText }] : []),
   ];
 
+  const greeting = useGreeting();
+  const firstName = userName?.trim().split(/\s+/)[0] ?? '';
   return <section className="dashboard-workspace" aria-label="Visão geral da clínica">
     <div className="dashboard-header">
       <span className="eyebrow">Seu dia na clínica</span>
-      <h2>{userName?.trim() ? `Olá, ${userName.trim().split(/\s+/)[0]}` : 'Olá'}</h2>
-      <p>Visão geral de <strong>{companyName}</strong></p>
+      <h2>{firstName ? `${greeting}, ${firstName}` : greeting}</h2>
+      <p>Veja o que tem para fazer hoje em <strong>{companyName}</strong>.</p>
     </div>
     {props.successMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{props.successMessage}</ToastMessage>}
     {dashboardError && <AlertMessage type="error">{dashboardError}</AlertMessage>}

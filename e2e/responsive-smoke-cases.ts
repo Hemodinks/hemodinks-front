@@ -63,7 +63,7 @@ export function registerResponsiveSmokeCases({ setup, login }: Dependencies) {
     test('responsive #163: login, menu e navegação acessível', async ({ page }) => {
       await setup(page);
       await login(page, '/dashboard');
-      await expect(page.getByRole('heading', { name: 'Olá, George' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), George$/ })).toBeVisible();
       await expectNoOverflow(page);
       const openMenu = page.getByRole('button', { name: 'Abrir menu', exact: true });
       if (await openMenu.isVisible()) {
