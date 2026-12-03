@@ -59,6 +59,7 @@ export function createServicesMock() {
     getSolicitacoesCirurgiaCalendario: vi.fn(),
     getClimaMunicipios: vi.fn(),
     getClimaPrevisao: vi.fn(),
+    getClimaAlertas: vi.fn(),
     createPacienteObservacao: vi.fn(),
     markPacienteObservacoesAsRead: vi.fn(),
     createUser: vi.fn(),

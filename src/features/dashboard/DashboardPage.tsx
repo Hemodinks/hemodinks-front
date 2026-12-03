@@ -9,6 +9,7 @@ import { DashboardStats } from './DashboardStats';
 import { DashboardPendingItems } from './DashboardPendingItems';
 import { DashboardQuickActions, type DashboardAction } from './DashboardQuickActions';
 import { useGreeting } from './greeting';
+import { WeatherErrorBoundary } from '../weather/WeatherErrorBoundary';
 
 // Carregado sob demanda: o gráfico (e o CSS dele) fica fora do pacote inicial (orçamento de CSS do CI).
 // Clima ao lado da saudação: componente e CSS sob demanda (fora do pacote inicial).
@@ -92,9 +93,11 @@ export function DashboardPage(props: DashboardPageProps) {
         <h2>{firstName ? `${greeting}, ${firstName}` : greeting}</h2>
         <p>Veja o que tem para fazer hoje em <strong>{companyName}</strong>.</p>
       </div>
-      {props.sessionToken && <Suspense fallback={null}>
-        <DashboardWeather token={props.sessionToken} onOpenSettings={props.canAccessSettings ? props.onOpenSettings : undefined} />
-      </Suspense>}
+      {props.sessionToken && <WeatherErrorBoundary>
+        <Suspense fallback={null}>
+          <DashboardWeather token={props.sessionToken} onOpenSettings={props.canAccessSettings ? props.onOpenSettings : undefined} />
+        </Suspense>
+      </WeatherErrorBoundary>}
     </div>
     {props.successMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{props.successMessage}</ToastMessage>}
     {dashboardError && <AlertMessage type="error">{dashboardError}</AlertMessage>}

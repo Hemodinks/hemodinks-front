@@ -3,11 +3,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { mockSession } from '../../test/appTestData';
 import * as services from '../../services/weatherService';
 import { WeatherPreferenceProvider } from './WeatherPreferenceProvider';
-import { WeatherSettingsCard } from './WeatherSettingsCard';
-import { DashboardWeather, currentPeriod } from './DashboardWeather';
+import { WeatherSettingsCard, groupByInitial } from './WeatherSettingsCard';
+import { DashboardWeather, clearWeatherCache, currentPeriod } from './DashboardWeather';
 import { weatherKind } from './WeatherArt';
+import { alertShortWindow, alertTiming, formatDuration, headlineAlert } from './weatherAlerts';
+import type { AlertaClima } from '../../services/weatherService';
 
-vi.mock('../../services/weatherService', () => ({ getClimaMunicipios: vi.fn(), getClimaPrevisao: vi.fn() }));
+vi.mock('../../services/weatherService', () => ({ getClimaMunicipios: vi.fn(), getClimaPrevisao: vi.fn(), getClimaAlertas: vi.fn() }));
 const privacy = vi.hoisted(() => ({ preferences: true }));
 vi.mock('../privacy/ConsentProvider', () => ({ useConsent: () => ({ consent: { preferences: privacy.preferences } }) }));
 
@@ -26,7 +28,7 @@ const storeCity = (enabled = true) => localStorage.setItem(STORAGE_KEY, JSON.str
   scopes: { [`${mockSession().user.clinicaId ?? 'none'}:${mockSession().user.id}`]: { enabled, city: { codigo: 3170206, nome: 'Uberlândia', uf: 'MG' } } } }));
 const mount = (ui: React.ReactNode) => render(<WeatherPreferenceProvider session={mockSession()}>{ui}</WeatherPreferenceProvider>);
 
-beforeEach(() => { privacy.preferences = true; localStorage.clear(); vi.resetAllMocks(); });
+beforeEach(() => { privacy.preferences = true; localStorage.clear(); vi.resetAllMocks(); clearWeatherCache(); });
 afterEach(() => cleanup());
 
 describe('clima no Painel inicial', () => {
@@ -76,7 +78,7 @@ describe('clima no Painel inicial', () => {
     fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'MG' } });
     await waitFor(() => expect(screen.getByLabelText('Cidade')).toBeEnabled());
     fireEvent.change(screen.getByLabelText('Cidade'), { target: { value: '3170206' } });
-    expect(screen.getByText('Uberlândia, MG')).toBeVisible();
+    expect(screen.getByText(/Previsão de/)).toHaveTextContent('Uberlândia, MG');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).scopes).toMatchObject({
       [`${mockSession().user.clinicaId ?? 'none'}:${mockSession().user.id}`]: { enabled: true, city: { codigo: 3170206, nome: 'Uberlândia', uf: 'MG' } },
     });
@@ -84,10 +86,97 @@ describe('clima no Painel inicial', () => {
     expect(screen.queryByLabelText('Cidade')).not.toBeInTheDocument();
   });
 
+  it('ao escolher o estado, sugere a capital e agrupa as cidades pela letra inicial', async () => {
+    vi.mocked(services.getClimaMunicipios).mockResolvedValue([
+      { codigo: 3100104, nome: 'Abadia dos Dourados' }, { codigo: 3100203, nome: 'Abaeté' }, { codigo: 3106200, nome: 'Belo Horizonte' },
+      { codigo: 3170206, nome: 'Uberlândia' }, { codigo: 3171303, nome: 'Úrsula' },
+    ]);
+    mount(<WeatherSettingsCard token="t" />);
+    fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'MG' } });
+    const city = screen.getByLabelText('Cidade') as HTMLSelectElement;
+    await waitFor(() => expect(city.value).toBe('3106200'));
+    expect(screen.getByText(/Previsão de/)).toHaveTextContent('Belo Horizonte, MG');
+    expect(screen.getByRole('option', { name: 'Belo Horizonte (capital)' })).toBeInTheDocument();
+    expect([...city.querySelectorAll('optgroup')].map(group => group.label)).toEqual(['A', 'B', 'U']);
+    expect([...city.querySelectorAll('optgroup[label="U"] option')].map(option => option.textContent)).toEqual(['Uberlândia', 'Úrsula']);
+
+    fireEvent.change(city, { target: { value: '3170206' } });
+    expect(screen.getByText(/Previsão de/)).toHaveTextContent('Uberlândia, MG');
+  });
+
+  it('agrupa por letra ignorando acentos', () => {
+    expect(groupByInitial([{ codigo: 1, nome: 'Água Boa' }, { codigo: 2, nome: 'Araxá' }, { codigo: 3, nome: 'Érico' }]).map(([letter, items]) => [letter, items.length]))
+      .toEqual([['A', 2], ['E', 1]]);
+  });
+
   it('sem consentimento de preferências, não grava no navegador', () => {
     privacy.preferences = false;
     mount(<WeatherSettingsCard token="t" />);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Exibir clima e tempo no Painel inicial' }));
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('formata duração e escolhe o aviso mais grave em vigor', () => {
+    const now = new Date(2026, 11, 3, 14, 0);
+    const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).toISOString();
+    const alert = (id: string, nivel: 1 | 2 | 3, inicio: string, fim: string): AlertaClima => ({ id, descricao: 'Tempestade', severidade: 'Perigo',
+      nivel, cor: '#FFFE00', inicio, fim, riscos: [], instrucoes: [] });
+    const ativoLeve = alert('a', 1, at(3, 9, 13), at(3, 23, 59));
+    const ativoGrave = alert('b', 2, at(3, 10), at(4, 9));
+    const futuro = alert('c', 3, at(4, 0), at(4, 23, 59));
+    expect(formatDuration(45 * 60_000)).toBe('45min');
+    expect(formatDuration((9 * 60 + 59) * 60_000)).toBe('9h 59min');
+    expect(formatDuration(48 * 3_600_000)).toBe('2 dias');
+    expect(headlineAlert([ativoLeve, futuro, ativoGrave], now)?.id).toBe('b');
+    expect(headlineAlert([futuro], now)?.id).toBe('c');
+    expect(alertShortWindow(ativoLeve, now)).toBe('até 23h59');
+    expect(alertShortWindow(ativoGrave, now)).toBe('até amanhã 09h00');
+    expect(alertTiming(ativoLeve, now)).toBe('termina em 9h 59min');
+    expect(alertTiming(futuro, now)).toBe('começa em 10h · dura 23h 59min');
+  });
+
+  it('mostra o alerta no cartão e a previsão completa com avisos, períodos e próximos dias', async () => {
+    storeCity();
+    const now = Date.now();
+    vi.mocked(services.getClimaPrevisao).mockResolvedValue(forecast());
+    vi.mocked(services.getClimaAlertas).mockResolvedValue([{ id: '1', descricao: 'Tempestade', severidade: 'Perigo Potencial', nivel: 1, cor: '#FFFE00',
+      inicio: new Date(now - 3_600_000).toISOString(), fim: new Date(now + 2 * 3_600_000).toISOString(),
+      riscos: ['Chuva entre 20 e 30 mm/h.'], instrucoes: ['Defesa Civil (199).'] }]);
+    mount(<DashboardWeather token="t" />);
+
+    const strip = await screen.findByRole('button', { name: /Alerta: Tempestade/ });
+    expect(strip).toHaveTextContent('Perigo Potencial');
+    expect(services.getClimaAlertas).toHaveBeenCalledWith('t', 3170206);
+
+    fireEvent.click(screen.getByRole('button', { name: /Ver previsão completa/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Previsão do tempo' });
+    expect(dialog).toHaveTextContent('Em vigor');
+    expect(dialog).toHaveTextContent(/termina em (1h 5\dmin|2h)/);
+    expect(dialog).toHaveTextContent('Chuva entre 20 e 30 mm/h.');
+    expect(dialog).toHaveTextContent('Manhã');
+    expect(dialog).toHaveTextContent('Noite');
+    expect(dialog).toHaveTextContent('Próximos dias');
+    expect(dialog).toHaveTextContent('Fonte: INMET');
+  });
+
+  it('sem avisos, informa que não há alertas', async () => {
+    storeCity();
+    vi.mocked(services.getClimaPrevisao).mockResolvedValue(forecast());
+    vi.mocked(services.getClimaAlertas).mockResolvedValue([]);
+    mount(<DashboardWeather token="t" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ver previsão completa/ }));
+    expect(await screen.findByText(/Nenhum aviso do INMET/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Alerta:/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('falha isolada do cartão de clima', () => {
+  it('se o cartão quebrar, some sem derrubar o restante da tela', async () => {
+    const { WeatherErrorBoundary } = await import('./WeatherErrorBoundary');
+    const Broken = () => { throw new Error('falhou'); };
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<div><p>Painel continua</p><WeatherErrorBoundary><Broken /></WeatherErrorBoundary></div>);
+    expect(screen.getByText('Painel continua')).toBeVisible();
+    spy.mockRestore();
   });
 });
