@@ -11,10 +11,13 @@ import { DashboardQuickActions, type DashboardAction } from './DashboardQuickAct
 import { useGreeting } from './greeting';
 
 // Carregado sob demanda: o gráfico (e o CSS dele) fica fora do pacote inicial (orçamento de CSS do CI).
+// Clima ao lado da saudação: componente e CSS sob demanda (fora do pacote inicial).
+const DashboardWeather = lazy(() => import('../weather/DashboardWeather').then((module) => ({ default: module.DashboardWeather })));
 const DashboardMonthlyChart = lazy(() => import('./DashboardMonthlyChart').then((module) => ({ default: module.DashboardMonthlyChart })));
 
 type DashboardPageProps = {
   companyName: string;
+  sessionToken?: string;
   userName?: string;
   loading?: boolean;
   summaryAvailable?: boolean;
@@ -83,10 +86,15 @@ export function DashboardPage(props: DashboardPageProps) {
   const greeting = useGreeting();
   const firstName = userName?.trim().split(/\s+/)[0] ?? '';
   return <section className="dashboard-workspace" aria-label="Visão geral da clínica">
-    <div className="dashboard-header">
-      <span className="eyebrow">Seu dia na clínica</span>
-      <h2>{firstName ? `${greeting}, ${firstName}` : greeting}</h2>
-      <p>Veja o que tem para fazer hoje em <strong>{companyName}</strong>.</p>
+    <div className="dashboard-header-row">
+      <div className="dashboard-header">
+        <span className="eyebrow">Seu dia na clínica</span>
+        <h2>{firstName ? `${greeting}, ${firstName}` : greeting}</h2>
+        <p>Veja o que tem para fazer hoje em <strong>{companyName}</strong>.</p>
+      </div>
+      {props.sessionToken && <Suspense fallback={null}>
+        <DashboardWeather token={props.sessionToken} onOpenSettings={props.canAccessSettings ? props.onOpenSettings : undefined} />
+      </Suspense>}
     </div>
     {props.successMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{props.successMessage}</ToastMessage>}
     {dashboardError && <AlertMessage type="error">{dashboardError}</AlertMessage>}

@@ -8,6 +8,7 @@ import { PasswordForm } from "../../shared/components/PasswordForm";
 import { EmailChangeAction } from "../../shared/components/EmailChangeAction";
 import { CheckboxField, DataPanel, ToastMessage } from "../../shared/components/ui";
 import { useCalculatorPreference } from "../calculator/CalculatorPreferenceProvider";
+import { WeatherSettingsCard } from "../weather/WeatherSettingsCard";
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID } from "../../shared/utils/formatterConstants";
 import { MfaSettingsPanel } from "./MfaSettingsPanel";
 import { AuditSettingsPanel } from "./AuditSettingsPanel";
@@ -81,6 +82,8 @@ export function SystemSettingsPage({
             <CheckboxField label="Exibir calculadora flutuante" checked={visible} onCheckedChange={setVisible} />
             <p className="helper-text">Fica salva neste navegador quando o armazenamento de preferências está autorizado; sem isso, vale só nesta sessão.</p>
           </DataPanel>
+
+          <WeatherSettingsCard token={session.token} />
         </div>
       </SettingsGroup>
 
