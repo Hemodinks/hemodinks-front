@@ -1,18 +1,26 @@
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import {
-  Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, CloudSunRain, Droplets, MapPin, Settings2, Sun, type LucideIcon,
+  AlertTriangle, ChevronRight, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, CloudSunRain, Droplets, MapPin, Settings2, Sun,
+  type LucideIcon,
 } from 'lucide-react';
-import { getClimaPrevisao, type PrevisaoClima, type PrevisaoDia } from '../../services';
+import { getClimaAlertas, getClimaPrevisao, type AlertaClima, type PrevisaoClima, type PrevisaoDia } from '../../services';
 import { useWeatherPreference } from './WeatherPreferenceProvider';
 import { WeatherArt, weatherKind, type WeatherKind } from './WeatherArt';
+import { WeatherForecastDialog } from './WeatherForecastDialog';
+import { alertShortWindow, headlineAlert, isActive } from './weatherAlerts';
 import './weather.css';
 
 type Props = { token: string; onOpenSettings?: () => void };
 type Periodo = 'manha' | 'tarde' | 'noite';
-type State = { codigo: number; data: PrevisaoClima | null; failed: boolean };
+type State = { codigo: number; data: PrevisaoClima | null; failed: boolean; at: number };
 
 const CACHE_MS = 15 * 60_000;
 const cache = new Map<number, { at: number; data: PrevisaoClima }>();
+const alertsCache = new Map<number, { at: number; data: AlertaClima[] }>();
+type AlertsState = { codigo: number; data: AlertaClima[] | null };
+
+// Para testes e troca de sessão: descarta previsões e avisos guardados em memória.
+export function clearWeatherCache() { cache.clear(); alertsCache.clear(); }
 const periodLabels: Record<Periodo, string> = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
 
 export function currentPeriod(date: Date): Periodo {
@@ -36,6 +44,25 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
   const preference = useWeatherPreference();
   const codigo = preference?.enabled ? preference.city?.codigo ?? 0 : 0;
   const [state, setState] = useState<State | null>(null);
+  const [alertsState, setAlertsState] = useState<AlertsState | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  // Avisos em paralelo; falha aqui não esconde a previsão.
+  useEffect(() => {
+    if (!codigo) return;
+    const hit = alertsCache.get(codigo);
+    let active = true;
+    Promise.resolve()
+      .then(() => hit && Date.now() - hit.at < CACHE_MS ? hit.data : getClimaAlertas(token, codigo))
+      .then(data => {
+        if (!active) return;
+        const list = Array.isArray(data) ? data : [];
+        alertsCache.set(codigo, { at: Date.now(), data: list });
+        setAlertsState({ codigo, data: list });
+      })
+      .catch(() => { if (active) setAlertsState({ codigo, data: null }); });
+    return () => { active = false; };
+  }, [codigo, token]);
 
   useEffect(() => {
     if (!codigo) return;
@@ -43,8 +70,13 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
     let active = true;
     const request = hit && Date.now() - hit.at < CACHE_MS ? Promise.resolve(hit.data) : getClimaPrevisao(token, codigo);
     void Promise.resolve(request)
-      .then(data => { if (!active) return; if (data?.dias?.length) cache.set(codigo, { at: Date.now(), data }); setState({ codigo, data: data?.dias?.length ? data : null, failed: !data?.dias?.length }); })
-      .catch(() => { if (active) setState({ codigo, data: null, failed: true }); });
+      .then(data => {
+        if (!active) return;
+        const at = hit && hit.data === data ? hit.at : Date.now();
+        if (data?.dias?.length) cache.set(codigo, { at, data });
+        setState({ codigo, data: data?.dias?.length ? data : null, failed: !data?.dias?.length, at });
+      })
+      .catch(() => { if (active) setState({ codigo, data: null, failed: true, at: Date.now() }); });
     return () => { active = false; };
   }, [codigo, token]);
 
@@ -90,35 +122,63 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
   const min = period?.tempMin ?? today.tempMin;
   const humidityMin = period?.umidadeMin ?? today.umidadeMin;
   const humidityMax = period?.umidadeMax ?? today.umidadeMax;
-  const next = days.slice(todayIndex + 1, todayIndex + 3);
+  const next = days.slice(todayIndex + 1, todayIndex + 4);
+  const alerts = alertsState?.codigo === codigo ? alertsState.data : null;
+  const headline = alerts ? headlineAlert(alerts, now) : null;
+  const extraAlerts = alerts && headline ? alerts.length - 1 : 0;
+
+  const consulted = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(current.at)).replace(':', 'h');
+  const alertDetails = headline
+    ? `${headline.severidade}, ${alertShortWindow(headline, now)}${extraAlerts > 0 ? `, mais ${extraAlerts} ${extraAlerts === 1 ? 'aviso' : 'avisos'}` : ''}`
+    : '';
 
   return <aside className="dashboard-weather" aria-label={`Clima em ${place}`}>
-    <div className="dashboard-weather-main">
-      <WeatherArt kind={kind} night={night} />
-      <div className="dashboard-weather-temp">
-        <strong>{max != null ? `${max}°` : '—'}</strong>
-        <small>{min != null ? `mín ${min}°` : ''}</small>
+    {headline && <button type="button" className={`dashboard-weather-alert is-level-${headline.nivel}`}
+      style={{ '--alert-color': headline.cor } as CSSProperties} onClick={() => setDialogOpen(true)}
+      aria-label={`${isActive(headline, now) ? 'Alerta' : 'Próximo alerta'}: ${headline.descricao}, ${alertDetails}. Ver detalhes`}>
+      <AlertTriangle size={14} aria-hidden="true" />
+      {!isActive(headline, now) && <span className="dashboard-weather-alert-next">Próximo:</span>}
+      <strong>{headline.descricao}</strong>
+      <span className="dashboard-weather-alert-badge">{headline.severidade}</span>
+      <small>{alertShortWindow(headline, now)}{extraAlerts > 0 ? ` · +${extraAlerts}` : ''}</small>
+      <ChevronRight size={15} aria-hidden="true" />
+    </button>}
+
+    <div className="dashboard-weather-body">
+      <div className="dashboard-weather-main">
+        <WeatherArt kind={kind} night={night} size={68} />
+        <div className="dashboard-weather-temp">
+          <strong>{max != null ? `${max}°` : '—'}<span>máx</span></strong>
+          <small>{min != null ? `mín ${min}°` : ''}</small>
+        </div>
+        <div className="dashboard-weather-text">
+          <span className="dashboard-weather-place"><MapPin size={13} aria-hidden="true" />{place}</span>
+          <p title={resumo}>{resumo}</p>
+          <span className="dashboard-weather-meta">
+            {period && <span>{periodLabels[period.periodo]}</span>}
+            {humidityMin != null && humidityMax != null && <span><Droplets size={12} aria-hidden="true" />{humidityMin}% a {humidityMax}%</span>}
+          </span>
+        </div>
       </div>
-      <div className="dashboard-weather-text">
-        <span className="dashboard-weather-place"><MapPin size={13} aria-hidden="true" />{place}</span>
-        <p>{resumo}</p>
-        <span className="dashboard-weather-meta">
-          {period && <span>{periodLabels[period.periodo]}</span>}
-          {humidityMin != null && humidityMax != null && <span><Droplets size={12} aria-hidden="true" />{humidityMin}% a {humidityMax}%</span>}
-        </span>
-      </div>
+      {next.length > 0 && <ul className="dashboard-weather-next" aria-label="Próximos dias">
+        {next.map((day, index) => {
+          const NextIcon = smallIcons[weatherKind(day.resumo)];
+          return <li key={day.data} title={day.resumo}>
+            <span>{index === 0 && days[todayIndex].data === todayKey ? 'Amanhã' : shortWeekday(day.data)}</span>
+            <NextIcon size={16} aria-hidden="true" />
+            <span className="sr-only">{day.resumo}, </span>
+            <strong>{range(day.tempMin, day.tempMax)}</strong>
+          </li>;
+        })}
+      </ul>}
     </div>
-    {next.length > 0 && <ul className="dashboard-weather-next" aria-label="Próximos dias">
-      {next.map((day, index) => {
-        const NextIcon = smallIcons[weatherKind(day.resumo)];
-        return <li key={day.data} title={day.resumo}>
-          <span>{index === 0 && days[todayIndex].data === todayKey ? 'Amanhã' : shortWeekday(day.data)}</span>
-          <NextIcon size={16} aria-hidden="true" />
-          <span className="sr-only">{day.resumo}, </span>
-          <strong>{range(day.tempMin, day.tempMax)}</strong>
-        </li>;
-      })}
-      <li className="dashboard-weather-source">Fonte: INMET</li>
-    </ul>}
+
+    <div className="dashboard-weather-footer">
+      <span>Fonte: INMET · consultado às {consulted}</span>
+      <button type="button" className="dashboard-weather-more" onClick={() => setDialogOpen(true)}>
+        Ver previsão completa<ChevronRight size={15} aria-hidden="true" />
+      </button>
+    </div>
+    {dialogOpen && <WeatherForecastDialog place={place} forecast={current.data} alerts={alerts} todayKey={todayKey} onClose={() => setDialogOpen(false)} />}
   </aside>;
 }

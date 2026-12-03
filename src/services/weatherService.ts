@@ -12,6 +12,16 @@ export type PrevisaoDia = {
 };
 export type PrevisaoClima = { codigo: number; municipio: string; uf: string; fonte: string; dias: PrevisaoDia[] };
 
+// Aviso meteorológico oficial do INMET. nivel: 1 Perigo Potencial, 2 Perigo, 3 Grande Perigo; datas ISO com fuso.
+export type AlertaClima = {
+  id: string; descricao: string; severidade: string; nivel: 1 | 2 | 3; cor: string;
+  inicio: string; fim: string; riscos: string[]; instrucoes: string[];
+};
+
+export function getClimaAlertas(token: string, codigo: number) {
+  return get<AlertaClima[]>(`/api/clima/alertas/${codigo}`, token);
+}
+
 export function getClimaMunicipios(token: string, uf: string) {
   return get<MunicipioClima[]>('/api/clima/municipios', token, { params: new URLSearchParams({ uf }) });
 }
