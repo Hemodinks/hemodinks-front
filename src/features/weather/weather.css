@@ -29,9 +29,8 @@
 .dashboard-weather.is-empty p { margin: 2px 0 0; font-size: .8rem; color: var(--muted); }
 .dashboard-weather-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--weather-accent);
   background: color-mix(in srgb, var(--weather-accent) 12%, transparent); }
-.dashboard-weather-link { display: inline-flex; align-items: center; gap: 5px; width: auto; min-height: 36px; padding: 0 12px; border-radius: 10px;
-  font-weight: 700; font-size: .82rem; cursor: pointer; color: var(--action-text); background: var(--action-primary); border: 1px solid var(--action-primary); }
-.dashboard-weather-link:hover { background: var(--action-primary-hover); }
+/* Mesmo visual do botão principal do sistema (.primary-action): fundo tingido e texto em tinta, com contraste em todos os temas. */
+.dashboard-weather .dashboard-weather-link { width: auto; min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: .82rem; }
 
 .dashboard-weather.is-loading { grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: auto auto; gap: 8px 12px; }
 .dashboard-weather-skeleton { height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--line) 25%, var(--soft) 50%, var(--line) 75%);

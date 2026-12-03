@@ -56,7 +56,7 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
         <strong>Clima do dia</strong>
         <p>Escolha sua cidade para ver a previsão do INMET aqui.</p>
       </div>
-      {onOpenSettings && <button type="button" className="dashboard-weather-link" onClick={onOpenSettings}>
+      {onOpenSettings && <button type="button" className="primary-action dashboard-weather-link" onClick={onOpenSettings}>
         <Settings2 size={15} aria-hidden="true" />Escolher cidade
       </button>}
     </aside>;
