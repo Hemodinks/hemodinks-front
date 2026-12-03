@@ -56,6 +56,7 @@ export function createServicesMock() {
     getPaciente: vi.fn(),
     getPacienteObservacoes: vi.fn(),
     getPacientes: vi.fn(),
+    getSolicitacoesCirurgiaCalendario: vi.fn(),
     createPacienteObservacao: vi.fn(),
     markPacienteObservacoesAsRead: vi.fn(),
     createUser: vi.fn(),

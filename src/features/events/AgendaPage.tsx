@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { AgendaEventEmailModal } from './AgendaEventEmailModal';
 import { AgendaViewToolbar } from './AgendaViewToolbar';
 import { AgendaPeriodView } from './AgendaPeriodView';
@@ -10,20 +10,30 @@ import { agendaPeriodTitle } from './agendaViews';
 import { AgendaCalendarSection } from './AgendaCalendarSection';
 import { AgendaEventForm } from './AgendaEventForm';
 import { useAgendaController } from './useAgendaController';
+import { useSurgeryRequestDays } from './useSurgeryRequestDays';
+import { toDateKey } from './agendaUtils';
 import './events.css';
 import './agenda-views.css';
 import './agenda-layout.css';
+import './agenda-surgeries.css';
 
-type AgendaPageProps = { session: AuthSession; isAdmin: boolean; isMedical: boolean };
+const AgendaSurgeryRequestsDialog = lazy(() => import('./AgendaSurgeryRequestsDialog').then(module => ({ default: module.AgendaSurgeryRequestsDialog })));
+
+// canViewSurgeries: perfil com acesso a Pacientes vê no calendário as cirurgias solicitadas em cada dia.
+type AgendaPageProps = { session: AuthSession; isAdmin: boolean; isMedical: boolean; canViewSurgeries?: boolean };
 export { buildEmptyForm } from './agendaUtils';
 
 export function AgendaPage(props: AgendaPageProps) {
   const { session } = props;
   return <AgendaPageContent key={`${session.user.clinicaId}:${session.user.id}:${session.token}`} {...props} />;
 }
-function AgendaPageContent({ session, isAdmin, isMedical }: AgendaPageProps) {
+function AgendaPageContent({ session, isAdmin, isMedical, canViewSurgeries = false }: AgendaPageProps) {
   const [emailEvent, setEmailEvent] = useState<AgendaEvent | null>(null);
+  const [surgeryDate, setSurgeryDate] = useState<string | null>(null);
   const agenda = useAgendaController({ session, isMedical });
+  const monthView = agenda.activeSection === 'calendario' && agenda.view === 'month';
+  const surgeries = useSurgeryRequestDays(session, canViewSurgeries && monthView,
+    agenda.days.length ? toDateKey(agenda.days[0]) : '', agenda.days.length ? toDateKey(agenda.days[agenda.days.length - 1]) : '');
   const calendar = agenda.activeSection === 'calendario';
   return <section className="workspace agenda-workspace" data-tour="agenda-overview">
     <DataPanel className="agenda-panel">
@@ -35,7 +45,7 @@ function AgendaPageContent({ session, isAdmin, isMedical }: AgendaPageProps) {
         {calendar && <div className="table-tools agenda-tools">
           <Button type="button" variant="primary" className="agenda-new-event-button" data-tour="agenda-new"
             onClick={agenda.openDraftForSelectedDate}><Plus size={17} />Novo evento</Button>
-          <IconButton label="Atualizar agenda" onClick={() => void agenda.loadEvents()}><RefreshCw size={18} /></IconButton>
+          <IconButton label="Atualizar agenda" onClick={() => { void agenda.loadEvents(); surgeries.reload(); }}><RefreshCw size={18} /></IconButton>
         </div>}
       </div>
       {agenda.successMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{agenda.successMessage}</ToastMessage>}
@@ -52,6 +62,7 @@ function AgendaPageContent({ session, isAdmin, isMedical }: AgendaPageProps) {
         onSelectDate={agenda.handleSelectDate} onOpenDraftForSelectedDate={agenda.openDraftForSelectedDate}
         onCreateOnDate={agenda.openDraftForDate}
         onNotifyEmail={setEmailEvent} onComplete={agenda.handleComplete} onEdit={agenda.handleEdit} onDelete={agenda.handleDelete}
+        surgeryCounts={canViewSurgeries ? surgeries.counts : undefined} onOpenSurgeries={canViewSurgeries ? setSurgeryDate : undefined}
       /> : <AgendaPeriodView view={agenda.view} visibleMonth={agenda.visibleMonth} selectedDate={agenda.selectedDate}
         todayKey={agenda.todayKey} events={agenda.events} loading={agenda.loading} isAdmin={isAdmin} currentUserId={session.user.id}
         onSelectDate={agenda.handleSelectDate}
@@ -67,6 +78,9 @@ function AgendaPageContent({ session, isAdmin, isMedical }: AgendaPageProps) {
       />}
     </DataPanel>
     {emailEvent && <AgendaEventEmailModal key={emailEvent.id} event={emailEvent} session={session} onClose={() => setEmailEvent(null)} />}
+    {surgeryDate && <Suspense fallback={null}>
+      <AgendaSurgeryRequestsDialog key={surgeryDate} session={session} date={surgeryDate} onClose={() => setSurgeryDate(null)} />
+    </Suspense>}
     {agenda.confirmationDialog}
   </section>;
 }
