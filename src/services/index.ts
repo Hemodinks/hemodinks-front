@@ -14,6 +14,7 @@ export * from "./medicalGroupsService";
 export * from "./monitoringService";
 export * from "./opmeService";
 export * from "./patientsService";
+export * from "./weatherService";
 export * from "./privacyPreferenceService";
 export * from "./publicHolidaysService";
 export * from "./systemSettingsService";

@@ -131,6 +131,7 @@ export function AppMainContent({
       {activeView === 'dashboard' ? (
         <DashboardPage
           userName={session.user.nome}
+          sessionToken={session.token}
           loading={dashboardLoading}
           summaryAvailable={dashboardAvailable}
           surgicalBilling={surgicalBilling}

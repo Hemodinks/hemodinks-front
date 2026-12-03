@@ -2,7 +2,10 @@
    preenchimentos sólidos = ação primária do tema; em "Cores neutras" tudo cai para tinta e fundos neutros. */
 .agenda-surgery-modal, .agenda-surgery-chip, .agenda-selected-surgeries {
   --surgery: var(--teal); --surgery-soft: color-mix(in srgb, var(--surgery) 10%, transparent);
-  --surgery-fill: var(--action-primary); --surgery-fill-hover: var(--action-primary-hover); --surgery-on-fill: var(--action-text);
+  /* Preenchimentos tingidos com texto em tinta (como .primary-action): contraste garantido no claro, escuro e neutro. */
+  --surgery-fill: color-mix(in srgb, var(--action-primary) 16%, var(--background));
+  --surgery-fill-hover: color-mix(in srgb, var(--action-primary-hover) 26%, var(--background));
+  --surgery-on-fill: var(--ink); --surgery-fill-border: color-mix(in srgb, var(--action-primary) 82%, black);
 }
 :root[data-color-style="neutral"] :is(.agenda-surgery-modal, .agenda-surgery-chip, .agenda-selected-surgeries) { --surgery: var(--ink); --surgery-soft: var(--soft); }
 
@@ -14,7 +17,7 @@
 .agenda-surgery-heading { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
   padding: 22px 22px 20px; border-bottom: 1px solid var(--line);
   background: linear-gradient(135deg, color-mix(in srgb, var(--surgery) 16%, var(--background)) 0%, var(--background) 72%); }
-.agenda-surgery-heading::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--surgery-fill); }
+.agenda-surgery-heading::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--action-primary); }
 .agenda-surgery-datebadge { display: grid; place-items: center; width: 62px; height: 66px; border-radius: 14px; overflow: hidden; background: var(--background);
   border: 1px solid color-mix(in srgb, var(--surgery) 30%, var(--line)); box-shadow: 0 6px 16px color-mix(in srgb, var(--surgery) 18%, transparent); }
 .agenda-surgery-datebadge small { width: 100%; padding: 3px 0; text-align: center; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
@@ -104,9 +107,9 @@
   border-top: 1px solid var(--line); background: var(--input-bg); }
 .agenda-surgery-nav { display: inline-flex; align-items: center; gap: 4px; min-height: 42px; padding: 0 14px; border-radius: 10px; font-weight: 700; cursor: pointer;
   color: var(--ink); background: var(--background); border: 1px solid var(--line); }
-.agenda-surgery-nav.is-next { color: var(--surgery-on-fill); background: var(--surgery-fill); border-color: var(--surgery-fill); }
+.agenda-surgery-nav.is-next { color: var(--surgery-on-fill); background: var(--surgery-fill); border-color: var(--surgery-fill-border); }
 .agenda-surgery-nav:hover:not(:disabled) { border-color: var(--surgery); }
-.agenda-surgery-nav.is-next:hover:not(:disabled) { background: var(--surgery-fill-hover); border-color: var(--surgery-fill-hover); }
+.agenda-surgery-nav.is-next:hover:not(:disabled) { background: var(--surgery-fill-hover); }
 .agenda-surgery-nav:disabled { opacity: .45; cursor: default; }
 .agenda-surgery-progress { display: grid; justify-items: center; gap: 6px; min-width: 0; }
 .agenda-surgery-progress > span { font-size: .82rem; font-weight: 700; color: var(--muted); }

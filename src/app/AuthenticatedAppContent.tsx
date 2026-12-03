@@ -1,4 +1,5 @@
 import { CalculatorPreferenceProvider } from '../features/calculator/CalculatorPreferenceProvider';
+import { WeatherPreferenceProvider } from '../features/weather/WeatherPreferenceProvider';
 import type { ReactNode } from 'react';
 import type { AppView, ModuleMode, Theme } from '../appTypes';
 import type { AuthSession, SelectClinicResponse } from '../types';
@@ -92,6 +93,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
 
   return (
     <CalculatorPreferenceProvider session={session}>
+    <WeatherPreferenceProvider session={session}>
     <TutorialProvider activeView={activeView} allowedTutorialIds={allowedTutorialIds}>
       <AppShell
         banner={<div className="app-banner-stack">
@@ -189,6 +191,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
         />
       </AppShell>
     </TutorialProvider>
+    </WeatherPreferenceProvider>
     </CalculatorPreferenceProvider>
   );
 }
