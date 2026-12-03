@@ -2311,7 +2311,7 @@ test('dashboard operacional preserva fundo, tema e navegação nas larguras soli
   test.setTimeout(120_000);
   await mockApi(page);
   await loginViaUi(page, '/dashboard');
-  await expect(page.getByRole('heading', { name: 'Olá, George' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), George$/ })).toBeVisible();
   await expect(page.locator('.dashboard-skeleton')).toHaveCount(0);
   if (await page.locator('html').getAttribute('data-theme') === 'dark') await chooseTheme(page, 'Claro');
   const background = await page.locator('.app-shell').evaluate(el => {

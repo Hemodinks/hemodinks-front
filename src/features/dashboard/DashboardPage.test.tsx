@@ -43,7 +43,7 @@ function renderDashboard(overrides: Partial<React.ComponentProps<typeof Dashboar
 describe('DashboardPage', () => {
   it('mostra somente indicadores e ações autorizados, sem duplicar todos os módulos', () => {
     renderDashboard({ userName: 'Ana Silva', canAccessUsers: true, canAccessBilling: true, canAccessClinics: true });
-    expect(screen.getByRole('heading', { name: 'Olá, Ana' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), Ana$/ })).toBeVisible();
     expect(screen.getByText('Usuários ativos')).toBeVisible();
     expect(screen.queryByText('Pacientes ativos')).not.toBeInTheDocument();
     expect(screen.queryByText('Arquivos')).not.toBeInTheDocument();

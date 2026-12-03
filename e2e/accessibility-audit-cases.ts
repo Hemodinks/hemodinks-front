@@ -58,7 +58,7 @@ export function registerAccessibilityAuditCases({ setup, login }: Dependencies) 
         test.setTimeout(90_000);
         await page.setViewportSize({ width, height: 900 });
         await setup(page);
-        for (const [path, heading] of [['/dashboard', 'Olá, George'], ['/usuarios', 'Usuários'],
+        for (const [path, heading] of [['/dashboard', /^(Bom dia|Boa tarde|Boa noite), George$/] as [string, string | RegExp], ['/usuarios', 'Usuários'],
           ['/pacientes', 'Pacientes'], ['/relatorios', 'Relatórios'], ['/agenda', 'Agenda e notificações']]) {
           await login(page, path);
           await expect(page.getByRole('heading', { name: heading, exact: true,
