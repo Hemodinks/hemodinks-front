@@ -32,7 +32,7 @@
   border-radius: 10px;
 }
 
-.manual-procedure-row > span { margin-right: auto; color: var(--muted); font-size: .82rem; }
+.manual-procedure-hint { margin-right: auto; color: var(--muted); font-size: .82rem; }
 
 .manual-procedure-action {
   min-height: 36px;
@@ -286,7 +286,7 @@
 
   .cbhpm-add { justify-content: stretch; }
   .cbhpm-porte { justify-self: start; }
-  .manual-procedure-row > span { flex-basis: 100%; }
+  .manual-procedure-hint { flex-basis: 100%; }
 
   .cbhpm-pagination {
     margin-top: 10px;

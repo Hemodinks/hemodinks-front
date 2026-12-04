@@ -103,6 +103,10 @@
   .dashboard-weather-next li { grid-template-columns: auto 18px auto; }
 }
 @media (max-width: 420px) {
+  /* Telas estreitas: ilustração e temperatura em cima, cidade e resumo na largura toda (antes a coluna de texto
+     ficava com ~90 px e "Belo Horizonte, MG" quebrava em três linhas). */
+  .dashboard-weather-main { grid-template-columns: auto minmax(0, 1fr); row-gap: 4px; }
+  .dashboard-weather-text { grid-column: 1 / -1; }
   .dashboard-weather-alert { flex-wrap: wrap; row-gap: 2px; }
   .dashboard-weather-alert strong, .dashboard-weather-alert small { white-space: normal; }
   .dashboard-weather-main .weather-art { width: 54px; height: 54px; }
