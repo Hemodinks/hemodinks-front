@@ -4,6 +4,7 @@ import { AlertMessage, DataPanel, ToastMessage } from '../../shared/components/u
 import { PatientActiveFilters } from './PatientActiveFilters';
 import { PatientFilters } from './PatientFilters';
 import { PatientListToolbar } from './PatientListToolbar';
+import { PatientMobileSort } from './PatientMobileSort';
 import { PatientPagination } from './PatientPagination';
 import { PatientTable } from './PatientTable';
 import { getActivePatientFilters } from './activePatientFilters';
@@ -19,6 +20,7 @@ export function PatientList(props: PatientListProps) {
       onToggleFilters={() => setFiltersOpen((current) => !current)} />
     <PatientActiveFilters filters={activeFilters} onFiltersChange={props.onFiltersChange} onClearFilters={props.onClearFilters} />
     <PatientFilters {...props} expanded={filtersOpen} panelId={filtersPanelId} />
+    <PatientMobileSort sortBy={props.sortBy} sortDirection={props.sortDirection} onSortChange={props.onSortChange} />
     {props.pacienteSuccessMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{props.pacienteSuccessMessage}</ToastMessage>}
     {props.pacientesError && <AlertMessage type="error">{props.pacientesError}</AlertMessage>}
     <PatientTable {...props} />

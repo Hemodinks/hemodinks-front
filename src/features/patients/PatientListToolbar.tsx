@@ -29,7 +29,7 @@ export function PatientListToolbar(props: PatientListToolbarProps) {
       </div>
       <div className="table-tools">
         {props.canCreatePatients && (
-          <Button onClick={props.onOpenNewPacienteForm} data-tour="patients-new"><Plus size={17} />Novo paciente</Button>
+          <Button onClick={props.onOpenNewPacienteForm} data-tour="patients-new" aria-label="Novo paciente"><Plus size={17} />Novo<span className="patients-new-suffix"> paciente</span></Button>
         )}
         <div data-tour="patients-search">
           <SearchField label="Buscar pacientes" value={props.pacienteSearchTerm} onValueChange={props.onSearchChange} />
