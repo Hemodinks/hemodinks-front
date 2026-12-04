@@ -25,17 +25,20 @@ export function usePatientProcedureActions({
     setLookupError('');
   };
 
-  const handleSelectCbhpm = (procedimento: CbhpmGeral) => {
+  // Quantidade > 1 inclui o mesmo procedimento várias vezes de uma vez (antes era preciso abrir o seletor de novo).
+  const handleSelectCbhpm = (procedimento: CbhpmGeral, quantidade = 1) => {
+    const vezes = Math.min(20, Math.max(1, Math.trunc(quantidade) || 1));
+    const item = {
+      cbhpmCodigo: procedimento.codigo,
+      cbhpmPorte: procedimento.porte || '',
+      procedimento: procedimento.procedimento,
+      valorReferencia: procedimento.valorReferencia ?? null,
+    };
     setFormData((current) => withPrimaryProcedimento({
       ...current,
       procedimentos: normalizePacienteProcedimentos([
         ...current.procedimentos,
-        {
-          cbhpmCodigo: procedimento.codigo,
-          cbhpmPorte: procedimento.porte || '',
-          procedimento: procedimento.procedimento,
-          valorReferencia: procedimento.valorReferencia ?? null,
-        },
+        ...Array.from({ length: vezes }, () => ({ ...item })),
       ]),
     }));
     setFormError('');

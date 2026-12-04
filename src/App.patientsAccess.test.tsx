@@ -123,7 +123,8 @@ describe('App — acesso a pacientes por perfil', () => {
     expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^pacientes/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^usuários/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^opções$/i })).not.toBeInTheDocument();
+    // Opções (só a aba Configurações) agora vale para o médico; as abas administrativas seguem ocultas.
+    expect(screen.getByRole('button', { name: /^opções$/i })).toBeInTheDocument();
 
     await openPatientsModule(user);
     expect(await screen.findByText('Paciente Hemodinks')).toBeInTheDocument();

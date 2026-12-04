@@ -140,7 +140,22 @@ describe('App — pacientes e CBHPM', () => {
       procedimento: 'Procedimento manual Hemodinks',
       porte: '1A',
       valorReferencia: null,
-    });
+    }, 1);
+  });
+
+  it('adiciona o mesmo procedimento varias vezes com a quantidade do modal CBHPM', async () => {
+    const onSelect = vi.fn();
+    const { CbhpmLookupModal } = await import('./features/patients/CbhpmLookupModal');
+    render(<CbhpmLookupModal items={[{ id: 7, codigo: '10101012', procedimento: 'Consulta em horário normal', porte: '2B', valorReferencia: 67.82 }]}
+      filters={{ codigo: '', procedimento: '', porte: '' }} isAdmin canConsult loading={false} error="" canSearch filterHint=""
+      currentPage={1} totalPages={1} totalItems={1} visibleStart={1} visibleEnd={1} sortBy="codigo" sortDirection="asc"
+      onFiltersChange={vi.fn()} onPageChange={vi.fn()} onSortChange={vi.fn()} onRefresh={vi.fn()} onSelect={onSelect} onClose={vi.fn()} />);
+    const row = screen.getByText('10101012').closest('tr')!;
+    await userEvent.click(within(row).getByRole('button', { name: 'Aumentar quantidade' }));
+    await userEvent.click(within(row).getByRole('button', { name: 'Aumentar quantidade' }));
+    expect(within(row).getByRole('spinbutton', { name: 'Quantidade de 10101012' })).toHaveValue(3);
+    await userEvent.click(within(row).getByRole('button', { name: /Adicionar 3×/ }));
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ codigo: '10101012' }), 3);
   });
 
   it('permite cadastrar procedimento manual sem codigo no modal CBHPM', async () => {
@@ -187,7 +202,7 @@ describe('App — pacientes e CBHPM', () => {
       procedimento: 'Procedimento sem codigo',
       porte: null,
       valorReferencia: null,
-    });
+    }, 1);
   });
 
   it('mantem foco ao digitar nos filtros do modal CBHPM', async () => {

@@ -70,7 +70,9 @@ export function getAppAccess(session: AuthSession | null) {
   const canAccessMedicalGroups =
     (isAdmin || isController) &&
     hasClinicModule(CLINIC_MODULES.medicalGroups);
-  const canAccessSettings = isAdmin;
+  // Opções → Configurações (aparência, Painel inicial e a própria conta): todos os perfis, exceto Paciente.
+  // As abas administrativas (monitoramento, segurança, sessões, auditoria) seguem só para Administrador/SuperAdmin.
+  const canAccessSettings = Boolean(session) && !isPatient;
 
   return {
     currentPerfilId,

@@ -49,6 +49,8 @@
 .dashboard-pending-section h3 svg { flex-shrink: 0; color: var(--amber); }
 .dashboard-pending { border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); border-left: 4px solid var(--amber); background: color-mix(in srgb, var(--amber) var(--dashboard-color-opacity), transparent); }
 .dashboard-pending button { font-weight: 600; }
+/* Escuro: âmbar mais leve, a borda à esquerda já sinaliza a pendência. */
+:root[data-theme="dark"] .dashboard-pending { background: color-mix(in srgb, var(--amber) 9%, transparent); }
 .dashboard-pending button:hover { background: color-mix(in srgb, var(--amber) var(--dashboard-color-opacity), transparent); }
 .dashboard-pending button svg { color: var(--ink); }
 

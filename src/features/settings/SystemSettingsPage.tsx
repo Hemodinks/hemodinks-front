@@ -9,7 +9,9 @@ import { EmailChangeAction } from "../../shared/components/EmailChangeAction";
 import { CheckboxField, DataPanel, ToastMessage } from "../../shared/components/ui";
 import { useCalculatorPreference } from "../calculator/CalculatorPreferenceProvider";
 import { WeatherSettingsCard } from "../weather/WeatherSettingsCard";
-import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID } from "../../shared/utils/formatterConstants";
+import { NewsSettingsCard } from "../news/NewsSettingsCard";
+import { SettingsSaveProvider, useSettingsSave } from "./SettingsSaveFeedback";
+import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID, TEAM_PROFILE_ID } from "../../shared/utils/formatterConstants";
 import { MfaSettingsPanel } from "./MfaSettingsPanel";
 import { AuditSettingsPanel } from "./AuditSettingsPanel";
 import { SettingsCardHeading, SettingsGroup } from "./SettingsCardHeading";
@@ -23,7 +25,15 @@ type SystemSettingsPageProps = {
   onPasswordChanged: IdentityChangedHandler;
 };
 
-export function SystemSettingsPage({
+// Valores da auditoria de configurações (lista fechada na API).
+const themeValue = (theme: Theme) => theme === "dark" ? "escuro" : "claro";
+const colorValue = (style: string) => style === "neutral" ? "neutras" : "padrao";
+
+export function SystemSettingsPage(props: SystemSettingsPageProps) {
+  return <SettingsSaveProvider token={props.session.token}><SystemSettingsContent {...props} /></SettingsSaveProvider>;
+}
+
+function SystemSettingsContent({
   session,
   theme,
   onThemeChange,
@@ -32,27 +42,30 @@ export function SystemSettingsPage({
   const [passwordSuccess, setPasswordSuccess] = useState("");
   const colorStylePreference = useOptionalColorStylePreference();
   const { visible, setVisible } = useCalculatorPreference();
+  const notifySaved = useSettingsSave();
 
   const isAdmin = session.user.perfilId === ADMIN_PROFILE_ID || session.user.perfilId === SUPER_ADMIN_PROFILE_ID;
+  // Equipe é um login compartilhado: senha e email da conta coletiva ficam com o administrador que gerencia a equipe.
+  const isTeam = session.user.perfilId === TEAM_PROFILE_ID;
 
   return (
     <section className="workspace system-settings-workspace">
       {/* Sem o cartão "Opções / Configurações", que repetia o título da página e a aba. */}
       <h2 className="sr-only">Configurações</h2>
-      <SettingsGroup id="settings-group-preferences" title="Aparência e preferências"
-        description="Valem só para você, neste navegador.">
-        <div className="settings-group-grid settings-preferences-grid">
+      <SettingsGroup id="settings-group-preferences" title="Aparência"
+        description="Tema e cores do sistema. Valem só para você, neste navegador.">
+        <div className="settings-group-grid settings-appearance-grid">
           <DataPanel className="system-settings-panel">
             <SettingsCardHeading icon={<Palette size={19} />} eyebrow="Aparência" title="Tema"
               description="Escolha o visual claro ou escuro do sistema." />
             <div className="theme-choice-grid" role="group" aria-label="Tema do sistema">
               <button type="button" className={`theme-choice ${theme === "light" ? "active" : ""}`}
-                aria-pressed={theme === "light"} onClick={() => onThemeChange("light")}>
+                aria-pressed={theme === "light"} onClick={() => { onThemeChange("light"); notifySaved("preferência de tema", { chave: "tema", de: themeValue(theme), para: "claro" }); }}>
                 <Sun size={21} />
                 <strong>Claro</strong>
               </button>
               <button type="button" className={`theme-choice ${theme === "dark" ? "active" : ""}`}
-                aria-pressed={theme === "dark"} onClick={() => onThemeChange("dark")}>
+                aria-pressed={theme === "dark"} onClick={() => { onThemeChange("dark"); notifySaved("preferência de tema", { chave: "tema", de: themeValue(theme), para: "escuro" }); }}>
                 <Moon size={21} />
                 <strong>Escuro</strong>
               </button>
@@ -64,30 +77,37 @@ export function SystemSettingsPage({
               description="Cores padrão mantêm as cores de cada tela e componente; cores neutras deixam o sistema em tons neutros, com cor só onde ela indica algo." />
             <div className="theme-choice-grid" role="group" aria-label="Cores do Hemodinks">
               <button type="button" className={`theme-choice ${colorStylePreference.colorStyle === "default" ? "active" : ""}`}
-                aria-pressed={colorStylePreference.colorStyle === "default"} onClick={() => colorStylePreference.setColorStyle("default")}>
+                aria-pressed={colorStylePreference.colorStyle === "default"} onClick={() => { const de = colorValue(colorStylePreference.colorStyle); colorStylePreference.setColorStyle("default"); notifySaved("preferência de cores", { chave: "cores", de, para: "padrao" }); }}>
                 <Palette size={21} />
                 <strong>Cores padrão</strong>
               </button>
               <button type="button" className={`theme-choice ${colorStylePreference.colorStyle === "neutral" ? "active" : ""}`}
-                aria-pressed={colorStylePreference.colorStyle === "neutral"} onClick={() => colorStylePreference.setColorStyle("neutral")}>
+                aria-pressed={colorStylePreference.colorStyle === "neutral"} onClick={() => { const de = colorValue(colorStylePreference.colorStyle); colorStylePreference.setColorStyle("neutral"); notifySaved("preferência de cores", { chave: "cores", de, para: "neutras" }); }}>
                 <SwatchBook size={21} />
                 <strong>Cores neutras</strong>
               </button>
             </div>
           </DataPanel>}
+        </div>
+      </SettingsGroup>
+
+      <SettingsGroup id="settings-group-dashboard" title="Painel inicial e ferramentas"
+        description="O que aparece no Painel inicial e os atalhos flutuantes. Valem só para você, neste navegador.">
+        <div className="settings-group-grid settings-preferences-grid">
+          <WeatherSettingsCard token={session.token} />
+
+          <NewsSettingsCard />
 
           <DataPanel className="system-settings-panel">
             <SettingsCardHeading icon={<Calculator size={19} />} eyebrow="Ferramentas" title="Calculadora"
               description="Atalho flutuante para cálculos rápidos em qualquer tela." />
-            <CheckboxField label="Exibir calculadora flutuante" checked={visible} onCheckedChange={setVisible} />
+            <CheckboxField label="Exibir calculadora flutuante" checked={visible} onCheckedChange={value => { setVisible(value); notifySaved("preferência da calculadora", { chave: "calculadora", de: visible ? "exibir" : "ocultar", para: value ? "exibir" : "ocultar" }); }} />
             <p className="helper-text">Fica salva neste navegador quando o armazenamento de preferências está autorizado; sem isso, vale só nesta sessão.</p>
           </DataPanel>
-
-          <WeatherSettingsCard token={session.token} />
         </div>
       </SettingsGroup>
 
-      <SettingsGroup id="settings-group-security" title="Segurança da conta"
+      {!isTeam && <SettingsGroup id="settings-group-security" title="Segurança da conta"
         description="Senha, verificação em duas etapas e email usado no login.">
         <div className="settings-group-grid settings-security-grid">
           <DataPanel className="system-settings-panel system-settings-password-panel">
@@ -115,7 +135,7 @@ export function SystemSettingsPage({
             </DataPanel>
           </div>
         </div>
-      </SettingsGroup>
+      </SettingsGroup>}
 
       {isAdmin && (
         <SettingsGroup id="settings-group-clinic" title="Clínica"

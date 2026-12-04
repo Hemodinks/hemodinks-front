@@ -5,6 +5,7 @@ import { CheckboxField, DataPanel, SelectField } from '../../shared/components/u
 import { getErrorMessage } from '../../shared/utils/formatters';
 import { SettingsCardHeading } from '../settings/SettingsCardHeading';
 import { useWeatherPreference } from './WeatherPreferenceProvider';
+import { useSettingsSave } from '../settings/SettingsSaveFeedback';
 import './weather.css';
 
 // Capitais por UF (código IBGE): sugeridas ao trocar o estado.
@@ -28,15 +29,19 @@ export function groupByInitial(items: MunicipioClima[]) {
   return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, 'pt-BR'));
 }
 
-// Opções → Aparência e preferências: exibir ou não o clima no Painel inicial e a cidade da previsão.
+// Opções → Painel inicial e ferramentas: exibir ou não o clima no Painel inicial e a cidade da previsão.
 export function WeatherSettingsCard({ token }: { token: string }) {
   const preference = useWeatherPreference();
+  const notifySaved = useSettingsSave();
+  const notifyRef = useRef(notifySaved);
+  useEffect(() => { notifyRef.current = notifySaved; });
   const [uf, setUf] = useState(preference?.city?.uf ?? '');
   const [cities, setCities] = useState<CitiesState | null>(null);
   // Estado recém-escolhido pelo usuário: quando a lista dele chegar, sugere a capital.
   const suggestFor = useRef('');
   const setCityRef = useRef(preference?.setCity);
-  useEffect(() => { setCityRef.current = preference?.setCity; });
+  const cityRef = useRef(preference?.city ?? null);
+  useEffect(() => { setCityRef.current = preference?.setCity; cityRef.current = preference?.city ?? null; });
 
   useEffect(() => {
     if (!uf) return;
@@ -49,7 +54,11 @@ export function WeatherSettingsCard({ token }: { token: string }) {
         if (suggestFor.current !== uf) return;
         suggestFor.current = '';
         const capital = list.find(item => item.codigo === CAPITAIS[uf]);
-        if (capital) setCityRef.current?.({ codigo: capital.codigo, nome: capital.nome, uf });
+        if (capital) {
+          const anterior = cityRef.current ? `${cityRef.current.nome}/${cityRef.current.uf}` : null;
+          setCityRef.current?.({ codigo: capital.codigo, nome: capital.nome, uf });
+          notifyRef.current('cidade do clima', { chave: 'clima-cidade', de: anterior, para: `${capital.nome}/${uf}` });
+        }
       })
       .catch(error => { if (active) setCities({ uf, items: [], error: getErrorMessage(error) }); });
     return () => { active = false; };
@@ -65,7 +74,8 @@ export function WeatherSettingsCard({ token }: { token: string }) {
     <div className="weather-settings-intro">
       <SettingsCardHeading icon={<CloudSun size={19} />} eyebrow="Painel inicial" title="Clima e tempo"
         description="Previsão e avisos oficiais do INMET para a sua cidade, ao lado da saudação." />
-      <CheckboxField label="Exibir clima e tempo no Painel inicial" checked={preference.enabled} onCheckedChange={preference.setEnabled} />
+      <CheckboxField label="Exibir clima e tempo no Painel inicial" checked={preference.enabled}
+        onCheckedChange={value => { notifySaved('preferência do clima', { chave: 'clima', de: preference.enabled ? 'exibir' : 'ocultar', para: value ? 'exibir' : 'ocultar' }); preference.setEnabled(value); }} />
       <p className="helper-text">Vale só para você, neste navegador. Dados do INMET e do IBGE.</p>
     </div>
 
@@ -78,9 +88,11 @@ export function WeatherSettingsCard({ token }: { token: string }) {
         <SelectField label="Cidade" value={selected} disabled={!uf || !loaded || loaded.items.length === 0}
           onChange={event => {
             const city = loaded?.items.find(item => String(item.codigo) === event.target.value);
+            const anterior = preference.city ? `${preference.city.nome}/${preference.city.uf}` : null;
             preference.setCity(city ? { codigo: city.codigo, nome: city.nome, uf } : null);
+            notifySaved('cidade do clima', city ? { chave: 'clima-cidade', de: anterior, para: `${city.nome}/${uf}` } : undefined);
           }}>
-          <option value="">{!uf ? 'Escolha o estado primeiro' : !loaded ? 'Carregando cidades...' : 'Escolha a cidade'}</option>
+          <option value="">{!uf ? 'Escolha o estado' : !loaded ? 'Carregando…' : 'Escolha a cidade'}</option>
           {groups.map(([letter, items]) => <optgroup key={letter} label={letter}>
             {items.map(item => <option key={item.codigo} value={item.codigo}>{item.nome}{item.codigo === capitalCode ? ' (capital)' : ''}</option>)}
           </optgroup>)}
@@ -89,7 +101,7 @@ export function WeatherSettingsCard({ token }: { token: string }) {
       {loaded?.error && <p className="helper-text" role="alert">{loaded.error}</p>}
       <p className={`weather-settings-current${preference.city ? '' : ' is-empty'}`}>
         <MapPin size={15} aria-hidden="true" />
-        {preference.city ? <>Previsão de <strong>{preference.city.nome}, {preference.city.uf}</strong></> : 'Nenhuma cidade escolhida'}
+        <span>{preference.city ? <>Previsão de <strong>{preference.city.nome}, {preference.city.uf}</strong></> : 'Nenhuma cidade escolhida'}</span>
       </p>
     </div>}
   </DataPanel>;
