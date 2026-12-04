@@ -333,17 +333,29 @@ describe('App — navegação, permissões, agenda e configurações', () => {
     expect(screen.queryByRole('button', { name: 'Sessões ativas' })).not.toBeInTheDocument();
   });
 
-  it('oculta configuracao para medico e bloqueia a rota direta', async () => {
+  it('libera so a aba Configuracoes de Opcoes para medico, sem abas administrativas nem auditoria', async () => {
     await renderAuthenticatedApp({
-      initialPath: '/configuracoes',
+      initialPath: '/opcoes?aba=auditoria',
       sessionOverrides: { perfilId: 2, perfilNome: 'Médicos' },
     });
 
-    expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^opções$/i })).not.toBeInTheDocument();
-    await waitFor(() => {
-      expect(window.location.pathname).toBe('/dashboard');
+    expect(await screen.findByRole('heading', { name: 'Aparência' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Painel inicial e ferramentas' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Seções de opções' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Auditoria de configurações')).not.toBeInTheDocument();
+    expect(screen.queryByText('Alterações de configurações')).not.toBeInTheDocument();
+  });
+
+  it('continua bloqueando Opcoes para paciente', async () => {
+    await renderAuthenticatedApp({
+      initialPath: '/opcoes',
+      sessionOverrides: { perfilId: 3, perfilNome: 'Pacientes' },
     });
+
+    await waitFor(() => {
+      expect(window.location.pathname).not.toBe('/opcoes');
+    });
+    expect(screen.queryByRole('heading', { name: 'Aparência' })).not.toBeInTheDocument();
   });
 
   it('leva medico para o painel ao entrar mesmo quando a URL inicial e meu cadastro', async () => {

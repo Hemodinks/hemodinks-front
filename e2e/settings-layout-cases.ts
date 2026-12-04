@@ -21,11 +21,11 @@ export function registerSettingsLayoutCases(helpers: Helpers) {
       await page.route('**/api/users/me/mfa', (route) => route.fulfill({
         json: { elegivel: true, habilitado: false, habilitadoEm: null, codigosRecuperacaoRestantes: 0 } }));
       await helpers.login(page, '/opcoes');
-      // Grupos na ordem: preferências, segurança da conta e clínica (administrador).
+      // Grupos na ordem: aparência, painel inicial e ferramentas, segurança da conta e clínica (administrador).
       await expect(page.getByRole('heading', { name: 'Alterar senha' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Verificação em duas etapas' })).toBeVisible();
       const groups = page.locator('.settings-group-header h3');
-      await expect(groups).toHaveText(['Aparência e preferências', 'Segurança da conta', 'Clínica']);
+      await expect(groups).toHaveText(['Aparência', 'Painel inicial e ferramentas', 'Segurança da conta', 'Clínica']);
       await expect(page.getByRole('switch', { name: 'Auditar alterações de pacientes e atendimentos' })).toBeVisible();
       await noHorizontalOverflow(page);
       await shot(page, `settings-${width}`);

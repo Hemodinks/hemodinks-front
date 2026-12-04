@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { IdentityChangedHandler } from '../../shared/identityChange';
-import { Activity, Shield, SlidersHorizontal, Users } from 'lucide-react';
+import { Activity, History, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import type { Theme } from '../../appTypes';
 import type { AuthSession } from '../../types';
 import { MonitoringPage } from './MonitoringPage';
 import { SystemSettingsPage } from './SystemSettingsPage';
 import { SecurityMonitoringPanel } from './SecurityMonitoringPanel';
 import { ActiveSessionsPanel } from './ActiveSessionsPanel';
+import { SettingsAuditPanel } from './SettingsAuditPanel';
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID } from '../../shared/utils/formatterConstants';
 import './settings.css';
 import './options-layout.css';
@@ -19,16 +20,18 @@ type OptionsPageProps = {
   onPasswordChanged: IdentityChangedHandler;
 };
 
-type OptionsSection = 'configuracoes' | 'monitoramento' | 'seguranca' | 'sessoes';
+type OptionsSection = 'configuracoes' | 'auditoria' | 'monitoramento' | 'seguranca' | 'sessoes';
 
 // Abas num seletor segmentado único (antes quatro botões coloridos). A aba fica no endereço (?aba=) para recarregar
 // ou voltar sem perder o lugar. Monitoramento e Eventos de segurança só aparecem para Administrador e
-// SuperAdministrador (a API já recusa os demais; antes a aba aparecia e mostrava só um erro).
+// SuperAdministrador (a API já recusa os demais; antes a aba aparecia e mostrava só um erro). Configurações é de todos
+// os perfis com acesso a Opções (todos, menos Paciente); a auditoria de configurações é só de Administrador/SuperAdmin.
 export function OptionsPage(props: OptionsPageProps) {
   const isSuperAdmin = props.session.user.perfilId === SUPER_ADMIN_PROFILE_ID;
   const isAdministrative = props.session.user.perfilId === ADMIN_PROFILE_ID || isSuperAdmin;
   const tabs: Array<{ id: OptionsSection; label: string; icon: ReactNode; visible: boolean }> = [
     { id: 'configuracoes', label: 'Configurações', icon: <SlidersHorizontal size={17} aria-hidden="true" />, visible: true },
+    { id: 'auditoria', label: 'Auditoria de configurações', icon: <History size={17} aria-hidden="true" />, visible: isAdministrative },
     { id: 'monitoramento', label: 'Monitoramento', icon: <Activity size={17} aria-hidden="true" />, visible: isAdministrative },
     { id: 'seguranca', label: 'Eventos de segurança', icon: <Shield size={17} aria-hidden="true" />, visible: isAdministrative },
     { id: 'sessoes', label: 'Sessões ativas', icon: <Users size={17} aria-hidden="true" />, visible: isSuperAdmin },
@@ -54,6 +57,7 @@ export function OptionsPage(props: OptionsPageProps) {
       </nav>}
 
       {section === 'sessoes' ? <ActiveSessionsPanel session={props.session} />
+        : section === 'auditoria' ? <SettingsAuditPanel session={props.session} />
         : section === 'seguranca' ? <SecurityMonitoringPanel session={props.session} />
         : section === 'monitoramento' ? <MonitoringPage session={props.session} />
         : <SystemSettingsPage {...props} />}

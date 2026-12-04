@@ -1,3 +1,6 @@
+/* Opaco: o formulário do paciente atrás não aparece através do seletor. */
+.modal-panel.cbhpm-modal { background: var(--background); }
+
 .cbhpm-modal {
   width: min(1040px, calc(100vw - 48px));
   max-height: min(88vh, 820px);
@@ -14,11 +17,22 @@
   margin-bottom: 10px;
 }
 
+.cbhpm-subtitle { margin: 4px 0 0; color: var(--muted); font-size: .86rem; }
+
+/* "Não encontrou?": texto de apoio, quantidade e o botão, numa faixa discreta. */
 .manual-procedure-row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
+  gap: 8px 12px;
   margin-bottom: 14px;
+  padding: 8px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
 }
+
+.manual-procedure-row > span { margin-right: auto; color: var(--muted); font-size: .82rem; }
 
 .manual-procedure-action {
   min-height: 36px;
@@ -59,8 +73,28 @@
 
 .cbhpm-table th:nth-child(5),
 .cbhpm-table td:nth-child(5) {
-  width: 166px;
+  width: 262px;
 }
+
+.cbhpm-table tbody tr:hover { background: var(--row-hover, var(--soft)); }
+.cbhpm-table td { padding-top: 8px; padding-bottom: 8px; }
+.cbhpm-table th:nth-child(4), .cbhpm-value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cbhpm-porte { display: inline-block; min-width: 34px; padding: 1px 8px; border-radius: 999px; text-align: center; font-size: .78rem; font-weight: 800;
+  border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--line)); background: color-mix(in srgb, var(--teal) 10%, transparent); }
+:root[data-color-style="neutral"] .cbhpm-porte { border-color: var(--line); background: var(--soft); }
+
+/* Quantidade + Adicionar na mesma linha. */
+.cbhpm-add { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.cbhpm-quantity { display: inline-flex; align-items: stretch; flex: 0 0 auto; height: 36px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: var(--input-bg); }
+.cbhpm-quantity button { display: grid; place-items: center; width: 30px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
+  color: var(--ink); cursor: pointer; box-shadow: none; }
+.cbhpm-quantity button:hover:not(:disabled) { background: var(--soft); }
+.cbhpm-quantity button:disabled { opacity: .4; cursor: default; }
+.cbhpm-quantity input { width: 38px; min-height: 0; padding: 0; border: 0; border-inline: 1px solid var(--line); border-radius: 0; text-align: center;
+  font-weight: 800; font-variant-numeric: tabular-nums; background: transparent; color: var(--ink); -moz-appearance: textfield; appearance: textfield; }
+.cbhpm-quantity input::-webkit-outer-spin-button, .cbhpm-quantity input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cbhpm-quantity:focus-within { outline: 2px solid var(--teal); outline-offset: 1px; }
 
 .cbhpm-table td:nth-child(1) {
   font-variant-numeric: tabular-nums;
@@ -73,8 +107,9 @@
 }
 
 .select-procedure-action {
-  width: 138px;
+  width: 140px;
   min-height: 36px;
+  white-space: nowrap;
   background: color-mix(in srgb, var(--action-success) var(--control-color-opacity), transparent);
   border-color: color-mix(in srgb, var(--action-success) 82%, black);
 }
@@ -136,7 +171,7 @@
 
   .cbhpm-table th:nth-child(5),
   .cbhpm-table td:nth-child(5) {
-    width: 146px;
+    width: 236px;
   }
 
   .select-procedure-action {
@@ -244,9 +279,14 @@
   }
 
   .select-procedure-action {
-    width: 100%;
+    flex: 1 1 auto;
+    width: auto;
     min-height: 34px;
   }
+
+  .cbhpm-add { justify-content: stretch; }
+  .cbhpm-porte { justify-self: start; }
+  .manual-procedure-row > span { flex-basis: 100%; }
 
   .cbhpm-pagination {
     margin-top: 10px;

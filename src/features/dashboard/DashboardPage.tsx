@@ -14,6 +14,8 @@ import { WeatherErrorBoundary } from '../weather/WeatherErrorBoundary';
 // Carregado sob demanda: o gráfico (e o CSS dele) fica fora do pacote inicial (orçamento de CSS do CI).
 // Clima ao lado da saudação: componente e CSS sob demanda (fora do pacote inicial).
 const DashboardWeather = lazy(() => import('../weather/DashboardWeather').then((module) => ({ default: module.DashboardWeather })));
+// Notícias de saúde: componente e CSS sob demanda; falha some sem afetar o painel.
+const DashboardNews = lazy(() => import('../news/DashboardNews').then((module) => ({ default: module.DashboardNews })));
 const DashboardMonthlyChart = lazy(() => import('./DashboardMonthlyChart').then((module) => ({ default: module.DashboardMonthlyChart })));
 
 type DashboardPageProps = {
@@ -102,6 +104,8 @@ export function DashboardPage(props: DashboardPageProps) {
     {props.successMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{props.successMessage}</ToastMessage>}
     {dashboardError && <AlertMessage type="error">{dashboardError}</AlertMessage>}
     <DashboardStats items={stats} loading={loading} available={available} />
+    {/* Ações do dia logo após os números: o contexto (gráfico, notícias) vem depois. */}
+    <DashboardQuickActions actions={actions} />
     {(canAccessBilling || canAccessAgenda) && <DashboardPendingItems
       canAccessBilling={canAccessBilling} canAccessAgenda={canAccessAgenda}
       pendingPaymentsCount={props.pendingPaymentsCount} upcomingEventsCount={props.upcomingEventsCount}
@@ -113,7 +117,9 @@ export function DashboardPage(props: DashboardPageProps) {
     {surgical && available && !loading && <Suspense fallback={null}>
       <DashboardMonthlyChart items={surgical.mensal} onOpenHistory={props.onOpenBillingHistory} />
     </Suspense>}
-    <DashboardQuickActions actions={actions} />
+    {props.sessionToken && <WeatherErrorBoundary>
+      <Suspense fallback={null}><DashboardNews token={props.sessionToken} /></Suspense>
+    </WeatherErrorBoundary>}
     <p className="dashboard-help">Precisa de orientação? <button type="button" onClick={props.onOpenTutorials}>Explorar tutoriais interativos</button></p>
   </section>;
 }
