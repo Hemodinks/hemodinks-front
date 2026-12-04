@@ -151,7 +151,7 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
         </div>
 
         <div className="manual-procedure-row">
-          <span>Não encontrou? Use o código, o nome e o porte digitados acima.</span>
+          <span className="manual-procedure-hint">Não encontrou? Use o código, o nome e o porte digitados acima.</span>
           <QuantityStepper label="Quantidade do procedimento manual" value={quantityOf('manual')} disabled={!canAddManual}
             onChange={value => changeQuantity('manual', value)} />
           <Button className="manual-procedure-action" onClick={handleAddManual} disabled={!canAddManual}>
