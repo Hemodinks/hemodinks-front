@@ -82,37 +82,75 @@ button.patient-row-badge:hover { color: var(--ink); border-color: var(--ink); }
   .patient-list-panel [data-tour="patients-new"] { grid-column: 1 / -1; justify-self: start; }
 }
 
-/* Cards use the same rows and callbacks; name and actions stay first. */
+/* Ordenação do celular (fica oculta na tabela do desktop, que ordena pelos cabeçalhos). */
+.patient-mobile-sort { display: none; }
+
+/* Celular: cartões compactos (3–4 por tela). Nome + Editar/⋯ na 1ª linha; cirurgião; datas; selos de situação.
+   Mesmas linhas e callbacks da tabela; só a apresentação muda. */
 @container patient-list (max-width: 700px) {
+  .patient-mobile-sort { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 12px; }
+  .patient-mobile-sort label { flex: 1 1 auto; display: grid; gap: 4px; min-width: 0; color: var(--muted); font-size: .78rem; font-weight: 800; }
   .patients-table-wrap { overflow: visible; border: 0; background: transparent; }
   .patients-table { display: block; min-width: 0; width: 100%; }
-  .patients-table thead { display: block; margin-bottom: 12px; }
-  .patients-table thead tr { display: flex; flex-wrap: wrap; gap: 8px; }
-  .patients-table thead th { display: block; border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; max-width: 100%; }
-  .patients-table thead th:not(:has(button)) { display: none; }
-  .patients-table tbody { display: grid; gap: 16px; width: 100%; }
-  .patients-table tbody tr { display: grid; min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
-  .patients-table tbody td { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; gap: 12px; width: auto; padding: 12px; min-width: 0; overflow-wrap: anywhere; }
-  .patients-table tbody td::before { content: attr(data-label); color: var(--muted); font-size: .75rem; font-weight: 700; }
-  .patients-table tbody td:first-child { display: block; padding-bottom: 6px; border-bottom: 0; font-size: 1rem; }
-  .patients-table tbody td:first-child::before { display: none; }
+  .patients-table thead { display: none; }
+  .patients-table tbody { display: grid; gap: 10px; width: 100%; }
+  .patients-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; width: 100%; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .patients-table tbody td { display: block; width: auto; padding: 0; border: 0 !important; min-width: 0; overflow-wrap: anywhere; }
+  .patients-table tbody td::before { display: none; }
+  /* Sem selos: nome ao lado de Editar e ⋯. Com selos de anexo/observação: nome na linha inteira e as ações
+     embaixo (antes o nome ficava estreito e quebrava no meio das palavras). */
+  .patients-table tbody td[data-label="Paciente"] { order: 1; flex: 1 1 0; }
+  .patients-table tbody tr:has(.patient-row-badges) td[data-label="Paciente"] { flex-basis: 100%; }
+  .patients-table tbody tr:has(.patient-row-badges) td.patients-table-menu-cell { margin-left: auto; }
+  .patients-table tbody td[data-label="Paciente"] .patient-name-button { overflow-wrap: break-word; word-break: normal; }
   .patients-table .name-cell { min-width: 0; max-width: none; }
-  .patients-table tbody td:nth-child(2) { display: block; padding-top: 6px; }
-  .patients-table tbody td:nth-child(2)::before { display: none; }
-  .patients-table tbody td.patients-table-menu-cell { text-align: left; }
+  .patients-table .patient-name-button { font-size: 1rem; }
+  /* width: auto vence o "width: 1%" da coluna de ações no desktop (que sobrepunha Editar e ⋯). */
+  .patients-table tbody td[data-label="Ações"] { order: 2; flex: 0 0 auto; width: auto; white-space: normal; }
+  .patients-table tbody td[data-label="Ações"] .row-actions { gap: 6px; }
+  .patients-table tbody td[data-label="Ações"] .patient-row-badges { flex-wrap: nowrap; }
+  .patients-table tbody td.patients-table-menu-cell { order: 3; flex: 0 0 auto; width: auto; text-align: right; }
   .patients-table tbody td.patients-table-menu-cell:empty { display: none; }
-  .patients-table tbody tr:last-child td:not(:last-child):not(:first-child) { border-bottom: 1px solid var(--line); }
-  .patients-table tbody td.empty-row { display: block; padding: 28px 16px; text-align: center; }
-  .patients-table tbody td.empty-row::before { display: none; }
-  .patients-table tbody td > :is(button, .status-pill, .attachment-count) { justify-self: start; }
+  .patients-table tbody td[data-label="Cirurgião"] { order: 4; flex: 1 0 100%; color: var(--muted); font-size: .86rem; font-weight: 700; }
+  .patients-table tbody td[data-label="Data da solicitação"] { order: 5; flex: 0 0 auto; }
+  /* Preenche o resto da linha: os selos descem para a linha seguinte. */
+  .patients-table tbody td[data-label="Cirurgias Consolidadas"] { order: 6; flex: 1 1 auto; }
+  .patients-table tbody :is(td[data-label="Data da solicitação"], td[data-label="Cirurgias Consolidadas"]) { font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .patients-table tbody :is(td[data-label="Data da solicitação"], td[data-label="Cirurgias Consolidadas"], td[data-label="Status Pago"])::before {
+    display: inline; margin-right: 4px; color: var(--muted); font-size: .74rem; font-weight: 700; text-transform: none; letter-spacing: 0; }
+  .patients-table tbody td[data-label="Data da solicitação"]::before { content: "Solicitação"; }
+  .patients-table tbody td[data-label="Cirurgias Consolidadas"]::before { content: "Consolidação"; }
+  .patients-table tbody td[data-label="Status da cirurgia"] { order: 7; }
+  .patients-table tbody td[data-label="Status Pago"] { order: 8; }
+  .patients-table tbody td[data-label="Status Pago"]::before { content: "Pagamento"; }
+  .patients-table tbody td[data-label="Tipo de cirurgia"] { order: 9; padding: 2px 8px; border: 1px solid var(--line) !important; border-radius: 999px;
+    font-size: .74rem; font-weight: 700; color: var(--muted); }
+  .patients-table tbody td.empty-row { display: block; flex: 1 1 100%; padding: 28px 16px; text-align: center; }
+
+  /* Busca, filtros e exportação fixos no topo ao rolar; paginação fixa no rodapé. O cabeçalho "se desmonta"
+     (display: contents) para a barra de ferramentas poder grudar dentro do painel. */
+  .patient-list-panel .data-header { display: contents; }
+  .patient-list-panel .table-tools { position: sticky; top: 0; z-index: 4; padding-block: 8px; margin-bottom: 10px;
+    background: var(--panel-strong); border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .patient-list-panel .table-tools svg { flex-shrink: 0; }
+  /* Paginação numa linha só: "1–10 de 48" à esquerda, setas e página à direita. */
+  .patient-list-panel .pagination-bar { position: sticky; bottom: 0; z-index: 4; margin-top: 10px; padding: 6px 0;
+    flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--panel-strong); border-top: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .patient-list-panel .pagination-bar > span { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+  .patient-list-panel .pagination-bar { display: flex; flex-direction: row; }
+  .patient-list-panel .pagination-bar .pagination-actions { width: auto; flex-wrap: nowrap; gap: 6px; }
+  .patient-list-panel .pagination-bar .page-indicator { font-size: .82rem; white-space: nowrap; }
 }
 
 @container patient-list (max-width: 480px) {
-  .patient-list-panel .table-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
-  .patient-list-panel [data-tour="patients-new"] { width: 100%; }
+  .patient-list-panel .table-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; }
+  .patient-list-panel [data-tour="patients-new"] { width: 100%; padding-inline: 10px; gap: 6px; font-size: .9rem; white-space: nowrap; }
   .patient-list-panel .table-tools > [data-tour="patients-search"] { grid-column: 1 / -1; }
+  /* Com "Novo paciente", ele e a busca dividem a 1ª linha: a barra fixa fica com duas linhas. */
+  .patient-list-panel .table-tools:has([data-tour="patients-new"]) > [data-tour="patients-new"] { grid-column: 1; }
+  .patient-list-panel .table-tools:has([data-tour="patients-new"]) > [data-tour="patients-search"] { grid-column: 2 / -1; }
   .patient-list-panel :is(.patient-filters-toggle, .patient-export-trigger) { width: 100%; justify-content: center; }
   .patient-list-panel .patient-filter-grid { grid-template-columns: minmax(0, 1fr); }
-  .patient-list-panel .pagination-bar { justify-content: center; text-align: center; }
-  .patient-list-panel .pagination-actions { justify-content: center; gap: 8px; }
 }
