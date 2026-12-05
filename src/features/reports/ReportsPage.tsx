@@ -8,6 +8,7 @@ import { useReportsPage } from './useReportsPage';
 import { getReportActiveFilters } from './reportActiveFilters';
 import '../billing/billing.css';
 import './reports.css';
+import './reports-mobile.css';
 import { BillingPendingItemsModal } from '../billing/BillingPendingItemsModal';
 import { useBillingChecklistDialog } from '../billing/useBillingChecklistDialog';
 

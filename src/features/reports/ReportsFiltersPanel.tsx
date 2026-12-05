@@ -1,6 +1,6 @@
 import { SurgeryStatusFilter } from '../../shared/components/SurgeryStatusFilter';
 import { SurgeryTypeFilter } from '../../shared/components/SurgeryTypeField';
-import { type Dispatch, type ReactNode, type SetStateAction, useId, useState } from 'react';
+import { type Dispatch, type ReactNode, type SetStateAction, useId, useState, useSyncExternalStore } from 'react';
 import { ChevronDown, Download, FileText, RefreshCw, Search } from 'lucide-react';
 import { DateInput } from '../../shared/components/DateInput';
 import { ActiveFilterChips, FiltersToggle, type ActiveFilterChip } from '../../shared/components/ActiveFilterChips';
@@ -43,8 +43,28 @@ const LIST_FIELDS: Record<'team' | 'places', Array<{ key: ReportOptionKey; label
   ],
 };
 
-function FilterGroup({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
-  return <fieldset className={className ? `reports-filter-group ${className}` : 'reports-filter-group'}><legend>{title}</legend><div className="reports-filter-group-fields">{children}</div></fieldset>;
+const NARROW_QUERY = '(max-width: 760px)';
+const subscribeNarrow = (onChange: () => void) => {
+  const media = window.matchMedia?.(NARROW_QUERY);
+  media?.addEventListener('change', onChange);
+  return () => media?.removeEventListener('change', onChange);
+};
+const isNarrow = () => window.matchMedia?.(NARROW_QUERY).matches ?? false;
+
+type FilterGroupProps = { title: string; className?: string; children: ReactNode; collapsible: boolean; collapsed: boolean; onToggle: () => void };
+
+// No celular cada grupo recolhe pelo título (botão com aria-expanded); no desktop todos ficam abertos.
+function FilterGroup({ title, className, children, collapsible, collapsed, onToggle }: FilterGroupProps) {
+  const fieldsId = useId();
+  const hidden = collapsible && collapsed;
+  return <fieldset className={`reports-filter-group ${className ?? ''} ${hidden ? 'is-collapsed' : ''}`}>
+    <legend>{collapsible
+      ? <button type="button" className="reports-filter-group-toggle" aria-expanded={!collapsed} aria-controls={fieldsId} onClick={onToggle}>
+          {title}<ChevronDown size={16} aria-hidden="true" />
+        </button>
+      : title}</legend>
+    <div id={fieldsId} className="reports-filter-group-fields" hidden={hidden}>{children}</div>
+  </fieldset>;
 }
 
 // Barra: Filtros (painel recolhível, agrupado), Exportar (formato, PDF e planilha num painel) e Atualizar.
@@ -52,6 +72,17 @@ function FilterGroup({ title, className, children }: { title: string; className?
 export function ReportsFiltersPanel(props: Props) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => new Set(['team', 'places', 'situation']));
+  const groupProps = (key: string) => ({
+    collapsible: narrow,
+    collapsed: collapsedGroups.has(key),
+    onToggle: () => setCollapsedGroups((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    }),
+  });
   const set = (patch: Partial<ReportFilters>) => props.setFilters((current) => ({ ...current, ...patch }));
   const exportDisabled = props.exportLoading || props.isFetching || props.exportBlocked || !props.resultCount;
   const listField = (field: { key: ReportOptionKey; label: string; all: string }) => (
@@ -96,7 +127,7 @@ export function ReportsFiltersPanel(props: Props) {
       <ActiveFilterChips chips={props.appliedChips} onClear={props.onClear} hasPendingChanges={props.hasPendingChanges} showClear={!open} />
       <div id={panelId} className="billing-filters-content reports-filters-content" hidden={!open}>
         {/* Cada par inicial/final fica sempre lado a lado (antes os pares se partiam entre linhas). */}
-        <FilterGroup title="Período" className="reports-period-group">
+        <FilterGroup title="Período" className="reports-period-group" {...groupProps('period')}>
           <div className="reports-date-pair">
             <DateInput id="report-request-start-date" label="Data inicial da solicitação" value={props.filters.requestStartDate} onChange={(requestStartDate) => set({ requestStartDate })} />
             <DateInput id="report-request-end-date" label="Data final da solicitação" value={props.filters.requestEndDate} onChange={(requestEndDate) => set({ requestEndDate })} />
@@ -110,9 +141,9 @@ export function ReportsFiltersPanel(props: Props) {
             <DateInput id="report-payment-end-date" label="Data final do pagamento" value={props.filters.paymentEndDate} min={props.filters.paymentStartDate || undefined} onChange={(paymentEndDate) => set({ paymentEndDate })} />
           </div>
         </FilterGroup>
-        <FilterGroup title="Equipe">{LIST_FIELDS.team.map(listField)}</FilterGroup>
-        <FilterGroup title="Locais e pagadores">{LIST_FIELDS.places.map(listField)}</FilterGroup>
-        <FilterGroup title="Situação">
+        <FilterGroup title="Equipe" {...groupProps('team')}>{LIST_FIELDS.team.map(listField)}</FilterGroup>
+        <FilterGroup title="Locais e pagadores" {...groupProps('places')}>{LIST_FIELDS.places.map(listField)}</FilterGroup>
+        <FilterGroup title="Situação" {...groupProps('situation')}>
           <SurgeryTypeFilter className="filter-field" value={props.filters.tipoCirurgia} onChange={(tipoCirurgia) => set({ tipoCirurgia })} />
           <SurgeryStatusFilter className="filter-field" value={props.filters.statusCirurgia} onChange={(statusCirurgia) => set({ statusCirurgia })} />
           <SelectField className="filter-field" label="Status" value={props.filters.status} onChange={(event) => set({ status: event.target.value as ReportFilters['status'] })}>

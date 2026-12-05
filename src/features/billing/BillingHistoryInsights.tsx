@@ -237,7 +237,7 @@ export function BillingHistoryCharts({ year, years, selectedYear, onChange }: Bi
                       <span className="billing-history-bar-value" style={{ bottom: `${height}%` }}>{formatChartAxisValue(month.summary.totalGrossAmount)}</span>
                     )}
                   </div>
-                  <strong>{month.name.slice(0, 3)}</strong>
+                  <strong><span className="billing-history-bar-label-long">{month.name.slice(0, 3)}</span><span className="billing-history-bar-label-short">{month.name.slice(0, 1)}</span></strong>
                 </div>
               );
               })}

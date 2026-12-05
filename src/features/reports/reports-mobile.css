@@ -1,0 +1,79 @@
+/* Relatórios no celular (05/12/2026): cartões compactos, indicadores recolhidos, barra e paginação fixas,
+   detalhe enxuto, grupos de filtros recolhíveis com Consultar/Limpar fixos e exportação como folha inferior. */
+
+.reports-filter-group-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 4px; border: 0; background: none;
+  color: var(--ink); font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; }
+.reports-filter-group-toggle svg { transition: transform .2s ease; }
+.reports-filter-group-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.reports-filter-group-toggle:focus-visible { outline: 3px solid var(--action-primary); outline-offset: 2px; border-radius: 6px; }
+.reports-filter-group.is-collapsed { padding-bottom: 4px; }
+.reports-filter-group-fields[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  /* Indicadores: Faturado, Líquido e Checklist incompleto (com pendências); demais em "Ver mais indicadores". */
+  .reports-workspace .reports-summary-grid { gap: 8px; }
+  .reports-workspace .reports-summary-grid .billing-summary-card { padding: 10px 12px; }
+  .reports-workspace .reports-summary-grid.is-collapsed > :nth-child(n + 3):not(.billing-summary-attention) { display: none; }
+  .reports-workspace .reports-summary-grid.is-collapsed > .billing-summary-attention { grid-column: 1 / -1; }
+
+  /* Filtros, Exportar e Atualizar fixos no topo (com o painel fechado); a contagem vai para o título dos resultados. */
+  .reports-workspace > .reports-filter-panel:has(.billing-filters-content[hidden]) { position: sticky; top: 0; z-index: 6; gap: 8px; padding-block: 10px;
+    background: var(--panel-strong); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .reports-workspace .reports-filter-panel > .billing-filters-header { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .reports-results-panel .billing-results-count { display: inline; color: var(--muted); font-weight: 700; }
+
+  /* Grupos recolhíveis e Consultar/Limpar fixos no rodapé enquanto o painel está aberto. */
+  .reports-filters-content { gap: 10px; }
+  .reports-filter-group { padding: 4px 12px 12px; }
+  .reports-filter-group legend { padding: 0; }
+  .reports-query-actions { position: sticky; bottom: 0; z-index: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-inline: -4px; padding: 8px 4px;
+    background: var(--panel-strong); border-top: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .reports-query-actions :is(.billing-apply-filters, .billing-clear-filters) { width: 100%; flex-basis: auto; }
+
+  /* Exportar como folha inferior (antes um painel solto por cima dos filtros). */
+  .reports-export-panel { position: fixed; top: auto !important; left: 0 !important; right: 0; bottom: 0; width: 100%; max-width: none;
+    border-radius: 16px 16px 0 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); box-shadow: 0 -12px 40px rgba(0, 0, 0, .35); }
+
+  /* Paginação fixa no rodapé, numa linha só. */
+  .reports-results-panel .pagination-bar { position: sticky; bottom: 0; z-index: 4; display: flex; flex-direction: row; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 0; padding: 6px 0; background: var(--panel-strong); border-top: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .reports-results-panel .pagination-bar > span { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  .reports-results-panel .pagination-bar .pagination-actions { width: auto; flex-wrap: nowrap; gap: 6px; }
+  .reports-results-panel .pagination-bar .page-indicator { font-size: .82rem; white-space: nowrap; }
+}
+
+/* Cartão compacto: data e status; paciente e hospital; cirurgião, convênio e valor; Detalhes e PDF lado a lado. */
+@container reports-results (max-width: 760px) {
+  .reports-table tbody tr:not(.reports-details-row) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 12px; border-radius: 10px; }
+  .reports-table tbody tr:not(.reports-details-row) > td { display: block; width: auto; min-width: 0; padding: 0; border: 0 !important; font-size: .86rem; overflow-wrap: anywhere; }
+  .reports-table tbody tr:not(.reports-details-row) > td::before { display: none; }
+  .reports-table tbody td[data-label="Data"] { order: 1; flex: 1 1 auto; color: var(--muted); font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .reports-table tbody td[data-label="Status"] { order: 2; flex: 0 0 auto; }
+  .reports-table tbody td[data-label="Status"] .status-pill { display: inline-flex; width: auto; }
+  .reports-table tbody td[data-label="Paciente"] { order: 3; flex: 1 1 100%; }
+  .reports-table tbody td[data-label="Paciente"] strong { font-size: 1rem; overflow-wrap: break-word; }
+  .reports-table tbody td > .reports-cell-note { margin-top: 0; }
+  .reports-table tbody td[data-label="Cirurgião"] { order: 4; flex: 0 1 auto; color: var(--muted); font-weight: 700; }
+  .reports-table tbody td[data-label="Convênio"] { order: 5; flex: 1 1 auto; color: var(--muted); font-weight: 700; }
+  .reports-table tbody tr:not(.reports-details-row) > td[data-label="Convênio"]::before { content: "· "; display: inline; color: var(--muted); font-size: inherit; }
+  .reports-table tbody td[data-label="Faturado"] { order: 6; flex: 0 0 auto; margin-left: auto; color: var(--ink); font-weight: 900; font-variant-numeric: tabular-nums; }
+  .reports-table tbody td[data-label="Ações"] { order: 7; flex: 1 1 100%; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line) !important; }
+  .reports-table tbody td .reports-row-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .reports-table tbody td .reports-row-actions > * { width: 100%; justify-content: center; }
+  .reports-table tbody tr.is-expanded:not(.reports-details-row) { border-radius: 10px 10px 0 0; }
+
+  /* Detalhe aberto: dados em lista de 2 colunas, valores em linhas, checklist compacto. */
+  .reports-table tbody tr.reports-details-row > td { padding: 10px; }
+  .report-record-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); }
+  .report-record-grid div { gap: 2px; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+  .report-record-grid div:nth-child(odd) { border-right: 1px solid var(--line); }
+  .report-record-grid div:nth-last-child(-n + 2):nth-child(odd), .report-record-grid div:last-child { border-bottom: 0; }
+  .report-record-grid dt { font-size: .64rem; }
+  .report-record-grid dd { font-size: .86rem; }
+  .report-record-grid .billing-checklist-count { min-height: 32px; padding: 4px 6px; }
+  .report-financial-grid { grid-template-columns: minmax(0, 1fr); gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); }
+  .report-financial-grid div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+  .report-financial-grid div:last-child { border-bottom: 0; }
+  .report-financial-grid strong { font-size: 1rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .report-record-details-content { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}

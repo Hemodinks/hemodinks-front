@@ -40,7 +40,7 @@ export function ReportsList(props: Props) {
   return (
     <DataPanel className="reports-results-panel" data-tour="reports-results">
       <div className="billing-section-heading">
-        <div><span className="eyebrow">Resultados</span><h3>Cirurgias e faturamento</h3></div>
+        <div><span className="eyebrow">Resultados</span><h3>Cirurgias e faturamento <span className="billing-results-count">· {props.totalRecords}</span></h3></div>
         <span className="billing-inline-note">Somente dados necessários à análise financeira e operacional.</span>
       </div>
 
@@ -104,7 +104,7 @@ export function ReportsList(props: Props) {
                           </section>
                           <section>
                             <h4>Checklist</h4>
-                            <BillingChecklist items={record.billingChecklist} />
+                            <BillingChecklist items={record.billingChecklist} groupConferred />
                           </section>
                         </div>
                       </div>

@@ -253,6 +253,8 @@ export function registerReportChecklistCases(helpers: Helpers) {
     await openReportRecord(page, 'Paciente Checklist Pago');
     await expect(page.getByRole('button', { name: /Itens pendentes do checklist de Paciente Checklist Pago/ })).toBeVisible();
     await page.getByRole('button', { name: /^Filtros dos relatórios/ }).click();
+    // No celular os grupos de filtros começam recolhidos (exceto Período): abre "Situação" pelo título.
+    if (width < 760) await page.getByRole('button', { name: 'Situação', exact: true }).click();
     await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('paid');
     await page.getByRole('button', { name: 'Consultar', exact: true }).click();
     await expect(page.getByText('1 cirurgia encontrada', { exact: true })).toBeVisible();
