@@ -1,0 +1,152 @@
+/* Faturamento no celular (05/12/2026): lista em cartões compactos com "Ordenar por", busca e paginação fixas,
+   só Faturado e Líquido à vista, aviso de dados resumido, detalhe enxuto e Histórico sem meses vazios.
+   Importado por último. Elementos exclusivos do celular ficam ocultos no desktop. */
+
+.billing-mobile-sort,
+.billing-kpis-toggle,
+.billing-row-action-text,
+.billing-results-count,
+.billing-data-alert-short,
+.billing-data-alert-toggle,
+.billing-history-empty-toggle { display: none; }
+.billing-table td .billing-date-missing { display: inline; margin: 0; color: var(--muted); font-size: inherit; }
+.billing-table td .status-pill { display: inline-flex; width: auto; margin-top: 0; }
+.billing-back-short { display: none; }
+/* Fundo opaco: o painel translúcido deixava o aviso amarelo da página aparecer atrás do título. */
+.modal-panel.billing-summary-modal { background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+
+/* Checklist do detalhe: pendências e atenção primeiro; itens conferidos recolhidos num grupo. */
+.billing-checklist-groups { display: grid; gap: 10px; }
+.billing-checklist-all-ok { margin: 0; color: var(--muted); font-weight: 700; }
+.billing-checklist-conferred { border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); }
+.billing-checklist-conferred > summary { min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+  color: var(--ink); font-weight: 900; cursor: pointer; list-style: none; }
+.billing-checklist-conferred > summary::-webkit-details-marker { display: none; }
+.billing-checklist-conferred > summary:focus-visible { outline: 3px solid var(--action-primary); outline-offset: 2px; border-radius: 8px; }
+.billing-checklist-chevron { margin-left: auto; color: var(--muted); transition: transform .2s ease; }
+.billing-checklist-conferred[open] .billing-checklist-chevron { transform: rotate(180deg); }
+.billing-checklist-conferred > .billing-checklist { padding: 0 10px 10px; }
+
+/* Etiquetas Ok/Atenção/Pendente legíveis no tema escuro (antes texto escuro sobre fundo escuro). */
+:root[data-theme="dark"] .billing-flag.ok { color: #bbf7d0; background: rgba(34, 197, 94, .2); }
+:root[data-theme="dark"] .billing-flag.warning { color: #fed7aa; background: rgba(249, 115, 22, .22); }
+:root[data-theme="dark"] .billing-flag.missing { color: #fecaca; background: rgba(239, 68, 68, .22); }
+
+@media (max-width: 760px) {
+  /* Aviso de dados em uma linha; o texto completo abre em "Ver detalhes". */
+  .billing-data-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+  .billing-data-alert-short { display: inline; }
+  .billing-data-alert-full { display: none; }
+  .billing-data-alert.is-expanded .billing-data-alert-full { display: block; flex-basis: 100%; order: 3; }
+  .billing-data-alert-toggle { display: inline-flex; align-items: center; min-height: 32px; padding: 0; border: 0; background: none;
+    color: inherit; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+  /* Busca e Filtros fixos no topo (com o painel de filtros fechado); a contagem vai para o título dos resultados. */
+  .billing-list-page > .billing-filter-panel:has(.billing-filters-content[hidden]) { position: sticky; top: 0; z-index: 6; gap: 8px; padding-block: 10px;
+    background: var(--panel-strong); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .billing-list-page .billing-filters-header { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .billing-results-count { display: inline; color: var(--muted); font-weight: 700; }
+  .billing-table-panel .billing-inline-note { font-size: .74rem; }
+
+  /* Só Faturado e Líquido à vista; os demais abrem em "Ver mais indicadores". Rankings vão para depois da lista. */
+  .billing-list-page .billing-summary-grid { gap: 8px; }
+  /* "Checklist incompleto" com pendências continua à vista (leva aos motivos), na largura toda. */
+  .billing-list-page .billing-summary-grid.is-collapsed > :nth-child(n + 3):not(.billing-summary-attention) { display: none; }
+  .billing-list-page .billing-summary-grid.is-collapsed > .billing-summary-attention { grid-column: 1 / -1; }
+  .billing-list-page .billing-summary-card { padding: 10px 12px; }
+  .billing-kpis-toggle { display: inline-flex; justify-self: center; align-items: center; gap: 6px; min-height: 40px; margin-top: -6px; padding: 0 14px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; }
+  .billing-kpis-toggle svg { transition: transform .2s ease; }
+  .billing-kpis-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .billing-list-page > .billing-insights-grid { order: 1; }
+
+  /* Ordenação: seletor + botão de inverter, no lugar dos cabeçalhos. */
+  .billing-mobile-sort { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 12px; }
+  .billing-mobile-sort label { flex: 1 1 auto; display: grid; gap: 4px; min-width: 0; color: var(--muted); font-size: .78rem; font-weight: 800; }
+
+  /* Cabeçalhos fora da tela, mas acessíveis (leitor de tela e teclado mantêm a tabela e a ordenação). */
+  .billing-table-panel .billing-table thead { display: block; position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .billing-table-panel .billing-table thead:focus-within { position: static; width: auto; height: auto; margin: 0 0 12px; overflow: visible; clip-path: none; white-space: normal; }
+  .billing-table-panel .billing-table thead tr { display: flex; flex-wrap: wrap; gap: 8px; }
+  .billing-table-panel .billing-table thead th { display: block; border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; }
+  .billing-table-panel .billing-table thead th:not(:has(button)) { display: none; }
+
+  /* Cartão: nome e selos; cirurgião; status, pagamento e tipo; Resumo e Detalhes no rodapé. */
+  .billing-table-panel .billing-table { display: block; width: 100%; }
+  .billing-table-panel .billing-table tbody { display: grid; gap: 10px; }
+  .billing-table-panel .billing-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border-radius: 10px; background: var(--panel); }
+  .billing-table-panel .billing-table tbody td { display: block; width: auto; min-width: 0; padding: 0; border: 0 !important; font-size: .88rem; overflow-wrap: anywhere; }
+  .billing-table-panel .billing-table tbody td::before { display: none; }
+  .billing-table-panel .billing-table td[data-label="Paciente"] { order: 1; flex: 1 1 100%; }
+  .billing-table-panel .billing-table td[data-label="Paciente"] .billing-patient-cell strong { font-size: 1rem; overflow-wrap: break-word; }
+  .billing-table-panel .billing-table td[data-label="Cirurgião"] { order: 2; flex: 1 1 100%; color: var(--muted); }
+  .billing-table-panel .billing-table td[data-label="Cirurgião"] :is(strong, span) { display: inline; margin: 0; color: var(--muted); font-size: .84rem; font-weight: 700; }
+  .billing-table-panel .billing-table td[data-label="Cirurgião"] span::before { content: " · "; }
+  .billing-table-panel .billing-table td[data-label="Status"] { order: 3; flex: 0 0 auto; }
+  .billing-table-panel .billing-table td[data-label="Data do pagamento"] { order: 4; flex: 1 1 auto; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .billing-table-panel .billing-table td[data-label="Data do pagamento"]::before { content: "Pagamento"; display: inline; margin-right: 4px; color: var(--muted); font-size: .74rem; font-weight: 700; text-transform: none; letter-spacing: 0; }
+  .billing-table-panel .billing-table td[data-label="Tipo de cirurgia"] { order: 5; flex: 0 0 auto; padding: 2px 8px; border: 1px solid var(--line) !important; border-radius: 999px; color: var(--muted); font-size: .74rem; font-weight: 700; }
+  .billing-table-panel .billing-table td[data-label="Ações"] { order: 6; flex: 1 1 100%; width: auto; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line) !important; white-space: normal; }
+  .billing-table-panel .billing-row-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  /* Preenchimento tingido (padrão .primary-action): roxo sólido com texto branco não passa no contraste do tema escuro. */
+  .billing-table-panel .billing-row-actions .billing-row-action { width: 100%; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px;
+    border: 1px solid color-mix(in srgb, var(--action-primary) 82%, black); background: color-mix(in srgb, var(--action-primary) 16%, var(--background)); color: var(--ink); }
+  .billing-table-panel .billing-row-actions .billing-row-action:hover { background: color-mix(in srgb, var(--action-primary) 26%, var(--background)); }
+  .billing-table-panel .billing-table td .billing-row-action-text { display: inline; margin: 0; color: inherit; font-size: .86rem; font-weight: 800; }
+  .billing-table-panel .billing-table td.empty-row { flex: 1 1 100%; padding: 28px 16px; text-align: center; }
+
+  /* Paginação fixa no rodapé, numa linha só. */
+  .billing-table-panel .pagination-bar { position: sticky; bottom: 0; z-index: 4; display: flex; flex-direction: row; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 10px; padding: 6px 0; background: var(--panel-strong); border-top: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .billing-table-panel .pagination-bar > span { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  .billing-table-panel .pagination-bar .pagination-actions { width: auto; flex-wrap: nowrap; gap: 6px; }
+  .billing-table-panel .pagination-bar .page-indicator { font-size: .82rem; white-space: nowrap; }
+
+  /* Detalhe: barra de voltar fixa, valores numa faixa, dados em lista de 2 colunas e checklist compacto. */
+  .billing-detail-toolbar { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; padding: 8px 0; background: var(--panel-strong);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .billing-detail-toolbar-actions { margin-left: auto; gap: 8px; }
+  .billing-detail-toolbar-note { font-size: .74rem; }
+  .billing-detail-toolbar-prefix { display: none; }
+  .billing-detail-header .status-pill { justify-self: start; }
+  .billing-back-full { display: none; }
+  .billing-back-short { display: inline; }
+  /* Valores em linhas (rótulo à esquerda, valor à direita): em 3 colunas o valor quebrava no meio ("R$ 1.960,0 / 0"). */
+  .billing-detail-kpis { grid-template-columns: minmax(0, 1fr); gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); }
+  .billing-detail-kpis > div { min-height: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+  .billing-detail-kpis > div:last-child { border-bottom: 0; }
+  .billing-detail-kpis span { font-size: .7rem; }
+  .billing-detail-kpis strong { font-size: 1rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .billing-detail-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--input-bg); }
+  .billing-detail-list > div { min-height: 0; gap: 2px; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+  .billing-detail-list > div:nth-child(odd) { border-right: 1px solid var(--line); }
+  .billing-detail-list > div:nth-last-child(-n + 2):nth-child(odd),
+  .billing-detail-list > div:last-child { border-bottom: 0; }
+  .billing-detail-list dt { font-size: .66rem; }
+  .billing-detail-list dd { font-size: .9rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .billing-procedure-list li { min-height: 0; padding: 10px 12px; }
+  .billing-checklist-row { gap: 4px; padding: 10px 12px; }
+  .billing-checklist-row dt { gap: 8px; font-size: .9rem; }
+  .billing-checklist-row dd { font-size: .86rem; line-height: 1.4; }
+  .billing-flag { min-width: 64px; min-height: 24px; padding: 0 8px; }
+
+  /* Histórico: trimestres em grade 2×2 compacta e meses vazios recolhidos. */
+  .billing-history-quarter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .billing-history-quarter-card { gap: 6px; padding: 10px; }
+  .billing-history-quarter-title { display: grid; gap: 4px; justify-items: start; }
+  .billing-history-quarter-total strong { font-size: 1rem; }
+  .billing-history-quarter-total small { font-size: .7rem; }
+  .billing-history-quarter-empty { display: none; }
+  .billing-history-quarter-highlight { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 6px; padding: 6px; font-size: .78rem; }
+  .billing-history-quarter-highlight b { grid-column: 1 / -1; }
+  /* Mês com selo: período e valor na 1ª linha, selo embaixo (antes o selo ficava por cima do valor). */
+  .billing-history-month-toggle { grid-template-columns: minmax(0, 1fr) auto 20px; gap: 4px 10px; }
+  .billing-history-month-toggle > .billing-history-period { grid-column: 1; grid-row: 1; }
+  .billing-history-month-toggle > .billing-history-month-value { grid-column: 2; grid-row: 1; }
+  .billing-history-month-toggle > .billing-history-chevron { grid-column: 3; grid-row: 1; }
+  .billing-history-month-toggle > .billing-history-month-badge { grid-column: 1 / -1; grid-row: 2; }
+  .billing-history-months.hides-empty > .billing-history-month.is-empty { display: none; }
+  .billing-history-empty-toggle { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 1px dashed var(--line); border-radius: 8px;
+    background: transparent; color: var(--ink); font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; }
+  .billing-history-empty-toggle:focus-visible { outline: 3px solid var(--action-primary); outline-offset: 2px; }
+}

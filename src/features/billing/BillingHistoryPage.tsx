@@ -49,6 +49,8 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
   const [statusCirurgia, setStatusCirurgia] = useState<StatusCirurgia | ''>('');
   const [openYears, setOpenYears] = useState<Set<number>>(new Set());
   const [openMonth, setOpenMonth] = useState<string | null>(null);
+  // Celular: meses sem cirurgias e sem arquivos ficam recolhidos atrás de um botão (no desktop continuam visíveis).
+  const [showEmptyMonths, setShowEmptyMonths] = useState(false);
   const [activeTab, setActiveTab] = useState<'history' | 'charts'>('history');
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [summaryRecordId, setSummaryRecordId] = useState<number | null>(null);
@@ -291,6 +293,9 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
             const yearIsOpen = openYears.has(yearGroup.year);
             const yearPanelId = `billing-history-year-${yearGroup.year}`;
             const quarterHighlights = getBillingQuarterHighlights(yearGroup);
+            const isEmptyMonth = (month: number, records: number) => records === 0 && openMonth !== `${yearGroup.year}-${month}`
+              && !historyFiles.some((file) => file.ano === yearGroup.year && file.mes === month);
+            const emptyMonths = yearGroup.months.filter((monthGroup) => isEmptyMonth(monthGroup.month, monthGroup.records.length)).length;
             return (
               <DataPanel className={`billing-history-year ${yearIsOpen ? 'is-open' : ''}`} key={yearGroup.year}>
                 <button
@@ -308,15 +313,15 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                   <ChevronDown className="billing-history-chevron" size={20} aria-hidden="true" />
                 </button>
 
-                {yearIsOpen && (
-                  <div id={yearPanelId} className="billing-history-months">
+                {yearIsOpen && <>
+                  <div id={yearPanelId} className={`billing-history-months ${showEmptyMonths ? '' : 'hides-empty'}`}>
                     {yearGroup.months.map((monthGroup) => {
                       const monthKey = `${yearGroup.year}-${monthGroup.month}`;
                       const monthIsOpen = openMonth === monthKey;
                       const monthPanelId = `billing-history-month-${monthKey}`;
                       const monthTone = getBillingHistoryMonthTone(monthGroup.month, quarterHighlights);
                       return (
-                        <section className={`billing-history-month is-${monthTone} ${monthIsOpen ? 'is-open' : ''}`} key={monthKey}>
+                        <section className={`billing-history-month is-${monthTone} ${monthIsOpen ? 'is-open' : ''} ${isEmptyMonth(monthGroup.month, monthGroup.records.length) ? 'is-empty' : ''}`} key={monthKey}>
                           <button
                             type="button"
                             className="billing-history-month-toggle"
@@ -401,7 +406,13 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                       );
                     })}
                   </div>
-                )}
+                  {emptyMonths > 0 && (
+                    <button type="button" className="billing-history-empty-toggle" aria-expanded={showEmptyMonths} aria-controls={yearPanelId}
+                      onClick={() => setShowEmptyMonths((current) => !current)}>
+                      {showEmptyMonths ? 'Ocultar meses sem cirurgias' : `Mostrar ${pluralize(emptyMonths, 'mês sem cirurgias', 'meses sem cirurgias')}`}
+                    </button>
+                  )}
+                  </>}
               </DataPanel>
             );
           })}

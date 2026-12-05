@@ -109,7 +109,9 @@ export function BillingMonthField({ id, label, value, onChange, defaultMonth = '
   );
 }
 
-export function BillingChecklist({ items }: { items: BillingChecklistItem[] }) {
+const CHECKLIST_ORDER: Record<BillingChecklistItem['status'], number> = { missing: 0, warning: 1, ok: 2 };
+
+function BillingChecklistRows({ items }: { items: BillingChecklistItem[] }) {
   return (
     <dl className="billing-checklist">
       {items.map((item) => (
@@ -125,6 +127,28 @@ export function BillingChecklist({ items }: { items: BillingChecklistItem[] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** groupConferred: pendências e itens de atenção primeiro; os itens conferidos ficam recolhidos num grupo. */
+export function BillingChecklist({ items, groupConferred = false }: { items: BillingChecklistItem[]; groupConferred?: boolean }) {
+  if (!groupConferred) return <BillingChecklistRows items={items} />;
+  const open = items.filter((item) => item.status !== 'ok').sort((a, b) => CHECKLIST_ORDER[a.status] - CHECKLIST_ORDER[b.status]);
+  const conferred = items.filter((item) => item.status === 'ok');
+  return (
+    <div className="billing-checklist-groups">
+      {open.length ? <BillingChecklistRows items={open} /> : <p className="billing-checklist-all-ok">Todos os itens do checklist foram conferidos.</p>}
+      {conferred.length > 0 && (
+        <details className="billing-checklist-conferred">
+          <summary>
+            <span className="billing-flag ok">Ok</span>
+            {conferred.length === 1 ? '1 item conferido' : `${conferred.length} itens conferidos`}
+            <ChevronDown className="billing-checklist-chevron" size={18} aria-hidden="true" />
+          </summary>
+          <BillingChecklistRows items={conferred} />
+        </details>
+      )}
+    </div>
   );
 }
 
