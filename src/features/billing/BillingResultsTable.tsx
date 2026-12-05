@@ -3,6 +3,7 @@ import { getSurgeryTypeLabel } from '../../shared/surgeryType';
 import { IconButton } from '../../shared/components/ui';
 import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
 import { pluralize } from '../../shared/utils/pluralize';
+import { BillingMobileSort } from './BillingMobileSort';
 import { CHECKLIST_COUNT_DESCRIPTION } from './BillingPendingItemsModal';
 import type { BillingSortField } from './billingPageUtils';
 import type { BillingRecord } from './billingTypes';
@@ -32,6 +33,7 @@ export function BillingResultsTable(props: Props) {
     <SortableTableHeader field={field} label={label} activeField={props.sortBy} direction={props.sortDirection} onSortChange={props.onSortChange} />
   );
   return <>
+    <BillingMobileSort sortBy={props.sortBy} sortDirection={props.sortDirection} onSortChange={props.onSortChange} />
     <div className="table-wrap billing-table-wrap">
       <table className="billing-table">
         <thead>
@@ -63,15 +65,15 @@ export function BillingResultsTable(props: Props) {
               <td data-label="Status">
                 <span className={`status-pill ${record.status === 'paid' ? 'ok' : record.status === 'pending' ? 'warning' : 'inactive'}`}>{record.statusLabel}</span>
               </td>
-              <td data-label="Data do pagamento">{record.paymentDateLabel}</td>
+              <td data-label="Data do pagamento">{record.paymentDateLabel === '-' ? <span className="billing-date-missing">Não informada</span> : record.paymentDateLabel}</td>
               <td data-label="Tipo de cirurgia">{getSurgeryTypeLabel(record.paciente.tipoCirurgia)}</td>
               <td data-label="Ações">
                 <div className="row-actions billing-row-actions">
                   <IconButton className="billing-row-action" label={`Informações resumidas de ${record.patientName}`} title="Informações resumidas" onClick={() => props.onOpenSummary(record)}>
-                    <FileText size={18} />
+                    <FileText size={18} aria-hidden="true" /><span className="billing-row-action-text" aria-hidden="true">Resumo</span>
                   </IconButton>
                   <IconButton className="billing-row-action" label={`Visualizar faturamento de ${record.patientName}`} title="Visualizar faturamento" onClick={() => props.onOpenDetail(record)}>
-                    <Eye size={18} />
+                    <Eye size={18} aria-hidden="true" /><span className="billing-row-action-text" aria-hidden="true">Detalhes</span>
                   </IconButton>
                 </div>
               </td>

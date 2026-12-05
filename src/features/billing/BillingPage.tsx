@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, ClipboardList, Info, ReceiptText, TriangleAlert, Wallet } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ClipboardList, Info, ReceiptText, TriangleAlert, Wallet } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertMessage, DataPanel } from '../../shared/components/ui';
 import { pluralize } from '../../shared/utils/pluralize';
@@ -51,6 +51,9 @@ export function BillingPage({
   const [sortBy, setSortBy] = useState<BillingSortField>('patient');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [summaryRecordId, setSummaryRecordId] = useState<number | null>(null);
+  // Celular: só Faturado e Líquido à vista; os outros indicadores e o texto completo do aviso abrem ao tocar.
+  const [showAllKpis, setShowAllKpis] = useState(false);
+  const [alertExpanded, setAlertExpanded] = useState(false);
   const detailRecordId = parseBillingDetailId(searchParams.get('detalhe'));
 
   // #292: médico vê só o próprio faturamento; o filtro é fixado na própria renderização quando o perfil/nome muda.
@@ -261,11 +264,21 @@ export function BillingPage({
   }
 
   return (
-    <section className="workspace billing-workspace" data-tour="billing-overview">
+    <section className="workspace billing-workspace billing-list-page" data-tour="billing-overview">
       {(summary.nonNumericPaymentCount > 0 || summary.nonNumericGlosaCount > 0) && (
         <AlertMessage type="warning" icon={<TriangleAlert size={17} />}>
-          {summary.nonNumericPaymentCount > 0 && `${pluralize(summary.nonNumericPaymentCount, 'registro tem', 'registros têm')} pagamento preenchido sem valor monetário estruturado. `}
-          {summary.nonNumericGlosaCount > 0 && `${pluralize(summary.nonNumericGlosaCount, 'registro tem', 'registros têm')} glosa preenchida sem valor monetário estruturado.`}
+          <span className={`billing-data-alert ${alertExpanded ? 'is-expanded' : ''}`}>
+            <span className="billing-data-alert-short">
+              {pluralize(summary.nonNumericPaymentCount + summary.nonNumericGlosaCount, 'valor sem formato monetário', 'valores sem formato monetário')}.
+            </span>
+            <span className="billing-data-alert-full">
+              {summary.nonNumericPaymentCount > 0 && `${pluralize(summary.nonNumericPaymentCount, 'registro tem', 'registros têm')} pagamento preenchido sem valor monetário estruturado. `}
+              {summary.nonNumericGlosaCount > 0 && `${pluralize(summary.nonNumericGlosaCount, 'registro tem', 'registros têm')} glosa preenchida sem valor monetário estruturado.`}
+            </span>
+            <button type="button" className="billing-data-alert-toggle" aria-expanded={alertExpanded} onClick={() => setAlertExpanded((current) => !current)}>
+              {alertExpanded ? 'Ocultar detalhes' : 'Ver detalhes'}
+            </button>
+          </span>
         </AlertMessage>
       )}
 
@@ -291,7 +304,7 @@ export function BillingPage({
         hasPendingChanges={hasPendingChanges}
       />
 
-      <section className="billing-summary-grid" aria-label="Resumo financeiro" data-tour="billing-summary">
+      <section id="billing-summary-grid" className={`billing-summary-grid ${showAllKpis ? '' : 'is-collapsed'}`} aria-label="Resumo financeiro" data-tour="billing-summary">
         <BillingSummaryCard
           title="Valor faturado"
           value={formatCurrency(summary.totalGrossAmount)}
@@ -337,6 +350,10 @@ export function BillingPage({
           actionLabel="Ver motivos"
         />
       </section>
+      <button type="button" className="billing-kpis-toggle" aria-expanded={showAllKpis} aria-controls="billing-summary-grid" onClick={() => setShowAllKpis((current) => !current)}>
+        {showAllKpis ? 'Mostrar menos indicadores' : `Ver mais indicadores (${summary.recordsWithPendingItems > 0 ? 3 : 4})`}
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
 
       <section className="billing-insights-grid">
         <BillingRankingPanel
@@ -363,7 +380,7 @@ export function BillingPage({
         <div className="billing-section-heading">
           <div>
             <span className="eyebrow">Resultados</span>
-            <h3>Cirurgias faturadas</h3>
+            <h3>Cirurgias faturadas <span className="billing-results-count">· {summary.totalRecords}</span></h3>
           </div>
           <span className="billing-inline-note">Totais calculados a partir dos campos de pagamento e glosa do cadastro.</span>
         </div>
