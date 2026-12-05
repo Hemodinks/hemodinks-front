@@ -1305,6 +1305,9 @@ test('consulta e exporta relatórios com filtros múltiplos', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Relatórios', level: 1 })).toBeVisible();
   await expect(page.getByText('Paciente Hemodinks')).toBeVisible();
   await page.getByRole('button', { name: /^Filtros dos relatórios/ }).click();
+  // No celular o grupo "Equipe" começa recolhido: abre pelo título (no desktop o título não é botão).
+  const teamGroup = page.getByRole('button', { name: 'Equipe', exact: true });
+  if (await teamGroup.count() && await teamGroup.getAttribute('aria-expanded') === 'false') await teamGroup.click();
 
   await page.getByRole('textbox', { name: 'Cirurgias Consolidadas - inicial', exact: true }).fill('01/06/2026');
   const doctorsFilter = page.getByRole('combobox', { name: 'Médicos', exact: true });

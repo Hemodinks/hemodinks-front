@@ -128,7 +128,8 @@
   .billing-checklist-row { gap: 4px; padding: 10px 12px; }
   .billing-checklist-row dt { gap: 8px; font-size: .9rem; }
   .billing-checklist-row dd { font-size: .86rem; line-height: 1.4; }
-  .billing-flag { min-width: 64px; min-height: 24px; padding: 0 8px; }
+  /* flex: 0 0 auto + nowrap: dentro do Relatórios a etiqueta encolhia e partia a palavra ("PENDE / NTE"). */
+  .billing-flag { flex: 0 0 auto; min-width: 64px; min-height: 24px; padding: 0 8px; white-space: nowrap; }
 
   /* Histórico: trimestres em grade 2×2 compacta e meses vazios recolhidos. */
   .billing-history-quarter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -149,4 +150,55 @@
   .billing-history-empty-toggle { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 1px dashed var(--line); border-radius: 8px;
     background: transparent; color: var(--ink); font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; }
   .billing-history-empty-toggle:focus-visible { outline: 3px solid var(--action-primary); outline-offset: 2px; }
+}
+
+/* Histórico no celular (2ª etapa): cabeçalho e filtros enxutos, resumo do mês em 3 colunas, cirurgias do mês em
+   cartões compactos (antes cortavam o nome e o status na borda), rótulos curtos no gráfico e indicadores em 2×2. */
+.billing-history-bar-label-short { display: none; }
+@media (max-width: 760px) {
+  .billing-history-hero-copy .billing-history-icon,
+  .billing-history-hero-copy p,
+  .billing-history-quarter-dashboard .billing-history-section-header p { display: none; }
+  .billing-history-workspace .billing-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .billing-history-quarter-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 10px; font-size: .74rem; }
+
+  .billing-history-month-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .billing-history-month-summary-grid article { min-height: 0; gap: 4px; padding: 8px; }
+  .billing-history-month-summary-grid article > svg { display: none; }
+  .billing-history-month-summary-grid article > span { min-width: 0; }
+  .billing-history-month-summary-grid small { font-size: .64rem; text-transform: none; letter-spacing: 0; }
+  .billing-history-month-summary-grid strong { font-size: clamp(.7rem, 3.2vw, .82rem); white-space: nowrap; }
+
+  .billing-history-month-content .table-wrap { overflow: visible; border: 0; }
+  .billing-history-table { display: block; width: 100%; min-width: 0; }
+  .billing-history-table tbody { display: grid; gap: 8px; }
+  .billing-history-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 12px; border-radius: 10px; }
+  /* white-space: normal desfaz o nowrap das células no desktop (o nome invadia o botão e o card passava da borda). */
+  .billing-history-table tbody td { display: block; width: auto; min-width: 0; padding: 0; border: 0 !important; font-size: .84rem; white-space: normal; overflow-wrap: anywhere; }
+  .billing-history-table tbody td::before { display: none; }
+  .billing-history-table td[data-label="Paciente"] { order: 1; flex: 1 1 calc(100% - 64px); }
+  .billing-history-table td[data-label="Paciente"] strong { font-size: .98rem; overflow-wrap: break-word; }
+  .billing-history-table td[data-label="Paciente"] span { display: inline; margin: 0; font-size: .78rem; }
+  .billing-history-table td[data-label="Paciente"] span + span::before { content: " · "; }
+  .billing-history-table td[data-label="Paciente"] strong + span::before { content: "\A"; white-space: pre; }
+  .billing-history-table td[data-label="Resumo"] { order: 2; flex: 0 0 auto; }
+  .billing-history-table td[data-label="Cirurgião"] { order: 3; flex: 1 1 auto; color: var(--muted); font-weight: 700; overflow-wrap: break-word; }
+  .billing-history-table td[data-label="Cirurgias Consolidadas"] { order: 4; flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+  /* Status ocupa o resto da linha: Faturado, Glosa e Líquido sempre começam numa linha própria. */
+  .billing-history-table td[data-label="Status"] { order: 5; flex: 1 0 auto; text-align: right; }
+  .billing-history-table tbody tr::after { content: ""; order: 5; flex: 0 0 100%; height: 0; }
+  .billing-history-table td .status-pill { display: inline-flex; width: auto; margin: 0; }
+  .billing-history-table :is(td[data-label="Faturado"], td[data-label="Glosa"], td[data-label="Líquido"]) { flex: 1 1 0; display: grid; gap: 2px; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line) !important; font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .billing-history-table :is(td[data-label="Faturado"], td[data-label="Glosa"], td[data-label="Líquido"])::before { content: attr(data-label); display: block; color: var(--muted); font-size: .66rem; font-weight: 800; text-transform: uppercase; }
+  .billing-history-table td[data-label="Faturado"] { order: 6; }
+  .billing-history-table td[data-label="Glosa"] { order: 7; }
+  .billing-history-table td[data-label="Líquido"] { order: 8; text-align: right; }
+
+  .billing-history-bar-label-long { display: none; }
+  .billing-history-bar-label-short { display: inline; }
+  .billing-history-chart-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .billing-history-chart-kpis article { gap: 8px; padding: 10px; }
+  .billing-history-chart-kpis article > svg { display: none; }
+  .billing-history-chart-kpis strong { font-size: .95rem; overflow-wrap: anywhere; }
+  .billing-history-chart-kpis b { font-size: .72rem; }
 }
