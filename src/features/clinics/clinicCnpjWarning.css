@@ -93,18 +93,14 @@
 
 @media (max-width: 680px) {
   .app-banner-shell { width: calc(100% - 24px); }
-  .clinic-cnpj-warning {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: start;
-  }
-  .clinic-cnpj-warning .primary-action {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: start;
-  }
-  .clinic-cnpj-warning-dismiss {
-    grid-column: 3;
-    grid-row: 1;
+  /* Celular: título, ação e dispensar numa linha; a explicação continua para leitores de tela. */
+  .clinic-cnpj-warning-copy span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 
