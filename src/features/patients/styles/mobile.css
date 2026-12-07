@@ -35,7 +35,10 @@
   .patient-form-export-menu { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: var(--ink);
     border: 1px solid color-mix(in srgb, var(--action-primary) 82%, black); background: color-mix(in srgb, var(--action-primary) 16%, var(--background)); box-shadow: none; }
   .patient-form-header .panel-title-actions > .icon-button { display: none; }
-  .patient-form-header .panel-title-actions { width: auto; }
+  .patient-form-header .panel-title-actions { width: auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  /* #461: "Agendar na agenda" encurta para "Agendar" (o nome acessível continua completo). */
+  .patient-form-schedule { min-height: 44px; padding: 0 12px; white-space: nowrap; }
+  .patient-form-schedule-suffix { display: none; }
 
   /* Abas lado a lado. */
   .patient-form-tabs { flex-wrap: nowrap; gap: 0; }

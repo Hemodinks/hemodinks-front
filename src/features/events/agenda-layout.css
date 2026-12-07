@@ -165,3 +165,15 @@
   .agenda-today-button { flex: 1 0 100%; order: 4; margin-left: 0; }
   .agenda-switch small { padding-left: 0; }
 }
+
+/* #461: evento vinculado a um paciente. */
+.agenda-patient-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--teal) 45%, var(--line));
+  border-radius: 8px; background: color-mix(in srgb, var(--teal) 10%, var(--background)); color: var(--ink); font-size: .9rem; }
+.agenda-patient-link > svg { flex-shrink: 0; color: var(--teal); }
+.agenda-patient-link > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.agenda-patient-link .ghost-button { width: auto; min-height: 36px; padding: 0 10px; }
+.agenda-event-patient { display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 32px; margin-top: 6px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--line));
+  border-radius: 6px; background: transparent; color: var(--ink); font-size: .8rem; font-weight: 700; cursor: pointer; }
+.agenda-event-patient:hover { background: color-mix(in srgb, var(--teal) 10%, transparent); }
+.agenda-event-patient svg { color: var(--teal); }
+:root[data-color-style="neutral"] .agenda-patient-link { border-color: var(--line); background: var(--soft); }

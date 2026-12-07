@@ -3,6 +3,7 @@ import { queueEventEmailNotification } from '../../services/eventEmailService';
 import { agendaRange, type AgendaView } from './agendaViews';
 import type { AgendaEventFilters } from '../../services/eventsService';
 import { useAgendaRecipients } from './useAgendaRecipients';
+import { clearPendingAgendaPatient, peekPendingAgendaPatient } from './agendaPatientHandoff';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   completeAgendaEvent, createAgendaEvent, deleteAgendaEvent,
@@ -25,7 +26,10 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
   const todayKey = useMemo(() => toDateKey(new Date()), []);
   const [visibleMonth, setVisibleMonth] = useState(() => fromDateKey(todayKey));
   const [selectedDate, setSelectedDate] = useState(todayKey);
-  const [activeSection, setActiveSection] = useState<AgendaSection>('calendario');
+  // #461: vindo de "Agendar na agenda" na ficha, abre o cadastro já vinculado ao paciente.
+  const [handoff] = useState(peekPendingAgendaPatient);
+  useEffect(() => { clearPendingAgendaPatient(); }, []);
+  const [activeSection, setActiveSection] = useState<AgendaSection>(handoff ? 'cadastro' : 'calendario');
   const [view, setView] = useState<AgendaView>('month');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -44,7 +48,11 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [editingEventId, setEditingEventId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<AgendaFormData>(() => buildEmptyForm(todayKey, isMedical, session.user.id));
+  const [formData, setFormData] = useState<AgendaFormData>(() => {
+    const empty = buildEmptyForm(todayKey, isMedical, session.user.id);
+    return handoff ? { ...empty, title: handoff.procedimento?.trim() ? `Cirurgia: ${handoff.procedimento.trim()}`.slice(0, 255) : 'Cirurgia',
+      pacienteId: handoff.id, pacienteNome: handoff.nome } : empty;
+  });
 
   const manualEnd = useRef(false);
   const [validationAttempted, setValidationAttempted] = useState(false);
@@ -119,6 +127,7 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
       notifyMedicalProfile: formData.notifyMedicalProfile, notifyUser: formData.notifyUser, reminderPeriodMinutes: reminderPeriod,
       notificationMessage: formData.notificationMessage.trim() || null, notifyAllAllowedRecipients: formData.notifyAllAllowedRecipients,
       notificationUserIds: formData.notificationUserIds, notificationGroupIds: formData.notificationGroupIds,
+      ...(formData.pacienteId !== undefined ? { pacienteId: formData.pacienteId } : {}),
     };
   };
   const toggleNotificationUser = (userId: number) => setFormData((current) => ({ ...current,
@@ -178,7 +187,8 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
       endTime: agendaEvent.isAllDay ? '10:00' : toTimeInput(end), notifyMedicalProfile: agendaEvent.notifyMedicalProfile,
       medicalUserId: agendaEvent.medicalUserId ? String(agendaEvent.medicalUserId) : '', notifyUser: agendaEvent.notifyUser,
       reminderPeriodMinutes: String(agendaEvent.reminderPeriodMinutes ?? defaultReminderMinutes), notificationMessage: '',
-      notifyAllAllowedRecipients: false, notificationUserIds: [], notificationGroupIds: [], sendEmailOnCreate: false });
+      notifyAllAllowedRecipients: false, notificationUserIds: [], notificationGroupIds: [], sendEmailOnCreate: false,
+      ...(agendaEvent.pacienteId ? { pacienteId: agendaEvent.pacienteId } : {}) });
   };
   const completeSelectedEvent = async (agendaEvent: AgendaEvent) => {
     setError(''); setSuccessMessage('');

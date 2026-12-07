@@ -5,7 +5,9 @@ import { DashboardPage } from '../features/dashboard/DashboardPage';
 import type { MedicalGroupsDomainState } from '../features/medicalGroups/useMedicalGroupsDomain';
 import type { PatientsDomainState } from '../features/patients/usePatientsDomain';
 import type { UsersDomainState } from '../features/users/useUsersDomain';
-import type { AuthSession, DashboardSurgicalBilling, SelectClinicResponse } from '../types';
+import type { AuthSession, DashboardSurgicalBilling, Paciente, SelectClinicResponse } from '../types';
+import { setPendingAgendaPatient } from '../features/events/agendaPatientHandoff';
+import { formatPersonName } from '../shared/utils/formatters';
 import {
   AgendaPage,
   BillingPage,
@@ -225,6 +227,10 @@ export function AppMainContent({
         />
       ) : activeView === 'patients' ? (
         <PatientsPage
+          onScheduleInAgenda={canAccessAgenda ? (paciente) => {
+            setPendingAgendaPatient({ id: paciente.id, nome: formatPersonName(paciente.nomePaciente), procedimento: paciente.procedimento });
+            navigation.openAgenda();
+          } : undefined}
           moduleMode={moduleMode}
           canCreatePatients={canCreatePatients}
           canEditPatients={canEditPatients}
@@ -363,6 +369,7 @@ export function AppMainContent({
           isAdmin={isAdmin}
           isMedical={isMedical}
           canViewSurgeries={canAccessPatients}
+          onOpenPatient={canAccessPatients ? (pacienteId) => patientsDomain.handleEditPaciente({ id: pacienteId } as Paciente) : undefined}
         />
       )}
     </Suspense>

@@ -1,7 +1,7 @@
 import type { AgendaRecipientSearch } from './useAgendaRecipients';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import {
-  ChevronLeft,
+  ChevronLeft, UserRound, X,
 } from 'lucide-react';
 import type { AgendaMedicalUser, AgendaNotificationRecipientOptions } from '../../types';
 import { Button, FormPanel } from '../../shared/components/ui';
@@ -59,6 +59,13 @@ export function AgendaEventForm({
       </Button>
     </div>
     <form className="stack agenda-form" onSubmit={onSubmit} noValidate aria-busy={formLoading}>
+      {formData.pacienteId ? <p className="agenda-patient-link" role="status">
+        <UserRound size={16} aria-hidden="true" />
+        <span>Vinculado ao paciente <strong>{formData.pacienteNome || `da ficha nº ${formData.pacienteId}`}</strong></span>
+        <Button type="button" variant="ghost" onClick={() => setFormData(current => ({ ...current, pacienteId: null, pacienteNome: undefined }))}>
+          <X size={15} aria-hidden="true" />Remover vínculo
+        </Button>
+      </p> : null}
       {/* Desktop: evento, data e lembretes à esquerda; destinatários à direita. Telas menores: uma coluna. */}
       <div className="agenda-form-columns">
         <div className="agenda-form-column">

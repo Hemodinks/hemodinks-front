@@ -19,6 +19,8 @@ export type AgendaEvent = {
   nextReminderAt?: string | null;
   isCompleted: boolean;
   completedAt?: string | null;
+  /** #461: paciente vinculado (só o id; os dados seguem as regras da ficha). */
+  pacienteId?: number | null;
   createdAt: string;
   updatedAt?: string | null;
 };
@@ -42,6 +44,8 @@ export type AgendaEventPayload = {
   notifyAllAllowedRecipients?: boolean;
   notificationUserIds?: number[];
   notificationGroupIds?: number[];
+  /** #461: enviado só quando o evento tem ou teve vínculo (a API anterior recusa campos desconhecidos). */
+  pacienteId?: number | null;
 };
 
 export type AgendaMedicalUser = {
