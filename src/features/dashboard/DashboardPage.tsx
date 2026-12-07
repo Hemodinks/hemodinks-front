@@ -16,6 +16,8 @@ import { WeatherErrorBoundary } from '../weather/WeatherErrorBoundary';
 const DashboardWeather = lazy(() => import('../weather/DashboardWeather').then((module) => ({ default: module.DashboardWeather })));
 // Notícias de saúde: componente e CSS sob demanda; falha some sem afetar o painel.
 const DashboardNews = lazy(() => import('../news/DashboardNews').then((module) => ({ default: module.DashboardNews })));
+// Bloco "Hoje" (agenda e cirurgias do dia): sob demanda, com o CSS fora do pacote inicial.
+const DashboardToday = lazy(() => import('./DashboardToday').then((module) => ({ default: module.DashboardToday })));
 const DashboardMonthlyChart = lazy(() => import('./DashboardMonthlyChart').then((module) => ({ default: module.DashboardMonthlyChart })));
 
 type DashboardPageProps = {
@@ -103,6 +105,12 @@ export function DashboardPage(props: DashboardPageProps) {
     </div>
     {props.successMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{props.successMessage}</ToastMessage>}
     {dashboardError && <AlertMessage type="error">{dashboardError}</AlertMessage>}
+    {props.sessionToken && (canAccessAgenda || canAccessPatients) && <WeatherErrorBoundary>
+      <Suspense fallback={null}>
+        <DashboardToday token={props.sessionToken} canAccessAgenda={canAccessAgenda} canAccessPatients={canAccessPatients}
+          onOpenAgenda={props.onOpenAgenda} onOpenPatientsList={props.onOpenPatientsList} />
+      </Suspense>
+    </WeatherErrorBoundary>}
     <DashboardStats items={stats} loading={loading} available={available} />
     {/* Ações do dia logo após os números: o contexto (gráfico, notícias) vem depois. */}
     <DashboardQuickActions actions={actions} />
