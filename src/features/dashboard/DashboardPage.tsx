@@ -18,6 +18,7 @@ const DashboardWeather = lazy(() => import('../weather/DashboardWeather').then((
 const DashboardNews = lazy(() => import('../news/DashboardNews').then((module) => ({ default: module.DashboardNews })));
 // Bloco "Hoje" (agenda e cirurgias do dia): sob demanda, com o CSS fora do pacote inicial.
 const DashboardToday = lazy(() => import('./DashboardToday').then((module) => ({ default: module.DashboardToday })));
+const DashboardIndicators = lazy(() => import('./DashboardIndicators').then((module) => ({ default: module.DashboardIndicators })));
 const DashboardMonthlyChart = lazy(() => import('./DashboardMonthlyChart').then((module) => ({ default: module.DashboardMonthlyChart })));
 
 type DashboardPageProps = {
@@ -125,6 +126,9 @@ export function DashboardPage(props: DashboardPageProps) {
     {surgical && available && !loading && <Suspense fallback={null}>
       <DashboardMonthlyChart items={surgical.mensal} onOpenHistory={props.onOpenBillingHistory} />
     </Suspense>}
+    {props.sessionToken && canAccessBilling && <WeatherErrorBoundary>
+      <Suspense fallback={null}><DashboardIndicators token={props.sessionToken} onOpenBilling={props.onOpenBilling} /></Suspense>
+    </WeatherErrorBoundary>}
     {props.sessionToken && <WeatherErrorBoundary>
       <Suspense fallback={null}><DashboardNews token={props.sessionToken} /></Suspense>
     </WeatherErrorBoundary>}

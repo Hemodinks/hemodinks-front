@@ -1,0 +1,28 @@
+/* Indicadores do painel (#462), carregado sob demanda fora do CSS inicial. */
+.dashboard-indicators-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.dashboard-indicators h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: 1.1rem; font-weight: 700; }
+.dashboard-indicators h3 svg { align-self: center; flex-shrink: 0; color: var(--teal); }
+.dashboard-indicators h3 small { color: var(--muted); font-size: .82rem; font-weight: 600; }
+.dashboard-indicators-periods { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
+.dashboard-indicators-periods button { min-height: 34px; padding: 0 12px; border: 1px solid transparent; border-radius: 999px; background: transparent;
+  color: var(--muted); font-size: .85rem; font-weight: 700; cursor: pointer; }
+.dashboard-indicators-periods button.is-active { color: var(--ink);
+  border-color: color-mix(in srgb, var(--action-primary) 82%, black); background: color-mix(in srgb, var(--action-primary) 16%, var(--background)); }
+.dashboard-indicators-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 12px 0 0; }
+.dashboard-indicators-card { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.dashboard-indicators-card dt { color: var(--muted); font-size: .82rem; font-weight: 700; }
+.dashboard-indicators-card dd { display: grid; gap: 2px; margin: 6px 0 0; }
+.dashboard-indicators-card strong { color: var(--ink); font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.dashboard-indicators-card small { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.dashboard-indicators-state { min-height: 52px; margin: 12px 0 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel); color: var(--muted); }
+.dashboard-indicators-link { margin-top: 8px; padding: 6px 0; border: 0; background: transparent; color: var(--teal); font-weight: 700; cursor: pointer; }
+.dashboard-indicators-link:hover { text-decoration: underline; }
+@media (max-width: 520px) {
+  .dashboard-indicators-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dashboard-indicators-card { padding: 12px; }
+  .dashboard-indicators-card strong { font-size: 1.2rem; }
+}
+/* Estilo de cor neutro: período ativo sem tinta de destaque. */
+:root[data-color-style="neutral"] .dashboard-indicators-periods button.is-active { border-color: var(--line);
+  background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
