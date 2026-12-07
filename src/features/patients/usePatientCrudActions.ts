@@ -30,11 +30,13 @@ type UsePatientCrudActionsOptions = {
   loadPacientes: (token?: string, forceRefresh?: boolean) => Promise<void>;
   loadDashboardSummary: (token?: string, forceRefresh?: boolean) => Promise<void>;
   confirmAction: ConfirmAction;
+  // Chamado após cadastrar um paciente novo (apaga o rascunho do formulário).
+  onPatientCreated?: () => void;
 };
 
 export function usePatientCrudActions(options: UsePatientCrudActionsOptions) {
   const { session, canCreatePatients, canEditPatients, canDeletePatients, patientList, patientForm, patientLookups,
-    navigateToPatientForm, navigateToPatients, onRecordLoadError, loadPacientes, loadDashboardSummary, confirmAction } = options;
+    navigateToPatientForm, navigateToPatients, onRecordLoadError, loadPacientes, loadDashboardSummary, confirmAction, onPatientCreated } = options;
   const submitInFlightRef = useRef(false);
   const saveMutation = useMutation({
     mutationFn: ({ id, payload, token }: { id: number | null; payload: PacientePayload; token: string }) =>
@@ -121,6 +123,7 @@ export function usePatientCrudActions(options: UsePatientCrudActionsOptions) {
         queryClient.invalidateQueries({ queryKey: queryKeys.convenios(session.token) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.opmeFornecedores(session.token) }),
       ]);
+      if (!patientForm.editingPacienteId) onPatientCreated?.();
       patientForm.resetPacienteForm();
       patientList.setPacienteCurrentPage(1);
       navigateToPatients();

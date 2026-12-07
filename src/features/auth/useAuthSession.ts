@@ -6,6 +6,7 @@ import { revokeSession, restoreSession, sessionIdentity } from '../../services/s
 import { sessionEpoch, advanceSessionEpoch } from '../../services/sessionEpoch';
 import { buildSessionFromLogin } from '../../app/appSession';
 import { queryClient } from '../../queryClient';
+import { clearAllPatientDrafts } from '../patients/patientDraft';
 
 const SESSION_KEY = 'hemodinks.session';
 const contextOf = (value: AuthSession) => JSON.stringify([sessionIdentity(value.token), value.user.id, value.user.clinicaId]);
@@ -56,7 +57,7 @@ export function useAuthSession() {
       // pending response; an old logout must never clear a different active session.
       if (current.current && event.data.context !== contextOf(current.current)) return;
       version.current++; advanceSessionEpoch(); current.current = null;
-      clearStoredSession(); queryClient.clear(); setSession(null);
+      clearStoredSession(); clearAllPatientDrafts(); queryClient.clear(); setSession(null);
     };
     return () => { channel.current = null; connection.close(); };
   }, []);
@@ -95,6 +96,7 @@ export function useAuthSession() {
     if (previous) channel.current?.postMessage({ type: 'invalidate', context: contextOf(previous) });
     current.current = null;
     clearStoredSession();
+    clearAllPatientDrafts();
     queryClient.clear();
     setSession(null);
     if (previous) void revokeSession(previous.token).catch(() => {});
