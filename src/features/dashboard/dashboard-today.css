@@ -22,3 +22,10 @@
   .dashboard-today-body button { gap: 10px; padding: 10px 12px; }
   .dashboard-today-time { flex-basis: 52px; font-size: .8rem; }
 }
+/* Celular: "Hoje" (cirurgias e agenda do dia) logo após a saudação, antes do clima e do resto do painel. */
+@media (max-width: 760px) {
+  .dashboard-workspace > .dashboard-header-row { display: contents; }
+  .dashboard-workspace > *, .dashboard-header-row > * { order: 2; }
+  .dashboard-header-row > .dashboard-header { order: 0; }
+  .dashboard-workspace > .dashboard-today { order: 1; }
+}
