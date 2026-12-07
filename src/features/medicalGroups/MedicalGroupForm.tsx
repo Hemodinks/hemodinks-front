@@ -25,12 +25,18 @@ export function MedicalGroupForm({
   editingGroupId, formData, formError, formLoading, availableMedicalUsers, setFormData, onClose, onSubmit,
 }: MedicalGroupFormProps) {
   const [search, setSearch] = useState('');
+  // Já escolhidos ao abrir vêm primeiro; a ordem não muda ao marcar (senão a linha "pularia" sob o dedo).
+  // Na edição os dados chegam depois de montar: a ordem é refeita uma vez, quando o grupo carrega.
+  const orderKey = `${editingGroupId ?? 'novo'}:${editingGroupId && (formData.nome || formData.medicoUserIds.length) ? 'carregado' : '-'}`;
+  const [order, setOrder] = useState(() => ({ key: orderKey, ids: new Set(formData.medicoUserIds) }));
+  if (order.key !== orderKey) setOrder({ key: orderKey, ids: new Set(formData.medicoUserIds) });
+  const initiallySelected = order.ids;
   const selected = formData.medicoUserIds;
   const selectedUsers = selected.map((id) => availableMedicalUsers.find((user) => user.id === id)).filter((user): user is MedicalUserOption => Boolean(user));
   const term = normalize(search.trim());
-  const visibleUsers = term
+  const visibleUsers = [...(term
     ? availableMedicalUsers.filter((user) => normalize(`${user.nome} ${user.email}`).includes(term))
-    : availableMedicalUsers;
+    : availableMedicalUsers)].sort((a, b) => Number(initiallySelected.has(b.id)) - Number(initiallySelected.has(a.id)));
   const visibleIds = visibleUsers.map((user) => user.id);
   const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selected.includes(id));
 
@@ -54,8 +60,9 @@ export function MedicalGroupForm({
           <span className="eyebrow">{editingGroupId ? 'Edição' : 'Cadastro'}</span>
           <h2>{editingGroupId ? 'Editar grupo médico' : 'Novo grupo médico'}</h2>
         </div>
-        <Button type="button" variant="ghost" className="medical-group-back" onClick={onClose} disabled={formLoading}>
-          <ChevronLeft size={17} />Voltar para a lista
+        {/* Celular: só "‹ Voltar" (o nome acessível continua "Voltar para a lista"). */}
+        <Button type="button" variant="ghost" className="medical-group-back" onClick={onClose} disabled={formLoading} aria-label="Voltar para a lista">
+          <ChevronLeft size={17} />Voltar<span className="medical-group-back-suffix"> para a lista</span>
         </Button>
       </div>
 

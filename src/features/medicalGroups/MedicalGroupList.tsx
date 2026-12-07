@@ -4,6 +4,9 @@ import { AlertMessage, Button, DataPanel, IconButton, SearchField, ToastMessage 
 import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
 import { formatPersonName } from '../../shared/utils/formatters';
 import { pluralize } from '../../shared/utils/pluralize';
+import { MobileSort } from '../../shared/components/MobileSort';
+
+const SORT_OPTIONS: [string, string][] = [['recent', 'Mais recentes'], ['nome', 'Grupo'], ['membros', 'Membros'], ['ativo', 'Situação']];
 
 type MedicalGroupListProps = {
   groups: MedicalGroup[];
@@ -52,16 +55,17 @@ export function MedicalGroupList({
         </div>
 
         <div className="table-tools">
-          <Button variant="primary" className="medical-groups-new" onClick={onOpenNewForm}>
+          <Button variant="primary" className="medical-groups-new" onClick={onOpenNewForm} aria-label="Novo grupo médico">
             <Plus size={17} />
-            Novo grupo médico
+            Novo<span className="medical-groups-new-suffix"> grupo médico</span>
           </Button>
-          <SearchField label="Buscar grupos médicos" value={searchTerm} onValueChange={onSearchChange} />
+          <div className="medical-groups-search"><SearchField label="Buscar grupos médicos" value={searchTerm} onValueChange={onSearchChange} /></div>
           <IconButton label="Atualizar lista de grupos médicos" onClick={onRefresh} title="Atualizar lista">
             <RefreshCw size={18} />
           </IconButton>
         </div>
       </div>
+      {!emptyClinic && <MobileSort sortBy={sortBy} sortDirection={sortDirection} onSortChange={onSortChange} options={SORT_OPTIONS} className="medical-groups-mobile-sort" />}
 
       {successMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{successMessage}</ToastMessage>}
       {groupsError && <AlertMessage type="error">{groupsError}</AlertMessage>}

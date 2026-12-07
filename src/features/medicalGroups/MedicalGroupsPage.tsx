@@ -4,6 +4,7 @@ import type { ModuleMode } from '../../appTypes';
 import { MedicalGroupForm } from './MedicalGroupForm';
 import { MedicalGroupList } from './MedicalGroupList';
 import './medicalGroups.css';
+import './medicalGroups-mobile.css';
 
 type MedicalGroupsPageProps = {
   moduleMode: ModuleMode;

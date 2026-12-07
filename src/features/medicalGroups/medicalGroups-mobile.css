@@ -1,0 +1,93 @@
+/* Grupos médicos no celular (≤760 px). Importado depois de medicalGroups.css.
+   A tabela reaproveita a classe .users-table; as regras abaixo usam .users-table.medical-groups-table para vencer as de Usuários. */
+.medical-groups-mobile-sort { display: none; }
+
+@media (max-width: 760px) {
+  /* Topo (fixo ao rolar): título com "+ Novo" e Atualizar ao lado; busca logo abaixo. */
+  .medical-groups-panel .data-header { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto 44px;
+    align-items: center; gap: 8px; margin-inline: -2px; padding: 6px 2px 8px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+  .medical-groups-panel .data-header > div:first-child { grid-column: 1; grid-row: 1; min-width: 0; }
+  .medical-groups-panel .data-header .eyebrow { display: none; }
+  .medical-groups-panel .data-header h2 { font-size: 1.05rem; }
+  .medical-groups-panel .table-tools { display: contents; }
+  .medical-groups-panel .table-tools .medical-groups-new { grid-column: 2; grid-row: 1; display: inline-flex; width: auto; min-height: 40px; padding: 0 12px; gap: 6px;
+    white-space: nowrap; color: var(--ink); border: 1px solid color-mix(in srgb, var(--action-primary) 82%, black);
+    background: color-mix(in srgb, var(--action-primary) 16%, var(--background)); box-shadow: none; }
+  .medical-groups-new-suffix { display: none; }
+  .medical-groups-panel .table-tools > .icon-button { grid-column: 3; grid-row: 1; }
+  .medical-groups-search { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+
+  .medical-groups-mobile-sort { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: end; gap: 8px; margin: 10px 0; }
+  .medical-groups-mobile-sort label { min-width: 0; }
+  .medical-groups-mobile-sort .icon-button { min-width: 44px; min-height: 44px; }
+
+  /* Cartão: nome na largura toda (até 2 linhas), membros abaixo, situação e ações na última linha. */
+  .users-table.medical-groups-table { display: block; width: 100%; }
+  .users-table.medical-groups-table tbody { display: grid; gap: 10px; width: 100%; }
+  .users-table.medical-groups-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; padding: 12px; }
+  .users-table.medical-groups-table tbody td { display: block; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .users-table.medical-groups-table tbody td::before { display: none; }
+  .users-table.medical-groups-table tbody td[data-label="Grupo"] { flex: 1 1 100%; }
+  .users-table.medical-groups-table tbody td[data-label="Membros"] { flex: 1 1 100%; overflow: hidden; }
+  .users-table.medical-groups-table tbody td[data-label="Situação"] .status-pill { white-space: nowrap; }
+  .users-table.medical-groups-table tbody td[data-label="Ações"] { margin-left: auto; }
+  .users-table.medical-groups-table tbody td.empty-row { flex: 1 1 100%; }
+  .medical-group-name { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+  .medical-group-members-preview { display: block; max-width: 100%; font-size: .82rem; }
+  .medical-groups-table .row-actions { flex-wrap: nowrap; gap: 8px; }
+  .medical-groups-table .row-actions .icon-button { min-width: 44px; min-height: 44px; color: var(--ink); box-shadow: none;
+    border: 1px solid color-mix(in srgb, var(--teal) 45%, var(--line)); background: color-mix(in srgb, var(--teal) 12%, var(--background)); }
+  .medical-groups-table .row-actions .icon-button.danger { color: color-mix(in srgb, #ef4444 75%, var(--ink));
+    border-color: color-mix(in srgb, #ef4444 45%, var(--line)); background: color-mix(in srgb, #ef4444 10%, var(--background)); }
+
+  /* Paginação fixa no rodapé, numa linha só. */
+  .medical-groups-panel .pagination-bar { position: sticky; bottom: 0; z-index: 4; display: flex; flex-direction: row; flex-wrap: nowrap;
+    justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line);
+    background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+  .medical-groups-panel .pagination-bar > span { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  .medical-groups-panel .pagination-bar .pagination-actions { width: auto; flex-wrap: nowrap; gap: 6px; }
+  .medical-groups-panel .pagination-bar .page-indicator { font-size: .82rem; white-space: nowrap; }
+
+  /* Formulário: título à esquerda e "‹ Voltar" compacto ao lado. */
+  .medical-group-form-panel .panel-title { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: 10px; text-align: left; }
+  .medical-group-form-panel .panel-title > div { min-width: 0; }
+  .medical-group-back { flex: 0 0 auto; min-height: 40px; padding: 0 12px; }
+  .medical-group-back-suffix { display: none; }
+
+  /* "Médicos do grupo" numa linha, com a contagem numa etiqueta. */
+  .medical-group-members-header { flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; }
+  .medical-group-members-header .field-label { white-space: nowrap; }
+  .medical-group-members-count { min-width: 0; padding: 2px 10px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--teal) 14%, transparent);
+    color: var(--ink); font-size: .74rem; white-space: nowrap; }
+
+  /* Busca e "Selecionar todos" na mesma linha. */
+  .medical-group-members-tools { flex-wrap: nowrap; gap: 8px; }
+  .medical-group-members-tools > label { flex: 1 1 auto; }
+  .medical-group-select-all { flex: 0 0 auto; min-height: 44px; padding: 0 10px; font-size: .8rem; white-space: nowrap; }
+
+  /* A seção não estica além do painel (a linha de busca + botão definia a largura da coluna). */
+  .medical-group-members-field { grid-template-columns: minmax(0, 1fr); }
+  .medical-group-members-field > *, .medical-group-members-tools input { min-width: 0; }
+  .medical-group-members-header { min-width: 0; }
+
+  /* Lista de médicos compacta. */
+  .medical-group-member-row { gap: 0 10px; min-height: 48px; padding: 4px 10px; align-content: center; }
+  .medical-group-member-row input { grid-row: 1 / span 2; width: 18px; height: 18px; min-width: 18px; min-height: 0; }
+  .medical-group-member-row > span { margin: 0; }
+  .medical-group-member-name { font-size: .86rem; line-height: 1.3; }
+  .medical-group-member-email { font-size: .74rem; line-height: 1.3; }
+
+  /* Ações fixas numa linha: Cancelar menor, salvar maior. */
+  .medical-group-actions { position: sticky; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 8px; padding-block: 10px;
+    background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+  .medical-group-actions button, .medical-group-actions .primary-action { min-width: 0; width: 100%; padding-inline: 8px; white-space: nowrap; }
+  .medical-group-actions .primary-action { color: var(--ink); border: 1px solid color-mix(in srgb, var(--action-primary) 82%, black);
+    background: color-mix(in srgb, var(--action-primary) 16%, var(--background)); box-shadow: none; }
+}
+
+:root[data-color-style="neutral"] .medical-groups-panel .table-tools .medical-groups-new,
+:root[data-color-style="neutral"] .medical-groups-table .row-actions .icon-button,
+:root[data-color-style="neutral"] .medical-group-actions .primary-action { border-color: var(--line);
+  background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+:root[data-color-style="neutral"] .medical-group-members-count { background: var(--soft); }
