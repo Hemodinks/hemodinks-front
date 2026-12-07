@@ -46,7 +46,8 @@ export function ClinicForm({ session, isSuperAdmin, editing, form, setForm, phot
     <DataPanel className="clinic-form-panel" data-tour="clinics-form">
       <div className="panel-title">
         <div><span className="eyebrow">{editing ? 'Edição' : 'Nova clínica'}</span><h2>{editing ? `Editar ${editing.nome}` : 'Cadastrar clínica'}</h2></div>
-        <Button type="button" variant="ghost" className="clinic-form-back" onClick={onClose}><ChevronLeft size={17} />{isSuperAdmin ? 'Voltar para a lista' : 'Voltar'}</Button>
+        <Button type="button" variant="ghost" className="clinic-form-back" aria-label={isSuperAdmin ? 'Voltar para a lista' : 'Voltar'} onClick={onClose}>
+          <ChevronLeft size={17} aria-hidden="true" />Voltar{isSuperAdmin && <span className="clinic-form-back-suffix"> para a lista</span>}</Button>
       </div>
       <form className="clinic-form" onSubmit={handleSubmit} onInvalid={focusFirstInvalidFormField}>
         <fieldset className="clinic-form-section" data-tour="clinics-identity">
