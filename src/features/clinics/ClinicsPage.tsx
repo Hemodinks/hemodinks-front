@@ -9,8 +9,13 @@ import { ClinicsTable } from './ClinicsTable';
 import { ClinicSummary } from './ClinicSummary';
 import { matchesClinicSearch } from './clinicDisplay';
 import { useClinicsPage } from './useClinicsPage';
+import type { ClinicSortField } from './clinicFormModel';
+import { MobileSort } from '../../shared/components/MobileSort';
 import { SUPER_ADMIN_PROFILE_ID } from '../../shared/utils/formatters';
 import './clinics.css';
+import './clinics-mobile.css';
+
+const SORT_OPTIONS: [ClinicSortField, string][] = [['nome', 'Clínica'], ['plano', 'Plano'], ['assinatura', 'Assinatura'], ['usuarios', 'Usuários'], ['status', 'Situação']];
 
 type ClinicsPageProps = {
   session: AuthSession;
@@ -75,7 +80,7 @@ export function ClinicsPage({ session, onClinicSelected }: ClinicsPageProps) {
         <div className="data-header">
           <div><span className="eyebrow">{isSuperAdmin ? 'Plataforma multiclínica' : 'Clínica'}</span><h2>{title}</h2></div>
           <div className="table-tools">
-            {isSuperAdmin && <Button variant="primary" className="clinics-new" onClick={page.openNew} data-tour="clinics-new"><Plus size={17} />Nova clínica</Button>}
+            {isSuperAdmin && <Button variant="primary" className="clinics-new" aria-label="Nova clínica" onClick={page.openNew} data-tour="clinics-new"><Plus size={17} aria-hidden="true" />Nova<span className="clinics-new-suffix"> clínica</span></Button>}
             <IconButton label="Atualizar clínicas" onClick={() => void page.loadClinics()}><RefreshCw size={18} /></IconButton>
           </div>
         </div>
@@ -84,6 +89,8 @@ export function ClinicsPage({ session, onClinicSelected }: ClinicsPageProps) {
           {isSuperAdmin && page.clinics.length > 1 && <div className="clinics-filters">
             <SearchField label="Buscar clínicas" value={search} onValueChange={setSearch} />
           </div>}
+          {isSuperAdmin && page.clinics.length > 1 && <MobileSort sortBy={page.sortBy} sortDirection={page.sortDirection}
+            onSortChange={(field) => page.changeSort(field as ClinicSortField)} options={SORT_OPTIONS} className="clinics-mobile-sort" />}
           <ClinicsTable
             clinics={visibleClinics}
             loading={page.loading}
