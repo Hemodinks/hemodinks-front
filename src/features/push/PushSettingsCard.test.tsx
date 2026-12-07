@@ -50,6 +50,17 @@ describe('PushSettingsCard (#460)', () => {
     expect(third.container).toBeEmptyDOMElement();
   });
 
+  it('mostra mensagem em português quando o navegador recusa a inscrição', async () => {
+    vi.mocked(devicePush.enableDevicePush)
+      .mockRejectedValue(new DOMException('Registration failed - permission denied', 'NotAllowedError'));
+    render(<PushSettingsCard token="t" />);
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Receber avisos da agenda neste dispositivo' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Este navegador não permitiu ativar os avisos. Verifique a permissão de notificações ou tente outro navegador.');
+    expect(screen.queryByText(/Registration failed/)).not.toBeInTheDocument();
+  });
+
   it('explica quando o navegador bloqueou as notificações', async () => {
     vi.stubGlobal('Notification', { permission: 'denied' });
     render(<PushSettingsCard token="t" />);

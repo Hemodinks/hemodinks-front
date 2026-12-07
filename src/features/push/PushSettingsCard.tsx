@@ -10,6 +10,9 @@ type State = { status: DevicePushState | 'loading' | 'hidden'; publicKey: string
 
 // "Notificações neste dispositivo" (#460). Só aparece quando o navegador suporta push e a API tem VAPID configurado
 // (a rota também exige o módulo Agenda; sem acesso o cartão some).
+const BROWSER_REFUSED_MESSAGE =
+  'Este navegador não permitiu ativar os avisos. Verifique a permissão de notificações ou tente outro navegador.';
+
 export function PushSettingsCard({ token }: Props) {
   const [state, setState] = useState<State>({ status: isPushSupported() ? 'loading' : 'hidden', publicKey: null });
   const [busy, setBusy] = useState(false);
@@ -40,7 +43,8 @@ export function PushSettingsCard({ token }: Props) {
       setState((current) => ({ ...current, status }));
       if (status === 'unavailable') setError('Não foi possível ativar agora. Recarregue a página e tente de novo.');
     } catch (failure) {
-      setError(getErrorMessage(failure));
+      // Erro do próprio navegador (ex.: "Registration failed - permission denied") vem em inglês e sem orientação.
+      setError(failure instanceof DOMException ? BROWSER_REFUSED_MESSAGE : getErrorMessage(failure));
     } finally {
       setBusy(false);
     }
