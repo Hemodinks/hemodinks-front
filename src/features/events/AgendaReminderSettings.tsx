@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { AgendaMedicalUser } from '../../types';
 import { CheckboxField, SelectField } from '../../shared/components/ui';
 import { formatPersonName } from '../../shared/utils/formatters';
+import { AgendaFormSection } from './AgendaFormSection';
 import type { AgendaFormData } from './agendaUtils';
 
 const PERIODS = [['15', 'A cada 15 minutos'], ['60', 'A cada 1 hora'], ['360', 'A cada 6 horas'], ['720', 'A cada 12 horas'],
@@ -13,8 +14,10 @@ type Props = { formData: AgendaFormData; medicalUsers: AgendaMedicalUser[]; setF
 export function AgendaReminderSettings({ formData, medicalUsers, setFormData }: Props) {
   const set = (patch: Partial<AgendaFormData>) => setFormData((current) => ({ ...current, ...patch }));
   const anyReminder = formData.notifyUser || formData.notifyMedicalProfile;
-  return <fieldset className="agenda-form-section agenda-reminder-section">
-    <legend>Notificações e lembretes</legend>
+  const period = PERIODS.find(([value]) => value === formData.reminderPeriodMinutes)?.[1] ?? `A cada ${formData.reminderPeriodMinutes} minutos`;
+  const summary = anyReminder ? [formData.notifyUser && 'Para você', formData.notifyMedicalProfile && 'Para os médicos', period.toLowerCase()]
+    .filter(Boolean).join(' · ') : 'Sem lembretes';
+  return <AgendaFormSection className="agenda-reminder-section" title="Notificações e lembretes" summary={summary}>
     <div className="agenda-switch">
       <CheckboxField className="agenda-switch-input" label="Receber lembretes" checked={formData.notifyUser}
         aria-describedby="agenda-reminder-self-hint" onCheckedChange={(checked) => set({ notifyUser: checked })} />
@@ -49,5 +52,5 @@ export function AgendaReminderSettings({ formData, medicalUsers, setFormData }: 
         </small>
       </div>
     )}
-  </fieldset>;
+  </AgendaFormSection>;
 }

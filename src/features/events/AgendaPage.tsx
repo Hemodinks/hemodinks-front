@@ -6,7 +6,7 @@ import { CheckCircle2, Plus, RefreshCw } from 'lucide-react';
 import type { AgendaEvent, AuthSession } from '../../types';
 import { AlertMessage, Button, DataPanel, IconButton, ToastMessage } from '../../shared/components/ui';
 import { pluralize } from '../../shared/utils/pluralize';
-import { agendaPeriodTitle } from './agendaViews';
+import { agendaPeriodShortTitle, agendaPeriodTitle } from './agendaViews';
 import { AgendaCalendarSection } from './AgendaCalendarSection';
 import { AgendaEventForm } from './AgendaEventForm';
 import { useAgendaController } from './useAgendaController';
@@ -16,6 +16,7 @@ import './events.css';
 import './agenda-views.css';
 import './agenda-layout.css';
 import './agenda-surgeries.css';
+import './agenda-mobile.css';
 
 const AgendaSurgeryRequestsDialog = lazy(() => import('./AgendaSurgeryRequestsDialog').then(module => ({ default: module.AgendaSurgeryRequestsDialog })));
 
@@ -53,6 +54,7 @@ function AgendaPageContent({ session, isAdmin, isMedical, canViewSurgeries = fal
       {agenda.holidayError && <AlertMessage type="warning">{agenda.holidayError}</AlertMessage>}
       {calendar ? <>
         <AgendaViewToolbar {...agenda} periodTitle={agendaPeriodTitle(agenda.view, agenda.visibleMonth, agenda.selectedDate)}
+          periodShortTitle={agendaPeriodShortTitle(agenda.view, agenda.visibleMonth, agenda.selectedDate)}
           onPrevious={agenda.handlePreviousMonth} onNext={agenda.handleNextMonth} onToday={agenda.handleToday} />
         {agenda.view === 'month' ? <AgendaCalendarSection
         visibleMonth={agenda.visibleMonth} days={agenda.days} events={agenda.events} selectedDate={agenda.selectedDate}

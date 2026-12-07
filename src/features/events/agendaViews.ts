@@ -9,6 +9,16 @@ export function agendaPeriodTitle(view: AgendaView, month: Date, selectedDate: s
   const days = weekDays(selectedDate);
   return `${shortDay(days[0])} – ${shortDay(days[6])} de ${days[6].getFullYear()}`;
 }
+// Versão curta para o celular: "Dez 2026" e, na semana, "7–13 dez" ou "30 nov – 6 dez" (ano só quando não é o atual).
+export function agendaPeriodShortTitle(view: AgendaView, month: Date, selectedDate: string) {
+  const month3 = (date: Date) => new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(date).replace('.', '');
+  if (view !== 'week') { const name = month3(month); return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${month.getFullYear()}`; }
+  const [first, last] = [weekDays(selectedDate)[0], weekDays(selectedDate)[6]];
+  const year = last.getFullYear() === new Date().getFullYear() ? '' : ` ${last.getFullYear()}`;
+  return first.getMonth() === last.getMonth()
+    ? `${first.getDate()}–${last.getDate()} ${month3(last)}${year}`
+    : `${first.getDate()} ${month3(first)} – ${last.getDate()} ${month3(last)}${year}`;
+}
 export function weekDays(dateKey: string) {
   const first = fromDateKey(dateKey);
   first.setDate(first.getDate() - (first.getDay() + 6) % 7);

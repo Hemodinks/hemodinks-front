@@ -4,6 +4,8 @@ import { Button, CheckboxField, SelectField, TextareaField } from '../../shared/
 import type { AgendaFormData } from './agendaUtils';
 import type { AgendaRecipientSearch } from './useAgendaRecipients';
 import { AgendaRecipientUsers } from './AgendaRecipientUsers';
+import { AgendaFormSection } from './AgendaFormSection';
+import { pluralize } from '../../shared/utils/pluralize';
 
 type Props = {
   formData: AgendaFormData; setFormData: Dispatch<SetStateAction<AgendaFormData>>;
@@ -20,8 +22,11 @@ export function AgendaRecipients({ formData, setFormData, notificationRecipientO
   const selectPage = (ids: number[], select: boolean) => setFormData(current => ({ ...current,
     notificationUserIds: select ? [...current.notificationUserIds, ...ids.filter(id => !current.notificationUserIds.includes(id))]
       : current.notificationUserIds.filter(id => !ids.includes(id)) }));
-  return <fieldset className="agenda-form-section agenda-notification-section" data-tour="agenda-notifications">
-    <legend>Destinatários</legend>
+  const users = formData.notificationUserIds.length; const groups = formData.notificationGroupIds.length;
+  const summary = [formData.notifyAllAllowedRecipients ? 'Todos os destinatários permitidos'
+    : users || groups ? [users && pluralize(users, 'usuário', 'usuários'), groups && pluralize(groups, 'grupo', 'grupos')].filter(Boolean).join(' e ')
+      : 'Nenhum destinatário', !editing && formData.sendEmailOnCreate && 'também por e-mail'].filter(Boolean).join(' · ');
+  return <AgendaFormSection className="agenda-notification-section" data-tour="agenda-notifications" title="Destinatários" summary={summary}>
     <p className="agenda-form-hint">{editing ? 'Ao salvar, uma nova mensagem será enviada aos destinatários escolhidos. Os envios anteriores são preservados.'
       : 'Avise pessoas ao criar o evento. Esta seleção é independente dos lembretes.'}</p>
     <SelectField className="agenda-compact-field" label="Enviar notificação para" value={formData.notifyAllAllowedRecipients ? 'all' : 'specific'}
@@ -56,5 +61,5 @@ export function AgendaRecipients({ formData, setFormData, notificationRecipientO
         onCheckedChange={checked => setFormData(current => ({ ...current, sendEmailOnCreate: checked }))} />
       {formData.sendEmailOnCreate && <p role="status" className="agenda-form-hint">Os e-mails serão solicitados após salvar o evento, usando apenas destinatários autorizados. A confirmação da fila não garante entrega.</p>}
     </div>}
-  </fieldset>;
+  </AgendaFormSection>;
 }

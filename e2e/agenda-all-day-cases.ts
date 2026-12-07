@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { expandAgendaSection } from './agenda-responsive-cases';
 type Helpers = { mockApi: (page: Page) => Promise<unknown>; loginViaUi: (page: Page, path?: string) => Promise<void> };
 export function registerAgendaAllDayCases({ mockApi, loginViaUi }: Helpers) {
   for (const width of [1440, 390]) test(`agenda dia inteiro: datas, edição, visões e lembretes em ${width}px`, async ({ page }, info) => {
@@ -31,6 +32,7 @@ export function registerAgendaAllDayCases({ mockApi, loginViaUi }: Helpers) {
     await expect(page.getByLabel('Hora', { exact: true })).toHaveCount(0);
     await expect(page.getByLabel('Início', { exact: true })).toHaveValue('2026-09-26');
     await expect(page.getByLabel('Término', { exact: true })).toHaveValue('2026-09-26');
+    await expandAgendaSection(page, 'Notificações e lembretes');
     await expect(page.getByText(/antecedência continua sendo de 48 horas/)).toBeVisible();
     const audit = await new AxeBuilder({ page }).include('.agenda-form').analyze();
     expect(audit.violations.filter(item => item.impact === 'serious' || item.impact === 'critical')).toEqual([]);
