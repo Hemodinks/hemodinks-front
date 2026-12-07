@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarPlus, ChevronRight, Plus, Stethoscope } from 'lucide-react';
+import { CalendarPlus, ChevronDown, ChevronRight, Plus, Stethoscope } from 'lucide-react';
+import { pluralize } from '../../shared/utils/pluralize';
 import { AgendaMonthGrid } from './AgendaMonthGrid';
 import { AgendaEventCard } from './AgendaEventCard';
 import { AgendaMobileDatePicker } from './AgendaMobileDatePicker';
@@ -40,11 +41,17 @@ export function AgendaCalendarSection({
   const selectedPanel = useRef<HTMLDivElement>(null);
   const [reveal, setReveal] = useState<{ id?: number } | null>(null);
   const selectedSurgeries = surgeryCounts?.get(selectedDate) ?? 0;
+  // Concluídos no fim e recolhidos (como os itens conferidos do checklist); se só há concluídos, ficam à vista.
+  const activeEvents = selectedEvents.filter(event => !event.isCompleted);
+  const completedEvents = selectedEvents.filter(event => event.isCompleted);
+  const card = (agendaEvent: AgendaEvent) => <AgendaEventCard key={agendaEvent.id} agendaEvent={agendaEvent} isAdmin={isAdmin}
+    currentUserId={currentUserId} onNotifyEmail={onNotifyEmail} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} />;
   useEffect(() => {
     if (!reveal || loading) return;
     const frame = requestAnimationFrame(() => {
       const target = reveal.id ? document.getElementById(`agenda-event-${reveal.id}`) : selectedPanel.current;
       if (!target) return;
+      target.closest('details')?.setAttribute('open', '');
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       setReveal(null);
@@ -54,7 +61,7 @@ export function AgendaCalendarSection({
   return (
     <div className="agenda-month-layout">
       <div className="agenda-month-main">
-        <AgendaMobileDatePicker selectedDate={selectedDate} onSelectDate={onSelectDate} />
+        <AgendaMobileDatePicker selectedDate={selectedDate} onSelectDate={onSelectDate} events={events} todayKey={todayKey} />
         <AgendaMonthGrid days={days} visibleMonth={visibleMonth} events={events} selectedDate={selectedDate}
           todayKey={todayKey} holidayByDate={holidayByDate} loading={loading || holidayLoading}
           onSelectDate={onSelectDate} onCreateOnDate={onCreateOnDate} surgeryCounts={surgeryCounts} onOpenSurgeries={onOpenSurgeries}
@@ -85,10 +92,13 @@ export function AgendaCalendarSection({
         <div className="agenda-event-list">
           {loading ? (
             <p className="agenda-empty">Carregando eventos...</p>
-          ) : selectedEvents.length ? (
-            selectedEvents.map((agendaEvent) => <AgendaEventCard key={agendaEvent.id} agendaEvent={agendaEvent} isAdmin={isAdmin}
-              currentUserId={currentUserId} onNotifyEmail={onNotifyEmail} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} />)
-          ) : events.length ? (
+          ) : selectedEvents.length ? (!activeEvents.length || !completedEvents.length ? selectedEvents.map(card) : <>
+            {activeEvents.map(card)}
+            <details key={selectedDate} className="agenda-completed-group">
+              <summary><ChevronDown size={16} aria-hidden="true" />{pluralize(completedEvents.length, 'evento concluído', 'eventos concluídos')}</summary>
+              <div className="agenda-completed-list">{completedEvents.map(card)}</div>
+            </details>
+          </>) : events.length ? (
             <p className="agenda-empty">Nenhum evento nesta data.</p>
           ) : (
             // Calendário vazio: em vez de só "nada nesta data", convida a criar o primeiro evento.

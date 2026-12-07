@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { expandAgendaSection } from './agenda-responsive-cases';
 
 type Helpers = { mockApi: (page: Page) => Promise<unknown>; loginViaUi: (page: Page, path?: string) => Promise<void> };
 const recipient = { userId: 1, nome: 'Participante do evento', email: 'participante@example.test', status: 'available' };
@@ -9,6 +10,7 @@ async function createEvent(page: Page, helpers: Helpers) {
   await helpers.loginViaUi(page, '/agenda');
   await page.locator('.agenda-tools').getByRole('button', { name: 'Novo evento' }).click();
   await page.getByLabel('Título', { exact: true }).fill('Evento com participantes');
+  await expandAgendaSection(page, 'Destinatários');
   await page.getByLabel('Enviar notificação para').selectOption('all');
   await page.getByLabel('Mensagem da notificação').fill('Aviso aos participantes');
   await page.getByRole('button', { name: 'Criar evento', exact: true }).click();

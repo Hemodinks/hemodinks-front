@@ -21,7 +21,7 @@ export function AgendaEventCard({ agendaEvent, isAdmin, currentUserId, onComplet
           {agendaEvent.isAllDay ? allDayEventLabel(agendaEvent) : toDateKey(new Date(agendaEvent.start)) === toDateKey(new Date(agendaEvent.end)) ? `${eventTime(agendaEvent.start)} - ${eventTime(agendaEvent.end)}` : `${formatDateTime(agendaEvent.start)} - ${formatDateTime(agendaEvent.end)}`}
         </span>
         <strong>{agendaEvent.title}</strong>
-        {agendaEvent.userName && <span className="agenda-event-owner">Responsável: {agendaEvent.userName}</span>}
+        {agendaEvent.userName && <span className={`agenda-event-owner${agendaEvent.userId === currentUserId ? ' is-own' : ''}`}>Responsável: {agendaEvent.userName}</span>}
         {agendaEvent.description && <p>{agendaEvent.description}</p>}
         <div className="agenda-event-meta">
           {!agendaEvent.isCompleted && (agendaEvent.notifyUser || agendaEvent.notifyMedicalProfile) && <span><Bell size={14} /> Lembrete ativo</span>}

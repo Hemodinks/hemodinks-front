@@ -1,0 +1,118 @@
+/* Agenda no celular (≤760 px; a faixa da semana em ≤520 px, onde a grade do mês some). Importado por último. */
+.agenda-filters-toggle, .agenda-period-short, .agenda-week-strip { display: none; }
+.agenda-filters-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 2px; padding: 0 6px; border-radius: 999px;
+  color: var(--ink); background: color-mix(in srgb, var(--teal) 24%, transparent); font-size: .72rem; font-weight: 900; }
+
+/* Seções recolhíveis do cadastro: no desktop o corpo não interfere no layout. */
+.agenda-form-section-body:not([hidden]) { display: contents; }
+.agenda-form-section-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 4px; border: 0; background: none;
+  color: var(--ink); font: inherit; font-weight: 900; cursor: pointer; }
+.agenda-form-section-toggle svg { transition: transform .2s ease; }
+.agenda-form-section-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.agenda-form-section-toggle:focus-visible { outline: 3px solid var(--selection-accent); outline-offset: 2px; border-radius: 6px; }
+.agenda-form-section-summary { margin: 0; color: var(--muted); font-size: .82rem; font-weight: 700; overflow-wrap: anywhere; }
+.agenda-form-section.is-collapsed { padding-block: 4px 12px; }
+
+/* Concluídos do dia: no fim, recolhidos. */
+.agenda-completed-group { display: grid; gap: 10px; }
+.agenda-completed-group > summary { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 4px; color: var(--muted);
+  font-size: .84rem; font-weight: 800; cursor: pointer; list-style: none; }
+.agenda-completed-group > summary::-webkit-details-marker { display: none; }
+.agenda-completed-group > summary svg { transition: transform .2s ease; }
+.agenda-completed-group[open] > summary svg { transform: rotate(180deg); }
+.agenda-completed-group > summary:focus-visible { outline: 3px solid var(--selection-accent); outline-offset: 2px; border-radius: 6px; }
+.agenda-completed-list { display: grid; gap: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .agenda-form-section-toggle svg, .agenda-completed-group > summary svg { transition: none; }
+}
+
+@media (max-width: 760px) {
+  /* Topo: sem o rótulo repetido; "Novo evento" vira botão flutuante e sobra só o Atualizar ao lado do título. */
+  .agenda-header { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; }
+  .agenda-header .eyebrow { display: none; }
+  .agenda-tools { width: auto; flex: 0 0 auto; }
+  .agenda-panel:has(.agenda-new-event-button) { padding-bottom: 88px; }
+  .agenda-tools .agenda-new-event-button { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+    width: auto; min-height: 52px; padding: 0 20px; border-radius: 999px; color: var(--ink);
+    background: color-mix(in srgb, var(--action-primary) 16%, var(--background));
+    border: 1px solid color-mix(in srgb, var(--action-primary) 82%, black); box-shadow: 0 10px 28px rgba(0, 0, 0, .3); }
+  .agenda-day-new-event { display: none; }
+
+  /* Barra fixa: ‹ período › Hoje numa linha; Mês · Semana · Lista e Filtros na outra. */
+  .agenda-view-toolbar { position: sticky; top: 0; z-index: 6; gap: 8px; margin: 8px 0 12px; padding: 8px 0;
+    border-bottom: 1px solid var(--line); background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+  .agenda-view-navbar { flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .agenda-view-navbar .agenda-monthbar { flex-wrap: nowrap; width: 100%; min-width: 0; gap: 4px; }
+  .agenda-view-navbar .agenda-monthbar strong { flex: 1 1 auto; min-width: 0; padding: 0 2px; overflow: hidden; font-size: .98rem; white-space: nowrap; text-overflow: ellipsis; }
+  .agenda-today-button { flex: 0 0 auto; order: 0; margin-left: 2px; padding: 0 12px; }
+  .agenda-view-options { width: auto; flex: 1 1 0; min-width: 0; }
+  .agenda-view-options button { min-width: 0; padding: 0 6px; }
+  .agenda-filters-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; width: auto; min-height: 40px; padding: 0 12px; }
+  .agenda-filters-toggle[aria-expanded="true"] { border-color: var(--selection-accent); }
+  .agenda-view-filters:not(.is-open) { display: none; }
+  .agenda-period-long { display: none; }
+  .agenda-period-short { display: inline; }
+  .agenda-period-hint { display: none; }
+
+  /* Cartão de evento enxuto. */
+  .agenda-event-item { gap: 8px; padding: 10px 12px; }
+  .agenda-event-main { gap: 4px; }
+  .agenda-event-main > p { display: -webkit-box; margin: 0; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .agenda-event-owner.is-own { display: none; }
+  .agenda-event-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .agenda-event-actions { gap: 8px; }
+  .agenda-event-actions .icon-button { color: var(--ink); border: 1px solid color-mix(in srgb, var(--teal) 45%, var(--line));
+    background: color-mix(in srgb, var(--teal) 12%, var(--background)); box-shadow: none; }
+  .agenda-event-actions .icon-button.danger { color: color-mix(in srgb, #ef4444 75%, var(--ink));
+    border-color: color-mix(in srgb, #ef4444 45%, var(--line)); background: color-mix(in srgb, #ef4444 10%, var(--background)); }
+
+  /* Semana e lista: cabeçalho de dia compacto, fixo logo abaixo da barra enquanto se rola aquele dia. */
+  .agenda-list-groups h3 { margin: 4px 0 0; font-size: .95rem; }
+  .agenda-period-day { min-height: 40px; padding: 8px 10px; font-size: .9rem; font-weight: 800; }
+  .agenda-list-day > .agenda-period-day, .agenda-week-day > .agenda-period-day { position: sticky; top: var(--agenda-toolbar-height, 0px); z-index: 3;
+    background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+  .agenda-list-day > .agenda-period-day[aria-pressed="true"], .agenda-week-day > .agenda-period-day[aria-pressed="true"] {
+    background: linear-gradient(color-mix(in srgb, var(--selection-accent) 22%, transparent), color-mix(in srgb, var(--selection-accent) 22%, transparent)),
+      linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+  /* Dia vazio: só o cabeçalho, apagado e tracejado; o "Nenhum evento" continua para leitor de tela. */
+  .agenda-week-day:has(> .agenda-empty) > .agenda-period-day { position: static; border-style: dashed; color: var(--muted); font-weight: 700; }
+  .agenda-week-day:has(> .agenda-empty) > .agenda-period-day[aria-pressed="true"] { border-style: solid; color: var(--ink); }
+  .agenda-week-day > .agenda-empty { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+  /* Cadastro: Cancelar e Criar lado a lado (antes cada botão ficava com ~140 px de altura e cobria os campos). */
+  .agenda-form-actions { flex-direction: row; flex-wrap: nowrap; }
+  .agenda-form-actions button { flex: 1 1 0; width: auto; min-width: 0; min-height: 48px; }
+  .agenda-duration { flex-wrap: nowrap; gap: 4px; }
+  .agenda-duration-chip { flex: 0 0 auto; padding: 0 10px; }
+  .agenda-recipient-select-page { flex: 1 1 100%; width: 100%; justify-content: center; text-align: center; }
+  .agenda-form-section legend:has(> .agenda-form-section-toggle) { padding: 0 2px; }
+  .agenda-form-section-toggle { white-space: nowrap; text-align: left; }
+}
+
+@media (max-width: 520px) {
+  .agenda-mobile-date { row-gap: 10px; }
+  .agenda-week-strip { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .agenda-week-strip-day { display: grid; justify-items: center; gap: 2px; min-width: 0; min-height: 56px; padding: 6px 0; border: 1px solid var(--line);
+    border-radius: 10px; color: var(--ink); background: transparent; font: inherit; cursor: pointer; }
+  .agenda-week-strip-day span { color: var(--muted); font-size: .68rem; font-weight: 800; }
+  .agenda-week-strip-day strong { font-size: .95rem; line-height: 1.1; }
+  .agenda-week-strip-day i { width: 6px; height: 6px; border-radius: 50%; }
+  .agenda-week-strip-day.has-events i { background: var(--teal); }
+  .agenda-week-strip-day[aria-current="date"] { border-color: var(--teal); }
+  .agenda-week-strip-day[aria-pressed="true"] { border-color: var(--selection-accent); box-shadow: inset 0 0 0 1px var(--selection-accent);
+    background: color-mix(in srgb, var(--selection-accent) 16%, transparent); }
+  .agenda-week-strip-day:focus-visible { outline: 3px solid var(--selection-accent); outline-offset: 2px; }
+  .agenda-form-actions button { padding-inline: 8px; }
+  /* Filtros só com o ícone (o nome acessível continua "Filtros"). */
+  .agenda-filters-label { display: none; }
+  .agenda-filters-toggle { min-width: 44px; padding: 0 10px; }
+}
+
+/* Cores neutras: sem tingimento nos botões; cor só no ponto dos dias com evento. */
+:root[data-color-style="neutral"] .agenda-filters-count { background: var(--soft); }
+@media (max-width: 760px) {
+  :root[data-color-style="neutral"] .agenda-tools .agenda-new-event-button,
+  :root[data-color-style="neutral"] .agenda-event-actions .icon-button { border-color: var(--line);
+    background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+  :root[data-color-style="neutral"] .agenda-event-actions .icon-button.danger { color: var(--ink); }
+}

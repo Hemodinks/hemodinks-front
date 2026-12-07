@@ -42,6 +42,7 @@ export function registerAgendaViewCases({ mockApi, loginViaUi }: Helpers) {
     await expect(list.getByRole('heading', { name: 'Próximos dias', exact: true })).toBeVisible();
     expect(queries).toHaveLength(1);
     await page.screenshot({ path: info.outputPath('agenda-list.png'), fullPage: true });
+    if (width < 760) await page.getByRole('button', { name: 'Filtros', exact: true }).click();
     await page.getByLabel('Buscar evento', { exact: true }).fill('Reunião');
     await expect(list.getByRole('article')).toHaveCount(1);
     expect(queries.at(-1)!.searchParams.get('search')).toBe('Reunião');
