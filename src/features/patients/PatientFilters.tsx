@@ -17,11 +17,13 @@ type PatientFiltersProps = Pick<PatientListProps,
   /** Modo controlado (listagem): o botão "Filtros" fica na barra do topo e "Limpar filtros" junto às etiquetas. */
   expanded?: boolean;
   panelId?: string;
+  /** Celular: "Ver resultados" no rodapé do painel fecha os filtros. */
+  onClose?: () => void;
 };
 
 // Também usado na tela de Auditoria (sem "Situação do cadastro" e com filtros extras em children).
 export function PatientFilters({ pacienteFilters, medicalUsers, convenios, isAdmin, isTeam, onFiltersChange, onClearFilters,
-  showSituacao = true, children, expanded, panelId }: PatientFiltersProps) {
+  showSituacao = true, children, expanded, panelId, onClose }: PatientFiltersProps) {
   const canUseExtendedFilters = isAdmin || isTeam;
   const controlled = expanded !== undefined;
   const grid = (
@@ -63,7 +65,13 @@ export function PatientFilters({ pacienteFilters, medicalUsers, convenios, isAdm
   return (
     <>
     {controlled
-      ? <div id={panelId} className="patient-filters-panel" hidden={!expanded}>{grid}</div>
+      ? <div id={panelId} className="patient-filters-panel" hidden={!expanded}>{grid}
+        {/* Só no celular (CSS): rodapé fixo do painel para limpar e voltar à lista sem rolar até o fim. */}
+        {onClose && <div className="patient-filters-footer">
+          <Button variant="ghost" onClick={onClearFilters}><X size={16} aria-hidden="true" />Limpar</Button>
+          <Button variant="ghost" onClick={onClose}>Ver resultados</Button>
+        </div>}
+      </div>
       : <details className="billing-filters-accordion patient-filters-accordion">
         <summary className="billing-filters-summary" aria-label="Filtros de pacientes">
           <span className="billing-filters-toggle">Filtros</span>

@@ -59,7 +59,7 @@ export function PatientClinicalSection({
             }}
             disabled={formReadOnly}
             maxLength={MAX_NAME_LENGTH}
-            placeholder={convenios.length ? 'Selecione ou digite o convênio' : 'Digite o convênio'}
+            placeholder={convenios.length ? 'Selecione ou digite' : 'Digite o convênio'}
             noOptionsLabel="Novo convênio: será cadastrado ao salvar."
           />
           {conveniosError && <AlertMessage type="error">{conveniosError}</AlertMessage>}
@@ -76,7 +76,7 @@ export function PatientClinicalSection({
             }}
             disabled={formReadOnly}
             maxLength={MAX_NAME_LENGTH}
-            placeholder={hospitais.length ? 'Selecione ou digite o hospital' : 'Digite o hospital'}
+            placeholder={hospitais.length ? 'Selecione ou digite' : 'Digite o hospital'}
             noOptionsLabel="Novo hospital: será cadastrado ao salvar."
             required
           />
@@ -93,7 +93,7 @@ export function PatientClinicalSection({
               setFormData((current) => ({ ...current, opmeFornecedorId: selectedFornecedor?.idFornecedor ?? null, opmeFornecedor }));
             }}
             maxLength={MAX_NAME_LENGTH}
-            placeholder={opmeFornecedores.length ? 'Selecione ou digite o fornecedor OPME' : 'Digite o fornecedor OPME'}
+            placeholder={opmeFornecedores.length ? 'Selecione ou digite' : 'Digite o fornecedor OPME'}
             noOptionsLabel="Novo fornecedor: será cadastrado ao salvar."
           />
           {opmeFornecedoresError && <AlertMessage type="error">{opmeFornecedoresError}</AlertMessage>}
@@ -107,7 +107,7 @@ export function PatientClinicalSection({
             options={getMedicalOptions('medico')}
             onValueChange={(value) => updateMedicalTeamMember('medico', value)}
             disabled={formReadOnly || (!medicalUsersAvailable && !formData.medico)}
-            placeholder={medicalUsersAvailable ? 'Digite para buscar um cirurgião' : 'Nenhum médico cadastrado'}
+            placeholder={medicalUsersAvailable ? 'Buscar cirurgião' : 'Nenhum médico cadastrado'}
           />
         </div>
         <div className="patient-form-slot">
@@ -117,7 +117,7 @@ export function PatientClinicalSection({
             options={getMedicalOptions('medicoAuxiliar1')}
             onValueChange={(value) => updateMedicalTeamMember('medicoAuxiliar1', value)}
             disabled={formReadOnly || (!medicalUsersAvailable && !formData.medicoAuxiliar1)}
-            placeholder={medicalUsersAvailable ? 'Digite para buscar um médico auxiliar' : 'Nenhum médico cadastrado'}
+            placeholder={medicalUsersAvailable ? 'Buscar médico' : 'Nenhum médico cadastrado'}
           />
         </div>
         <div className="patient-form-slot">
@@ -127,7 +127,7 @@ export function PatientClinicalSection({
             options={getMedicalOptions('medicoAuxiliar2')}
             onValueChange={(value) => updateMedicalTeamMember('medicoAuxiliar2', value)}
             disabled={formReadOnly || (!medicalUsersAvailable && !formData.medicoAuxiliar2)}
-            placeholder={medicalUsersAvailable ? 'Digite para buscar um médico auxiliar' : 'Nenhum médico cadastrado'}
+            placeholder={medicalUsersAvailable ? 'Buscar médico' : 'Nenhum médico cadastrado'}
           />
         </div>
       </PatientFormSection>

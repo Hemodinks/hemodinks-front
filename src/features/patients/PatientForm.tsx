@@ -1,5 +1,6 @@
 import { type ChangeEvent, type Dispatch, type FormEvent, type SetStateAction, useEffect, useState, type CSSProperties } from 'react';
-import { CalendarX2, ClipboardList, FileDown, History, Plus, Save, X } from 'lucide-react';
+import { CalendarX2, ChevronDown, ClipboardList, FileDown, History, Plus, Save, X } from 'lucide-react';
+import { PopoverMenu } from '../../shared/components/PopoverMenu';
 import type { Convenio, Hospital, MedicalUserOption, OpmeFornecedor, Paciente, PacienteFormData } from '../../types';
 import { AlertMessage, Button, FormPanel, IconButton, ToastMessage } from '../../shared/components/ui';
 import { isConsolidationClearForbiddenMessage } from '../../shared/utils/consolidationDate';
@@ -132,6 +133,13 @@ export function PatientForm({
             <Button variant="ghost" className="export-pdf-btn" disabled={exportLoading != null} onClick={() => void handleExport('pdf')}><FileDown size={16} aria-hidden="true" />{exportLoading === 'pdf' ? 'Gerando PDF...' : 'Exportar ficha PDF'}</Button>
             <Button variant="ghost" className="export-xlsx-btn" disabled={exportLoading != null} onClick={() => void handleExport('xlsx')}><FileDown size={16} aria-hidden="true" />{exportLoading === 'xlsx' ? 'Gerando planilha...' : 'Exportar ficha Excel'}</Button>
           </div>}
+          {/* Celular: os dois botões viram um menu "Exportar ficha" (CSS alterna entre um e outro). */}
+          {canExportForm && <PopoverMenu label="Exportar ficha" triggerClassName="ghost-button patient-form-export-menu" disabled={exportLoading != null}
+            trigger={<><FileDown size={16} aria-hidden="true" />{exportLoading ? 'Gerando...' : 'Exportar ficha'}<ChevronDown size={16} aria-hidden="true" /></>}
+            panelLabel="Exportar ficha individual" panelClassName="patient-form-export-panel">
+            <Button variant="ghost" className="export-pdf-btn" disabled={exportLoading != null} onClick={() => void handleExport('pdf')}><FileDown size={16} aria-hidden="true" />Exportar ficha PDF</Button>
+            <Button variant="ghost" className="export-xlsx-btn" disabled={exportLoading != null} onClick={() => void handleExport('xlsx')}><FileDown size={16} aria-hidden="true" />Exportar ficha Excel</Button>
+          </PopoverMenu>}
           <IconButton label="Voltar para lista" tone="muted" onClick={onClose} disabled={pacienteFormLoading}><X size={18} /></IconButton>
         </div>
       </div>
@@ -157,7 +165,9 @@ export function PatientForm({
       {/* A aba de dados fica montada (escondida) para não perder alterações ainda não salvas. */}
       <div id="patient-tabpanel-dados" role={showAuditTab ? 'tabpanel' : undefined}
         aria-labelledby={showAuditTab ? 'patient-tab-dados' : undefined} hidden={auditTabActive}>
-      <p className="patient-form-guidance">{formReadOnly ? 'Ficha disponível somente para consulta.' : 'Preencha o paciente, o hospital, pelo menos um médico e um procedimento. Os demais campos são opcionais. Campos com * são obrigatórios.'}</p>
+      <p className="patient-form-guidance">{formReadOnly ? 'Ficha disponível somente para consulta.' : <>
+        <span className="patient-form-guidance-long">Preencha o paciente, o hospital, pelo menos um médico e um procedimento. Os demais campos são opcionais. Campos com * são obrigatórios.</span>
+        <span className="patient-form-guidance-short">Campos com * são obrigatórios.</span></>}</p>
       <div className="patient-form-body">
       <PatientFormSectionNav />
       <form className="stack patient-form-layout" onSubmit={(event) => { setSubmitAttempt((value) => value + 1); onSubmit(event); }} onInvalid={focusFirstInvalidFormField} aria-busy={pacienteFormLoading}>
