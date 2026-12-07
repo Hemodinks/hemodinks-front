@@ -272,6 +272,8 @@ export function AppMainContent({
           setPacienteCurrentPage={patientsDomain.setPacienteCurrentPage}
           onSortChange={sortHandlers.handlePacienteSortChange}
           closePacienteForm={patientsDomain.closePacienteForm}
+          patientDraftRestored={patientsDomain.patientDraftRestored}
+          discardPatientDraft={patientsDomain.discardPatientDraft}
           openNewPacienteForm={patientsDomain.openNewPacienteForm}
           handleSubmitPaciente={patientsDomain.handleSubmitPaciente}
           handleOpenCbhpmModal={patientsDomain.handleOpenCbhpmModal}

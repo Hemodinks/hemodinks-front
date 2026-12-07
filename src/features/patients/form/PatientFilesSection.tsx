@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react';
-import { FileText, FileUp, Trash2, X } from 'lucide-react';
+import { Camera, FileText, FileUp, Trash2, X } from 'lucide-react';
 import type { Paciente } from '../../../types';
 import { IconButton } from '../../../shared/components/ui';
 import { SecureFileDownloadButton } from '../../../shared/components/SecureFileDownloadButton';
@@ -17,6 +17,10 @@ type Props = {
   onDelete: (paciente: Paciente, arquivoId: number) => void | Promise<void>;
 };
 
+// "Tirar foto" só em telas de toque (celular/tablet): no computador o capture é ignorado e duplicaria o seletor.
+const isTouchDevice = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+  && window.matchMedia('(pointer: coarse)').matches;
+
 export function PatientFilesSection({ formReadOnly, canEditPatients, editingPaciente, pendingFiles, inputKey, sessionToken, onFilesChange, onRemovePending, onDelete }: Props) {
   return (
     <div className="profile-photo-field">
@@ -24,6 +28,10 @@ export function PatientFilesSection({ formReadOnly, canEditPatients, editingPaci
         <>
           <label className="ghost-button file-action full-width" htmlFor="patient-file-input"><FileUp size={17} />Selecionar arquivos</label>
           <input key={inputKey} id="patient-file-input" className="sr-only" type="file" aria-label="Arquivos do paciente" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.txt,.csv,.ppt,.pptx" multiple onChange={onFilesChange} />
+          {isTouchDevice() && <>
+            <label className="ghost-button file-action full-width" htmlFor="patient-camera-input"><Camera size={17} />Tirar foto</label>
+            <input key={`camera-${inputKey}`} id="patient-camera-input" className="sr-only" type="file" aria-label="Tirar foto para anexar" accept="image/jpeg,image/png" capture="environment" onChange={onFilesChange} />
+          </>}
           {pendingFiles.length > 0 && (
             <ul className="file-list">
               {pendingFiles.map((file, index) => (
