@@ -15,6 +15,7 @@ import {
   MAX_CRM_LENGTH,
   MAX_EMAIL_LENGTH,
   MAX_NAME_LENGTH,
+  formatPersonName,
   MAX_PHONE_LENGTH,
   MEDICAL_PROFILE_ID,
   PATIENT_PROFILE_ID,
@@ -76,9 +77,11 @@ export function UserForm({
         <div>
           <span className="eyebrow">{readOnly ? 'Consulta' : canAccessUsers ? editingId ? 'Edição' : 'Cadastro' : 'Perfil'}</span>
           <h2>{readOnly ? 'Visualizar usuário' : canAccessUsers ? editingId ? 'Editar usuário' : 'Novo usuário' : 'Meu cadastro'}</h2>
+          {editingId !== null && editingUserDetails?.nome && <p className="user-form-name">{formatPersonName(editingUserDetails.nome)}</p>}
         </div>
-        <Button type="button" variant="ghost" className="user-form-back" onClick={onClose}>
-          <ChevronLeft size={17} />Voltar para a lista
+        {/* Celular: só "‹ Voltar" (o nome acessível continua "Voltar para a lista"). */}
+        <Button type="button" variant="ghost" className="user-form-back" onClick={onClose} aria-label="Voltar para a lista">
+          <ChevronLeft size={17} />Voltar<span className="user-form-back-suffix"> para a lista</span>
         </Button>
       </div>
 

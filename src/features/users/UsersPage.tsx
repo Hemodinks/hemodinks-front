@@ -5,6 +5,7 @@ import { UserForm } from './UserForm';
 import { UserList } from './UserList';
 import type { UserStatusFilter } from './useUserList';
 import './users.css';
+import './users-mobile.css';
 
 type UsersPageProps = {
   identitySession: AuthSession;

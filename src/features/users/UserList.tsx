@@ -8,6 +8,7 @@ import { SortableTableHeader } from '../../shared/components/SortableTableHeader
 import { formatPersonName, formatProfileName, PATIENT_PROFILE_ID, PROFILE_OPTIONS } from '../../shared/utils/formatters';
 import { pluralize } from '../../shared/utils/pluralize';
 import { UserAvatar } from './UserAvatar';
+import { UserMobileSort } from './UserMobileSort';
 import { canGenerateTemporaryPassword } from './TemporaryPasswordAction';
 import { TemporaryPasswordDialog } from './TemporaryPasswordDialog';
 import { USER_PAGE_SIZE_OPTIONS, type UserStatusFilter } from './useUserList';
@@ -83,9 +84,9 @@ export function UserList({
 
         <div className="table-tools">
           {canManageUsers && (
-            <Button variant="primary" className="users-new" onClick={onOpenNewUserForm} data-tour="users-new">
+            <Button variant="primary" className="users-new" onClick={onOpenNewUserForm} data-tour="users-new" aria-label="Novo usuário">
               <Plus size={17} />
-              Novo usuário
+              Novo<span className="users-new-suffix"> usuário</span>
             </Button>
           )}
           <IconButton label="Atualizar lista de usuários" onClick={onRefresh} title="Atualizar lista">
@@ -111,6 +112,7 @@ export function UserList({
         </select>}
       </div>
 
+      <UserMobileSort sortBy={sortBy} sortDirection={sortDirection} onSortChange={onSortChange} />
       {successMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{successMessage}</ToastMessage>}
       {usersError && <AlertMessage type="error">{usersError}</AlertMessage>}
 
