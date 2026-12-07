@@ -45,6 +45,7 @@ type PatientsPageProps = {
   isTeam: boolean;
   isMedical: boolean;
   sessionToken: string;
+  savedFiltersScope?: string;
   setPacienteFormData: Dispatch<SetStateAction<PacienteFormData>>;
   setPacienteSearchTerm: (value: string) => void;
   setPacienteFilters: Dispatch<SetStateAction<PacienteFilters>>;
@@ -111,6 +112,7 @@ export function PatientsPage({
   isTeam,
   isMedical,
   sessionToken,
+  savedFiltersScope,
   setPacienteFormData,
   setPacienteSearchTerm,
   setPacienteFilters,
@@ -188,6 +190,7 @@ export function PatientsPage({
           pacienteExportLoading={pacienteExportLoading}
           pacienteExportScope={pacienteExportScope}
           sessionToken={sessionToken}
+          savedFiltersScope={savedFiltersScope}
           canCreatePatients={canCreatePatients}
           canEditPatients={canEditPatients}
           canDeletePatients={canDeletePatients}

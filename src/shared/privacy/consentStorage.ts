@@ -20,6 +20,7 @@ const OPTIONAL_PREFERENCE_KEYS = [
   'hemodinks.tutorials.completed',
   'hemodinks.tutorials.hidden',
   'hemodinks.tutorials.narration-enabled',
+  'hemodinks.patients.saved-filters',
 ] as const;
 
 function isConsentRecord(value: unknown): value is ConsentRecord {

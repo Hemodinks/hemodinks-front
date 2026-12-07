@@ -18,6 +18,8 @@ export type PatientListProps = {
   pacienteExportLoading: PacienteExportFormat | null;
   pacienteExportScope: PacienteExportScope;
   sessionToken: string;
+  /** Clínica e usuário ("clinicaId:userId") dos filtros salvos; ausente, a lista não oferece filtros salvos. */
+  savedFiltersScope?: string;
   canCreatePatients: boolean;
   canEditPatients: boolean;
   canDeletePatients: boolean;
