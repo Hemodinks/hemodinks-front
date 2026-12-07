@@ -1,0 +1,75 @@
+/* Usuários no celular (≤760 px; formulário com ajustes extras em ≤520 px). Importado depois de users.css. */
+.users-mobile-sort { display: none; }
+.user-form-name { margin: 2px 0 0; color: var(--muted); font-size: .9rem; font-weight: 700; }
+
+@media (max-width: 760px) {
+  /* Topo: título à esquerda; "+ Novo" e Atualizar à direita, na mesma linha. */
+  .users-list-panel .data-header { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .users-list-panel .data-header > div:first-child { min-width: 0; }
+  .users-list-panel .data-header .eyebrow { display: none; }
+  .users-list-panel .table-tools { flex: 0 0 auto; flex-wrap: nowrap; width: auto; gap: 8px; }
+  .users-list-panel .table-tools .users-new { min-height: 40px; padding: 0 12px; gap: 6px; white-space: nowrap; color: var(--ink);
+    border: 1px solid color-mix(in srgb, var(--action-primary) 82%, black); background: color-mix(in srgb, var(--action-primary) 16%, var(--background)); box-shadow: none; }
+  .users-new-suffix { display: none; }
+
+  /* Busca e filtros fixos no topo; os dois filtros lado a lado. */
+  .users-filters { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-inline: -2px;
+    padding: 8px 2px; border-bottom: 1px solid var(--line); background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+  .users-filters > [data-tour="users-search"] { grid-column: 1 / -1; }
+  .users-profile-filter, .users-status-filter { width: 100%; min-width: 0; min-height: 42px; padding-left: 8px; padding-right: 24px; font-size: .8rem; }
+
+  /* Ordenar por (o cabeçalho da tabela some nos cartões). */
+  .users-mobile-sort { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: end; gap: 8px; margin-bottom: 10px; }
+  .users-mobile-sort label { min-width: 0; }
+  .users-mobile-sort .icon-button { min-width: 44px; min-height: 44px; }
+
+  /* Cartão: nome e e-mail na largura toda; perfil, situação e ações na linha de baixo. */
+  /* A tabela vira bloco (senão a largura do e-mail esticava o cartão para fora do painel). */
+  .users-table { display: block; width: 100%; }
+  .users-table tbody { display: grid; width: 100%; }
+  .users-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+  .users-table tbody td[data-label="Nome"] { flex: 1 1 100%; }
+  /* Perfil numa linha curta sob o e-mail; situação e ações juntas na última linha (cabem até em 320 px). */
+  .users-table tbody td[data-label="Perfil"] { flex: 1 1 100%; margin: -4px 0 0 46px; font-size: .8rem; }
+  .users-table tbody td[data-label="Situação"] { margin: 0 0 0 46px; }
+  .users-table tbody td[data-label="Ações"] { margin-left: auto; }
+  .users-table tbody td[data-label="Nome"] { min-width: 0; overflow: hidden; }
+  .users-table tbody td[data-label="Nome"] .users-name-cell { min-width: 0; }
+  .users-table tbody td .status-pill { white-space: nowrap; }
+  .users-name-text strong { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+
+  /* Paginação fixa no rodapé, numa linha só (o "Por página" sai no celular). */
+  .users-pagination { position: sticky; bottom: 0; z-index: 4; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0;
+    border-top: 1px solid var(--line); background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+  .users-pagination > span { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  .users-pagination .users-page-size { display: none; }
+  .users-pagination .pagination-actions { width: auto; flex-wrap: nowrap; gap: 6px; }
+  .users-pagination .page-indicator { font-size: .82rem; white-space: nowrap; }
+
+  /* Formulário: título à esquerda e "‹ Voltar" compacto ao lado. */
+  .user-form-panel .panel-title { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: 10px; text-align: left; }
+  .user-form-panel .panel-title > div { min-width: 0; }
+  .user-form-back { flex: 0 0 auto; min-height: 40px; padding: 0 12px; }
+  .user-form-back-suffix { display: none; }
+
+  /* Foto e salvar no estilo claro (sem fundo sólido com texto branco). */
+  .user-photo-copy .file-action, .user-form-actions .primary-action { color: var(--ink);
+    border: 1px solid color-mix(in srgb, var(--action-primary) 82%, black); background: color-mix(in srgb, var(--action-primary) 16%, var(--background)); box-shadow: none; }
+
+  /* Textos de ajuda menores e mais perto do campo. */
+  .user-form-hint, .user-switch small { margin-top: 3px; font-size: .74rem; line-height: 1.35; }
+
+  /* CRM e UF lado a lado. */
+  .medical-registration-fields { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+
+  /* Ações fixas numa linha: Cancelar menor, salvar maior. */
+  .user-form-actions { position: sticky; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 8px; padding-block: 10px;
+    background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+  .user-form-actions:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  .user-form-actions button, .user-form-actions .primary-action { min-width: 0; width: 100%; padding-inline: 8px; white-space: nowrap; }
+}
+
+:root[data-color-style="neutral"] .users-list-panel .table-tools .users-new,
+:root[data-color-style="neutral"] .user-photo-copy .file-action,
+:root[data-color-style="neutral"] .user-form-actions .primary-action { border-color: var(--line);
+  background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
