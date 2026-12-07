@@ -51,7 +51,7 @@
   .dashboard-news-card a:hover { transform: none; }
 }
 @media (max-width: 600px) {
-  .dashboard-news-filters { width: 100%; min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; }
-  .dashboard-news-filters button { flex: 0 0 auto; }
+  /* Quebra em linhas em vez de rolar: a barra cobria as pills e a última ficava fora de alcance no celular. */
+  .dashboard-news-filters { width: 100%; min-width: 0; }
   .dashboard-news-grid { grid-template-columns: minmax(0, 1fr); }
 }
