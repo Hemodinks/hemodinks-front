@@ -264,6 +264,7 @@ export function AppMainContent({
           isTeam={isTeam}
           isMedical={isMedical}
           sessionToken={session.token}
+          savedFiltersScope={`${session.user.clinicaId ?? 0}:${session.user.id}`}
           setPacienteFormData={patientsDomain.setPacienteFormData}
           setPacienteSearchTerm={patientsDomain.setPacienteSearchTerm}
           setPacienteFilters={patientsDomain.setPacienteFilters}

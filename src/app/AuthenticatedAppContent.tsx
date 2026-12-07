@@ -3,7 +3,7 @@ import { WeatherPreferenceProvider } from '../features/weather/WeatherPreference
 import { NewsPreferenceProvider } from '../features/news/NewsPreferenceProvider';
 import type { ReactNode } from 'react';
 import type { AppView, ModuleMode, Theme } from '../appTypes';
-import type { AuthSession, SelectClinicResponse } from '../types';
+import type { AuthSession, Paciente, SelectClinicResponse } from '../types';
 import type { AppChromeState } from './useAppChrome';
 import type { UsersDomainState } from '../features/users/useUsersDomain';
 import type { PatientsDomainState } from '../features/patients/usePatientsDomain';
@@ -148,6 +148,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
         onOpenAgenda={navigation.openAgenda}
         onOpenSettings={navigation.openSettings}
         onOpenClinics={navigation.openClinics}
+        onOpenPatient={(id) => patientsDomain.handleEditPaciente({ id } as Paciente)}
         modals={<AppModals
           session={session}
           usersDomain={usersDomain}

@@ -1,4 +1,4 @@
-import { lazy, type ReactNode, Suspense, useCallback, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useState } from 'react';
 import { useIsFetching } from '@tanstack/react-query';
 import type { AppView, BreadcrumbItem, Theme } from '../appTypes';
 import type { AuthSession, Convenio, MedicalUserOption, OpmeFornecedor } from '../types';
@@ -16,8 +16,11 @@ import { Topbar } from './Topbar';
 import { ContextualTools } from './ContextualTools';
 import { LegalFooter } from '../features/legal/LegalFooter';
 import { PATIENT_PROFILE_ID } from '../shared/utils/formatterConstants';
+import { buildCommandPaletteModules } from './commandPaletteModules';
 import './styles/app-shell-modes.css';
 
+// Busca rápida (Ctrl+K / ⌘K): componente e CSS sob demanda, só ao abrir.
+const CommandPalette = lazy(() => import('./CommandPalette').then((module) => ({ default: module.CommandPalette })));
 const SupportMessageDialog = lazy(() => import('../features/support/SupportMessageDialog')
   .then((module) => ({ default: module.SupportMessageDialog })));
 
@@ -71,6 +74,8 @@ type AppShellProps = {
   onOpenAgenda: () => void;
   onOpenSettings: () => void;
   onOpenClinics: () => void;
+  /** Abre a ficha do paciente pela busca rápida (só para quem acessa Pacientes). */
+  onOpenPatient?: (id: number) => void;
 };
 
 export function AppShell({
@@ -123,6 +128,7 @@ export function AppShell({
   onOpenAgenda,
   onOpenSettings,
   onOpenClinics,
+  onOpenPatient,
 }: AppShellProps) {
   const activeQueries = useIsFetching();
   const isSlowQuery = useDelayedLoading(activeQueries > 0);
@@ -138,6 +144,22 @@ export function AppShell({
     setNavigationOpen(false);
     setSupportMessageOpen(true);
   };
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      setNavigationOpen(false);
+      setPaletteOpen(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const paletteModules = paletteOpen ? buildCommandPaletteModules(
+    { canAccessDashboard, canAccessPatients, canAccessPatientAudit, canAccessUsers, canEditOwnUser, canAccessBilling, canAccessMedicalGroups, canAccessAgenda, canAccessClinics, canAccessSettings },
+    { onOpenDashboard, onOpenPatientsList, onOpenPatientAudit, onOpenBilling, onOpenReports, onOpenBillingHistory, onOpenMedicalGroups, onOpenAgenda, onOpenUsersList, onOpenMyProfile, onOpenClinics, onOpenSettings, onOpenTutorials },
+  ) : [];
   const renderSidebar = (desktop: boolean) => (
         <Sidebar
           collapsed={desktop && sidebarCollapsed}
@@ -238,6 +260,11 @@ export function AppShell({
       {supportMessageOpen && (
         <Suspense fallback={null}>
           <SupportMessageDialog session={session} onClose={() => setSupportMessageOpen(false)} />
+        </Suspense>
+      )}
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette token={session.token} modules={paletteModules} onOpenPatient={canAccessPatients ? onOpenPatient : undefined} onClose={closePalette} />
         </Suspense>
       )}
     </div>

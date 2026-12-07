@@ -1,0 +1,13 @@
+/* Filtros salvos no painel de filtros da lista de pacientes (#372). */
+.patient-saved-filters { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(180px, 1fr) auto minmax(220px, 1.2fr); align-items: end; gap: 10px;
+  padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; }
+.patient-saved-filters:not(:has(> .icon-button)) { grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.2fr); }
+.patient-saved-filters > .icon-button { min-width: 44px; min-height: 44px; }
+.patient-saved-filters-new { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; min-width: 0; }
+.patient-saved-filters-new .ghost-button { width: auto; min-height: 44px; }
+.patient-saved-filters-hint { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: .78rem; font-weight: 700; }
+@media (max-width: 760px) {
+  .patient-saved-filters, .patient-saved-filters:not(:has(> .icon-button)) { grid-template-columns: minmax(0, 1fr) auto; }
+  .patient-saved-filters > label:first-child { grid-column: 1; }
+  .patient-saved-filters:not(:has(> .icon-button)) > label:first-child, .patient-saved-filters-new { grid-column: 1 / -1; }
+}
