@@ -78,6 +78,8 @@ async function download(page: Page, label: string, extension: 'pdf' | 'xlsx') {
   // Na listagem de pacientes a exportação fica no painel do botão "Exportar"; nas demais telas é direta.
   const opener = page.getByRole('button', { name: 'Exportar', exact: true });
   if (/^Exportar (PDF|Planilha)$/.test(label) && await opener.count()) await opener.click();
+  const fichaMenu = page.getByRole('button', { name: 'Exportar ficha', exact: true });
+  if (/^Exportar ficha /.test(label) && await fichaMenu.isVisible()) await fichaMenu.click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: label, exact: true }).click();
   const file = await pending;

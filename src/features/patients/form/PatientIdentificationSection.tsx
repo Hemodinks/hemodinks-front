@@ -52,7 +52,7 @@ export function PatientIdentificationSection({ formData, setFormData }: Props) {
         <span className={`status-pill ${status === 'Consolidada' ? 'ok' : 'warning'}`}>{getSurgeryStatusLabel(status)}</span>
       </p>
       {/* Situação do cadastro (antes ficava em Financeiro). */}
-      <CheckboxField label="Paciente ativo" checked={formData.ativo} onCheckedChange={(checked) => setFormData((current) => ({ ...current, ativo: checked }))} />
+      <CheckboxField className="patient-active-field" label="Paciente ativo" checked={formData.ativo} onCheckedChange={(checked) => setFormData((current) => ({ ...current, ativo: checked }))} />
     </>
   );
 }

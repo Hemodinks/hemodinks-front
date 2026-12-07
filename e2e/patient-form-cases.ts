@@ -18,6 +18,9 @@ async function addProcedure(page: Page) {
 async function download(page: Page, label: string, extension: string, prefix: string) {
   // A exportação da listagem fica no painel do botão "Exportar"; a da ficha é direta.
   if (/^Exportar (PDF|Planilha)$/.test(label)) await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+  // No celular a exportação da ficha fica no menu "Exportar ficha".
+  const fichaMenu = page.getByRole('button', { name: 'Exportar ficha', exact: true });
+  if (/^Exportar ficha /.test(label) && await fichaMenu.isVisible()) await fichaMenu.click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: label, exact: true }).click();
   const file = await pending;
@@ -31,6 +34,8 @@ async function download(page: Page, label: string, extension: string, prefix: st
 
 async function noOverflow(page: Page) {
   const problems = await page.locator('.patient-form-panel :is(input:not(.sr-only), textarea, button, .combobox-listbox)').evaluateAll((elements) => elements.filter((el) => {
+    // Atalhos de seção no celular: faixa com rolagem horizontal própria, os de fora da tela são esperados.
+    if (el.closest('.patient-form-section-nav ol')) return false;
     const rect = el.getBoundingClientRect();
     return rect.width && (rect.left < -1 || rect.right > window.innerWidth + 1);
   }).map((el) => el.outerHTML.slice(0, 150)));
