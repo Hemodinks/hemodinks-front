@@ -191,4 +191,9 @@
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
   .contextual-tools .contextual-flow-panel { border-radius: 14px; }
+  /* Fechados, flutuam no canto inferior em vez de reservar uma coluna: o conteúdo usa a largura toda. */
+  .app-tools-layout { grid-template-columns: minmax(0, 1fr); }
+  .app-tools-layout > .contextual-tools:not(.is-open) { position: fixed; top: auto; right: 10px; bottom: 14px; z-index: 30; width: auto; margin: 0; grid-template-columns: auto; }
+  .contextual-tools:not(.is-open) .contextual-tool-triggers { grid-auto-flow: column; overflow: visible; }
+  .app-tools-content { padding-bottom: 56px; }
 }
