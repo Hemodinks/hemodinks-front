@@ -6,6 +6,7 @@ import { revokeSession, restoreSession, sessionIdentity } from '../../services/s
 import { sessionEpoch, advanceSessionEpoch } from '../../services/sessionEpoch';
 import { buildSessionFromLogin } from '../../app/appSession';
 import { queryClient } from '../../queryClient';
+import { unsubscribeDevicePushOnLogout } from '../push/devicePush';
 import { clearAllPatientDrafts } from '../patients/patientDraft';
 
 const SESSION_KEY = 'hemodinks.session';
@@ -97,6 +98,8 @@ export function useAuthSession() {
     current.current = null;
     clearStoredSession();
     clearAllPatientDrafts();
+    // #460: ao sair, este dispositivo deixa de receber avisos da agenda.
+    if (previous) unsubscribeDevicePushOnLogout();
     queryClient.clear();
     setSession(null);
     if (previous) void revokeSession(previous.token).catch(() => {});

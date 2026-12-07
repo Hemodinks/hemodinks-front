@@ -10,6 +10,7 @@ import { CheckboxField, DataPanel, ToastMessage } from "../../shared/components/
 import { useCalculatorPreference } from "../calculator/CalculatorPreferenceProvider";
 import { WeatherSettingsCard } from "../weather/WeatherSettingsCard";
 import { NewsSettingsCard } from "../news/NewsSettingsCard";
+import { PushSettingsCard } from "../push/PushSettingsCard";
 import { SettingsSaveProvider, useSettingsSave } from "./SettingsSaveFeedback";
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID, TEAM_PROFILE_ID } from "../../shared/utils/formatterConstants";
 import { MfaSettingsPanel } from "./MfaSettingsPanel";
@@ -104,6 +105,8 @@ function SystemSettingsContent({
             <CheckboxField label="Exibir calculadora flutuante" checked={visible} onCheckedChange={value => { setVisible(value); notifySaved("preferência da calculadora", { chave: "calculadora", de: visible ? "exibir" : "ocultar", para: value ? "exibir" : "ocultar" }); }} />
             <p className="helper-text">Fica salva neste navegador quando o armazenamento de preferências está autorizado; sem isso, vale só nesta sessão.</p>
           </DataPanel>
+
+          <PushSettingsCard token={session.token} />
         </div>
       </SettingsGroup>
 

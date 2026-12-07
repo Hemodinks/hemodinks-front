@@ -37,7 +37,12 @@ function loadServiceWorker(network: (url: string) => FakeResponse = () => respon
     location: { origin: ORIGIN },
     addEventListener: (type: string, listener: (event: unknown) => void) => { listeners[type] = listener; },
     skipWaiting: vi.fn(),
-    clients: { claim: vi.fn(async () => undefined) },
+    clients: {
+      claim: vi.fn(async () => undefined),
+      matchAll: vi.fn(async () => [] as Array<{ url: string; focus: () => Promise<unknown>; navigate: (url: string) => Promise<unknown> }>),
+      openWindow: vi.fn(async () => null),
+    },
+    registration: { showNotification: vi.fn(async () => undefined) },
   };
   new Function('self', 'caches', 'fetch', read('public/sw.js').toString())(self, caches, fetchMock);
 
@@ -201,5 +206,36 @@ describe('registerServiceWorker', () => {
     const rejected = vi.fn(async () => { throw new Error('insecure context'); });
     expect(() => registerServiceWorker(true, host('complete', rejected))).not.toThrow();
     await Promise.resolve();
+  });
+
+  // #460: o push chega sem conteúdo; a notificação é sempre genérica e abre a agenda.
+  it('mostra aviso genérico da agenda ao receber push, sem ler dados do evento', async () => {
+    const worker = loadServiceWorker();
+    const waits: Promise<unknown>[] = [];
+    const data = { json: vi.fn(), text: vi.fn() };
+    worker.listeners.push({ data, waitUntil: (promise: Promise<unknown>) => waits.push(promise) });
+    await Promise.all(waits);
+    expect(data.json).not.toHaveBeenCalled();
+    expect(data.text).not.toHaveBeenCalled();
+    expect(worker.self.registration.showNotification).toHaveBeenCalledWith('HemoDinks',
+      expect.objectContaining({ body: 'Você tem um novo aviso na agenda.', data: { url: '/agenda' } }));
+  });
+
+  it('ao clicar na notificação foca a janela aberta na agenda ou abre uma nova', async () => {
+    const worker = loadServiceWorker();
+    const close = vi.fn();
+    let waits: Promise<unknown>[] = [];
+    worker.listeners.notificationclick({ notification: { close }, waitUntil: (promise: Promise<unknown>) => waits.push(promise) });
+    await Promise.all(waits);
+    expect(close).toHaveBeenCalled();
+    expect(worker.self.clients.openWindow).toHaveBeenCalledWith(`${ORIGIN}/agenda`);
+
+    const navigate = vi.fn(async () => undefined);
+    const client = { url: `${ORIGIN}/pacientes`, navigate, focus: vi.fn(async () => client) };
+    worker.self.clients.matchAll.mockResolvedValueOnce([client]);
+    waits = [];
+    worker.listeners.notificationclick({ notification: { close }, waitUntil: (promise: Promise<unknown>) => waits.push(promise) });
+    await Promise.all(waits);
+    expect(navigate).toHaveBeenCalledWith(`${ORIGIN}/agenda`);
   });
 });

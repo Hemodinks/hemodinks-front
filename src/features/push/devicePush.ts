@@ -1,0 +1,72 @@
+import { del, get, post } from '../../services/api';
+
+// #460: avisos da agenda neste dispositivo por Web Push. O aviso chega sem conteúdo; o service worker mostra
+// texto genérico e abre a agenda. A inscrição fica na API por usuário e clínica ativa.
+export type DevicePushState = 'unsupported' | 'unavailable' | 'denied' | 'off' | 'on';
+
+const READY_TIMEOUT_MS = 5_000;
+
+export function isPushSupported(win: Window = window) {
+  return 'serviceWorker' in win.navigator && 'PushManager' in win && 'Notification' in win;
+}
+
+export async function getPushPublicKey(token: string): Promise<string | null> {
+  const result = await get<{ chavePublica?: string } | undefined>('/api/push/chave-publica', token);
+  return typeof result?.chavePublica === 'string' && result.chavePublica ? result.chavePublica : null;
+}
+
+export function base64UrlToBytes(value: string) {
+  const base64 = (value + '='.repeat((4 - (value.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const bytes = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let index = 0; index < raw.length; index += 1) bytes[index] = raw.charCodeAt(index);
+  return bytes;
+}
+
+async function getRegistration(): Promise<ServiceWorkerRegistration | null> {
+  const existing = await navigator.serviceWorker.getRegistration();
+  if (existing) return existing;
+  // O worker é registrado após o carregamento (só em produção); espera um pouco antes de desistir.
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<null>((resolve) => { setTimeout(() => resolve(null), READY_TIMEOUT_MS); }),
+  ]);
+}
+
+export async function getCurrentPushSubscription() {
+  if (!isPushSupported()) return null;
+  const registration = await navigator.serviceWorker.getRegistration();
+  return registration ? registration.pushManager.getSubscription() : null;
+}
+
+export async function enableDevicePush(token: string, publicKey: string): Promise<DevicePushState> {
+  if (!isPushSupported()) return 'unsupported';
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') return permission === 'denied' ? 'denied' : 'off';
+  const registration = await getRegistration();
+  if (!registration) return 'unavailable';
+  const subscription = await registration.pushManager.getSubscription()
+    ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(publicKey) });
+  try {
+    await post<void>('/api/push/inscricoes', { endpoint: subscription.endpoint }, token);
+  } catch (error) {
+    await subscription.unsubscribe().catch(() => false);
+    throw error;
+  }
+  return 'on';
+}
+
+export async function disableDevicePush(token: string): Promise<DevicePushState> {
+  const subscription = await getCurrentPushSubscription();
+  if (!subscription) return 'off';
+  const endpoint = subscription.endpoint;
+  await subscription.unsubscribe().catch(() => false);
+  await del<void>('/api/push/inscricoes', token, {}, { endpoint }).catch(() => undefined);
+  return 'off';
+}
+
+// Ao sair: o dispositivo deixa de receber avisos (o serviço de push passa a recusar e a API remove a inscrição).
+export function unsubscribeDevicePushOnLogout() {
+  if (!isPushSupported()) return;
+  void getCurrentPushSubscription().then((subscription) => subscription?.unsubscribe()).catch(() => undefined);
+}
