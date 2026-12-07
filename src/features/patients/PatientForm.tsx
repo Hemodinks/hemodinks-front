@@ -135,8 +135,8 @@ export function PatientForm({
           {editingPaciente && <p className="patient-form-patient-name">{formatPersonName(editingPaciente.nomePaciente)}</p>}
         </div>
         <div className="panel-title-actions">
-          {editingPaciente && onScheduleInAgenda && <Button variant="ghost" className="patient-form-schedule" onClick={onScheduleInAgenda} disabled={pacienteFormLoading}>
-            <CalendarPlus size={16} aria-hidden="true" />Agendar na agenda
+          {editingPaciente && onScheduleInAgenda && <Button variant="ghost" className="patient-form-schedule" onClick={onScheduleInAgenda} disabled={pacienteFormLoading} aria-label="Agendar na agenda">
+            <CalendarPlus size={16} aria-hidden="true" />Agendar<span className="patient-form-schedule-suffix">&nbsp;na agenda</span>
           </Button>}
           {/* Em "Novo paciente" a exportação só aparece quando já há dados para a ficha. */}
           {canExportForm && <div className="patient-form-exports" role="group" aria-label="Exportar ficha individual">
