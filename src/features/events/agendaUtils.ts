@@ -20,6 +20,10 @@ export type AgendaFormData = {
   notificationUserIds: number[];
   notificationGroupIds: number[];
   sendEmailOnCreate: boolean;
+  /** #461: undefined = sem vínculo (campo não enviado); null = desvincular; número = paciente vinculado. */
+  pacienteId?: number | null;
+  /** Nome só para exibir o vínculo vindo da ficha; não é enviado. */
+  pacienteNome?: string;
 };
 
 export type AgendaSection = 'calendario' | 'cadastro';

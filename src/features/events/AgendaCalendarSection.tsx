@@ -28,6 +28,7 @@ type AgendaCalendarSectionProps = {
   onComplete: (agendaEvent: AgendaEvent) => void;
   onEdit: (agendaEvent: AgendaEvent) => void;
   onDelete: (agendaEvent: AgendaEvent) => void;
+  onOpenPatient?: (pacienteId: number) => void;
   surgeryCounts?: Map<string, number>;
   onOpenSurgeries?: (dateKey: string) => void;
 };
@@ -36,7 +37,7 @@ type AgendaCalendarSectionProps = {
 export function AgendaCalendarSection({
   visibleMonth, days, events, selectedDate, selectedEvents, selectedHoliday, holidayByDate, todayKey, loading, holidayLoading,
   isAdmin, currentUserId, onSelectDate, onOpenDraftForSelectedDate, onCreateOnDate, onNotifyEmail, onComplete, onEdit, onDelete,
-  surgeryCounts, onOpenSurgeries,
+  onOpenPatient, surgeryCounts, onOpenSurgeries,
 }: AgendaCalendarSectionProps) {
   const selectedPanel = useRef<HTMLDivElement>(null);
   const [reveal, setReveal] = useState<{ id?: number } | null>(null);
@@ -45,7 +46,7 @@ export function AgendaCalendarSection({
   const activeEvents = selectedEvents.filter(event => !event.isCompleted);
   const completedEvents = selectedEvents.filter(event => event.isCompleted);
   const card = (agendaEvent: AgendaEvent) => <AgendaEventCard key={agendaEvent.id} agendaEvent={agendaEvent} isAdmin={isAdmin}
-    currentUserId={currentUserId} onNotifyEmail={onNotifyEmail} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} />;
+    currentUserId={currentUserId} onNotifyEmail={onNotifyEmail} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} onOpenPatient={onOpenPatient} />;
   useEffect(() => {
     if (!reveal || loading) return;
     const frame = requestAnimationFrame(() => {

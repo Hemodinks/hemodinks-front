@@ -62,6 +62,7 @@ type PatientsPageProps = {
   handleDeletePacienteArquivo: (paciente: Paciente, arquivoId: number) => void | Promise<void>;
   handleExportPacientes: (format: PacienteExportFormat) => void | Promise<void>;
   companyName: string;
+  onScheduleInAgenda?: (paciente: Paciente) => void;
   handleEditPaciente: (paciente: Paciente) => void | Promise<void>;
   handleDeletePaciente: (paciente: Paciente) => void | Promise<void>;
   handleReativarPaciente: (paciente: Paciente) => void | Promise<void>;
@@ -129,6 +130,7 @@ export function PatientsPage({
   handleDeletePacienteArquivo,
   handleExportPacientes,
   companyName,
+  onScheduleInAgenda,
   handleEditPaciente,
   handleDeletePaciente,
   handleReativarPaciente,
@@ -171,6 +173,7 @@ export function PatientsPage({
           onOpenPacienteObservacoes={editingPaciente ? () => void handleOpenPacienteObservacoes(editingPaciente) : undefined}
           canViewAudit={isAdmin}
           companyName={companyName}
+          onScheduleInAgenda={editingPaciente && onScheduleInAgenda ? () => onScheduleInAgenda(editingPaciente) : undefined}
         />
       ) : (
         <PatientList

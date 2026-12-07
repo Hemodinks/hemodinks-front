@@ -1,4 +1,4 @@
-import { Bell, Check, Clock, Mail, Pencil, Trash2 } from 'lucide-react';
+import { Bell, Check, Clock, ClipboardList, Mail, Pencil, Trash2 } from 'lucide-react';
 import type { AgendaEvent } from '../../types';
 import { IconButton } from '../../shared/components/ui';
 import { eventTime } from './agendaMonth';
@@ -10,8 +10,10 @@ export type AgendaEventActions = {
   onComplete: (event: AgendaEvent) => void;
   onEdit: (event: AgendaEvent) => void;
   onDelete: (event: AgendaEvent) => void;
+  /** #461: só para quem acessa Pacientes; abre a ficha do paciente vinculado. */
+  onOpenPatient?: (pacienteId: number) => void;
 };
-export function AgendaEventCard({ agendaEvent, isAdmin, currentUserId, onComplete, onEdit, onDelete, onNotifyEmail, idSuffix }: AgendaEventActions & { agendaEvent: AgendaEvent; idSuffix?: string }) {
+export function AgendaEventCard({ agendaEvent, isAdmin, currentUserId, onComplete, onEdit, onDelete, onNotifyEmail, onOpenPatient, idSuffix }: AgendaEventActions & { agendaEvent: AgendaEvent; idSuffix?: string }) {
   const canManage = isAdmin || agendaEvent.userId === currentUserId;
   return (
     <article className={`agenda-event-item ${agendaEvent.isCompleted ? 'completed' : ''}`} key={agendaEvent.id} id={`agenda-event-${agendaEvent.id}${idSuffix ? `-${idSuffix}` : ''}`} tabIndex={-1}>
@@ -28,6 +30,9 @@ export function AgendaEventCard({ agendaEvent, isAdmin, currentUserId, onComplet
           {agendaEvent.notifyMedicalProfile && <span><Bell size={14} /> {agendaEvent.medicalUserName || 'Perfil médico'}</span>}
           {agendaEvent.isCompleted && <span><Check size={14} /> Concluido</span>}
         </div>
+        {agendaEvent.pacienteId && onOpenPatient ? <button type="button" className="agenda-event-patient" onClick={() => onOpenPatient(agendaEvent.pacienteId!)}>
+          <ClipboardList size={15} aria-hidden="true" />Abrir ficha do paciente
+        </button> : null}
       </div>
       {canManage && (
         <div className="agenda-event-actions">
