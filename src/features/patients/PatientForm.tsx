@@ -51,6 +51,8 @@ type PatientFormProps = {
   canViewAudit?: boolean;
   /** #461: abre a agenda com um novo evento já vinculado a este paciente (só para quem acessa a Agenda). */
   onScheduleInAgenda?: () => void;
+  draftRestored?: boolean;
+  onDiscardDraft?: () => void;
 };
 
 const medicalTeamFields = {
@@ -89,6 +91,8 @@ export function PatientForm({
   onOpenPacienteObservacoes,
   canViewAudit = false,
   onScheduleInAgenda,
+  draftRestored = false,
+  onDiscardDraft,
 }: PatientFormProps) {
   // Remonta o toast a cada tentativa de salvar, mesmo com a mesma mensagem.
   const [submitAttempt, setSubmitAttempt] = useState(0);
@@ -150,6 +154,12 @@ export function PatientForm({
         </div>
       </div>
       {exportError && <AlertMessage type="error">{exportError}</AlertMessage>}
+      {draftRestored && !editingPacienteId && (
+        <div className="alert warning patient-draft-notice" role="status">
+          <span>Rascunho restaurado: o que você tinha digitado voltou. Fotos e anexos precisam ser selecionados de novo.</span>
+          {onDiscardDraft && <Button variant="ghost" onClick={onDiscardDraft} disabled={pacienteFormLoading}>Descartar rascunho</Button>}
+        </div>
+      )}
       {showAuditTab && (
         <div className="patient-form-tabs" role="tablist" aria-label="Seções da ficha do paciente">
           <button type="button" role="tab" id="patient-tab-dados" aria-controls="patient-tabpanel-dados"

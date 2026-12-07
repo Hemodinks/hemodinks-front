@@ -53,6 +53,8 @@ type PatientsPageProps = {
   setPacienteCurrentPage: (page: number | ((current: number) => number)) => void;
   onSortChange: (field: string) => void;
   closePacienteForm: () => void;
+  patientDraftRestored?: boolean;
+  discardPatientDraft?: () => void;
   openNewPacienteForm: () => void;
   handleSubmitPaciente: (event: FormEvent<HTMLFormElement>) => void;
   handleOpenCbhpmModal: () => void;
@@ -121,6 +123,8 @@ export function PatientsPage({
   setPacienteCurrentPage,
   onSortChange,
   closePacienteForm,
+  patientDraftRestored = false,
+  discardPatientDraft,
   openNewPacienteForm,
   handleSubmitPaciente,
   handleOpenCbhpmModal,
@@ -164,6 +168,8 @@ export function PatientsPage({
           isMedical={isMedical}
           setPacienteFormData={setPacienteFormData}
           onClose={closePacienteForm}
+          draftRestored={patientDraftRestored}
+          onDiscardDraft={discardPatientDraft}
           onSubmit={handleSubmitPaciente}
           onOpenCbhpmModal={handleOpenCbhpmModal}
           onRemovePacienteProcedimento={handleRemovePacienteProcedimento}

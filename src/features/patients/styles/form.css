@@ -263,3 +263,7 @@
   .patient-form-actions .primary-action { grid-row: auto; }
   .patient-form-actions button { padding-inline: 10px; white-space: normal; }
 }
+
+/* Aviso de rascunho restaurado do "Novo paciente" (#371). */
+.patient-draft-notice { margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.patient-draft-notice > span { flex: 1 1 260px; min-width: 0; }
