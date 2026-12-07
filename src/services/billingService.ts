@@ -27,3 +27,22 @@ export function downloadBillingHistoryFile(token: string, fileId: number) {
 export function deleteBillingHistoryFile(token: string, fileId: number) {
   return del<void>(`/api/faturamentos-medicos/historico/arquivos/${fileId}`, token);
 }
+
+// #462: indicadores de gestão no recorte do faturamento (clínica ativa; médico/equipe só o próprio escopo).
+export type IndicadoresClinica = {
+  meses: number;
+  inicio: string;
+  fim: string;
+  cirurgiasConsolidadas: number;
+  diasMediosSolicitacaoConsolidacao: number | null;
+  amostraSolicitacaoConsolidacao: number;
+  diasMediosConsolidacaoRecebimento: number | null;
+  amostraConsolidacaoRecebimento: number;
+  valorFaturado: number;
+  valorGlosado: number;
+  taxaGlosa: number | null;
+};
+
+export function getIndicadoresClinica(token: string, meses: number) {
+  return get<IndicadoresClinica>('/api/faturamentos-medicos/indicadores', token, { params: { meses } });
+}
