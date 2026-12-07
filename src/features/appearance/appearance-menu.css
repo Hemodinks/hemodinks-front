@@ -1,6 +1,6 @@
 /* "Visual do sistema": tema e Cores do Hemodinks num só menu (topo e telas de acesso). O foco usa o estilo global. */
 .appearance-menu { position: relative; min-width: 0; }
-.appearance-menu.floating { position: fixed; top: 18px; right: clamp(16px, 2.5vw, 40px); z-index: 40; }
+.appearance-menu.floating { position: absolute; top: 18px; right: clamp(16px, 2.5vw, 40px); z-index: 40; }
 .appearance-menu-trigger, .appearance-menu-options button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
 .appearance-menu-trigger:hover, .appearance-menu-options button:hover { background: var(--soft); }
 .appearance-menu-chevron.is-open { transform: rotate(180deg); }
