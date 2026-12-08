@@ -9,6 +9,10 @@
 .billing-data-alert-short,
 .billing-data-alert-toggle,
 .billing-history-empty-toggle { display: none; }
+/* Desktop: Resumo e Detalhes são só ícone. ".billing-table td span { display: block }" (billing-workspace.css) é mais
+   específica que a lista acima e mostrava o texto do celular dentro do botão de 40px, cortado. No celular a regra
+   ".billing-table-panel .billing-table td .billing-row-action-text" volta a exibir o texto. */
+.billing-table td .billing-row-action-text { display: none; }
 .billing-table td .billing-date-missing { display: inline; margin: 0; color: var(--muted); font-size: inherit; }
 .billing-table td .status-pill { display: inline-flex; width: auto; margin-top: 0; }
 .billing-back-short { display: none; }

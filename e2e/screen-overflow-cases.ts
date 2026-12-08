@@ -56,12 +56,27 @@ function elementsPastRightEdge(page: Page, width: number) {
     .map(element => `${element.tagName.toLowerCase()}.${[...element.classList].join('.')}`), width);
 }
 
+// Botão cujo conteúdo não cabe nele (texto vazando de um botão de ícone, rótulo cortado). Ignora o que está oculto só
+// visualmente (clip-path, como o cabeçalho da tabela que vira cartões no celular e continua para leitor de tela).
+function buttonsWithClippedContent(page: Page) {
+  return page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('button, a[role="button"]'))
+    .filter(element => {
+      if (!element.checkVisibility() || element.closest('[aria-hidden="true"], [inert]')) return false;
+      for (let node: HTMLElement | null = element; node && node !== document.body; node = node.parentElement) {
+        if (getComputedStyle(node).clipPath !== 'none') return false;
+      }
+      return element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1;
+    })
+    .map(element => `${element.tagName.toLowerCase()}.${[...element.classList].join('.')} "${element.getAttribute('aria-label') ?? element.textContent?.trim()}"`));
+}
+
 async function expectNoHorizontalScroll(page: Page, screen: string) {
   const width = page.viewportSize()?.width ?? 1440;
   expect(await visibleHorizontalScrollers(page), `${screen}: área com rolagem horizontal e barra visível`).toEqual([]);
   expect(await page.evaluate(edge => document.documentElement.scrollWidth <= edge + 1, width),
     `${screen}: página mais larga que a tela`).toBe(true);
   expect(await elementsPastRightEdge(page, width), `${screen}: conteúdo cortado na borda direita`).toEqual([]);
+  expect(await buttonsWithClippedContent(page), `${screen}: botão com conteúdo maior que ele`).toEqual([]);
 }
 
 export function registerScreenOverflowCases() {
