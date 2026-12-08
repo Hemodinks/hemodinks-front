@@ -28,10 +28,6 @@
 .patient-filters-panel { margin-bottom: 16px; }
 .patient-filters-panel[hidden] { display: none; }
 .patient-list-panel .patient-filter-grid { padding-top: 16px; border-top: 1px solid var(--line); gap: 14px; }
-/* Rótulos iguais para select, combobox e data (antes cada componente tinha um tamanho). */
-.patient-filter-grid :is(.filter-field, .filter-field > label) { color: var(--muted); font-size: .78rem; font-weight: 800; }
-/* Mesma altura dos demais campos (44 px): o input interno do combobox múltiplo não herda os 44 px da listagem. */
-.patient-filter-grid .multi-combobox-control { min-height: 44px; padding-block: 3px; }
 .patient-list-panel .patient-filter-grid .multi-combobox-control input { min-height: 32px; padding-block: 4px; }
 
 /* Painel de exportação (abre pelo botão "Exportar"; fica fora da listagem, por isso sem o prefixo do painel). */

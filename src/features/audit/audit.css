@@ -10,10 +10,24 @@
 .audit-pagination { margin-top: 12px; flex-wrap: wrap; gap: 12px; }
 .audit-page-size { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--muted); }
 .audit-page-size select { min-height: 36px; width: auto; }
-.audit-filters-extra { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; }
+.audit-page .patient-filter-grid { column-gap: 12px; row-gap: 14px; }
+/* Todos os campos com 44 px (os de seleção múltipla já tinham), para os rótulos de cada linha ficarem alinhados. */
+.audit-page .patient-filter-grid :is(input:not([type="checkbox"]), select) { min-height: 44px; }
+.audit-page .patient-filter-grid .multi-combobox-control input { min-height: 32px; padding-block: 4px; }
+.audit-page .patient-clear-filters { min-height: 44px; }
 .audit-only-changes { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; }
 .audit-only-changes input { width: 18px; height: 18px; }
 .audit-page { display: grid; gap: 16px; }
+
+/* Desktop: 4 colunas. Linha 1 com os filtros da auditoria (paciente, ação e período do registro), linha 2 com os da
+   cirurgia; Procedimento ocupa 2 colunas para os pares de datas (inicial/final) ficarem lado a lado na mesma linha. */
+@media (min-width: 1181px) {
+  .audit-page .patient-filter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 761px) {
+  .audit-page .patient-filter-grid > .patient-filter-procedure { grid-column: span 2; }
+}
 
 @media (max-width: 720px) {
   .audit-detail { min-width: 0; }
