@@ -5,6 +5,7 @@ import { registerSurgeryTypeCases } from './surgery-type-cases';
 import { registerTenantIsolationCases } from './tenant-isolation-cases';
 import { registerResponsiveSmokeCases } from './responsive-smoke-cases';
 import { registerMobileOverflowCases } from './mobile-overflow-cases';
+import { registerScreenOverflowCases } from './screen-overflow-cases';
 import { registerAccessibilityAuditCases } from './accessibility-audit-cases';
 import { registerResponsiveA11yRefinementCases } from './responsive-a11y-refinement-cases';
 import { registerReportChecklistCases } from './report-checklist-cases';
@@ -96,6 +97,7 @@ registerPatientListTests({ setup: mockApi, login: loginViaUi });
 registerFormRouteCases({ setup: mockApi, login: loginViaUi });
 registerResponsiveSmokeCases({ setup: mockApi, login: loginViaUi });
 registerMobileOverflowCases({ setup: mockApi, login: loginViaUi, session });
+registerScreenOverflowCases();
 registerAccessibilityAuditCases({ setup: mockApi, login: loginViaUi });
 registerResponsiveA11yRefinementCases({ setup: mockApi, login: loginViaUi, nonAdminSession: patientSession });
 
