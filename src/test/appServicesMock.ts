@@ -37,6 +37,8 @@ export function createServicesMock() {
     markPlatformNotificationsAsRead: vi.fn(),
     sendSupportMessage: vi.fn(),
     getDashboardSummary: vi.fn(),
+    // Indicadores do painel (#462): sem o mock, o import faltava e o ErrorBoundary remontava o painel nos testes.
+    getIndicadoresClinica: vi.fn(async () => null),
     getCurrentLicenca: vi.fn(),
     getSystemSettings: vi.fn(),
     getSystemSettingsCompanyPhoto: vi.fn(),
@@ -83,5 +85,17 @@ export function createServicesMock() {
     getCurrentPrivacyPreference: vi.fn(),
     updateCurrentPrivacyPreference: vi.fn(),
     updateSystemSettings: vi.fn(),
+  };
+}
+
+// MfaSettingsPanel importa de '../../services/mfaService' (fora do índice mockado acima). Sem este mock, os testes de
+// App que abrem Opções faziam GET /api/users/me/mfa de verdade: com uma API local em localhost:5000, o 401 encerrava a
+// sessão no meio do teste ("Sua sessao expirou"); no CI, sem nada na porta, só falhava a rede.
+export function createMfaServiceMock() {
+  return {
+    getMfaStatus: vi.fn(async () => ({ elegivel: false, habilitado: false, codigosRecuperacaoRestantes: 0 })),
+    beginMfaSetup: vi.fn(),
+    activateMfa: vi.fn(),
+    deactivateMfa: vi.fn(),
   };
 }
