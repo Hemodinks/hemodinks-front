@@ -28,12 +28,11 @@
   .users-table { display: block; width: 100%; }
   .users-table tbody { display: grid; width: 100%; }
   .users-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
-  .users-table tbody td[data-label="Nome"] { flex: 1 1 100%; }
+  .users-table tbody td[data-label="Nome"] { flex: 1 1 100%; min-width: 0; overflow: hidden; }
   /* Perfil numa linha curta sob o e-mail; situação e ações juntas na última linha (cabem até em 320 px). */
   .users-table tbody td[data-label="Perfil"] { flex: 1 1 100%; margin: -4px 0 0 46px; font-size: .8rem; }
   .users-table tbody td[data-label="Situação"] { margin: 0 0 0 46px; }
   .users-table tbody td[data-label="Ações"] { margin-left: auto; }
-  .users-table tbody td[data-label="Nome"] { min-width: 0; overflow: hidden; }
   .users-table tbody td[data-label="Nome"] .users-name-cell { min-width: 0; }
   .users-table tbody td .status-pill { white-space: nowrap; }
   .users-name-text strong { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }

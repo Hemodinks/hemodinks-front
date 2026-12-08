@@ -11,9 +11,8 @@
 
 /* Estilo "Cores neutras" (data-color-style="neutral"): fundo neutro em todos os itens; a cor do módulo fica no ícone,
    no filete à esquerda e no preenchimento leve do item ativo. No escuro a cor é clareada (contraste >= 6:1). */
-:root[data-color-style="neutral"] .side-nav button, :root[data-color-style="neutral"] .side-nav a { --nav-accent: var(--side-nav-color, var(--teal)); }
+:root[data-color-style="neutral"] .side-nav button, :root[data-color-style="neutral"] .side-nav a { --nav-accent: var(--side-nav-color, var(--teal)); background: transparent; border: 1px solid transparent; border-left: 3px solid transparent; }
 :root[data-theme="dark"][data-color-style="neutral"] .side-nav button, :root[data-theme="dark"][data-color-style="neutral"] .side-nav a { --nav-accent: color-mix(in srgb, var(--side-nav-color, var(--teal)) 55%, #ffffff); }
-:root[data-color-style="neutral"] .side-nav button, :root[data-color-style="neutral"] .side-nav a { background: transparent; border: 1px solid transparent; border-left: 3px solid transparent; }
 :root[data-color-style="neutral"] .side-nav button > svg, :root[data-color-style="neutral"] .side-nav a > svg { color: var(--nav-accent); }
 :root[data-color-style="neutral"] .side-nav button:hover, :root[data-color-style="neutral"] .side-nav a:hover { background: var(--soft); border-color: transparent; border-left-color: var(--nav-accent); }
 :root[data-color-style="neutral"] .side-nav button.active { background: color-mix(in srgb, var(--nav-accent) 20%, transparent); border-color: transparent; border-left-color: var(--nav-accent); font-weight: 800; }

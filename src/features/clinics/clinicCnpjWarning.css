@@ -91,7 +91,7 @@
   outline-color: #ffe6a3;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .app-banner-shell { width: calc(100% - 24px); }
   /* Celular: título, ação e dispensar numa linha; a explicação continua para leitores de tela. */
   .clinic-cnpj-warning-copy span {

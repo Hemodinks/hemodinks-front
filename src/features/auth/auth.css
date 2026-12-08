@@ -115,11 +115,10 @@
 }
 
 .login-entry-actions { display: grid; gap: 8px; }
-.login-entry-actions > .primary-action { width: 100%; justify-content: center; min-height: 48px; }
+.login-entry-actions > .primary-action { width: 100%; justify-content: center; min-height: 48px; color: #fff; background: var(--action-primary-hover); border-color: transparent; }
 .login-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin: 12px 0 0; font-size: 0.9rem; }
 
 /* Tela de acesso: "Entrar" preenchido (ação principal clara, também em "Cores neutras"); nome em tom de destaque. */
-.login-entry-actions > .primary-action { color: #fff; background: var(--action-primary-hover); border-color: transparent; }
 .login-entry-actions > .primary-action:hover { filter: brightness(.9); }
 .brand-block .eyebrow { color: var(--teal); }
 
