@@ -31,7 +31,7 @@
 .dashboard-chart-table table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
 .dashboard-chart-table th, .dashboard-chart-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
 .dashboard-chart-table th:first-child, .dashboard-chart-table thead th:first-child { text-align: left; }
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .dashboard-chart-label { font-size: .6rem; }
   .dashboard-chart-month:nth-child(odd of .dashboard-chart-month) .dashboard-chart-label { visibility: hidden; }
 }

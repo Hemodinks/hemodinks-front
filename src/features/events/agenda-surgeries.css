@@ -115,10 +115,9 @@
 .agenda-surgery-progress > span { font-size: .82rem; font-weight: 700; color: var(--muted); }
 .agenda-surgery-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .agenda-surgery-dots button { width: 8px; height: 8px; min-height: 0; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
-  background: color-mix(in srgb, var(--surgery) 25%, var(--line)); transition: width .2s, background .2s; }
+  background: color-mix(in srgb, var(--surgery) 25%, var(--line)); transition: width .2s, background .2s; position: relative; }
 .agenda-surgery-dots button.is-active { width: 22px; background: var(--surgery); }
 /* Área de toque maior que o ponto. */
-.agenda-surgery-dots button { position: relative; }
 .agenda-surgery-dots button::after { content: ""; position: absolute; inset: -8px -3px; }
 
 /* Marcador no dia da grade. */
@@ -146,7 +145,7 @@
   .agenda-surgery-chip { padding: 2px 5px; }
   .agenda-surgery-chip .agenda-surgery-chip-label { display: none; }
 }
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .modal-panel.agenda-surgery-modal { max-height: 100dvh; border-radius: 14px; }
   .agenda-surgery-heading { padding: 18px 16px 16px; gap: 12px; }
   .agenda-surgery-datebadge { width: 52px; height: 56px; }

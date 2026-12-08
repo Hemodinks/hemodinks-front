@@ -92,7 +92,7 @@ button.notification-card:focus-visible { outline: 2px solid var(--teal); outline
 :root[data-color-style="neutral"] .notification-unread-dot { background: var(--ink); }
 
 /* Celular: janela em tela cheia, cabeçalho e filtros fixos, lista rolando. */
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .notifications-backdrop { padding: 0; align-items: stretch; }
   .modal-panel.notifications-modal { width: 100%; max-width: none; height: 100dvh; max-height: none; border-radius: 0; }
   .notifications-filters { flex-wrap: nowrap; }

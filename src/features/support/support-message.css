@@ -80,7 +80,7 @@
 :root[data-color-style="neutral"] .support-message-identity > div { background: var(--soft); }
 :root[data-color-style="neutral"] .support-message-types label.is-selected { border-color: var(--ink); background: var(--soft); }
 
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .support-message-identity { grid-template-columns: minmax(0, 1fr); }
   .support-message-actions > button { flex: 1; min-width: 0; }
 }

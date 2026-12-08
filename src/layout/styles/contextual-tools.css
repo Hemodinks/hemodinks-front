@@ -8,8 +8,6 @@
 .app-tools-content { min-width: 0; }
 .contextual-tools.contextual-flow-drawer {
   --contextual-tool-gap: 16px;
-  --contextual-tool-rail: 56px;
-  --contextual-trigger-height: 160px;
   --contextual-viewport-offset: 32px;
   position: sticky;
   top: 16px;
@@ -23,16 +21,14 @@
   grid-template-columns: var(--contextual-tool-rail);
   transform: none;
   transition: none;
+  --contextual-tool-rail: 52px;
+  --contextual-trigger-height: 136px;
 }
 .contextual-tools.contextual-flow-drawer.is-open {
-  width: 380px;
   grid-template-columns: var(--contextual-tool-rail) minmax(0, 1fr);
 }
 .contextual-tool-triggers { display: grid; justify-items: center; align-content: start; gap: var(--contextual-tool-gap); padding-block: 4px; max-height: calc(100dvh - var(--contextual-viewport-offset)); box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; }
 .contextual-tools.contextual-flow-drawer .contextual-tool-triggers .contextual-flow-trigger {
-  width: 48px;
-  min-width: 44px;
-  padding: 16px 8px;
   gap: 8px;
   height: var(--contextual-trigger-height);
   min-height: var(--contextual-trigger-height);
@@ -73,8 +69,7 @@
   }
 }
 @media (max-width: 760px) {
-  .contextual-tools.contextual-flow-drawer { --contextual-trigger-height: 148px; --contextual-viewport-offset: 16px; }
-  .contextual-tools.contextual-flow-drawer .contextual-tool-triggers .contextual-flow-trigger { padding: 12px 6px; font-size: .9rem; }
+  .contextual-tools.contextual-flow-drawer { --contextual-viewport-offset: 16px; --contextual-tool-rail: 44px; --contextual-trigger-height: 44px; --contextual-tool-gap: 10px; }
   .contextual-tools .contextual-flow-trigger svg { width: 17px; height: 17px; }
   .contextual-tools.contextual-flow-drawer { top: 8px; margin-top: 0; max-height: calc(100dvh - 16px); }
   .contextual-tools .contextual-flow-panel { max-height: calc(100dvh - 16px); padding: 10px; }
@@ -99,7 +94,6 @@
 }
 
 /* ---------- Revisão de layout: trilho mais fino, botões arredondados e painéis com cabeçalho comum ---------- */
-.contextual-tools.contextual-flow-drawer { --contextual-tool-rail: 52px; --contextual-trigger-height: 136px; }
 .contextual-tools.contextual-flow-drawer .contextual-tool-triggers .contextual-flow-trigger {
   width: 44px;
   min-width: 44px;
@@ -185,7 +179,6 @@
 
 /* Celular: só ícones (o nome continua no rótulo acessível), liberando espaço para o conteúdo. */
 @media (max-width: 760px) {
-  .contextual-tools.contextual-flow-drawer { --contextual-tool-rail: 44px; --contextual-trigger-height: 44px; --contextual-tool-gap: 10px; }
   .contextual-tools.contextual-flow-drawer .contextual-tool-triggers .contextual-flow-trigger { width: 40px; min-width: 40px; padding: 0; border-radius: 12px; }
   .contextual-tools .contextual-tool-triggers .contextual-flow-trigger > span {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;

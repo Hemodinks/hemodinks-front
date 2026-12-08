@@ -144,7 +144,7 @@
 .patient-form-guidance { margin: 0 0 24px; color: var(--muted); font-size: .82rem; line-height: 1.6; }
 .patient-form-layout { gap: 24px; min-width: 0; }
 .patient-form-fields { display: grid; gap: 24px; min-width: 0; }
-.patient-form-section { min-width: 0; padding-top: 24px; border-top: 1px solid var(--line); }
+.patient-form-section { min-width: 0; padding-top: 24px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
 .patient-form-section:first-of-type { border-top: 0; padding-top: 0; }
 .patient-form-section-heading { margin-bottom: 16px; }
 .patient-form-section-heading h3 { margin: 0; font-size: 1rem; line-height: 1.5; }
@@ -185,8 +185,7 @@
   .patient-form-header .panel-title-actions { width: 100%; margin-left: 0; justify-content: space-between; }
   .patient-form-exports { flex: 1; }
   .patient-form-exports .ghost-button { width: 100%; }
-  .patient-form-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .patient-form-actions .primary-action { grid-row: 1; }
+  .patient-form-actions { display: grid; }
   .patient-form-panel :is(.procedure-select-button, .file-action) { width: 100%; }
 }
 .surgery-status-indicator { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; margin: 0; color: var(--muted); font-size: .84rem; font-weight: 600; }
@@ -222,7 +221,6 @@
 .patient-form-section-nav button:hover { color: var(--ink); background: var(--soft); }
 .patient-form-section-nav button[aria-current="location"] { color: var(--ink); border-left-color: var(--action-primary); background: color-mix(in srgb, var(--action-primary) 8%, transparent); font-weight: 800; }
 .patient-form-section-heading h3:focus { outline: none; }
-.patient-form-section { scroll-margin-top: 16px; }
 
 /* Obrigatórios: asterisco visual (a regra completa está no texto de orientação da ficha). */
 .patient-form-panel .required-mark { color: var(--action-danger, #b91c1c); }

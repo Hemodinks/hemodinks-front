@@ -29,6 +29,6 @@
   .audit-page .patient-filter-grid > .patient-filter-procedure { grid-column: span 2; }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .audit-detail { min-width: 0; }
 }
