@@ -30,8 +30,12 @@ import { useAppChrome } from "./useAppChrome";
 import { TutorialProvider } from "../features/tutorials/TutorialProvider";
 import { LoadingOverlay } from "../shared/components/LoadingOverlay";
 
-const AuthenticatedAppContent = lazy(() => import("./AuthenticatedAppContent")
-  .then(module => ({ default: module.AuthenticatedAppContent })));
+// #382: tabelas só existem depois do login, então o CSS delas sai do CSS inicial.
+// Pedido antes da área logada para o <link> entrar primeiro e as telas continuarem sobrescrevendo.
+const AuthenticatedAppContent = lazy(() => Promise.all([
+  import("../shared/components/styles/tables.css"),
+  import("./AuthenticatedAppContent"),
+]).then(([, module]) => ({ default: module.AuthenticatedAppContent })));
 const SESSION_EXPIRED_MESSAGE =
   "Sua sessao expirou. Entre novamente para continuar.";
 export function AppContent() {
