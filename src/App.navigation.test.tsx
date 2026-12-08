@@ -1,5 +1,6 @@
 vi.mock('./services/sessionService', async (importOriginal) => ({ ...(await importOriginal<object>()), restoreSession: vi.fn().mockResolvedValue(null) }));
 vi.mock('./services', async () => (await import('./test/appServicesMock')).createServicesMock());
+vi.mock('./services/mfaService', async () => (await import('./test/appServicesMock')).createMfaServiceMock());
 import { screen, waitFor, within } from '@testing-library/react';
 import type userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
