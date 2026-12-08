@@ -24,7 +24,7 @@ const news = ['cirurgia', 'ans', 'cirurgia', 'ans', 'cirurgia'].map((categoria, 
 
 // Áreas que rolam na horizontal com a barra visível: no celular a barra cobria conteúdo (clima e notícias).
 // Listas que rolam de propósito escondem a barra (scrollbar-width: none) e não contam.
-function visibleHorizontalScrollers(page: Page) {
+export function visibleHorizontalScrollers(page: Page) {
   return page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('body *'))
     .filter(element => {
       const style = getComputedStyle(element);
