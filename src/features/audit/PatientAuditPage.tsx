@@ -69,17 +69,19 @@ export function PatientAuditPage({ session, medicalUsers, convenios }: PatientAu
 
       <DataPanel>
         <PatientFilters pacienteFilters={patientFilters} medicalUsers={medicalUsers} convenios={convenios}
-          isAdmin isTeam={false} showSituacao={false} onFiltersChange={changePatientFilters} onClearFilters={clearFilters}>
-          <TextField className="filter-field" label="Paciente" type="search" value={extra.search} maxLength={120}
-            placeholder="Nome ou CPF" onValueChange={(search) => changeExtra({ search })} />
-          <SelectField className="filter-field" label="Ação" value={extra.acao} onChange={(event) => changeExtra({ acao: event.target.value })}>
-            <option value="">Todas as ações</option>
-            {AUDIT_ACTION_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </SelectField>
-          <DateInput id="audit-period-start" className="filter-field" label="Registro - de" value={extra.periodoInicio}
-            max={extra.periodoFim || undefined} onChange={(periodoInicio) => changeExtra({ periodoInicio })} />
-          <DateInput id="audit-period-end" className="filter-field" label="Registro - até" value={extra.periodoFim}
-            min={extra.periodoInicio || undefined} onChange={(periodoFim) => changeExtra({ periodoFim })} />
+          isAdmin isTeam={false} showSituacao={false} onFiltersChange={changePatientFilters} onClearFilters={clearFilters}
+          leading={<>
+            <TextField className="filter-field" label="Paciente" type="search" value={extra.search} maxLength={120}
+              placeholder="Nome ou CPF" onValueChange={(search) => changeExtra({ search })} />
+            <SelectField className="filter-field" label="Ação" value={extra.acao} onChange={(event) => changeExtra({ acao: event.target.value })}>
+              <option value="">Todas as ações</option>
+              {AUDIT_ACTION_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </SelectField>
+            <DateInput id="audit-period-start" className="filter-field" label="Registro - de" value={extra.periodoInicio}
+              max={extra.periodoFim || undefined} onChange={(periodoInicio) => changeExtra({ periodoInicio })} />
+            <DateInput id="audit-period-end" className="filter-field" label="Registro - até" value={extra.periodoFim}
+              min={extra.periodoInicio || undefined} onChange={(periodoFim) => changeExtra({ periodoFim })} />
+          </>}>
           <label className="audit-only-changes filter-field">
             <input type="checkbox" checked={extra.somenteAlteracoes} onChange={(event) => changeExtra({ somenteAlteracoes: event.target.checked })} />
             Somente alterações (esconde consultas)

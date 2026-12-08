@@ -7,12 +7,15 @@ import { Button, MultiSelectComboboxField, SelectField, TextField } from '../../
 import type { PacienteSituacao } from '../../types';
 import type { PatientListProps } from './patientListTypes';
 import '../../shared/components/styles/filter-accordion.css';
+import './styles/filter-grid.css';
 import { MAX_PROCEDURE_LENGTH } from '../../shared/utils/formatterConstants';
 
 type PatientFiltersProps = Pick<PatientListProps,
   'pacienteFilters' | 'medicalUsers' | 'convenios' | 'isAdmin' | 'isTeam' | 'onFiltersChange' | 'onClearFilters'
 > & {
   showSituacao?: boolean;
+  /** Filtros extras antes dos de pacientes (Auditoria: paciente, ação e período do registro). */
+  leading?: ReactNode;
   children?: ReactNode;
   /** Modo controlado (listagem): o botão "Filtros" fica na barra do topo e "Limpar filtros" junto às etiquetas. */
   expanded?: boolean;
@@ -21,13 +24,14 @@ type PatientFiltersProps = Pick<PatientListProps,
   onClose?: () => void;
 };
 
-// Também usado na tela de Auditoria (sem "Situação do cadastro" e com filtros extras em children).
+// Também usado na tela de Auditoria (sem "Situação do cadastro" e com filtros extras em leading e children).
 export function PatientFilters({ pacienteFilters, medicalUsers, convenios, isAdmin, isTeam, onFiltersChange, onClearFilters,
-  showSituacao = true, children, expanded, panelId, onClose }: PatientFiltersProps) {
+  showSituacao = true, leading, children, expanded, panelId, onClose }: PatientFiltersProps) {
   const canUseExtendedFilters = isAdmin || isTeam;
   const controlled = expanded !== undefined;
   const grid = (
         <div className="patient-filter-grid" role="group" aria-label="Filtros de pacientes e cirurgias">
+          {leading}
           <SurgeryTypeFilter className="filter-field" value={pacienteFilters.tipoCirurgia} onChange={(tipoCirurgia) => onFiltersChange((current) => ({ ...current, tipoCirurgia }))} />
           <SurgeryStatusFilter className="filter-field" value={pacienteFilters.statusCirurgia} onChange={(statusCirurgia) => onFiltersChange((current) => ({ ...current, statusCirurgia }))} />
           {canUseExtendedFilters && <>
@@ -41,7 +45,7 @@ export function PatientFilters({ pacienteFilters, medicalUsers, convenios, isAdm
               onValuesChange={(values) => onFiltersChange((current) => ({ ...current, convenioIds: values.map(Number).filter(Number.isInteger) }))}
               disabled={!convenios.length} allOptionLabel="Todos os convênios"
               placeholder={convenios.length ? 'Todos os convênios' : 'Nenhum convênio cadastrado'} />
-            <TextField className="filter-field" label="Procedimento" type="search" value={pacienteFilters.procedimento}
+            <TextField className="filter-field patient-filter-procedure" label="Procedimento" type="search" value={pacienteFilters.procedimento}
               onValueChange={(value) => onFiltersChange((current) => ({ ...current, procedimento: value.slice(0, MAX_PROCEDURE_LENGTH) }))} placeholder="Procedimento" maxLength={MAX_PROCEDURE_LENGTH} />
           </>}
           {isAdmin && showSituacao && <SelectField className="filter-field" label="Situação do cadastro" value={pacienteFilters.situacao ?? 'ativos'}
