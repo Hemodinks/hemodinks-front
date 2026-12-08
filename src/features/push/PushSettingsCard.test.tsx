@@ -34,6 +34,17 @@ describe('PushSettingsCard (#460)', () => {
     expect(checkbox).not.toBeChecked();
   });
 
+  it('mostra desligado quando a inscrição do dispositivo é de um par VAPID anterior (#469)', async () => {
+    vi.mocked(devicePush.getPushPublicKey).mockResolvedValue('BAED');
+    vi.mocked(devicePush.getCurrentPushSubscription).mockResolvedValue({
+      endpoint: 'https://push/antiga',
+      options: { applicationServerKey: devicePush.base64UrlToBytes('BAEC').buffer },
+    } as unknown as PushSubscription);
+    render(<PushSettingsCard token="t" />);
+
+    expect(await screen.findByRole('checkbox', { name: 'Receber avisos da agenda neste dispositivo' })).not.toBeChecked();
+  });
+
   it('some sem suporte, sem chave na API ou sem acesso', async () => {
     vi.mocked(devicePush.getPushPublicKey).mockResolvedValueOnce(null);
     const { container, unmount } = render(<PushSettingsCard token="t" />);

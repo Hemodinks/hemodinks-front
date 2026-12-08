@@ -3,7 +3,7 @@ import { BellRing } from 'lucide-react';
 import { CheckboxField, DataPanel } from '../../shared/components/ui';
 import { getErrorMessage } from '../../shared/utils/formatters';
 import { SettingsCardHeading } from '../settings/SettingsCardHeading';
-import { disableDevicePush, enableDevicePush, getCurrentPushSubscription, getPushPublicKey, isPushSupported, type DevicePushState } from './devicePush';
+import { disableDevicePush, enableDevicePush, getCurrentPushSubscription, getPushPublicKey, isPushSupported, subscriptionMatchesKey, type DevicePushState } from './devicePush';
 
 type Props = { token: string };
 type State = { status: DevicePushState | 'loading' | 'hidden'; publicKey: string | null };
@@ -25,7 +25,7 @@ export function PushSettingsCard({ token }: Props) {
       .then(([publicKey, subscription]) => {
         if (!active) return;
         if (!publicKey) { setState({ status: 'hidden', publicKey: null }); return; }
-        const status: DevicePushState = Notification.permission === 'denied' ? 'denied' : subscription ? 'on' : 'off';
+        const status: DevicePushState = Notification.permission === 'denied' ? 'denied' : subscription && subscriptionMatchesKey(subscription, publicKey) ? 'on' : 'off';
         setState({ status, publicKey });
       })
       .catch(() => { if (active) setState({ status: 'hidden', publicKey: null }); });
