@@ -10,6 +10,24 @@ export function isPushSupported(win: Window = window) {
   return 'serviceWorker' in win.navigator && 'PushManager' in win && 'Notification' in win;
 }
 
+// #386: no iPhone/iPad (iOS 16.4+) o Web Push só existe com o HemoDinks instalado na tela de início; no Safari comum
+// não há PushManager. Retorna true só nesse caso: iOS/iPadOS com versão que suporta push, fora do modo instalado e
+// sem suporte agora. Versões antigas e outros navegadores sem push continuam sem o cartão.
+export function needsIosHomeScreenInstall(win: Window = window) {
+  if (isPushSupported(win)) return false;
+  const nav = win.navigator as Navigator & { standalone?: boolean };
+  const ua = nav.userAgent;
+  // iPadOS 13+ se apresenta como Mac; o toque múltiplo separa o iPad de um Mac de verdade.
+  const isIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
+  if (!isIos) return false;
+  const installed = nav.standalone === true || win.matchMedia?.('(display-mode: standalone)').matches === true;
+  if (installed) return false;
+  const version = /OS (\d+)_(\d+)/.exec(ua) ?? /Version\/(\d+)\.(\d+)/.exec(ua);
+  if (!version) return false;
+  const [major, minor] = [Number(version[1]), Number(version[2])];
+  return major > 16 || (major === 16 && minor >= 4);
+}
+
 export async function getPushPublicKey(token: string): Promise<string | null> {
   const result = await get<{ chavePublica?: string } | undefined>('/api/push/chave-publica', token);
   return typeof result?.chavePublica === 'string' && result.chavePublica ? result.chavePublica : null;

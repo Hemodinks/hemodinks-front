@@ -3,22 +3,31 @@ import { BellRing } from 'lucide-react';
 import { CheckboxField, DataPanel } from '../../shared/components/ui';
 import { getErrorMessage } from '../../shared/utils/formatters';
 import { SettingsCardHeading } from '../settings/SettingsCardHeading';
-import { disableDevicePush, enableDevicePush, getCurrentPushSubscription, getPushPublicKey, isPushSupported, subscriptionMatchesKey, type DevicePushState } from './devicePush';
+import { disableDevicePush, enableDevicePush, getCurrentPushSubscription, getPushPublicKey, isPushSupported, needsIosHomeScreenInstall, subscriptionMatchesKey, type DevicePushState } from './devicePush';
 
 type Props = { token: string };
-type State = { status: DevicePushState | 'loading' | 'hidden'; publicKey: string | null };
+type State = { status: DevicePushState | 'loading' | 'hidden' | 'ios-install'; publicKey: string | null };
 
 // "Notificações neste dispositivo" (#460). Só aparece quando o navegador suporta push e a API tem VAPID configurado
-// (a rota também exige o módulo Agenda; sem acesso o cartão some).
+// (a rota também exige o módulo Agenda; sem acesso o cartão some). No iPhone/iPad fora da tela de início (#386) o push
+// não existe no Safari: o cartão explica como instalar em vez de sumir.
 const BROWSER_REFUSED_MESSAGE =
   'Este navegador não permitiu ativar os avisos. Verifique a permissão de notificações ou tente outro navegador.';
 
 export function PushSettingsCard({ token }: Props) {
-  const [state, setState] = useState<State>({ status: isPushSupported() ? 'loading' : 'hidden', publicKey: null });
+  const [iosInstall] = useState(() => needsIosHomeScreenInstall());
+  const [state, setState] = useState<State>({ status: isPushSupported() || iosInstall ? 'loading' : 'hidden', publicKey: null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (iosInstall) {
+      let active = true;
+      getPushPublicKey(token)
+        .then((publicKey) => { if (active) setState({ status: publicKey ? 'ios-install' : 'hidden', publicKey: null }); })
+        .catch(() => { if (active) setState({ status: 'hidden', publicKey: null }); });
+      return () => { active = false; };
+    }
     if (!isPushSupported()) return;
     let active = true;
     Promise.all([getPushPublicKey(token), getCurrentPushSubscription().catch(() => null)])
@@ -30,7 +39,7 @@ export function PushSettingsCard({ token }: Props) {
       })
       .catch(() => { if (active) setState({ status: 'hidden', publicKey: null }); });
     return () => { active = false; };
-  }, [token]);
+  }, [token, iosInstall]);
 
   if (state.status === 'hidden') return null;
 
@@ -54,6 +63,9 @@ export function PushSettingsCard({ token }: Props) {
     <SettingsCardHeading icon={<BellRing size={19} />} eyebrow="Agenda" title="Notificações neste dispositivo"
       description="Avisa quando alguém enviar um aviso da agenda para você, mesmo com o HemoDinks fechado." />
     {state.status === 'loading' ? <p className="helper-text" role="status">Verificando este dispositivo…</p>
+      : state.status === 'ios-install' ? <p className="helper-text">
+        Para receber avisos no iPhone ou iPad, adicione o HemoDinks à tela de início: toque em <strong>Compartilhar</strong> e
+        depois em <strong>Adicionar à Tela de Início</strong>. Abra o HemoDinks pelo ícone criado e ative os avisos aqui.</p>
       : state.status === 'denied' ? <p className="helper-text">As notificações estão bloqueadas neste navegador. Libere nas configurações do site para ativar.</p>
       : <CheckboxField label="Receber avisos da agenda neste dispositivo" checked={state.status === 'on'} disabled={busy}
         onCheckedChange={(value) => { void toggle(value); }} />}
