@@ -2,7 +2,7 @@ export function PrivacyPolicyContent() {
   return (
     <>
       <div className="legal-document-header-copy">
-        <p className="legal-document-meta"><strong>Última atualização:</strong> 4 de novembro de 2026<br /><strong>Versão:</strong> 1.2</p>
+        <p className="legal-document-meta"><strong>Última atualização:</strong> 8 de dezembro de 2026<br /><strong>Versão:</strong> 1.3</p>
         <p>Este Aviso de Privacidade explica como os dados pessoais são tratados na plataforma HemoDinks, incluindo informações utilizadas no acesso ao sistema, na operação das funcionalidades contratadas e nos documentos enviados pelas clínicas.</p>
         <p>O HemoDinks é uma plataforma de gestão destinada a clínicas e profissionais autorizados. A plataforma não substitui avaliações, decisões ou responsabilidades de profissionais de saúde.</p>
       </div>
@@ -116,6 +116,7 @@ export function PrivacyPolicyContent() {
             <li>tratamento das cópias de segurança;</li>
             <li>situações em que a conservação seja legalmente necessária.</li>
           </ul>
+          <p>Os registros de auditoria de acesso e de alteração de dados de pacientes são mantidos por 5 (cinco) anos e, após esse prazo, excluídos automaticamente. Esse prazo não se aplica ao prontuário e aos demais dados clínicos, que seguem a guarda prevista na legislação e no contrato com a clínica.</p>
           <p>Quando o tratamento terminar, os dados serão excluídos ou anonimizados, observados os limites técnicos, os ciclos de backup e as hipóteses legais de conservação.</p>
         </section>
 

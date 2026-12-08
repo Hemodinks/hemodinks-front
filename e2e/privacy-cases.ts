@@ -33,7 +33,7 @@ export function registerPrivacyCases() {
     await expect(banner).toHaveCount(0);
     await expect.poll(() => analyticsModuleRequests).toBe(1);
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hemodinks.privacy-consent') ?? '{}')))
-      .toMatchObject({ necessary: true, version: '1.2', preferences: true, analytics: true });
+      .toMatchObject({ necessary: true, version: '1.3', preferences: true, analytics: true });
 
     await page.getByRole('button', { name: 'Configurar cookies' }).click();
     await dialog.getByRole('checkbox', { name: /Preferências/ }).uncheck();
@@ -50,7 +50,7 @@ export function registerPrivacyCases() {
     await page.addInitScript(() => {
       localStorage.setItem('hemodinks.privacy-consent', JSON.stringify({
         necessary: true,
-        version: '1.2',
+        version: '1.3',
         updatedAt: '2026-09-03T12:00:00.000Z',
         preferences: false,
         analytics: false,
@@ -68,7 +68,7 @@ export function registerPrivacyCases() {
     await loginViaUi(page);
     await expect(page.getByRole('heading', { name: 'Painel inicial' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hemodinks.privacy-consent') ?? '{}')))
-      .toMatchObject({ necessary: true, version: '1.2', preferences: true, analytics: true });
+      .toMatchObject({ necessary: true, version: '1.3', preferences: true, analytics: true });
     await expect.poll(() => analyticsModuleRequests).toBe(1);
 
     await page.getByRole('button', { name: 'Configurar cookies' }).click();
@@ -79,7 +79,7 @@ export function registerPrivacyCases() {
     await expect(page.getByRole('heading', { name: 'Painel inicial' })).toBeVisible();
 
     await expect.poll(() => apiState.privacyPreferencePayload).toEqual({
-      documentVersion: '1.2',
+      documentVersion: '1.3',
       preferencesEnabled: false,
       analyticsEnabled: false,
     });
@@ -200,7 +200,7 @@ export function registerPrivacyCases() {
 
     for (const [path, title, version] of [
       ['/termos-de-uso', 'Termos de Uso', 'Versão: 1.1'],
-      ['/politica-de-privacidade', 'Aviso de Privacidade do HemoDinks', 'Versão: 1.2'],
+      ['/politica-de-privacidade', 'Aviso de Privacidade do HemoDinks', 'Versão: 1.3'],
     ] as const) {
       await page.goto(path);
       await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();

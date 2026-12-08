@@ -100,7 +100,7 @@ export function registerCoreNavigationCases() {
     await expect(page.getByRole('heading', { name: 'Painel inicial' })).toBeVisible();
     expect(apiState.legalAcceptancePayload).toEqual({
       termsOfUseVersion: '1.1',
-      privacyNoticeVersion: '1.2',
+      privacyNoticeVersion: '1.3',
     });
 
     await page.getByRole('button', { name: 'Menu do usuário', exact: true }).click();

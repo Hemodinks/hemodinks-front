@@ -54,7 +54,7 @@ test.beforeEach(async ({ page, baseURL }, testInfo) => {
     await page.addInitScript(() => {
       localStorage.setItem('hemodinks.privacy-consent', JSON.stringify({
         necessary: true,
-        version: '1.2',
+        version: '1.3',
         updatedAt: '2026-09-03T12:00:00.000Z',
         preferences: true,
         analytics: false,

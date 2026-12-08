@@ -17,8 +17,8 @@ export const currentLegalAcceptance = {
   },
   privacyNotice: {
     documentType: 'PrivacyNoticeAcknowledgement' as const,
-    currentVersion: '1.2',
-    acceptedVersion: '1.2',
+    currentVersion: '1.3',
+    acceptedVersion: '1.3',
     acceptedAtUtc: '2026-09-03T15:30:00Z',
     isCurrent: true,
   },
@@ -37,8 +37,8 @@ export const pendingLegalAcceptance = {
 
 export const currentPrivacyPreference = {
   hasPreference: true,
-  currentDocumentVersion: '1.2',
-  documentVersion: '1.2',
+  currentDocumentVersion: '1.3',
+  documentVersion: '1.3',
   preferencesEnabled: true,
   analyticsEnabled: false,
   acceptedAtUtc: '2026-09-03T15:30:00Z',

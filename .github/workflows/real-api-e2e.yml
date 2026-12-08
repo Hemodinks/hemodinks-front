@@ -56,9 +56,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Hemodinks/hemodinks-api
-          # Revisao da API deste release (developer em 25/11/2026). Atualizar a cada release, para testar o front
-          # contra a API que vai para producao; o pin continua para so rodar codigo da API ja revisado.
-          ref: 87760c9574a1fac1f6f9ce12df11a8252a1a04d1
+          # Revisao da API deste release (developer em 08/12/2026 + aviso de privacidade 1.3, hemodinks-api#400).
+          # Atualizar a cada release, para testar o front contra a API que vai para producao; o pin continua para so
+          # rodar codigo da API ja revisado. Front e API precisam ter a mesma versao do aviso de privacidade.
+          ref: cc6418a2fe81971696ad7503379ce9bf13396409
           path: .integration/api
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
