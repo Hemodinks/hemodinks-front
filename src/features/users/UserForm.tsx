@@ -118,7 +118,7 @@ export function UserForm({
             />
           </div>
 
-          <div className="user-form-grid">
+          <div className="user-form-grid personal-data-fields">
             <TextField
               className="user-form-wide"
               label="Nome completo"

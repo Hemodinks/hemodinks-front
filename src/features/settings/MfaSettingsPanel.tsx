@@ -137,7 +137,7 @@ export function MfaSettingsPanel({ session, onIdentityChanged }: Props) {
           <MfaQrCode value={setup.otpAuthUri} />
           <code className="nr-block" data-private="true">{setup.segredo.match(/.{1,4}/g)?.join(' ')}</code>
           <a href={setup.otpAuthUri} className="nr-block" data-private="true">Abrir no aplicativo autenticador</a>
-          <TextField label="2. Código de 6 dígitos gerado pelo aplicativo" value={code} inputMode="numeric"
+          <TextField className="mfa-code-field" label="2. Código de 6 dígitos gerado pelo aplicativo" value={code} inputMode="numeric"
             pattern="[0-9]{6}" minLength={6} maxLength={6} autoComplete="one-time-code" required
             onValueChange={value => setCode(onlyDigits(value))} />
           <PasswordInput id="mfa-enable-password" label="3. Senha atual" value={password} onChange={setPassword}
