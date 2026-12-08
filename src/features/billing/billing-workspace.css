@@ -17,12 +17,39 @@ button.billing-summary-card { font: inherit; text-align: left; color: var(--ink)
 button.billing-summary-card:focus-visible,
 .billing-pending-record > summary:focus-visible { outline: 3px solid var(--action-primary); outline-offset: 3px; }
 .billing-pending-backdrop { z-index: 60; }
-.billing-pending-modal { width: min(800px, 100%); overflow-wrap: anywhere; background: var(--panel-strong); }
-.billing-pending-modal .billing-flag { white-space: nowrap; flex: 0 0 auto; }
-.billing-pending-modal .panel-title { gap: 12px; }
+/* Itens pendentes do checklist: o painel rola (com o botão Fechar dentro, acessível pelo teclado) e o cabeçalho fica
+   preso no topo; dados do atendimento num bloco e os itens em grade (duas colunas no desktop, uma no celular). */
+.modal-panel.billing-pending-modal { width: min(880px, 100%); max-height: min(calc(100dvh - 40px), 920px); padding: 0; overflow-wrap: anywhere;
+  background: var(--panel-strong); }
+.billing-pending-header { position: sticky; top: 0; z-index: 1; display: grid; gap: 6px; margin-bottom: 14px; padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--line); background: var(--panel-strong); }
+.billing-pending-modal .panel-title { gap: 12px; margin: 0; }
 .billing-pending-modal h2 { margin: 0; }
-.billing-pending-record { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.billing-pending-intro { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.billing-pending-body { display: grid; align-content: start; gap: 12px; padding: 0 22px 22px; }
+.billing-pending-body > p { margin: 0; }
+.billing-pending-section { display: grid; gap: 12px; }
+.billing-pending-section h3 { margin: 0; font-size: 1.15rem; }
+.billing-pending-facts { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--input-bg); }
+.billing-pending-facts p { margin: 0; }
+.billing-pending-meta { color: var(--muted); font-size: .88rem; font-weight: 700; }
+.billing-pending-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.billing-pending-status > span { font-size: .88rem; }
+.billing-pending-status > span:first-child { color: var(--muted); font-size: .82rem; font-weight: 800; }
+.billing-pending-status .status-pill { margin: 0; }
+.billing-pending-items-title { margin: 2px 0 0; color: var(--muted); font-size: .76rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.billing-pending-modal .billing-checklist { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px; }
+.billing-pending-modal .billing-checklist-row { align-content: start; gap: 6px; padding: 10px 12px; }
+.billing-pending-modal .billing-checklist-row dt { gap: 8px; font-size: .92rem; line-height: 1.3; }
+.billing-pending-modal .billing-checklist-row dd { font-size: .88rem; line-height: 1.4; }
+.billing-pending-modal .billing-flag { flex: 0 0 auto; min-width: 0; min-height: 24px; padding: 0 8px; white-space: nowrap; }
+.billing-pending-record { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
 .billing-pending-record > summary { cursor: pointer; font-weight: 800; }
+.billing-pending-record > * + * { margin-top: 12px; }
+@media (max-width: 600px) {
+  .billing-pending-header { padding: 14px 16px 12px; }
+  .billing-pending-body { padding: 0 16px 16px; }
+}
 :root[data-theme="dark"] .billing-pending-modal .billing-flag.missing { color: #fecaca; }
 :root[data-theme="dark"] .billing-pending-modal .billing-flag.warning { color: #fed7aa; }
 @media (max-width: 760px) {
