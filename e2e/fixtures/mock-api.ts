@@ -164,8 +164,8 @@ export async function mockApi(page: Page, loginSession = session, options: {
           },
           privacyNotice: {
             documentType: 'PrivacyNoticeAcknowledgement',
-            currentVersion: '1.2',
-            acceptedVersion: state.legalAccepted ? '1.2' : null,
+            currentVersion: '1.3',
+            acceptedVersion: state.legalAccepted ? '1.3' : null,
             acceptedAtUtc: state.legalAccepted ? '2026-09-03T15:30:00Z' : null,
             isCurrent: state.legalAccepted,
           },
@@ -186,8 +186,8 @@ export async function mockApi(page: Page, loginSession = session, options: {
       return route.fulfill({
         json: {
           hasPreference: state.privacyPreference !== null,
-          currentDocumentVersion: '1.2',
-          documentVersion: state.privacyPreference ? '1.2' : null,
+          currentDocumentVersion: '1.3',
+          documentVersion: state.privacyPreference ? '1.3' : null,
           preferencesEnabled: state.privacyPreference?.preferences ?? false,
           analyticsEnabled: state.privacyPreference?.analytics ?? false,
           acceptedAtUtc: state.privacyPreference ? '2026-09-03T15:30:00Z' : null,
