@@ -39,14 +39,30 @@ export async function getCurrentPushSubscription() {
   return registration ? registration.pushManager.getSubscription() : null;
 }
 
+// #469: depois da troca do par VAPID a inscrição antiga continua no navegador, mas o serviço de push recusa (403)
+// avisos assinados pela chave nova. Se o navegador não expõe a chave da inscrição, não há como comparar: vale como atual.
+export function subscriptionMatchesKey(subscription: PushSubscription, publicKey: string) {
+  const current = subscription.options?.applicationServerKey;
+  if (!current) return true;
+  const expected = base64UrlToBytes(publicKey);
+  const actual = new Uint8Array(current);
+  return actual.length === expected.length && actual.every((byte, index) => byte === expected[index]);
+}
+
 export async function enableDevicePush(token: string, publicKey: string): Promise<DevicePushState> {
   if (!isPushSupported()) return 'unsupported';
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return permission === 'denied' ? 'denied' : 'off';
   const registration = await getRegistration();
   if (!registration) return 'unavailable';
-  const subscription = await registration.pushManager.getSubscription()
-    ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(publicKey) });
+  let subscription = await registration.pushManager.getSubscription();
+  if (subscription && !subscriptionMatchesKey(subscription, publicKey)) {
+    const staleEndpoint = subscription.endpoint;
+    await subscription.unsubscribe().catch(() => false);
+    await del<void>('/api/push/inscricoes', token, {}, { endpoint: staleEndpoint }).catch(() => undefined);
+    subscription = null;
+  }
+  subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(publicKey) });
   try {
     await post<void>('/api/push/inscricoes', { endpoint: subscription.endpoint }, token);
   } catch (error) {
