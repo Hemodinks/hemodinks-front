@@ -75,6 +75,11 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
 
+      # Ferramentas de build e teste também rodam na máquina de quem desenvolve (Windows): crítica bloqueia
+      # (ex.: cross-spawn, injeção de comando no Windows). Alta/moderada de dev ficam com o Dependabot.
+      - name: Audit development dependencies (critical)
+        run: npm audit --audit-level=critical
+
   unit:
     name: Unit tests and build
     needs: scope

@@ -96,7 +96,9 @@ Dependencias npm (#261): Dependabot alerts e security updates ficam habilitados 
 entao so abre PRs de correcao de CVE (o GitHub os abre contra a branch padrao, `main`). No CI, o job
 `Dependency audit` roda `npm audit --omit=dev --audit-level=high` em todo run, sem reuso de escopo, e
 `Test and build` exige sucesso dele: CVE alta ou critica em dependencia de producao bloqueia merge e deploy.
-Vulnerabilidades so de devDependencies ou moderadas aparecem nos alertas, mas nao bloqueiam.
+Desde dezembro/2026 o mesmo job tambem roda `npm audit --audit-level=critical` (todas as dependencias):
+CVE critica em devDependency bloqueia, porque build e testes rodam na maquina de quem desenvolve
+(ex.: cross-spawn, injecao de comando no Windows). Alta ou moderada so de devDependencies aparece nos alertas, mas nao bloqueia.
 
 ## Alvos de hospedagem e headers de seguranca (#266)
 

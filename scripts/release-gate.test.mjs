@@ -156,6 +156,13 @@ test('dependency audit always runs, blocks high production CVEs and has no bypas
   assert.equal(job.steps.find(step => step.name === 'Checkout').with.ref, '${{ github.sha }}');
 });
 
+test('dependency audit also blocks critical CVEs in development dependencies', () => {
+  const step = ci.jobs.audit.steps.find(step => step.run === 'npm audit --audit-level=critical');
+  assert.ok(step);
+  assert.equal(step['continue-on-error'], undefined);
+  assert.equal(step.if, undefined);
+});
+
 test('Dependabot covers npm security updates without opening version-update PRs (#261)', () => {
   const dependabot = load(readFileSync(new URL('../.github/dependabot.yml', import.meta.url), 'utf8'));
   const npm = dependabot.updates.find(update => update['package-ecosystem'] === 'npm');
