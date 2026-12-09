@@ -6,7 +6,6 @@ import { CompanyLogo } from '../shared/components/CompanyLogo';
 import { Breadcrumbs } from '../shared/components/Breadcrumbs';
 import { AppearanceMenu } from '../features/appearance/AppearanceMenu';
 import { isAnonymousTeamSession } from '../features/auth/teamSession';
-import { TopbarClock } from '../features/clock/TopbarClock';
 
 type TopbarProps = {
   onOpenNavigation?: () => void;
@@ -71,7 +70,6 @@ export function Topbar({
             <span className="notification-count">{notificationCount}</span>
           </button>
           <AppearanceMenu theme={theme} onToggle={onThemeToggle} />
-          <TopbarClock />
           <UserMenu session={session} companyName={companyName} onLogout={onLogout} />
         </div>
       </div>

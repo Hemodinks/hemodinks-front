@@ -1,5 +1,13 @@
 .dashboard-workspace { width: 100%; min-width: 0; display: grid; gap: 28px; }
 .dashboard-header { min-width: 0; }
+.dashboard-day-context { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 8px; color: var(--ink); font-size: .92rem; font-weight: 600; }
+.dashboard-day-context > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.dashboard-day-context svg { flex-shrink: 0; color: var(--teal); }
+.dashboard-day-time time { font-weight: 800; font-variant-numeric: tabular-nums; }
+.dashboard-day-time small { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.dashboard-day-context .dashboard-day-holiday { padding: 2px 10px; border-radius: 999px; color: color-mix(in srgb, var(--amber) 80%, var(--ink));
+  background: color-mix(in srgb, var(--amber) 14%, transparent); font-size: .78rem; font-weight: 800; }
+.dashboard-day-context .dashboard-day-holiday svg { color: currentColor; }
 .dashboard-header h2 { margin: 8px 0; font-size: clamp(1.5rem, 2.5vw, 2rem); overflow-wrap: anywhere; }
 .dashboard-header p { margin: 0; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
 .dashboard-header strong { font-weight: 500; }

@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getAgendaEvents, getBrazilPublicHolidays, getSolicitacoesCirurgiaCalendario } from '../../services';
+import { getAgendaEvents, getSolicitacoesCirurgiaCalendario } from '../../services';
 import type { AgendaEvent } from '../../types';
 import { DashboardToday, todayEvents } from './DashboardToday';
 
-vi.mock('../../services', () => ({ getAgendaEvents: vi.fn(), getBrazilPublicHolidays: vi.fn(), getSolicitacoesCirurgiaCalendario: vi.fn() }));
+vi.mock('../../services', () => ({ getAgendaEvents: vi.fn(), getSolicitacoesCirurgiaCalendario: vi.fn() }));
 
 const now = new Date(2026, 11, 7, 9, 0);
 const event = (id: number, title: string, start: Date, extra: Partial<AgendaEvent> = {}): AgendaEvent => ({
@@ -17,29 +17,6 @@ describe('DashboardToday', () => {
   beforeEach(() => {
     vi.mocked(getAgendaEvents).mockReset();
     vi.mocked(getSolicitacoesCirurgiaCalendario).mockReset();
-    vi.mocked(getBrazilPublicHolidays).mockReset().mockResolvedValue([]);
-  });
-
-  it('mostra o feriado nacional de hoje ao lado da data', async () => {
-    vi.mocked(getAgendaEvents).mockResolvedValue([]);
-    vi.mocked(getSolicitacoesCirurgiaCalendario).mockResolvedValue([]);
-    vi.mocked(getBrazilPublicHolidays).mockResolvedValue([
-      { date: '2026-12-25', localName: 'Natal', name: 'Christmas Day', global: true, types: ['Public'] },
-    ]);
-    render(<DashboardToday token="t" canAccessAgenda canAccessPatients onOpenAgenda={vi.fn()} onOpenPatientsList={vi.fn()} now={new Date(2026, 11, 25, 9, 0)} />);
-
-    expect(await screen.findByText('Feriado: Natal')).toBeInTheDocument();
-    expect(getBrazilPublicHolidays).toHaveBeenCalledWith(2026);
-  });
-
-  it('não mostra feriado em dia comum nem quando a consulta falha', async () => {
-    vi.mocked(getAgendaEvents).mockResolvedValue([]);
-    vi.mocked(getSolicitacoesCirurgiaCalendario).mockResolvedValue([]);
-    vi.mocked(getBrazilPublicHolidays).mockRejectedValue(new Error('offline'));
-    render(<DashboardToday token="t" canAccessAgenda canAccessPatients onOpenAgenda={vi.fn()} onOpenPatientsList={vi.fn()} now={now} />);
-
-    await screen.findByText(/Nenhum evento em aberto/);
-    expect(screen.queryByText(/Feriado:/)).not.toBeInTheDocument();
   });
 
   it('lista os eventos abertos de hoje e as cirurgias solicitadas para o dia', async () => {

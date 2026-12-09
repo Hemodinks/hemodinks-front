@@ -9,6 +9,7 @@ import { DashboardStats } from './DashboardStats';
 import { DashboardPendingItems } from './DashboardPendingItems';
 import { DashboardQuickActions, type DashboardAction } from './DashboardQuickActions';
 import { useGreeting } from './greeting';
+import { DashboardDayContext } from './DashboardDayContext';
 import { WeatherErrorBoundary } from '../weather/WeatherErrorBoundary';
 
 // Carregado sob demanda: o gráfico (e o CSS dele) fica fora do pacote inicial (orçamento de CSS do CI).
@@ -96,6 +97,7 @@ export function DashboardPage(props: DashboardPageProps) {
       <div className="dashboard-header">
         <span className="eyebrow">Seu dia na clínica</span>
         <h2>{firstName ? `${greeting}, ${firstName}` : greeting}</h2>
+        <DashboardDayContext />
         <p>Veja o que tem para fazer hoje em <strong>{companyName}</strong>.</p>
       </div>
       {props.sessionToken && <WeatherErrorBoundary>
