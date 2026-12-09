@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, CalendarDays, CalendarCheck2, Clock3, PartyPopper, Stethoscope } from 'lucide-react';
-import { getAgendaEvents, getBrazilPublicHolidays, getSolicitacoesCirurgiaCalendario } from '../../services';
+import { ArrowRight, CalendarDays, CalendarCheck2, Clock3, Stethoscope } from 'lucide-react';
+import { getAgendaEvents, getSolicitacoesCirurgiaCalendario } from '../../services';
 import type { AgendaEvent } from '../../types';
 import { pluralize } from '../../shared/utils/pluralize';
 import './dashboard-today.css';
@@ -32,20 +32,6 @@ export function todayEvents(events: AgendaEvent[]) {
 export function DashboardToday({ token, canAccessAgenda, canAccessPatients, onOpenAgenda, onOpenPatientsList, now }: Props) {
   const [state, setState] = useState<State>({ loaded: false, events: null, surgeries: null, failed: false });
   const [today] = useState(() => now ?? new Date());
-  const [holiday, setHoliday] = useState('');
-
-  // Feriado nacional de hoje ao lado da data; falha na consulta só omite a etiqueta.
-  useEffect(() => {
-    let active = true;
-    const key = dateKey(today);
-    void Promise.resolve().then(() => getBrazilPublicHolidays(today.getFullYear()))
-      .then(holidays => {
-        const found = Array.isArray(holidays) ? holidays.find(item => item?.date === key) : undefined;
-        if (active && found) setHoliday(found.localName || found.name);
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, [today]);
 
   useEffect(() => {
     let active = true;
@@ -70,11 +56,9 @@ export function DashboardToday({ token, canAccessAgenda, canAccessPatients, onOp
   const loading = !state.loaded;
   const events = state.events ?? [];
   const visible = events.slice(0, MAX_EVENTS);
-  const dayLabel = today.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return <section className="dashboard-section dashboard-today" aria-labelledby="dashboard-today-title" aria-busy={loading}>
-    <h3 id="dashboard-today-title"><CalendarCheck2 size={21} aria-hidden="true" />Hoje<small>{dayLabel}</small>
-      {holiday && <span className="dashboard-today-holiday"><PartyPopper size={14} aria-hidden="true" />Feriado: {holiday}</span>}</h3>
+    <h3 id="dashboard-today-title"><CalendarCheck2 size={21} aria-hidden="true" />Hoje</h3>
     <div className="dashboard-today-body">
       {loading ? <p className="dashboard-today-state" role="status">Carregando o dia…</p>
         : state.failed ? <p className="dashboard-today-state">Não foi possível consultar o dia agora.</p>

@@ -7,9 +7,6 @@
 .topbar .topbar-logo { width: 40px; height: 40px; }
 .topbar-actions { gap: 8px; }
 .topbar-info-panel, .user-menu-trigger { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
-.topbar-clock { cursor: default; }
-.topbar-clock svg { flex-shrink: 0; color: var(--teal); }
-.topbar-clock-time { font-weight: 700; font-variant-numeric: tabular-nums; }
 .notification-count { font-size: .75rem; font-variant-numeric: tabular-nums; }
 .notification-label-short { display: none; }
 .topbar .notification-label { display: none; }
@@ -23,5 +20,5 @@
 .user-menu-panel > span { font-size: .8rem; color: var(--muted); }
 .user-menu-panel button { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--soft); }
 @media (max-width: 980px) { .topbar { width: calc(100% - 24px); } .user-menu-trigger { max-width: 170px; } }
-@media (max-width: 600px) { .topbar { padding: 16px 0; gap: 8px; } .topbar-left, .topbar-brand, .topbar-actions { gap: 6px; } .topbar-brand .topbar-logo { display: none; } .topbar-brand h1 { font-size: .85rem; } .user-menu-trigger > span:not(.user-avatar), .user-menu-trigger > svg { display: none; } .topbar .appearance-menu-title, .topbar .appearance-menu-chevron { display: none; } .topbar .appearance-menu-trigger { padding: 6px 12px; } .user-menu-trigger { padding: 6px; } .topbar-info-panel { padding: 6px; } .topbar-clock svg { display: none; } .topbar .breadcrumbs { display: none; } }
+@media (max-width: 600px) { .topbar { padding: 16px 0; gap: 8px; } .topbar-left, .topbar-brand, .topbar-actions { gap: 6px; } .topbar-brand .topbar-logo { display: none; } .topbar-brand h1 { font-size: .85rem; } .user-menu-trigger > span:not(.user-avatar), .user-menu-trigger > svg { display: none; } .topbar .appearance-menu-title, .topbar .appearance-menu-chevron { display: none; } .topbar .appearance-menu-trigger { padding: 6px 12px; } .user-menu-trigger { padding: 6px; } .topbar-info-panel { padding: 6px; } .topbar .breadcrumbs { display: none; } }
 @media (max-width: 360px) { .topbar { width: calc(100% - 16px); } .topbar-left, .topbar-brand, .topbar-actions { gap: 4px; } .topbar-brand h1 { font-size: .78rem; } }

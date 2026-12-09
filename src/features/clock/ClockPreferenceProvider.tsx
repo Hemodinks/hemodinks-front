@@ -3,7 +3,7 @@ import type { AuthSession } from '../../types';
 import { useConsent } from '../privacy/ConsentProvider';
 import { type ClockTimeZone, detectClockTimeZone, isClockTimeZone } from './clockTime';
 
-// Relógio do cabeçalho: exibir ou não, fuso e horário de verão manual. Mesmo armazenamento da calculadora
+// Horário do Painel inicial: exibir ou não, fuso e horário de verão manual. Mesmo armazenamento da calculadora
 // (por clínica e usuário, só com o consentimento de preferências; sem ele vale só na sessão).
 const STORAGE_KEY = 'hemodinks.clock.preference';
 const STORAGE_VERSION = 1;

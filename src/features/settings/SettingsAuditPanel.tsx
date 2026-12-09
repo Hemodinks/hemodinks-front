@@ -4,6 +4,7 @@ import type { AuditoriaClinicaItem, AuthSession, PagedResult } from '../../types
 import { getAuditoriaConfiguracoes } from '../../services';
 import { AlertMessage, DataPanel, IconButton, SelectField } from '../../shared/components/ui';
 import { getErrorMessage } from '../../shared/utils/formatters';
+import { CLOCK_TIME_ZONES } from '../clock/clockTime';
 import { SettingsCardHeading } from './SettingsCardHeading';
 
 // Opções → Auditoria de configurações (só Administrador e SuperAdministrador): quem mudou o quê nas próprias
@@ -13,7 +14,7 @@ type State = { key: string; data: PagedResult<AuditoriaClinicaItem> | null; erro
 const PAGE_SIZE = 20;
 const filtros = [
   { value: '', label: 'Todas as alterações' },
-  { value: 'configuracao.alterar', label: 'Preferências (tema, cores, Painel inicial)' },
+  { value: 'configuracao.alterar', label: 'Preferências (tema, cores, horário, Painel inicial)' },
   { value: 'conta.senha.alterar', label: 'Senha' },
   { value: 'conta.email.alterar', label: 'Email de acesso' },
   { value: 'conta.mfa.ativar', label: 'Verificação em duas etapas ativada' },
@@ -22,9 +23,12 @@ const filtros = [
 const chaves: Record<string, string> = {
   tema: 'Tema', cores: 'Cores do Hemodinks', calculadora: 'Calculadora flutuante', clima: 'Clima no Painel inicial',
   'clima-cidade': 'Cidade do clima', noticias: 'Notícias no Painel inicial',
+  horario: 'Horário no Painel inicial', 'fuso-horario': 'Fuso horário', 'horario-verao': 'Horário de verão',
 };
 const valores: Record<string, string> = {
   claro: 'Claro', escuro: 'Escuro', padrao: 'Cores padrão', neutras: 'Cores neutras', exibir: 'Exibir', ocultar: 'Ocultar',
+  ligado: 'Ligado', desligado: 'Desligado',
+  ...Object.fromEntries(CLOCK_TIME_ZONES.map(zone => [zone.id, zone.label])),
 };
 const contas: Record<string, [string, string]> = {
   'conta.senha.alterar': ['Senha', 'Senha alterada'],
