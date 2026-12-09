@@ -39,12 +39,15 @@ describe('Painel com indicadores do registro de cirurgia', () => {
     expect(within(stats).getByText('27')).toBeInTheDocument();
   });
 
-  it('lista as pendências das cirurgias e leva ao módulo certo', async () => {
+  it('os cards de cirurgias levam ao módulo certo e não se repetem nas pendências', async () => {
     const props = renderDashboard({ surgicalBilling: surgical });
-    await userEvent.click(screen.getByRole('button', { name: /65 cirurgia\(s\) consolidada\(s\) a receber/ }));
+    const stats = screen.getByLabelText('Indicadores da clínica');
+    await userEvent.click(within(stats).getByRole('button', { name: /Cirurgias a receber/ }));
     expect(props.onOpenBilling).toHaveBeenCalledTimes(1);
-    await userEvent.click(screen.getByRole('button', { name: /27 cirurgia\(s\) sem data de consolidação/ }));
+    await userEvent.click(within(stats).getByRole('button', { name: /Não consolidadas/ }));
     expect(props.onOpenPatientsList).toHaveBeenCalledTimes(1);
+    const pending = screen.getByRole('region', { name: 'Pendências e próximos eventos' });
+    expect(within(pending).queryByText(/a receber|consolidação/)).not.toBeInTheDocument();
   });
 
   it('mostra o gráfico de 12 meses com legenda, rótulo acessível por mês e tabela', async () => {

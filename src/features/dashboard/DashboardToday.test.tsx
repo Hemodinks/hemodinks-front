@@ -50,6 +50,28 @@ describe('DashboardToday', () => {
     expect(screen.queryByText(/cirurgia/)).not.toBeInTheDocument();
   });
 
+  it('dia vazio vira uma linha só, com atalhos para pacientes e agenda', async () => {
+    vi.mocked(getAgendaEvents).mockResolvedValue([]);
+    vi.mocked(getSolicitacoesCirurgiaCalendario).mockResolvedValue([]);
+    const onOpenAgenda = vi.fn(); const onOpenPatientsList = vi.fn();
+    render(<DashboardToday token="t" canAccessAgenda canAccessPatients onOpenAgenda={onOpenAgenda} onOpenPatientsList={onOpenPatientsList} now={now} />);
+
+    expect(await screen.findByText('Nada para hoje: nenhuma cirurgia solicitada nem evento em aberto.')).toBeInTheDocument();
+    expect(screen.queryByText('Nenhuma cirurgia solicitada para hoje')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Pacientes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Agenda' }));
+    expect(onOpenPatientsList).toHaveBeenCalledOnce();
+    expect(onOpenAgenda).toHaveBeenCalledOnce();
+  });
+
+  it('mantém a lista por módulo quando uma das consultas falha', async () => {
+    vi.mocked(getAgendaEvents).mockRejectedValue(new Error('falhou'));
+    vi.mocked(getSolicitacoesCirurgiaCalendario).mockResolvedValue([]);
+    render(<DashboardToday token="t" canAccessAgenda canAccessPatients onOpenAgenda={vi.fn()} onOpenPatientsList={vi.fn()} now={now} />);
+    expect(await screen.findByRole('button', { name: /Nenhuma cirurgia solicitada para hoje/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Nada para hoje/)).not.toBeInTheDocument();
+  });
+
   it('avisa quando nada pôde ser consultado', async () => {
     vi.mocked(getAgendaEvents).mockRejectedValue(new Error('falhou'));
     vi.mocked(getSolicitacoesCirurgiaCalendario).mockRejectedValue(new Error('falhou'));

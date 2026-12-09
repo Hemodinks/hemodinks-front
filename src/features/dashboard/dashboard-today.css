@@ -27,3 +27,9 @@
   .dashboard-header-row > .dashboard-header { order: 0; }
   .dashboard-workspace > .dashboard-today { order: 1; }
 }
+/* Dia vazio: uma linha com atalhos discretos. */
+.dashboard-today-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-right: 12px; }
+.dashboard-today-empty .dashboard-today-state { flex: 1 1 260px; }
+.dashboard-today-links { display: flex; gap: 8px; }
+.dashboard-today-body .dashboard-today-links button { width: auto; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; font-weight: 700; }
+@media (max-width: 520px) { .dashboard-today-empty { padding: 0 12px 12px; } .dashboard-today-empty .dashboard-today-state { padding: 12px 0 4px; } }

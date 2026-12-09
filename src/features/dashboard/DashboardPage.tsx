@@ -63,7 +63,7 @@ type DashboardPageProps = {
 };
 
 export function DashboardPage(props: DashboardPageProps) {
-  const { companyName, userName, loading = false, summaryAvailable = true, dashboardError,
+  const { userName, loading = false, summaryAvailable = true, dashboardError,
     canAccessPatients, canAccessUsers, canAccessBilling, canAccessAgenda } = props;
   const available = summaryAvailable && !dashboardError;
   const actions: DashboardAction[] = [];
@@ -79,8 +79,10 @@ export function DashboardPage(props: DashboardPageProps) {
   const surgical = canAccessBilling ? props.surgicalBilling ?? null : null;
   const billingStats = !canAccessBilling ? []
     : surgical ? [
-      { label: 'Cirurgias a receber', value: surgical.aReceber, detail: formatCurrency(surgical.valorAReceber), color: APP_MODULES.billing.color, icon: Wallet },
-      { label: 'Não consolidadas', value: surgical.naoConsolidadas, color: '#b7791f', icon: CalendarClock },
+      { label: 'Cirurgias a receber', value: surgical.aReceber, detail: formatCurrency(surgical.valorAReceber), color: APP_MODULES.billing.color, icon: Wallet,
+        onOpen: props.onOpenBilling, openLabel: 'Abrir a gestão de faturamento' },
+      { label: 'Não consolidadas', value: surgical.naoConsolidadas, color: '#b7791f', icon: CalendarClock,
+        onOpen: props.onOpenPatientsList, openLabel: 'Abrir o cadastro de pacientes' },
     ]
     : [{ label: 'Pendências financeiras', value: props.pendingPaymentsCount, color: '#b7791f', icon: Info }];
   const stats = [
@@ -98,7 +100,7 @@ export function DashboardPage(props: DashboardPageProps) {
         <span className="eyebrow">Seu dia na clínica</span>
         <h2>{firstName ? `${greeting}, ${firstName}` : greeting}</h2>
         <DashboardDayContext />
-        <p>Veja o que tem para fazer hoje em <strong>{companyName}</strong>.</p>
+        <p>Veja o que tem para fazer hoje.</p>
       </div>
       {props.sessionToken && <WeatherErrorBoundary>
         <Suspense fallback={null}>
@@ -121,9 +123,8 @@ export function DashboardPage(props: DashboardPageProps) {
       canAccessBilling={canAccessBilling} canAccessAgenda={canAccessAgenda}
       pendingPaymentsCount={props.pendingPaymentsCount} upcomingEventsCount={props.upcomingEventsCount}
       unreadAgendaNotificationCount={props.unreadAgendaNotificationCount}
-      surgicalBilling={surgical}
       loading={loading} available={available}
-      onOpenBilling={props.onOpenBilling} onOpenAgenda={props.onOpenAgenda} onOpenPatientsList={props.onOpenPatientsList}
+      onOpenBilling={props.onOpenBilling} onOpenAgenda={props.onOpenAgenda}
     />}
     {surgical && available && !loading && <Suspense fallback={null}>
       <DashboardMonthlyChart items={surgical.mensal} onOpenHistory={props.onOpenBillingHistory} />
