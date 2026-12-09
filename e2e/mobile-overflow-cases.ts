@@ -47,6 +47,7 @@ export function registerMobileOverflowCases({ setup, login, session }: Dependenc
     }));
     await page.route('http://localhost:5000/api/clima/alertas/**', route => route.fulfill({ json: [] }));
     await page.route('http://localhost:5000/api/noticias-saude', route => route.fulfill({ json: news }));
+    await page.route('http://localhost:5000/api/noticias-saude/google**', route => route.fulfill({ json: news }));
 
     await login(page, '/dashboard');
     const weather = page.getByRole('complementary', { name: `Clima em ${city.nome}, ${city.uf}` });
