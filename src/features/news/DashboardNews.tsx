@@ -153,7 +153,7 @@ export function DashboardNews({ token }: { token: string }) {
       <form className="dashboard-news-search" role="search" aria-label="Buscar notícias" onSubmit={submit}>
         <label htmlFor="dashboard-news-term" className="sr-only">Buscar notícias por palavra ou tema</label>
         <Search size={16} aria-hidden="true" />
-        <input id="dashboard-news-term" type="search" value={draft} maxLength={80} placeholder="Buscar por palavra ou tema, ex.: dengue"
+        <input id="dashboard-news-term" type="search" value={draft} maxLength={80} placeholder="Ex.: dengue, vacinação"
           aria-invalid={termError ? true : undefined} aria-describedby="dashboard-news-term-hint"
           onChange={event => { setDraft(event.target.value); if (!event.target.value) clearSearch(); }} />
         {term && <button type="button" className="dashboard-news-clear" onClick={clearSearch} aria-label="Limpar busca"><X size={15} aria-hidden="true" /></button>}
