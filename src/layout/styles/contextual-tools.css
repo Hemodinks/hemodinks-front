@@ -189,4 +189,14 @@
   .app-tools-layout > .contextual-tools:not(.is-open) { position: fixed; top: auto; right: 10px; bottom: 14px; z-index: 30; width: auto; margin: 0; grid-template-columns: auto; }
   .contextual-tools:not(.is-open) .contextual-tool-triggers { grid-auto-flow: column; overflow: visible; }
   .app-tools-content { padding-bottom: 56px; }
+  /* Recolhidos enquanto a pessoa rola para baixo ou digita: não cobrem campos e botões do conteúdo. */
+  .app-tools-layout > .contextual-tools:not(.is-open) { transition: opacity .2s ease, transform .2s ease, visibility 0s; }
+  .app-tools-layout > .contextual-tools.is-recolhido:not(.is-open) {
+    opacity: 0; transform: translateY(12px); visibility: hidden; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease, visibility 0s .2s;
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .app-tools-layout > .contextual-tools:not(.is-open),
+  .app-tools-layout > .contextual-tools.is-recolhido:not(.is-open) { transition: none; transform: none; }
 }
