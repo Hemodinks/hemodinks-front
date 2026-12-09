@@ -56,12 +56,26 @@ export function DashboardToday({ token, canAccessAgenda, canAccessPatients, onOp
   const loading = !state.loaded;
   const events = state.events ?? [];
   const visible = events.slice(0, MAX_EVENTS);
+  // Dia vazio em tudo o que foi consultado: uma linha só, em vez de um "nada" por módulo.
+  // Consulta que falhou não conta como "nada": nesse caso fica a lista por módulo.
+  const noSurgeries = !canAccessPatients || state.surgeries === 0;
+  const noEvents = !canAccessAgenda || (state.events !== null && state.events.length === 0);
+  const nothingToday = noSurgeries && noEvents;
+  const emptyText = canAccessPatients && canAccessAgenda ? 'Nada para hoje: nenhuma cirurgia solicitada nem evento em aberto.'
+    : canAccessPatients ? 'Nenhuma cirurgia solicitada para hoje.' : 'Nenhum evento em aberto na agenda hoje.';
 
   return <section className="dashboard-section dashboard-today" aria-labelledby="dashboard-today-title" aria-busy={loading}>
     <h3 id="dashboard-today-title"><CalendarCheck2 size={21} aria-hidden="true" />Hoje</h3>
     <div className="dashboard-today-body">
       {loading ? <p className="dashboard-today-state" role="status">Carregando o dia…</p>
         : state.failed ? <p className="dashboard-today-state">Não foi possível consultar o dia agora.</p>
+        : nothingToday ? <div className="dashboard-today-empty">
+          <p className="dashboard-today-state"><Clock3 size={18} aria-hidden="true" />{emptyText}</p>
+          <div className="dashboard-today-links">
+            {canAccessPatients && <button type="button" onClick={onOpenPatientsList}>Pacientes</button>}
+            {canAccessAgenda && <button type="button" onClick={onOpenAgenda}>Agenda</button>}
+          </div>
+        </div>
         : <>
           {canAccessPatients && state.surgeries !== null && <button type="button" className="dashboard-today-surgeries" onClick={onOpenPatientsList}>
             <Stethoscope size={20} aria-hidden="true" />
