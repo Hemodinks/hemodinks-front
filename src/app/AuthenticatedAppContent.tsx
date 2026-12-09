@@ -1,4 +1,5 @@
 import { CalculatorPreferenceProvider } from '../features/calculator/CalculatorPreferenceProvider';
+import { ClockPreferenceProvider } from '../features/clock/ClockPreferenceProvider';
 import { WeatherPreferenceProvider } from '../features/weather/WeatherPreferenceProvider';
 import { NewsPreferenceProvider } from '../features/news/NewsPreferenceProvider';
 import type { ReactNode } from 'react';
@@ -94,6 +95,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
 
   return (
     <CalculatorPreferenceProvider session={session}>
+    <ClockPreferenceProvider session={session}>
     <WeatherPreferenceProvider session={session}>
     <NewsPreferenceProvider session={session}>
     <TutorialProvider activeView={activeView} allowedTutorialIds={allowedTutorialIds}>
@@ -196,6 +198,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
     </TutorialProvider>
     </NewsPreferenceProvider>
     </WeatherPreferenceProvider>
+    </ClockPreferenceProvider>
     </CalculatorPreferenceProvider>
   );
 }

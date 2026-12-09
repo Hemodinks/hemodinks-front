@@ -4,6 +4,7 @@ import { pluralize } from '../../shared/utils/pluralize';
 import { AgendaMonthGrid } from './AgendaMonthGrid';
 import { AgendaEventCard } from './AgendaEventCard';
 import { AgendaMobileDatePicker } from './AgendaMobileDatePicker';
+import { AgendaMonthHolidays } from './AgendaMonthHolidays';
 import type { AgendaEvent, PublicHoliday } from '../../types';
 import { Button } from '../../shared/components/ui';
 import { fromDateKey, getHolidayTitle, selectedDayTitle } from './agendaUtils';
@@ -110,6 +111,9 @@ export function AgendaCalendarSection({
             </div>
           )}
         </div>
+
+        <AgendaMonthHolidays visibleMonth={visibleMonth} holidayByDate={holidayByDate} selectedDate={selectedDate}
+          loading={holidayLoading} onSelectDate={onSelectDate} />
       </div>
     </div>
   );

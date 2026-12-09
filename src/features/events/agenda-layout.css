@@ -68,6 +68,17 @@
 .agenda-selected-title h3 { margin: 0; color: var(--ink); font-size: .98rem; }
 .agenda-holiday-tag { justify-self: start; padding: 2px 8px; border-radius: 999px; color: color-mix(in srgb, var(--amber) 80%, var(--ink));
   background: color-mix(in srgb, var(--amber) 14%, transparent); font-size: .74rem; font-weight: 800; }
+.agenda-month-holidays { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.agenda-month-holidays h4 { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); font-size: .86rem; }
+.agenda-month-holidays h4 svg { flex-shrink: 0; color: var(--amber); }
+.agenda-month-holidays h4::first-letter, .agenda-month-holidays-day::first-letter { text-transform: uppercase; }
+.agenda-month-holidays ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.agenda-month-holidays button { width: 100%; min-height: 36px; display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+  border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+.agenda-month-holidays button:hover, .agenda-month-holidays button[aria-current] { border-color: var(--line); background: var(--soft); }
+.agenda-month-holidays-day { flex: 0 0 64px; color: color-mix(in srgb, var(--amber) 80%, var(--ink)); font-size: .78rem; font-weight: 800; }
+.agenda-month-holidays-name { min-width: 0; font-size: .84rem; overflow-wrap: anywhere; }
+.agenda-month-holidays-empty { margin: 0; color: var(--muted); font-size: .8rem; }
 .agenda-day-new-event { width: auto; min-height: 36px; padding: 0 10px; }
 .agenda-empty-calendar { display: grid; justify-items: center; gap: 6px; }
 .agenda-empty-calendar p { margin: 0; }
