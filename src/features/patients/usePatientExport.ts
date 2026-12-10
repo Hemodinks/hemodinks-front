@@ -6,7 +6,6 @@ import { getErrorMessage, PATIENT_EXPORT_PAGE_SIZE } from '../../shared/utils/fo
 import { collectConsistentPages } from '../../shared/utils/collectConsistentPages';
 import { useExportScope } from '../../shared/hooks/useExportScope';
 import type { AuthSession, Paciente } from '../../types';
-import { exportPatientList } from './export/patientListExporter';
 import { getPacienteFilterQuery } from './patientUtils';
 import { getSurgeryTypeLabel } from '../../shared/surgeryType';
 import { SURGERY_STATUS_OPTIONS } from '../../shared/surgeryStatus';
@@ -87,6 +86,8 @@ export function usePatientExport({
       const scopeLabel = pacienteExportScope === 'all'
         ? 'Todos os pacientes'
         : pacienteExportScope === 'doctor' ? 'Cirurgiões selecionados' : 'Dados da tela';
+      // #412: o exportador (PDF/XLSX) só carrega no clique; fora do bundle inicial.
+      const { exportPatientList } = await import('./export/patientListExporter');
       await exportPatientList({
         format,
         items: exportItems,
