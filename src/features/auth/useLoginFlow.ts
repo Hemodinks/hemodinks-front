@@ -1,22 +1,14 @@
 import { isLoginPreparationEnabled, prepareLoginApi } from '../../services/loginPreparationService';
-import { type FormEvent, useEffect, useRef, useState } from 'react';
-import {
-  authenticate,
-  completeMfaLogin,
-  identifyTeamOperator,
-  listPublicClinics,
-  resetPassword,
-  resolveLoginClinics,
-  type LoginClinicOption,
-} from '../../services';
-import { ApiError } from '../../services/api';
+import { type FormEvent, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { authenticate, resolveLoginClinics, type LoginClinicOption } from '../../services';
 import { queryClient } from '../../queryClient';
-import { getErrorMessage, isValidEmail } from '../../shared/utils/formatters';
-import type { AuthSession, MfaLoginChallenge, PublicClinic, TeamLoginChallenge } from '../../types';
+import { isValidEmail } from '../../shared/utils/formatters';
+import type { AuthSession } from '../../types';
 import { buildSessionFromLogin, shouldOpenDashboardAfterLogin } from '../../app/appSession';
 import { getLoginErrorMessage } from './loginFeedback';
 import { useAuthWait } from './useAuthWait';
-import { formatMfaCode, isCompleteMfaCode } from '../../shared/utils/mfaCode';
+import { useLoginChallengeSteps } from './useLoginChallengeSteps';
+import { usePasswordRecovery } from './usePasswordRecovery';
 
 type UseLoginFlowOptions = {
   session: AuthSession | null;
@@ -24,72 +16,28 @@ type UseLoginFlowOptions = {
   persistSession: (session: AuthSession) => void;
 };
 
+// Etapas: senha e clínica aqui; equipe/MFA em useLoginChallengeSteps; recuperação de senha em usePasswordRecovery (#413).
 export function useLoginFlow({ session, persistSession, sessionRestoring = false }: UseLoginFlowOptions) {
   const [loginEmail, updateLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
-  // Tela de "Recuperar senha" separada do login: só email (e clínica) e o botão "Enviar instruções".
-  const [recoveryMode, setRecoveryMode] = useState(false);
   const [loginClinicOptions, setLoginClinicOptions] = useState<LoginClinicOption[]>([]);
   const [activeLoginClinic, setActiveLoginClinic] = useState<LoginClinicOption | null>(null);
-  const [recoveryClinics, setRecoveryClinics] = useState<PublicClinic[]>([]);
-  const [recoveryClinicValue, setRecoveryClinicValue] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loginInfo, setLoginInfo] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginPreparing, setLoginPreparing] = useState(false);
   const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
   const [openDashboardAfterLogin, setOpenDashboardAfterLogin] = useState(false);
-  const [teamChallenge, setTeamChallenge] = useState<TeamLoginChallenge | null>(null);
-  const [teamOperatorId, updateTeamOperatorId] = useState('');
-  const [teamPin, setTeamPin] = useState('');
-  const [mfaChallenge, setMfaChallenge] = useState<MfaLoginChallenge | null>(null);
-  const [mfaCode, updateMfaCode] = useState('');
   const requestVersion = useRef(0);
   const pending = useRef(false);
   const challengeClinic = useRef('');
   const activeRequest = useRef<AbortController | null>(null);
   const identity = loginEmail.trim().toLowerCase();
   const loginWait = useAuthWait(identity);
-  const recoveryWait = useAuthWait(identity);
-  const teamWait = useAuthWait(`${teamChallenge?.token ?? ''}:${teamOperatorId}`);
-  const mfaWait = useAuthWait(`mfa:${mfaChallenge?.token ?? ''}`);
-
-  const clearTeamState = () => {
-    setTeamChallenge(null);
-    updateTeamOperatorId('');
-    setTeamPin('');
-    setMfaChallenge(null);
-    updateMfaCode('');
-    challengeClinic.current = '';
-  };
-
-  const setMfaCode = (value: string) => {
-    if (pending.current) return;
-    updateMfaCode(formatMfaCode(value));
-    setLoginError('');
-  };
 
   const clearClinicSelection = () => {
     setLoginClinicOptions([]);
     setActiveLoginClinic(null);
-  };
-
-  const clearRecoveryState = () => {
-    setRecoveryClinics([]);
-    setRecoveryClinicValue('');
-  };
-
-  const openPasswordRecovery = () => {
-    setLoginError('');
-    setLoginInfo('');
-    setRecoveryMode(true);
-  };
-
-  // Volta ao login mantendo o email; a confirmação de envio continua visível.
-  const closePasswordRecovery = () => {
-    setLoginError('');
-    clearRecoveryState();
-    setRecoveryMode(false);
   };
 
   const invalidateRequest = () => {
@@ -102,6 +50,19 @@ export function useLoginFlow({ session, persistSession, sessionRestoring = false
     setResetPasswordLoading(false);
   };
 
+  const challenge = useLoginChallengeSteps({
+    session, sessionRestoring, persistSession, pendingRef: pending, requestVersionRef: requestVersion,
+    activeRequestRef: activeRequest, challengeClinicRef: challengeClinic, invalidateRequest, clearClinicSelection,
+    setLoginError, setLoginLoading, setLoginPreparing,
+    setOpenDashboardAfterLogin,
+  });
+  const clearTeamState = () => challenge.clearTeamState();
+  const recovery = usePasswordRecovery({
+    session, sessionRestoring, loginEmail, identity, pendingRef: pending, requestVersionRef: requestVersion,
+    setLoginPassword, setLoginError, setLoginInfo, setResetPasswordLoading,
+  });
+  const { clearRecoveryState } = recovery;
+
   const setLoginEmail = (value: string) => {
     invalidateRequest();
     clearTeamState();
@@ -112,35 +73,33 @@ export function useLoginFlow({ session, persistSession, sessionRestoring = false
     updateLoginEmail(value);
   };
 
-  const setTeamOperatorId = (value: string) => {
-    if (pending.current) return;
-    updateTeamOperatorId(value);
-    setTeamPin('');
-    setLoginError('');
-  };
+  // Prazos dos desafios de equipe e MFA: o timer depende só do desafio; a expiração usa as funções atuais do fluxo.
+  const expireTeamChallenge = useEffectEvent(() => {
+    invalidateRequest();
+    clearTeamState();
+    clearClinicSelection();
+    setLoginPassword('');
+    setLoginError('O prazo para identificar o funcionário terminou. Entre novamente.');
+  });
+  const expireMfaChallenge = useEffectEvent(() => {
+    invalidateRequest();
+    clearTeamState();
+    clearClinicSelection();
+    setLoginError('O prazo para informar o código terminou. Entre novamente.');
+  });
+  const { teamChallenge, mfaChallenge } = challenge;
 
   useEffect(() => {
     if (!teamChallenge) return;
     const remaining = new Date(teamChallenge.expiraEm).getTime() - Date.now();
-    const timer = window.setTimeout(() => {
-      invalidateRequest();
-      clearTeamState();
-      clearClinicSelection();
-      setLoginPassword('');
-      setLoginError('O prazo para identificar o funcionário terminou. Entre novamente.');
-    }, Math.max(0, remaining));
+    const timer = window.setTimeout(() => expireTeamChallenge(), Math.max(0, remaining));
     return () => window.clearTimeout(timer);
   }, [teamChallenge]);
 
   useEffect(() => {
     if (!mfaChallenge) return;
     const remaining = new Date(mfaChallenge.expiraEm).getTime() - Date.now();
-    const timer = window.setTimeout(() => {
-      invalidateRequest();
-      clearTeamState();
-      clearClinicSelection();
-      setLoginError('O prazo para informar o código terminou. Entre novamente.');
-    }, Math.max(0, remaining));
+    const timer = window.setTimeout(() => expireMfaChallenge(), Math.max(0, remaining));
     return () => window.clearTimeout(timer);
   }, [mfaChallenge]);
 
@@ -155,17 +114,17 @@ export function useLoginFlow({ session, persistSession, sessionRestoring = false
     setLoginPassword('');
 
     if (result.mfaDesafio) {
-      setMfaChallenge(result.mfaDesafio);
+      challenge.setMfaChallenge(result.mfaDesafio);
       challengeClinic.current = clinic.slug;
-      updateMfaCode('');
+      challenge.updateMfaCode('');
       return;
     }
 
     if (result.equipeDesafio) {
-      setTeamChallenge(result.equipeDesafio);
+      challenge.setTeamChallenge(result.equipeDesafio);
       challengeClinic.current = clinic.slug;
-      updateTeamOperatorId('');
-      setTeamPin('');
+      challenge.updateTeamOperatorId('');
+      challenge.setTeamPin('');
       return;
     }
 
@@ -291,230 +250,65 @@ export function useLoginFlow({ session, persistSession, sessionRestoring = false
     setLoginInfo('Tentativa de acesso cancelada. Você pode entrar novamente quando quiser.');
   };
 
-  const handleTeamIdentification = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (sessionRestoring || session || pending.current || teamWait.isWaiting() || !teamChallenge || !teamOperatorId || !challengeClinic.current) return;
-    const operator = teamChallenge.operadores.find(candidate => String(candidate.id) === teamOperatorId);
-    if (!operator) return;
-    if (new Date(teamChallenge.expiraEm).getTime() <= Date.now()) {
-      clearTeamState();
-      clearClinicSelection();
-      setLoginError('O prazo para identificar o funcionário terminou. Entre novamente.');
-      return;
-    }
-    if (operator.exigePin && !/^[0-9]{6}$/.test(teamPin)) {
-      setLoginError('Informe o PIN de 6 dígitos.');
-      return;
-    }
-
-    pending.current = true;
-    const version = ++requestVersion.current;
-    setLoginLoading(true);
-    setLoginError('');
-    const controller = new AbortController();
-    activeRequest.current = controller;
-    try {
-      const result = await identifyTeamOperator(
-        teamChallenge.token,
-        Number(teamOperatorId),
-        operator.exigePin ? teamPin : null,
-        challengeClinic.current,
-        controller.signal,
-      );
-      if (version !== requestVersion.current) return;
-      const nextSession = buildSessionFromLogin(result);
-      queryClient.clear();
-      persistSession(nextSession);
-      clearTeamState();
-      clearClinicSelection();
-    } catch (error) {
-      if (version === requestVersion.current) {
-        teamWait.record(error);
-        setLoginError(getLoginErrorMessage(error));
-      }
-    } finally {
-      if (version === requestVersion.current) {
-        activeRequest.current = null;
-        pending.current = false;
-        setTeamPin('');
-        setLoginPreparing(false);
-        setLoginLoading(false);
-      }
-    }
-  };
-
-  const handleMfaVerification = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (sessionRestoring || session || pending.current || mfaWait.isWaiting() || !mfaChallenge || !challengeClinic.current) return;
-    const code = mfaCode.trim();
-    if (!isCompleteMfaCode(code)) {
-      setLoginError('Informe o código de 6 dígitos do aplicativo ou um código de recuperação.');
-      return;
-    }
-
-    pending.current = true;
-    const version = ++requestVersion.current;
-    setLoginLoading(true);
-    setLoginError('');
-    const controller = new AbortController();
-    activeRequest.current = controller;
-    try {
-      const result = await completeMfaLogin(mfaChallenge.token, code, challengeClinic.current, controller.signal);
-      if (version !== requestVersion.current) return;
-      const nextSession = buildSessionFromLogin(result);
-      queryClient.clear();
-      setOpenDashboardAfterLogin(shouldOpenDashboardAfterLogin(nextSession.user.perfilId));
-      persistSession(nextSession);
-      clearTeamState();
-      clearClinicSelection();
-    } catch (error) {
-      if (version === requestVersion.current) {
-        mfaWait.record(error);
-        setLoginError(error instanceof ApiError && error.status === 401
-          ? 'Código inválido ou expirado. Confira o aplicativo e tente de novo.'
-          : getLoginErrorMessage(error));
-      }
-    } finally {
-      if (version === requestVersion.current) {
-        activeRequest.current = null;
-        pending.current = false;
-        updateMfaCode('');
-        setLoginLoading(false);
-      }
-    }
-  };
-
-  const executePasswordReset = async (clinic: PublicClinic, version: number) => {
-    const result = await resetPassword(loginEmail.trim(), clinic.slug);
-    if (version !== requestVersion.current) return;
-    clearRecoveryState();
-    setLoginPassword('');
-    if (result.mode === 'default-password') {
-      // Senha temporária: o próximo passo é entrar, então volta para a tela de login.
-      setRecoveryMode(false);
-      setLoginInfo('A senha foi redefinida. Use a credencial temporária fornecida pela clínica e altere-a após entrar.');
-      return;
-    }
-    setLoginInfo(result.message || 'Se o email estiver cadastrado, enviaremos as instrucoes para redefinir a senha.');
-  };
-
-  const handleResetPassword = async () => {
-    if (sessionRestoring || session || pending.current || recoveryWait.isWaiting()) return;
-    setLoginError('');
-    setLoginInfo('');
-
-    if (!isValidEmail(loginEmail)) {
-      setLoginError('Informe um email valido para resetar a senha.');
-      return;
-    }
-
-    pending.current = true;
-    const version = ++requestVersion.current;
-    setResetPasswordLoading(true);
-    try {
-      if (recoveryClinics.length > 1) {
-        const selected = recoveryClinics.find(item => String(item.id) === recoveryClinicValue);
-        if (!selected) {
-          setLoginError('Selecione a clínica para redefinir a senha.');
-          return;
-        }
-        await executePasswordReset(selected, version);
-        return;
-      }
-
-      const clinics = await listPublicClinics();
-      if (version !== requestVersion.current) return;
-      if (clinics.length === 1) {
-        await executePasswordReset(clinics[0], version);
-        return;
-      }
-      if (clinics.length > 1) {
-        setRecoveryClinics(clinics);
-        setRecoveryClinicValue('');
-        return;
-      }
-
-      // Mantém resposta não enumerável quando não há contexto recuperável.
-      setLoginInfo('Se o email estiver cadastrado, enviaremos as instrucoes para redefinir a senha.');
-    } catch (error) {
-      if (version === requestVersion.current) {
-        recoveryWait.record(error);
-        setLoginError(getErrorMessage(error));
-      }
-    } finally {
-      if (version === requestVersion.current) {
-        pending.current = false;
-        setResetPasswordLoading(false);
-      }
-    }
-  };
-
   const resetLoginState = (infoMessage = '') => {
     invalidateRequest();
     clearTeamState();
     clearClinicSelection();
     clearRecoveryState();
-    setRecoveryMode(false);
+    recovery.setRecoveryMode(false);
     updateLoginEmail('');
     setLoginError('');
     setLoginInfo(infoMessage);
     setLoginPassword('');
   };
 
-  const cancelTeamIdentification = () => {
-    invalidateRequest();
-    clearTeamState();
-    clearClinicSelection();
-    setLoginError('');
-  };
-
   return {
     sessionRestoring,
     loginWaitSeconds: loginWait.seconds,
     loginWaitMessage: loginWait.message,
-    recoveryWaitSeconds: recoveryWait.seconds,
-    recoveryWaitMessage: recoveryWait.message,
-    teamWaitSeconds: teamWait.seconds,
-    teamWaitMessage: teamWait.message,
-    mfaWaitSeconds: mfaWait.seconds,
-    mfaWaitMessage: mfaWait.message,
-    mfaChallenge,
-    mfaCode,
-    setMfaCode,
-    handleMfaVerification,
+    recoveryWaitSeconds: recovery.recoveryWait.seconds,
+    recoveryWaitMessage: recovery.recoveryWait.message,
+    teamWaitSeconds: challenge.teamWait.seconds,
+    teamWaitMessage: challenge.teamWait.message,
+    mfaWaitSeconds: challenge.mfaWait.seconds,
+    mfaWaitMessage: challenge.mfaWait.message,
+    mfaChallenge: challenge.mfaChallenge,
+    mfaCode: challenge.mfaCode,
+    setMfaCode: challenge.setMfaCode,
+    handleMfaVerification: challenge.handleMfaVerification,
     loginEmail,
     loginPassword,
     loginClinicOptions,
     activeLoginClinic,
-    recoveryClinics,
-    recoveryClinicValue,
-    recoveryMode,
-    openPasswordRecovery,
-    closePasswordRecovery,
+    recoveryClinics: recovery.recoveryClinics,
+    recoveryClinicValue: recovery.recoveryClinicValue,
+    recoveryMode: recovery.recoveryMode,
+    openPasswordRecovery: recovery.openPasswordRecovery,
+    closePasswordRecovery: recovery.closePasswordRecovery,
     loginError,
     loginInfo,
     loginLoading,
     loginPreparing,
     resetPasswordLoading,
     openDashboardAfterLogin,
-    teamChallenge,
-    teamOperatorId,
-    teamPin,
+    teamChallenge: challenge.teamChallenge,
+    teamOperatorId: challenge.teamOperatorId,
+    teamPin: challenge.teamPin,
     setLoginEmail,
     setLoginPassword,
-    setRecoveryClinicValue,
+    setRecoveryClinicValue: recovery.setRecoveryClinicValue,
     setLoginError,
     setOpenDashboardAfterLogin,
-    setTeamOperatorId,
-    setTeamPin,
+    setTeamOperatorId: challenge.setTeamOperatorId,
+    setTeamPin: challenge.setTeamPin,
     handleLogin,
     selectLoginClinic,
     cancelClinicSelection,
     cancelPendingLogin,
-    handleTeamIdentification,
-    handleResetPassword,
+    handleTeamIdentification: challenge.handleTeamIdentification,
+    handleResetPassword: recovery.handleResetPassword,
     resetLoginState,
-    cancelTeamIdentification,
+    cancelTeamIdentification: challenge.cancelTeamIdentification,
   };
 }
 
