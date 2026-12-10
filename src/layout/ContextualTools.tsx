@@ -36,7 +36,7 @@ export function ContextualTools({ activeView }: { activeView: AppView }) {
     }}>
     <div className="contextual-tool-triggers">
       <ContextualToolTrigger ref={helpTrigger} expanded={active === 'help'} panelId={helpId} className="contextual-tool-help"
-        aria-label={active === 'help' ? 'Fechar ajuda da tela' : `Abrir ajuda de ${CONTEXTUAL_FLOWS[activeView].title}`}
+        aria-label={active === 'help' ? 'Como usar: fechar ajuda da tela' : `Como usar: abrir ajuda de ${CONTEXTUAL_FLOWS[activeView].title}`}
         data-tour="help-menu" icon={active === 'help' ? <X size={21} /> : <CircleHelp size={21} />}
         onClick={() => setOpen(current => current === 'help' ? null : 'help')}>Como usar</ContextualToolTrigger>
       {visible && <ContextualToolTrigger ref={calculatorTrigger} expanded={active === 'calculator'} panelId={calculatorId}

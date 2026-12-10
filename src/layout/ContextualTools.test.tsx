@@ -36,7 +36,7 @@ describe('ferramentas laterais da tela', () => {
     const user = userEvent.setup();
     render(tools());
     const calculator = screen.getByRole('button', { name: 'Abrir calculadora' });
-    const help = screen.getByRole('button', { name: 'Abrir ajuda de Pacientes - Cirurgias' });
+    const help = screen.getByRole('button', { name: 'Como usar: abrir ajuda de Pacientes - Cirurgias' });
     expect(calculator).toHaveAttribute('aria-expanded', 'false');
     await user.click(calculator);
     expect(screen.getByRole('button', { name: 'Fechar calculadora' })).toHaveAttribute('aria-expanded', 'true');
@@ -45,7 +45,7 @@ describe('ferramentas laterais da tela', () => {
     expect(screen.queryByRole('region', { name: 'Calculadora' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Pacientes - Cirurgias' })).toBeVisible();
     await user.keyboard('{Escape}');
-    expect(screen.getByRole('button', { name: 'Abrir ajuda de Pacientes - Cirurgias' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Como usar: abrir ajuda de Pacientes - Cirurgias' })).toHaveFocus();
     await user.click(calculator);
     await user.click(screen.getByRole('button', { name: 'Fechar calculadora' }));
     expect(calculator).toHaveAttribute('aria-expanded', 'false');

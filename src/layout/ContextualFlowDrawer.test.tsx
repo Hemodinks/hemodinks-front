@@ -26,7 +26,7 @@ describe('guia contextual de fluxos', () => {
     const user = userEvent.setup();
     const { rerender } = render(renderDrawer('dashboard'));
 
-    const drawerToggle = screen.getByRole('button', { name: 'Abrir ajuda de Painel inicial' });
+    const drawerToggle = screen.getByRole('button', { name: 'Como usar: abrir ajuda de Painel inicial' });
     expect(drawerToggle).toHaveAttribute('aria-expanded', 'false');
 
     await user.click(drawerToggle);
