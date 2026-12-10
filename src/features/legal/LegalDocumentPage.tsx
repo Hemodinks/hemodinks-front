@@ -1,13 +1,16 @@
+import { lazy, Suspense } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthSession } from '../auth/useAuthSession';
 import { LegalAcceptanceAction } from './LegalAcceptanceAction';
 import { LegalFooter } from './LegalFooter';
 import type { LegalDocument } from './legalDocuments';
-import { PrivacyPolicyContent } from './PrivacyPolicyContent';
-import { TermsOfUseContent } from './TermsOfUseContent';
 import { useLegalAcceptance } from './useLegalAcceptance';
 import './legal.css';
+
+// #412: o texto integral dos documentos só carrega nas páginas públicas; fora do bundle inicial.
+const PrivacyPolicyContent = lazy(() => import('./PrivacyPolicyContent').then(module => ({ default: module.PrivacyPolicyContent })));
+const TermsOfUseContent = lazy(() => import('./TermsOfUseContent').then(module => ({ default: module.TermsOfUseContent })));
 
 export function LegalDocumentPage({ document }: { document: LegalDocument }) {
   const navigate = useNavigate();
@@ -32,9 +35,11 @@ export function LegalDocumentPage({ document }: { document: LegalDocument }) {
           <h1 id="legal-document-title">{document.title}</h1>
         </header>
 
-        {document.slug === 'politica-de-privacidade'
-          ? <PrivacyPolicyContent />
-          : <TermsOfUseContent />}
+        <Suspense fallback={<p className="legal-document-loading" role="status">Carregando documento…</p>}>
+          {document.slug === 'politica-de-privacidade'
+            ? <PrivacyPolicyContent />
+            : <TermsOfUseContent />}
+        </Suspense>
 
         <LegalAcceptanceAction
           authenticated={canAccept}

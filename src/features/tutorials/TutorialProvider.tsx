@@ -1,8 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { driver, type Driver, type PopoverDOM } from 'driver.js';
-import 'driver.js/dist/driver.css';
+import type { Driver, PopoverDOM } from 'driver.js';
 import type { AppView } from '../../appTypes';
-import { getTutorial, TUTORIALS, type TutorialId } from './tutorialRegistry';
+import type { TutorialId } from './tutorialRegistry';
 import { getCompletedTutorials, isTutorialHidden, isTutorialNarrationEnabled, markTutorialCompleted, setTutorialHidden, setTutorialNarrationEnabled } from './tutorialStorage';
 import { pauseTutorialNarration, resumeTutorialNarration, speakTutorialNarration, stopTutorialNarration } from './speech';
 import { TutorialAudioPlayer, type TutorialAudioState } from './TutorialAudioPlayer';
@@ -49,6 +48,26 @@ function supportsReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+type DriverFactory = typeof import('driver.js')['driver'];
+type TutorialRegistry = typeof import('./tutorialRegistry');
+let driverLoader: Promise<DriverFactory> | null = null;
+let registryLoader: Promise<TutorialRegistry> | null = null;
+
+// #412: as configurações das missões carregam logo após a montagem, fora do bundle inicial.
+function loadRegistry() {
+  registryLoader ??= import('./tutorialRegistry')
+    .catch((error: unknown) => { registryLoader = null; throw error; });
+  return registryLoader;
+}
+
+// #412: o driver.js (e o CSS dele) só carrega quando um tutorial é iniciado; fora do bundle inicial.
+function loadDriver() {
+  driverLoader ??= Promise.all([import('driver.js'), import('driver.js/dist/driver.css')])
+    .then(([module]) => module.driver)
+    .catch((error: unknown) => { driverLoader = null; throw error; });
+  return driverLoader;
+}
+
 function emitTutorialEvent(name: string, detail: Record<string, unknown>) {
   window.dispatchEvent(new CustomEvent(name, { detail }));
 }
@@ -60,6 +79,14 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
   const audioPlayerRef = useRef<TutorialAudioPlayer | null>(null);
   const completingRef = useRef(false);
   const missingTargetRef = useRef(false);
+  // Cada pedido de tutorial ganha um número; o carregamento do driver.js descarta pedidos superados.
+  const startAttemptRef = useRef(0);
+  const [registry, setRegistry] = useState<TutorialRegistry | null>(null);
+  useEffect(() => {
+    let mounted = true;
+    loadRegistry().then((loaded) => { if (mounted) setRegistry(loaded); }, () => undefined);
+    return () => { mounted = false; };
+  }, []);
   const [activeTutorialId, setActiveTutorialId] = useState<string | null>(null);
   const [completedTutorials, setCompletedTutorials] = useState(() => getCompletedTutorials());
   const [notice, setNotice] = useState('');
@@ -79,6 +106,7 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
   }, [updateAudioState]);
 
   const stop = useCallback(() => {
+    startAttemptRef.current += 1;
     audioPlayerRef.current?.stop();
     stopTutorialNarration();
     driverRef.current?.destroy();
@@ -88,8 +116,8 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
   useEffect(() => () => stop(), [stop]);
 
   useEffect(() => {
-    if (activeTutorialId && getTutorial(activeTutorialId)?.view !== activeView) stop();
-  }, [activeTutorialId, activeView, stop]);
+    if (activeTutorialId && registry?.getTutorial(activeTutorialId)?.view !== activeView) stop();
+  }, [activeTutorialId, activeView, registry, stop]);
 
   useEffect(() => {
     if (!activeTutorialId) return;
@@ -185,8 +213,8 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
     popover.footer.before(controls);
   }, [playStepNarration, updateAudioState]);
 
-  const startTutorial = useCallback((id: string) => {
-    const tutorial = getTutorial(id);
+  const runTutorial = useCallback((driver: DriverFactory, tutorials: TutorialRegistry, id: string) => {
+    const tutorial = tutorials.getTutorial(id);
     if (!tutorial || !allowedTutorialIds.some((allowedId) => allowedId === id) || tutorial.view !== activeView) {
       setNotice('Este tutorial não está disponível para o perfil ou para a tela atual.');
       return;
@@ -315,8 +343,16 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
     tutorialDriver.drive();
   }, [activeView, allowedTutorialIds, playStepNarration, renderExtraControls, stop]);
 
+  const startTutorial = useCallback((id: string) => {
+    const attempt = ++startAttemptRef.current;
+    Promise.all([loadDriver(), loadRegistry()]).then(
+      ([driver, tutorials]) => { if (attempt === startAttemptRef.current) runTutorial(driver, tutorials, id); },
+      () => { if (attempt === startAttemptRef.current) setNotice('Não foi possível carregar o tutorial. Verifique a conexão e tente novamente.'); },
+    );
+  }, [runTutorial]);
+
   useEffect(() => {
-    const tutorial = queuedTutorialId ? getTutorial(queuedTutorialId) : null;
+    const tutorial = queuedTutorialId ? registry?.getTutorial(queuedTutorialId) ?? null : null;
     if (!queuedTutorialId || !tutorial || tutorial.view !== activeView) return undefined;
     const firstTarget = tutorial.steps[0]?.target;
     const startedAt = Date.now();
@@ -328,18 +364,19 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
       startTutorial(queuedTutorialId);
     }, 150);
     return () => window.clearInterval(timer);
-  }, [activeView, queuedTutorialId, startTutorial]);
+  }, [activeView, queuedTutorialId, registry, startTutorial]);
 
   const value = useMemo<TutorialContextValue>(() => ({
     activeTutorialId,
     completedTutorials,
     dismissNotice: () => setNotice(''),
-    getTutorialsForView: (view) => Object.values(TUTORIALS).filter((tutorial) => tutorial.view === view && allowedTutorialIds.some((id) => id === tutorial.id)),
+    getTutorialsForView: (view) => (registry ? Object.values(registry.TUTORIALS) : [])
+      .filter((tutorial) => tutorial.view === view && allowedTutorialIds.some((id) => id === tutorial.id)),
     isTutorialAllowed: (id) => allowedTutorialIds.some((allowedId) => allowedId === id),
     notice,
     queueTutorial: setQueuedTutorialId,
     startTutorial,
-  }), [activeTutorialId, allowedTutorialIds, completedTutorials, notice, startTutorial]);
+  }), [activeTutorialId, allowedTutorialIds, completedTutorials, notice, registry, startTutorial]);
 
   return (
     <TutorialContext.Provider value={value}>

@@ -35,14 +35,8 @@ export default defineConfig(({ mode }) => ({
         manualChunks(id) {
           const normalizedId = id.replaceAll('\\', '/');
 
-          if (
-            normalizedId.includes('/node_modules/driver.js/')
-            || (
-              normalizedId.includes('/src/features/tutorials/')
-              && !normalizedId.endsWith('/TutorialsPage.tsx')
-              && !normalizedId.endsWith('/tutorials-page.css')
-            )
-          ) {
+          // #412: só o driver.js; o TutorialProvider é estático e carrega o driver.js sob demanda.
+          if (normalizedId.includes('/node_modules/driver.js/')) {
             return 'tutorial-runtime';
           }
 
