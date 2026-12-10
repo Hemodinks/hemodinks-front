@@ -78,47 +78,6 @@
   min-height: 40px;
 }
 
-.patient-filter-grid {
-  grid-column: 1 / -1;
-  width: 100%;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  align-items: end;
-}
-
-.patient-filter-grid > * {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.filter-field {
-  min-width: 0;
-  gap: 5px;
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 900;
-}
-
-.filter-field input,
-.filter-field select {
-  min-width: 0;
-  min-height: 38px;
-}
-
-.patient-clear-filters {
-  width: 100%;
-  min-height: 38px;
-  padding-inline: 12px;
-  background: color-mix(in srgb, var(--action-danger) var(--control-color-opacity), transparent);
-  border-color: color-mix(in srgb, var(--action-danger) 82%, black);
-}
-
-.patient-clear-filters:hover {
-  background: color-mix(in srgb, var(--action-danger-hover) var(--control-color-opacity), transparent);
-}
-
 @media (min-width: 761px) and (max-width: 1180px) {
   .patients-workspace .table-tools {
     flex-basis: 100%;
@@ -133,21 +92,9 @@
     flex: 1 1 100%;
     grid-template-columns: minmax(220px, 1fr) minmax(154px, auto) minmax(154px, auto);
   }
-
-  .patient-filter-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .patient-clear-filters {
-    grid-column: 1 / -1;
-  }
 }
 
 @media (max-width: 760px) {
-  .patient-filter-grid {
-    grid-template-columns: 1fr;
-  }
-
   .patients-workspace .table-tools {
     grid-template-columns: minmax(0, 1fr) auto;
     justify-content: flex-start;

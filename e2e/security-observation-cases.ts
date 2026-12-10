@@ -29,9 +29,9 @@ export function registerSecurityObservationCases<TSession extends Session>({ set
         ...event, accountKey: privateValue, requestId: privateValue, email: privateValue, token: privateValue,
       })) : [] } });
     });
-    await page.getByRole('button', { name: 'Segurança', exact: true }).click();
+    await page.getByRole('button', { name: 'Eventos de segurança', exact: true }).click();
     const panel = page.locator('.security-monitoring');
-    await expect(panel.getByRole('heading', { name: 'Autenticação concluída' })).toHaveCount(25);
+    await expect(panel.getByRole('row').filter({ hasText: 'Autenticação concluída' })).toHaveCount(25);
     await expect(panel).toContainText('Eventos da clínica atual');
     await expect(panel).not.toContainText('Visão global');
     await expect(panel).not.toContainText(privateValue);
@@ -51,7 +51,7 @@ export function registerSecurityObservationCases<TSession extends Session>({ set
     await expect(panel).toContainText('Nenhum evento de segurança nesta página.');
     await expect(panel.getByRole('button', { name: 'Próxima página de eventos' })).toBeDisabled();
     await panel.getByRole('button', { name: 'Página anterior de eventos' }).click();
-    await expect(panel).toContainText('Página 1 · 25 evento(s) nesta página');
+    await expect(panel).toContainText('Página 1 · 25 eventos nesta página');
     expect(queries.slice(initialReads)).toEqual(['?page=2&pageSize=25', '?page=1&pageSize=25']);
     const storage = await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }));
     expect(storage).not.toContain(privateValue);
@@ -64,7 +64,7 @@ export function registerSecurityObservationCases<TSession extends Session>({ set
     await page.route('**/api/monitoramento/seguranca?**', route => route.fulfill({ json: { page: 1, pageSize: 25, items: [
       { ...event, clinicId: 2 }, { ...event, kind: 'SuspiciousPattern', operation: 'detection', reason: 'multiple_accounts', clinicId: null },
     ] } }));
-    await page.getByRole('button', { name: 'Segurança', exact: true }).click();
+    await page.getByRole('button', { name: 'Eventos de segurança', exact: true }).click();
     const panel = page.locator('.security-monitoring');
     await expect(panel).toContainText('Visão global da plataforma');
     await expect(panel).toContainText('Clínica 2');
@@ -77,8 +77,12 @@ export function registerSecurityObservationCases<TSession extends Session>({ set
     let calls = 0;
     await page.route('**/api/monitoramento/seguranca?**', route => { calls++; return route.fulfill({ status: 403, json: {} }); });
     await open(page, 2);
-    await expect(page.getByRole('heading', { name: 'Painel inicial', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Segurança', exact: true })).toHaveCount(0);
+    // Médico entra em Opções só na aba Configurações: sem abas administrativas e sem consultar eventos.
+    await expect(page.getByRole('heading', { name: 'Aparência', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Eventos de segurança', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Seções de opções' })).toHaveCount(0);
+    await page.goto('/opcoes?aba=seguranca');
+    await expect(page.getByRole('heading', { name: 'Aparência', exact: true })).toBeVisible();
     expect(calls).toBe(0);
   });
 
@@ -86,7 +90,7 @@ export function registerSecurityObservationCases<TSession extends Session>({ set
     await open(page, 1);
     let status = 401;
     await page.route('**/api/monitoramento/seguranca?**', route => route.fulfill({ status, json: { message: privateValue } }));
-    await page.getByRole('button', { name: 'Segurança', exact: true }).click();
+    await page.getByRole('button', { name: 'Eventos de segurança', exact: true }).click();
     const panel = page.locator('.security-monitoring');
     for (const next of [403, 503]) {
       await expect(panel.getByRole('alert')).toContainText('Não foi possível carregar');

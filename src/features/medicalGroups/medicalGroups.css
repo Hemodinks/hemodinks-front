@@ -1,94 +1,96 @@
-.medical-groups-table {
-  min-width: 920px;
-}
-
-.medical-group-icon {
-  color: #0f4c81;
-  background: rgba(15, 76, 129, 0.14);
-}
+/* ---------- Listagem ---------- */
+.medical-groups-panel .table-tools .medical-groups-new { width: auto; }
+/* Tabela simples (sem a moldura colorida dupla do carrossel). */
+.medical-groups-table-wrap { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.medical-groups-table { width: 100%; min-width: 640px; }
+.medical-groups-table :is(th, td) { padding: 10px 12px; vertical-align: middle; }
+.medical-groups-actions-col { width: 1%; white-space: nowrap; }
+.medical-group-name { color: var(--ink); font-weight: 800; }
 
 .medical-group-members-preview {
   display: inline-block;
-  max-width: 320px;
+  max-width: 420px;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.medical-group-members-field {
-  display: grid;
-  gap: 12px;
-}
+/* Estado vazio: explica o uso do grupo e oferece o cadastro. */
+.medical-groups-empty { display: grid; justify-items: center; gap: 8px; padding: 36px 16px; border: 1px dashed var(--line); border-radius: 8px;
+  text-align: center; background: var(--input-bg); }
+.medical-groups-empty-icon { width: 48px; height: 48px; display: inline-grid; place-items: center; border-radius: 50%;
+  color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, transparent); }
+.medical-groups-empty strong { color: var(--ink); font-size: 1rem; }
+.medical-groups-empty p { max-width: 56ch; margin: 0; color: var(--muted); font-size: .86rem; font-weight: 700; line-height: 1.5; }
+.medical-groups-empty .medical-groups-new { width: auto; margin-top: 6px; }
 
-.medical-group-members-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
+/* ---------- Cadastro ---------- */
+.medical-group-form-panel .panel-title { align-items: center; }
+.medical-group-back { width: auto; }
+.medical-group-form { gap: 14px; }
+.medical-group-fieldset { display: grid; gap: 18px; min-width: 0; }
+.medical-group-main-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 20px; align-items: start; }
+.medical-group-main-fields > * { min-width: 0; }
 
-.medical-group-members-count {
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 800;
-}
+/* Obrigatório: asterisco só visual (fora do nome acessível). */
+.medical-group-form label:has(> input[required]) { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 4px; }
+.medical-group-form label:has(> input[required]) > input { grid-column: 1 / -1; }
+.medical-group-form label:has(> input[required])::after { content: "*" / ""; grid-row: 1; grid-column: 2; color: var(--action-danger, #b91c1c); }
 
-.medical-group-members-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
+/* "Grupo ativo" como interruptor com legenda. */
+.medical-group-switch { display: grid; gap: 2px; padding-top: 22px; }
+.medical-group-switch small { padding-left: 52px; color: var(--muted); font-size: .78rem; font-weight: 700; line-height: 1.45; }
+.medical-group-switch .toggle-row { min-height: 36px; }
+.medical-group-switch-input input[type="checkbox"] { appearance: none; width: 40px; height: 22px; flex: 0 0 40px; margin: 0 4px 0 0; border: 1px solid var(--line);
+  border-radius: 999px; background: color-mix(in srgb, var(--ink) 14%, var(--input-bg)); position: relative; cursor: pointer; transition: background 140ms ease; }
+.medical-group-switch-input input[type="checkbox"]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform 140ms ease; }
+.medical-group-switch-input input[type="checkbox"]:checked { border-color: var(--teal); background: var(--teal); }
+.medical-group-switch-input input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.medical-group-switch-input input[type="checkbox"]:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 
-.medical-group-member-card {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--input-bg);
-  cursor: pointer;
-}
+/* Médicos: etiquetas dos escolhidos, busca + "Selecionar todos" e lista compacta (uma linha por médico). */
+.medical-group-members-field { display: grid; gap: 10px; min-width: 0; }
+.medical-group-members-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.medical-group-members-count { color: var(--muted); font-size: 0.82rem; font-weight: 800; }
+.medical-group-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.medical-group-chips li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px;
+  color: var(--ink); background: color-mix(in srgb, var(--teal) 14%, var(--input-bg)); font-size: .8rem; font-weight: 800; }
+.medical-group-chips button { width: 22px; height: 22px; min-height: 22px; display: inline-grid; place-items: center; padding: 0; border: 0;
+  border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; }
+.medical-group-chips button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.medical-group-members-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 14px; }
+.medical-group-members-tools > label { flex: 1 1 260px; max-width: 420px; min-width: 0; }
+.medical-group-select-all { width: auto; min-height: 40px; padding: 0 12px; font-size: .84rem; }
+.medical-group-members-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); overflow: hidden;
+  border: 1px solid var(--line); border-radius: 8px; }
+.medical-group-member-row { min-width: 0; display: grid; grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr); align-items: center;
+  gap: 4px 10px; min-height: 44px; padding: 6px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.medical-group-member-row:hover { background: color-mix(in srgb, var(--teal) 6%, transparent); }
+.medical-group-member-row.selected { background: color-mix(in srgb, var(--teal) 10%, transparent); }
+.medical-group-member-row input { margin: 0; }
+.medical-group-member-name { min-width: 0; color: var(--ink); font-size: .88rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.medical-group-member-email { min-width: 0; color: var(--muted); font-size: .78rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.medical-group-member-card.selected {
-  border-color: rgba(15, 76, 129, 0.34);
-  background: color-mix(in srgb, rgba(15, 76, 129, 0.14) 72%, var(--input-bg));
-}
+/* Ações: barra fixa no rodapé com Cancelar e o botão principal à direita. */
+.medical-group-actions { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px;
+  margin: 0 -2px; padding: 12px 2px; border-top: 1px solid var(--line); background: var(--panel-strong); }
+.medical-group-actions button, .medical-group-actions .primary-action { width: auto; min-width: 140px; min-height: 44px; margin-top: 0; }
 
-.medical-group-member-card input {
-  margin: 0;
+@media (max-width: 760px) {
+  /* A regra global vira as linhas em cartões e zera a largura mínima; estas classes eram mais específicas que ela. */
+  .medical-groups-table { min-width: 0; }
+  .medical-groups-table-wrap { border: 0; background: transparent; }
+  .medical-group-main-fields { grid-template-columns: minmax(0, 1fr); }
+  .medical-group-switch { padding-top: 0; }
+  .medical-group-members-tools > label { max-width: none; }
+  .medical-group-member-row { grid-template-columns: auto minmax(0, 1fr); }
+  .medical-group-member-email { grid-column: 2; }
+  .medical-group-actions button { flex: 1 1 140px; min-width: 0; }
 }
-
-.medical-group-member-icon {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  color: #0f4c81;
-  background: rgba(15, 76, 129, 0.14);
-}
-
-.medical-group-member-name,
-.medical-group-member-email {
-  grid-column: 3;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.medical-group-member-name {
-  color: var(--ink);
-  font-weight: 900;
-}
-
-.medical-group-member-email {
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 700;
+@media (max-width: 520px) {
+  .medical-group-switch small { padding-left: 0; }
+  /* No celular os dois botões empilham; fixos ocupariam um quarto da tela. */
+  .medical-group-actions { position: static; }
 }

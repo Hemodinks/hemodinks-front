@@ -43,7 +43,7 @@ function renderDashboard(overrides: Partial<React.ComponentProps<typeof Dashboar
 describe('DashboardPage', () => {
   it('mostra somente indicadores e ações autorizados, sem duplicar todos os módulos', () => {
     renderDashboard({ userName: 'Ana Silva', canAccessUsers: true, canAccessBilling: true, canAccessClinics: true });
-    expect(screen.getByRole('heading', { name: 'Olá, Ana' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), Ana$/ })).toBeVisible();
     expect(screen.getByText('Usuários ativos')).toBeVisible();
     expect(screen.queryByText('Pacientes ativos')).not.toBeInTheDocument();
     expect(screen.queryByText('Arquivos')).not.toBeInTheDocument();
@@ -54,7 +54,7 @@ describe('DashboardPage', () => {
     const onOpenBilling = vi.fn(); const onNewPatient = vi.fn();
     renderDashboard({ canAccessBilling: true, pendingPaymentsCount: 3, onOpenBilling,
       canAccessPatients: true, canCreatePatients: true, onNewPatient });
-    await userEvent.click(screen.getByRole('button', { name: '3 pendência(s) de faturamento' }));
+    await userEvent.click(screen.getByRole('button', { name: '3 pendências de faturamento' }));
     expect(onOpenBilling).toHaveBeenCalledOnce();
     await userEvent.click(screen.getByRole('button', { name: 'Novo paciente' }));
     expect(onNewPatient).toHaveBeenCalledOnce();

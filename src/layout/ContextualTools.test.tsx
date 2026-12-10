@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { TutorialProvider } from '../features/tutorials/TutorialProvider';
@@ -11,6 +11,27 @@ function tools() {
   return <TutorialProvider activeView="patients" allowedTutorialIds={[]}><ContextualTools activeView="patients" /></TutorialProvider>;
 }
 describe('ferramentas laterais da tela', () => {
+  it('recolhe ao rolar para baixo ou digitar num campo e volta ao rolar para cima', () => {
+    preference.visible = true;
+    render(<><input aria-label="Campo da tela" />{tools()}</>);
+    const rail = screen.getByRole('complementary', { name: 'Ajuda contextual' });
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 5000 });
+    const rolar = (y: number) => act(() => { window.scrollY = y; window.dispatchEvent(new Event('scroll')); });
+    rolar(400);
+    expect(rail).toHaveClass('is-recolhido');
+    rolar(300);
+    expect(rail).not.toHaveClass('is-recolhido');
+    fireEvent.focusIn(screen.getByRole('textbox', { name: 'Campo da tela' }));
+    expect(rail).toHaveClass('is-recolhido');
+    fireEvent.focusOut(screen.getByRole('textbox', { name: 'Campo da tela' }));
+    expect(rail).not.toHaveClass('is-recolhido');
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir calculadora' }));
+    rolar(900);
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar calculadora' }));
+    expect(screen.getByRole('button', { name: 'Abrir calculadora' })).toBeVisible();
+    expect(rail).not.toHaveClass('is-recolhido');
+    rolar(0);
+  });
   it('alterna painéis exclusivos, fecha no mesmo botão e devolve foco por Escape', async () => {
     const user = userEvent.setup();
     render(tools());

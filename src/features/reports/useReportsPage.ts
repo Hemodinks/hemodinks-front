@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { AuthSession } from '../../types';
 import { createEmptyBillingFilters, filterBillingRecords, summarizeBillingRecords } from '../billing/billingUtils';
@@ -63,7 +63,12 @@ export function useReportsPage({ session, companyName, isMedical }: Options) {
   const visibleRecords = records.slice(visibleStart ? visibleStart - 1 : 0, visibleEnd);
   const reportExport = useReportExport(records, companyName, session.token, appliedFilters, query.isFetching || query.isError);
 
-  useEffect(() => setCurrentPage((page) => Math.min(page, totalPages)), [totalPages]);
+  // #292: página além do total volta para a última, na própria renderização.
+  const [pagesFor, setPagesFor] = useState(totalPages);
+  if (pagesFor !== totalPages) {
+    setPagesFor(totalPages);
+    setCurrentPage((page) => Math.min(page, totalPages));
+  }
 
   const applyFilters = () => {
     const error = validateReportDateRange(filters);
@@ -72,6 +77,14 @@ export function useReportsPage({ session, companyName, isMedical }: Options) {
     setAppliedFilters(filters);
     setCurrentPage(1);
   };
+
+  // Remover uma etiqueta aplica na hora: a etiqueta representa um filtro já aplicado.
+  const removeAppliedFilter = (remove: (current: ReportFilters) => ReportFilters) => {
+    setFilters((current) => remove(current));
+    setAppliedFilters((current) => remove(current));
+    setCurrentPage(1);
+  };
+  const hasPendingChanges = JSON.stringify(filters) !== JSON.stringify(appliedFilters);
 
   const clearFilters = () => {
     setFilters(emptyReportFilters);
@@ -101,6 +114,8 @@ export function useReportsPage({ session, companyName, isMedical }: Options) {
     refresh: () => void query.refetch(),
     applyFilters,
     clearFilters,
+    removeAppliedFilter,
+    hasPendingChanges,
     ...reportExport,
   };
 }

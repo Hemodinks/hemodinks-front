@@ -1,0 +1,113 @@
+/* Painel "Falar com o suporte" (menu lateral e login). Carregado com o conteúdo do painel, fora do CSS inicial.
+   Cores pelo "Visual do sistema": tema claro/escuro (data-theme) e cores padrão/neutras (data-color-style).
+   O fundo do painel é levemente translúcido no app; o desfoque evita que o conteúdo por trás atrapalhe a leitura. */
+.support-menu-panel { width: min(316px, calc(100vw - 16px)); padding: 0; overflow: hidden;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+.support-panel {
+  --support-accent: var(--teal);
+  --tone-email: var(--teal);
+  --tone-copy: #2563eb;
+  --tone-tutorials: #7c3aed;
+  display: grid;
+  gap: 2px;
+  padding-bottom: 6px;
+}
+:root[data-theme="dark"] .support-panel { --tone-copy: #60a5fa; --tone-tutorials: #a78bfa; }
+
+/* Cabeçalho: selo com o ícone e faixa levemente tingida pela cor de destaque. */
+.support-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--support-accent) 12%, transparent), transparent);
+}
+.support-panel-header > div { display: grid; gap: 2px; min-width: 0; }
+.support-panel-header strong { font-size: .95rem; line-height: 1.25; }
+.support-panel-header > div > span { color: var(--muted); font-size: .76rem; font-weight: 600; overflow-wrap: anywhere; }
+.support-panel-badge {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--support-accent);
+  background: color-mix(in srgb, var(--support-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--support-accent) 28%, transparent);
+}
+
+.support-panel-hours {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 14px 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--support-accent) 70%, var(--ink));
+  background: color-mix(in srgb, var(--support-accent) 10%, transparent);
+  font-size: .74rem;
+  font-weight: 700;
+}
+
+/* Ações: ícone num quadrado com o tom da ação, título e uma linha de apoio. */
+.support-panel-action {
+  --tone: var(--support-accent);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: auto;
+  min-height: 52px;
+  margin: 0 6px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.support-panel-action[data-tone="message"] { --tone: var(--support-accent); }
+.support-panel-action[data-tone="email"] { --tone: var(--tone-email); }
+.support-panel-action[data-tone="copy"] { --tone: var(--tone-copy); }
+.support-panel-action[data-tone="tutorials"] { --tone: var(--tone-tutorials); }
+.support-panel-action:hover { background: color-mix(in srgb, var(--tone) 9%, transparent); }
+.support-menu-panel .support-panel-action:focus-visible { outline: 2px solid var(--tone); outline-offset: -2px; }
+.support-panel-icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+.support-panel-text { display: grid; gap: 1px; min-width: 0; }
+.support-panel-text strong { font-size: .88rem; line-height: 1.3; }
+.support-panel-text small { color: var(--muted); font-size: .74rem; font-weight: 600; line-height: 1.35; }
+
+.support-panel-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 14px 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .73rem;
+  font-weight: 600;
+}
+.support-panel-hint svg { flex: 0 0 auto; color: var(--support-accent); }
+
+/* Cores neutras: fundos neutros; a cor da ação fica só no ícone. */
+:root[data-color-style="neutral"] .support-panel { --support-accent: var(--ink); }
+:root[data-color-style="neutral"] .support-panel-header { background: none; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+:root[data-color-style="neutral"] :is(.support-panel-badge, .support-panel-hours, .support-panel-icon) { background: var(--soft); box-shadow: none; }
+:root[data-color-style="neutral"] .support-panel-hours { color: var(--muted); }
+:root[data-color-style="neutral"] .support-panel-action:hover { background: var(--soft); }
+:root[data-color-style="neutral"] .support-panel-hint svg { color: var(--muted); }

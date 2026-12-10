@@ -1,5 +1,6 @@
 import { useState, type ComponentProps } from 'react';
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { basePaciente } from '../../test/appTestData';
@@ -7,6 +8,8 @@ import { PatientForm } from './PatientForm';
 import { getPacienteFormData } from './patientUtils';
 import type { PacienteFormData } from '../../types';
 
+// A aba da trilha tem testes próprios; aqui só a troca de abas.
+vi.mock('./form/PatientAuditSection', () => ({ PatientAuditSection: () => <p>Conteúdo da trilha</p> }));
 vi.mock('./usePatientFormExport', () => ({
   usePatientFormExport: () => ({ exportLoading: null, exportError: '', handleExport: vi.fn() }),
 }));
@@ -149,5 +152,71 @@ describe('issue174: opcoes da equipe', () => {
     rerender(<PatientForm {...input} />);
     await userEvent.click(screen.getByRole('combobox', { name: 'Médico auxiliar 2' }));
     expect(screen.queryByRole('option', { name: 'Dra. Ana' })).not.toBeInTheDocument();
+  });
+});
+
+describe('PatientForm: trilha de auditoria (#315)', () => {
+  const withQuery = (ui: React.ReactElement) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+
+  it('mostra a aba só para quem pode ver a auditoria e só em paciente já cadastrado', () => {
+    const view = withQuery(<PatientForm {...props({ canViewAudit: true })} />);
+    expect(screen.getByRole('tab', { name: 'Trilha de auditoria' })).toBeInTheDocument();
+    view.unmount();
+
+    const notAdmin = withQuery(<PatientForm {...props({ canViewAudit: false })} />);
+    expect(screen.queryByRole('tab', { name: 'Trilha de auditoria' })).not.toBeInTheDocument();
+    notAdmin.unmount();
+
+    withQuery(<PatientForm {...props({ canViewAudit: true, editingPacienteId: null, editingPaciente: null })} />);
+    expect(screen.queryByRole('tab', { name: 'Trilha de auditoria' })).not.toBeInTheDocument();
+  });
+
+  it('troca entre dados e trilha sem desmontar o formulário', async () => {
+    withQuery(<PatientForm {...props({ canViewAudit: true })} />);
+    const dataTab = screen.getByRole('tab', { name: 'Dados do paciente' });
+    expect(dataTab).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(screen.getByRole('tab', { name: 'Trilha de auditoria' }));
+    expect(screen.getByRole('tab', { name: 'Trilha de auditoria' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel', { name: 'Trilha de auditoria' })).toBeInTheDocument();
+    // O formulário continua montado (escondido) para não perder alterações.
+    expect(document.getElementById('patient-tabpanel-dados')).toHaveAttribute('hidden');
+    await userEvent.click(dataTab);
+    expect(document.getElementById('patient-tabpanel-dados')).not.toHaveAttribute('hidden');
+  });
+});
+
+describe('PatientForm: layout da ficha', () => {
+  it('em "Novo paciente" só mostra a exportação da ficha quando já há dados para exportar', () => {
+    const empty = { ...getPacienteFormData(basePaciente), nomePaciente: '', hospital: '', procedimentos: [] };
+    const { unmount } = render(<PatientForm {...props({ editingPacienteId: null, editingPaciente: null, pacienteFormData: empty })} />);
+    expect(screen.queryByRole('group', { name: 'Exportar ficha individual' })).not.toBeInTheDocument();
+    unmount();
+    render(<PatientForm {...props({ editingPacienteId: null, editingPaciente: null })} />);
+    expect(screen.getByRole('button', { name: 'Exportar ficha PDF' })).toBeEnabled();
+  });
+
+  it('oferece índice das seções, leva o foco ao título escolhido e mantém os títulos das seções', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    render(<PatientForm {...props()} />);
+    const nav = screen.getByRole('navigation', { name: 'Seções da ficha' });
+    const titles = ['Dados principais', 'Dados da cirurgia', 'Equipe médica', 'Procedimentos', 'Financeiro', 'Informações complementares', 'Arquivos'];
+    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(titles);
+    for (const title of titles) expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+    await userEvent.click(within(nav).getByRole('button', { name: 'Financeiro' }));
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Financeiro' })).toHaveFocus();
+    expect(within(nav).getByRole('button', { name: 'Financeiro' })).toHaveAttribute('aria-current', 'location');
+  });
+
+  it('"Paciente ativo" fica em Dados principais e o pagamento é um grupo próprio no Financeiro', () => {
+    render(<PatientForm {...props()} />);
+    const principal = screen.getByRole('region', { name: 'Dados principais' });
+    expect(within(principal).getByLabelText('Paciente ativo')).toBeInTheDocument();
+    const financeiro = screen.getByRole('region', { name: 'Financeiro' });
+    expect(within(financeiro).queryByLabelText('Paciente ativo')).not.toBeInTheDocument();
+    const pagamento = within(financeiro).getByRole('group', { name: 'Pagamento' });
+    for (const label of ['Status Pago', 'Valor recebido/pago', 'Data do Pagamento']) expect(within(pagamento).getByLabelText(label)).toBeInTheDocument();
+    expect(screen.queryByText('Observacoes')).not.toBeInTheDocument();
   });
 });

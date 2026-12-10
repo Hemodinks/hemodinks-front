@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BillingRecord } from './billingTypes';
-import { buildBillingHistory, getBillingHistoryMonthTone, getBillingQuarterHighlights, getBillingQuarterPerformanceTone } from './billingHistory';
+import { buildBillingHistory, getBillingHistoryMonthTone, getBillingQuarterHighlights, getBillingQuarterPerformanceTone, getElapsedMonths, getPartialQuarters } from './billingHistory';
 
 function record(id: number, attendanceDate: string | null, paymentAmount: number): BillingRecord {
   return {
@@ -77,7 +77,7 @@ describe('histórico de faturamento', () => {
     expect(highlights[0].highestMonth.month).not.toBe(highlights[0].lowestMonth.month);
   });
 
-  it('destaca os dois trimestres mais lucrativos e os dois menos lucrativos', () => {
+  it('destaca só o trimestre de maior e o de menor faturamento', () => {
     const history = buildBillingHistory([
       record(1, '2026-01-10T00:00:00Z', 100),
       record(2, '2026-04-10T00:00:00Z', 400),
@@ -89,9 +89,32 @@ describe('histórico de faturamento', () => {
     expect(highlights.map((quarter) => getBillingQuarterPerformanceTone(quarter.quarter, highlights))).toEqual([
       'least-profitable',
       'most-profitable',
-      'most-profitable',
-      'least-profitable',
+      'neutral',
+      'neutral',
     ]);
+  });
+
+  it('marca o trimestre em andamento como parcial e o deixa fora da comparação', () => {
+    const history = buildBillingHistory([
+      record(1, '2026-01-10T00:00:00Z', 100),
+      record(2, '2026-04-10T00:00:00Z', 400),
+      record(3, '2026-07-10T00:00:00Z', 300),
+      record(4, '2026-10-10T00:00:00Z', 50),
+    ]);
+    const highlights = getBillingQuarterHighlights(history.years[0]);
+    const partial = getPartialQuarters(2026, new Date(2026, 10, 30));
+
+    expect([...partial]).toEqual([4]);
+    expect(highlights.map((quarter) => getBillingQuarterPerformanceTone(quarter.quarter, highlights, partial))).toEqual([
+      'least-profitable', 'most-profitable', 'neutral', 'partial',
+    ]);
+    expect(getPartialQuarters(2025, new Date(2026, 10, 30)).size).toBe(0);
+  });
+
+  it('média mensal usa os meses decorridos do ano', () => {
+    const today = new Date(2026, 10, 30);
+    expect(getElapsedMonths(2026, today)).toBe(11);
+    expect(getElapsedMonths(2025, today)).toBe(12);
   });
 
   it('mantém trimestres e meses zerados ou empatados com destaque neutro', () => {

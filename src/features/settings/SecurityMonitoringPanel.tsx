@@ -1,56 +1,65 @@
-import { ChevronLeft, ChevronRight, RefreshCw, Shield } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import type { AuthSession } from '../../types';
-import { AlertMessage, DataPanel } from '../../shared/components/ui';
+import { AlertMessage, DataPanel, IconButton } from '../../shared/components/ui';
+import { pluralize } from '../../shared/utils/pluralize';
 import { useSecurityObservations } from './useSecurityObservations';
-import { securityEventLabels, securityLabel, securityOperationLabels, securityReasonLabels } from './securityObservationLabels';
+import { securityEventLabels, securityEventTone, securityLabel, securityOperationLabels, securityReasonLabels } from './securityObservationLabels';
 
+const formatTimestamp = (value: string) => new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'medium' }).format(new Date(value));
+
+// Tabela compacta (antes um cartão alto por evento): data e hora, evento com etiqueta pelo tipo (sucesso, recusa,
+// alerta), operação, motivo e, na visão global do SuperAdministrador, a clínica.
 export function SecurityMonitoringPanel({ session }: { session: AuthSession }) {
   const state = useSecurityObservations(session);
   const result = state.result;
   if (!state.allowed) return <AlertMessage type="error">Acesso aos eventos de segurança não permitido.</AlertMessage>;
+  const columns = state.global ? 5 : 4;
   return (
     <section className="monitoring-workspace security-monitoring" aria-labelledby="security-monitoring-title" data-private="true">
-      <DataPanel className="monitoring-hero">
-        <div>
-          <span className="eyebrow">Observabilidade de segurança</span>
-          <h2 id="security-monitoring-title">Eventos de segurança</h2>
-          <p>{state.global ? 'Visão global da plataforma' : 'Eventos da clínica atual'}. Dados autorizados pela API.</p>
-          <p>Os padrões apresentados são observacionais e não bloqueiam o acesso.</p>
-        </div>
-        <button type="button" className="secondary-action" disabled={state.loading} onClick={state.reload}>
-          <RefreshCw size={17} />Atualizar eventos
-        </button>
-      </DataPanel>
-      {state.error && <AlertMessage type="error">{state.error}</AlertMessage>}
-      <div className="monitoring-list" aria-live="polite" aria-busy={state.loading}>
-        {state.loading && <DataPanel className="monitoring-empty">Carregando eventos de segurança...</DataPanel>}
-        {!state.loading && !state.error && result?.items.length === 0 && (
-          <DataPanel className="monitoring-empty">Nenhum evento de segurança nesta página.</DataPanel>
-        )}
-        {!state.loading && !state.error && result?.items.map((item, index) => (
-          <DataPanel className="monitoring-error-card security-event-card" key={`${item.timestamp}-${index}`}>
-            <header>
-              <Shield size={19} aria-hidden="true" />
-              <div><h3>{securityLabel(securityEventLabels, item.kind, 'Evento não identificado')}</h3></div>
-              <time dateTime={item.timestamp}>{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'medium' }).format(new Date(item.timestamp))}</time>
-            </header>
-            <dl className="monitoring-metadata">
-              <div><dt>Operação</dt><dd>{securityLabel(securityOperationLabels, item.operation, 'Não especificada')}</dd></div>
-              <div><dt>Motivo</dt><dd>{securityLabel(securityReasonLabels, item.reason, 'Não especificado')}</dd></div>
-              {state.global && <div><dt>Clínica</dt><dd>{item.clinicId === null ? 'Plataforma / pré-login' : `Clínica ${item.clinicId}`}</dd></div>}
-            </dl>
-          </DataPanel>
-        ))}
-      </div>
-      {!state.loading && !state.error && result && (
-        <nav className="monitoring-pagination" aria-label="Paginação dos eventos de segurança">
-          <span>Página {result.page} · {result.items.length} evento(s) nesta página</span>
+      <DataPanel className="options-panel">
+        <div className="options-panel-header">
           <div>
-            <button type="button" className="secondary-action" aria-label="Página anterior de eventos" disabled={state.page <= 1} onClick={() => state.setPage(page => page - 1)}><ChevronLeft size={17} /></button>
-            <button type="button" className="secondary-action" aria-label="Próxima página de eventos" disabled={result.items.length < result.pageSize || state.page >= 100} onClick={() => state.setPage(page => page + 1)}><ChevronRight size={17} /></button>
+            <span className="eyebrow">Observabilidade</span>
+            <h2 id="security-monitoring-title">Eventos de segurança</h2>
+            <p className="options-panel-hint">{state.global ? 'Visão global da plataforma' : 'Eventos da clínica atual'}. Os padrões apresentados são observacionais e não bloqueiam o acesso.</p>
           </div>
-        </nav>
-      )}
+          <div className="options-panel-actions">
+            <IconButton label="Atualizar eventos" title="Atualizar" disabled={state.loading} onClick={state.reload}>
+              <RefreshCw size={18} className={state.loading ? 'is-spinning' : ''} />
+            </IconButton>
+          </div>
+        </div>
+        {state.error && <AlertMessage type="error">{state.error}</AlertMessage>}
+        <div className="table-wrap options-table-wrap" aria-live="polite" aria-busy={state.loading}>
+          <table className="users-table security-events-table" aria-label="Eventos de segurança">
+            <thead><tr><th>Data e hora</th><th>Evento</th><th>Operação</th><th>Motivo</th>{state.global && <th>Clínica</th>}</tr></thead>
+            <tbody>
+              {state.loading ? <tr><td colSpan={columns} className="empty-row">Carregando eventos de segurança...</td></tr>
+                : !state.error && result?.items.length === 0 ? <tr><td colSpan={columns} className="empty-row">Nenhum evento de segurança nesta página.</td></tr>
+                : !state.error && result?.items.map((item, index) => (
+                  <tr key={`${item.timestamp}-${index}`}>
+                    <td data-label="Data e hora"><time dateTime={item.timestamp}>{formatTimestamp(item.timestamp)}</time></td>
+                    <td data-label="Evento"><span className={`security-event-badge is-${securityEventTone(item.kind)}`}>
+                      {securityLabel(securityEventLabels, item.kind, 'Evento não identificado')}
+                    </span></td>
+                    <td data-label="Operação">{securityLabel(securityOperationLabels, item.operation, 'Não especificada')}</td>
+                    <td data-label="Motivo">{securityLabel(securityReasonLabels, item.reason, 'Não especificado')}</td>
+                    {state.global && <td data-label="Clínica">{item.clinicId === null ? 'Plataforma / pré-login' : `Clínica ${item.clinicId}`}</td>}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+        {!state.loading && !state.error && result && (
+          <nav className="options-pagination" aria-label="Paginação dos eventos de segurança">
+            <span>Página {result.page} · {pluralize(result.items.length, 'evento nesta página', 'eventos nesta página')}</span>
+            <div>
+              <IconButton label="Página anterior de eventos" disabled={state.page <= 1} onClick={() => state.setPage(page => page - 1)}><ChevronLeft size={17} /></IconButton>
+              <IconButton label="Próxima página de eventos" disabled={result.items.length < result.pageSize || state.page >= 100} onClick={() => state.setPage(page => page + 1)}><ChevronRight size={17} /></IconButton>
+            </div>
+          </nav>
+        )}
+      </DataPanel>
     </section>
   );
 }

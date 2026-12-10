@@ -68,12 +68,17 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
+
+      # Ferramentas de build e teste também rodam na máquina de quem desenvolve (Windows): crítica bloqueia
+      # (ex.: cross-spawn, injeção de comando no Windows). Alta/moderada de dev ficam com o Dependabot.
+      - name: Audit development dependencies (critical)
+        run: npm audit --audit-level=critical
 
   unit:
     name: Unit tests and build
@@ -93,7 +98,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -174,7 +179,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -199,8 +204,9 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run E2E tests
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+      # #310: build de producao (vite preview) com a CSP de security-headers.json; violacao reprova o teste.
+      - name: Run E2E tests (production build with CSP)
+        run: npm run test:e2e:csp -- --shard=${{ matrix.shard }}/3
 
       - name: Upload Playwright report
         if: always()
@@ -231,7 +237,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm

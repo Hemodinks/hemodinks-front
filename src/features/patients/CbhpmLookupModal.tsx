@@ -1,5 +1,5 @@
 import { type Dispatch, type SetStateAction, memo, useCallback, useMemo, useState } from 'react';
-import { CheckCircle2, ChevronLeft, ChevronRight, Plus, RefreshCw, X } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Minus, Plus, RefreshCw, X } from 'lucide-react';
 import type { CbhpmGeral } from '../../types';
 import type { CbhpmFilters } from '../../appTypes';
 import { Modal } from '../../shared/components/Modal';
@@ -29,7 +29,8 @@ type CbhpmLookupModalProps = {
   onPageChange: (page: number | ((current: number) => number)) => void;
   onSortChange: (field: string) => void;
   onRefresh: () => void;
-  onSelect: (procedimento: CbhpmGeral) => void;
+  // Quantidade de vezes que o procedimento entra no cadastro (1 a 20), de uma vez só.
+  onSelect: (procedimento: CbhpmGeral, quantidade?: number) => void;
   onClose: () => void;
 };
 
@@ -56,6 +57,10 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
   onClose,
 }: CbhpmLookupModalProps) {
   const [manualValidationError, setManualValidationError] = useState('');
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const quantityOf = (key: string) => quantities[key] ?? 1;
+  const changeQuantity = (key: string, value: number) =>
+    setQuantities(current => ({ ...current, [key]: Math.min(MAX_QUANTITY, Math.max(1, Number.isFinite(value) ? Math.trunc(value) : 1)) }));
   const shouldShowFilterHint = Boolean(filterHint && filterHint !== error);
 
   const manualValues = useMemo(() => ({
@@ -90,8 +95,8 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
       procedimento: manualValues.procedimento,
       porte: manualValues.porte || null,
       valorReferencia: null,
-    });
-  }, [canAddManual, manualValues, onSelect]);
+    }, quantities.manual ?? 1);
+  }, [canAddManual, manualValues, onSelect, quantities.manual]);
 
   return (
     <Modal titleId="cbhpm-title" className="cbhpm-modal" onClose={onClose}>
@@ -99,6 +104,7 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
           <div>
             <span className="eyebrow">CBHPM</span>
             <h2 id="cbhpm-title">Selecionar procedimento</h2>
+            <p className="cbhpm-subtitle">Busque por código, nome ou porte. Ajuste a quantidade para incluir o mesmo procedimento mais de uma vez.</p>
           </div>
           <IconButton label="Fechar seleção de procedimento" title="Fechar" tone="muted" onClick={onClose}>
             <X size={18} />
@@ -145,6 +151,9 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
         </div>
 
         <div className="manual-procedure-row">
+          <span className="manual-procedure-hint">Não encontrou? Use o código, o nome e o porte digitados acima.</span>
+          <QuantityStepper label="Quantidade do procedimento manual" value={quantityOf('manual')} disabled={!canAddManual}
+            onChange={value => changeQuantity('manual', value)} />
           <Button className="manual-procedure-action" onClick={handleAddManual} disabled={!canAddManual}>
             <Plus size={17} />
             Cadastrar manualmente
@@ -168,7 +177,7 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
                 <SortableTableHeader field="procedimento" label="Procedimento" activeField={sortBy} direction={sortDirection} onSortChange={onSortChange} />
                 <SortableTableHeader field="porte" label="Porte" activeField={sortBy} direction={sortDirection} onSortChange={onSortChange} />
                 <SortableTableHeader field="valorreferencia" label="Valor referência" activeField={sortBy} direction={sortDirection} onSortChange={onSortChange} />
-                <th aria-label="Selecionar" />
+                <th scope="col">Quantidade</th>
               </tr>
             </thead>
             <tbody>
@@ -177,20 +186,28 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
                   <td colSpan={5} className="empty-row">Carregando procedimentos...</td>
                 </tr>
               ) : items.length ? (
-                items.map((item) => (
-                  <tr key={item.id}>
-                    <td data-label="Código">{normalizeCbhpmCodigo(item.codigo) || item.codigo}</td>
-                    <td data-label="Procedimento">{item.procedimento}</td>
-                    <td data-label="Porte">{item.porte || '-'}</td>
-                    <td data-label="Valor referência">{formatCurrency(item.valorReferencia)}</td>
-                    <td data-label="Selecionar">
-                      <Button className="select-procedure-action" onClick={() => onSelect(item)}>
-                        <CheckCircle2 size={17} />
-                        Adicionar
-                      </Button>
-                    </td>
-                  </tr>
-                ))
+                items.map((item) => {
+                  const key = String(item.id);
+                  const quantity = quantityOf(key);
+                  const codigo = normalizeCbhpmCodigo(item.codigo) || item.codigo;
+                  return (
+                    <tr key={item.id}>
+                      <td data-label="Código">{codigo}</td>
+                      <td data-label="Procedimento">{item.procedimento}</td>
+                      <td data-label="Porte">{item.porte ? <span className="cbhpm-porte">{item.porte}</span> : '-'}</td>
+                      <td data-label="Valor referência" className="cbhpm-value">{formatCurrency(item.valorReferencia)}</td>
+                      <td data-label="Adicionar">
+                        <div className="cbhpm-add">
+                          <QuantityStepper label={`Quantidade de ${codigo}`} value={quantity} onChange={value => changeQuantity(key, value)} />
+                          <Button className="select-procedure-action" onClick={() => onSelect(item, quantity)}>
+                            <CheckCircle2 size={17} />
+                            {quantity > 1 ? `Adicionar ${quantity}×` : 'Adicionar'}
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
                   <td colSpan={5} className="empty-row">Nenhum procedimento encontrado.</td>
@@ -225,3 +242,21 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
       </Modal>
   );
 });
+
+const MAX_QUANTITY = 20;
+
+// Controle compacto "− 1 +": digitar também funciona (1 a 20).
+function QuantityStepper({ label, value, disabled, onChange }: { label: string; value: number; disabled?: boolean; onChange: (value: number) => void }) {
+  return (
+    <span className="cbhpm-quantity" role="group" aria-label={label}>
+      <button type="button" aria-label="Diminuir quantidade" onClick={() => onChange(value - 1)} disabled={disabled || value <= 1}>
+        <Minus size={14} aria-hidden="true" />
+      </button>
+      <input type="number" inputMode="numeric" min={1} max={MAX_QUANTITY} value={value} disabled={disabled} aria-label={label}
+        onChange={event => onChange(Number(event.target.value))} onFocus={event => event.target.select()} />
+      <button type="button" aria-label="Aumentar quantidade" onClick={() => onChange(value + 1)} disabled={disabled || value >= MAX_QUANTITY}>
+        <Plus size={14} aria-hidden="true" />
+      </button>
+    </span>
+  );
+}

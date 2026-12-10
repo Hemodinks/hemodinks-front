@@ -3,6 +3,7 @@ import { type ChangeEvent, type FormEvent, type SetStateAction, useCallback, use
 import type { AuthSession, ClinicPayload, PlatformClinic, SelectClinicResponse } from '../../types';
 import { createPlatformClinic, deactivatePlatformClinic, listPlatformClinics, selectSessionClinic, updatePlatformClinic } from '../../services';
 import { readProfilePhoto } from '../../shared/utils/files';
+import { useConfirmationDialog } from '../../shared/components/ConfirmationDialog';
 import {
   ALLOWED_PROFILE_PHOTO_TYPES,
   API_ASSET_BASE_URL,
@@ -11,6 +12,7 @@ import {
   isValidBrazilMobilePhone,
   MAX_PROFILE_PHOTO_BYTES,
   normalizePhoneForPayload,
+  SUPER_ADMIN_PROFILE_ID,
 } from '../../shared/utils/formatters';
 import { clinicToForm, EMPTY_CLINIC_FORM, type ClinicFormData, type ClinicSortField } from './clinicFormModel';
 import { isValidCnpj, normalizeCnpj } from '../../shared/utils/cnpj';
@@ -56,14 +58,12 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
     setSortDirection('asc');
   };
 
-  const loadClinics = useCallback(async () => {
-    const requestId = ++loadRequestId.current;
-    setLoading(true);
-    setPasswordError(false);
-    setError('');
+  // #292: a busca só grava estado depois da resposta (o efeito chama esta); recarregar pelo botão ou após
+  // salvar marca "carregando" e limpa erros antes, no próprio clique.
+  const fetchClinics = useCallback(async (requestId: number) => {
     try {
       const result = await listPlatformClinics(session.token);
-      if (requestId === loadRequestId.current) setClinics(result);
+      if (requestId === loadRequestId.current) { setClinics(result); setError(''); }
     } catch (requestError) {
       if (requestId === loadRequestId.current) setError(getErrorMessage(requestError));
     } finally {
@@ -71,10 +71,18 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
     }
   }, [session.token]);
 
+  const loadClinics = useCallback(async () => {
+    const requestId = ++loadRequestId.current;
+    setLoading(true);
+    setPasswordError(false);
+    setError('');
+    await fetchClinics(requestId);
+  }, [fetchClinics]);
+
   useEffect(() => {
-    void loadClinics();
+    void fetchClinics(++loadRequestId.current);
     return () => { loadRequestId.current += 1; photoRequestId.current += 1; };
-  }, [loadClinics]);
+  }, [fetchClinics]);
 
   const clearSensitiveFormState = () => {
     setPasswordError(false);
@@ -109,7 +117,7 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
     if (!file) return;
     setPasswordError(false);
     if (!ALLOWED_PROFILE_PHOTO_TYPES.has(file.type)) return setError('Use uma foto PNG, JPG ou WEBP.');
-    if (file.size > MAX_PROFILE_PHOTO_BYTES) return setError('A foto deve ter no maximo 2 MB.');
+    if (file.size > MAX_PROFILE_PHOTO_BYTES) return setError('A foto deve ter no máximo 2 MB.');
     const requestId = ++photoRequestId.current;
     try {
       const photo = await readProfilePhoto(file);
@@ -140,11 +148,15 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
     setSuccess('');
     const createsTeam = form.criarEquipeInicial;
     const currentEditing = editing;
-    const payload: ClinicPayload = {
-      nome: form.nome.trim(), slug: form.slug.trim().toLowerCase(), cnpj: normalizeCnpj(form.cnpj), plano: form.plano.trim(),
-      modulosLiberados: form.plano === 'Parcial' ? form.modulosLiberados : [], assinaturaStatus: form.assinaturaStatus,
+    // #444: plano, módulos, assinatura, limite, datas e situação só vão quando quem salva é o SuperAdministrador
+    // (a API recusa a mudança vinda do Administrador; não enviar evita 403 por valor desatualizado no formulário).
+    const platformFields = session.user.perfilId === SUPER_ADMIN_PROFILE_ID ? {
+      plano: form.plano.trim(), modulosLiberados: form.plano === 'Parcial' ? form.modulosLiberados : [], assinaturaStatus: form.assinaturaStatus,
       ativa: form.ativa, limiteUsuarios: form.limiteUsuarios ? Number(form.limiteUsuarios) : null,
       trialAte: form.plano === 'Trial' ? form.trialAte || null : null, assinaturaValidaAte: form.assinaturaValidaAte || null,
+    } : {};
+    const payload: ClinicPayload = {
+      nome: form.nome.trim(), slug: form.slug.trim().toLowerCase(), cnpj: normalizeCnpj(form.cnpj), ...platformFields,
       fotoClinica: form.fotoClinica,
       ...(!currentEditing ? {
         administradorNome: form.administradorNome.trim(), administradorEmail: form.administradorEmail.trim(), administradorSenha: form.administradorSenha,
@@ -160,10 +172,10 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
       if (currentEditing) {
         const updatedClinic = await updatePlatformClinic(currentEditing.id, payload, session.token);
         queryClient.setQueryData(queryKeys.currentClinic(session.token, currentEditing.id), updatedClinic);
-        setSuccess(createsTeam ? 'Clinica atualizada e nova equipe adicionada com sucesso.' : 'Clinica atualizada com sucesso.');
+        setSuccess(createsTeam ? 'Clínica atualizada e nova equipe adicionada com sucesso.' : 'Clínica atualizada com sucesso.');
       } else {
         await createPlatformClinic(payload, session.token);
-        setSuccess(createsTeam ? 'Clinica e equipe inicial criadas com sucesso.' : 'Clinica criada com sucesso.');
+        setSuccess(createsTeam ? 'Clínica e equipe inicial criadas com sucesso.' : 'Clínica criada com sucesso.');
       }
       closeForm();
       await loadClinics();
@@ -176,13 +188,21 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
     }
   };
 
-  const deactivate = async (clinic: PlatformClinic) => {
-    if (!window.confirm(`Desativar a clinica ${clinic.nome}? Os dados serao preservados.`)) return;
-    setPasswordError(false);
-    setError('');
-    try { await deactivatePlatformClinic(clinic.id, session.token); setSuccess('Clinica desativada.'); await loadClinics(); }
-    catch (requestError) { setError(getErrorMessage(requestError)); }
-  };
+  // #311: confirmação no Modal do sistema, não no window.confirm nativo.
+  const { confirmAction, confirmationDialog } = useConfirmationDialog();
+  const deactivate = (clinic: PlatformClinic) => confirmAction({
+    tone: 'delete',
+    title: 'Desativar clínica?',
+    message: `Desativar a clínica ${clinic.nome}? Os dados serão preservados.`,
+    confirmLabel: 'Desativar',
+    cancelLabel: 'Cancelar',
+    onConfirm: async () => {
+      setPasswordError(false);
+      setError('');
+      try { await deactivatePlatformClinic(clinic.id, session.token); setSuccess('Clínica desativada.'); await loadClinics(); }
+      catch (requestError) { setError(getErrorMessage(requestError)); }
+    },
+  });
   const switchClinic = async (clinic: PlatformClinic) => {
     setPasswordError(false);
     setError('');
@@ -195,6 +215,6 @@ export function useClinicsPage({ session, onClinicSelected }: Options) {
     setForm: (action: SetStateAction<ClinicFormData>) => {
       setForm(action);
       if (passwordError) { setPasswordError(false); setError(''); }
-    }, setPhotoPreview, changeSort, loadClinics, openNew, openEdit, closeForm, handlePhotoChange, submit, deactivate, switchClinic,
+    }, setPhotoPreview, changeSort, loadClinics, openNew, openEdit, closeForm, handlePhotoChange, submit, deactivate, switchClinic, confirmationDialog,
   };
 }

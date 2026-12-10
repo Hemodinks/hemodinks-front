@@ -61,14 +61,14 @@ export function registerActiveSessionsCases<TSession extends Session>({ setup, l
 
   test('sessões ativas: Clínicas não mostra mais os usuários online', async ({ page }) => {
     const counter = await open(page, 5, '/clinicas');
-    await expect(page.getByRole('heading', { name: /clinicas cadastradas/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /clínicas? cadastradas?|Nenhuma clínica cadastrada/ })).toBeVisible();
     await expect(page.getByRole('table', { name: 'Sessões ativas' })).toHaveCount(0);
     expect(counter.calls).toBe(0);
   });
 
   test('sessões ativas: Administrador não vê a aba nem consulta a API', async ({ page }) => {
     const counter = await open(page, 1, '/opcoes', 403);
-    await expect(page.getByRole('button', { name: 'Segurança', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Eventos de segurança', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sessões ativas', exact: true })).toHaveCount(0);
     expect(counter.calls).toBe(0);
   });

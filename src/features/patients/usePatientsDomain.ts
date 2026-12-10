@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Paciente } from '../../types';
 import { queryClient } from '../../queryClient';
 import { queryKeys } from '../../shared/queryKeys';
@@ -16,6 +16,7 @@ import { usePatientProcedureActions } from './usePatientProcedureActions';
 import { usePatientPaginationGuards } from './usePatientPaginationGuards';
 import { usePatientCrudActions } from './usePatientCrudActions';
 import { useFormRouteSync, useRecordLoadError } from '../../shared/hooks/useFormRouteSync';
+import { clearPatientDraft, loadPatientDraft, savePatientDraft } from './patientDraft';
 
 export function usePatientsDomain({
   session,
@@ -42,6 +43,11 @@ export function usePatientsDomain({
   const cbhpmLookup = useCbhpmLookup();
   const [selectedPatientInfo, setSelectedPatientInfo] = useState<Paciente | null>(null);
   const [recordLoadError, setRecordLoadError] = useRecordLoadError(activeView === 'patients');
+  // Rascunho do "Novo paciente" (#371), por clínica e usuário.
+  const draftScope = session ? `${session.user.clinicaId ?? 'sem-clinica'}:${session.user.id}` : null;
+  const [patientDraftActive, setPatientDraftActive] = useState(false);
+  const [patientDraftRestored, setPatientDraftRestored] = useState(false);
+  const isNewPatientForm = activeView === 'patients' && moduleMode === 'form' && formRecordId == null;
 
   const {
     pacientes,
@@ -63,6 +69,8 @@ export function usePatientsDomain({
     resetPatientListState,
   } = patientList;
   const {
+    pacienteFormData,
+    editingPacienteId,
     setPacienteFormData,
     setEditingPacienteDetails,
     editingPaciente,
@@ -182,6 +190,11 @@ export function usePatientsDomain({
     loadPacientes,
     loadDashboardSummary,
     confirmAction,
+    onPatientCreated: () => {
+      if (draftScope) clearPatientDraft(draftScope);
+      setPatientDraftActive(false);
+      setPatientDraftRestored(false);
+    },
   });
 
   const resetPatientsState = () => {
@@ -193,6 +206,8 @@ export function usePatientsDomain({
     setPatientFilesModalError('');
     setPatientFilesModalLoading(false);
     resetCbhpmLookup();
+    setPatientDraftActive(false);
+    setPatientDraftRestored(false);
     resetPacienteForm();
   };
 
@@ -211,6 +226,23 @@ export function usePatientsDomain({
     navigateToForm('patients', null);
   };
 
+  const applyNewPacienteDefaults = () => {
+    if (isMedical && session) {
+      setPacienteFormData((current) => ({
+        ...current,
+        medicoUserId: session.user.id,
+        medico: session.user.nome,
+      }));
+    }
+  };
+
+  const discardPatientDraft = () => {
+    if (draftScope) clearPatientDraft(draftScope);
+    setPatientDraftRestored(false);
+    resetPacienteForm();
+    applyNewPacienteDefaults();
+  };
+
   // Opened by the /pacientes/novo route (click, back/forward, reload or shared link).
   const initNewPacienteForm = () => {
     if (!canCreatePatients) {
@@ -219,13 +251,11 @@ export function usePatientsDomain({
     }
 
     resetPacienteForm();
-    if (isMedical && session) {
-      setPacienteFormData((current) => ({
-        ...current,
-        medicoUserId: session.user.id,
-        medico: session.user.nome,
-      }));
-    }
+    applyNewPacienteDefaults();
+    const draft = draftScope ? loadPatientDraft(draftScope) : null;
+    if (draft) setPacienteFormData(draft);
+    setPatientDraftRestored(Boolean(draft));
+    setPatientDraftActive(true);
     setPacienteSuccessMessage('');
 
     if (session) {
@@ -242,6 +272,9 @@ export function usePatientsDomain({
   };
 
   const closePacienteForm = () => {
+    if (draftScope && isNewPatientForm) clearPatientDraft(draftScope);
+    setPatientDraftActive(false);
+    setPatientDraftRestored(false);
     resetPacienteForm();
     navigateToView('patients');
   };
@@ -254,6 +287,12 @@ export function usePatientsDomain({
     openRecord: patientCrudActions.loadPacienteForEdit,
     onLeave: () => setPacienteFormLoading(false),
   });
+
+  // Salva a cada alteração enquanto o "Novo paciente" está aberto; sem conteúdo (ou após salvar), apaga.
+  useEffect(() => {
+    if (!patientDraftActive || !draftScope || !isNewPatientForm || editingPacienteId != null) return;
+    savePatientDraft(draftScope, pacienteFormData);
+  }, [patientDraftActive, draftScope, isNewPatientForm, editingPacienteId, pacienteFormData]);
 
   const clearPacienteFilters = () => {
     setPacienteFilters(emptyPacienteFilters);
@@ -327,6 +366,8 @@ export function usePatientsDomain({
     openPatientsList,
     openNewPacienteForm,
     closePacienteForm,
+    patientDraftRestored,
+    discardPatientDraft,
     clearPacienteFilters,
     openPatientsWithConsolidationPending,
     refreshPacientes,

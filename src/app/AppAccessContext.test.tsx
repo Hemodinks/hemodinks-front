@@ -40,13 +40,15 @@ describe('AppAccessContext', () => {
     render(<ModulesProbe />, { wrapper: withAccess(getAppAccess(mockSession({ perfilId: MEDICAL }))) });
     expect(screen.queryByText('Usuários')).not.toBeInTheDocument();
     expect(screen.queryByText('Excluir paciente')).not.toBeInTheDocument();
-    expect(screen.queryByText('Configurações')).not.toBeInTheDocument();
+    // Opções → Configurações (aparência, Painel inicial e a própria conta) vale para todos, menos o paciente.
+    expect(screen.getByText('Configurações')).toBeInTheDocument();
   });
 
   it('mantém paciente em somente leitura sem módulos administrativos', () => {
     render(<ModulesProbe />, { wrapper: withAccess(getAppAccess(mockSession({ perfilId: PATIENT }))) });
     expect(screen.getByText('Somente leitura')).toBeInTheDocument();
     expect(screen.queryByText('Usuários')).not.toBeInTheDocument();
+    expect(screen.queryByText('Configurações')).not.toBeInTheDocument();
   });
 
   it('recalcula ao trocar a sessão (ex.: outra clínica) sem manter permissões anteriores', () => {
@@ -56,7 +58,7 @@ describe('AppAccessContext', () => {
     expect(screen.getByText('Usuários')).toBeInTheDocument();
     rerender(<AppAccessProvider access={medical}><ModulesProbe /></AppAccessProvider>);
     expect(screen.queryByText('Usuários')).not.toBeInTheDocument();
-    expect(screen.queryByText('Configurações')).not.toBeInTheDocument();
+    expect(screen.queryByText('Excluir paciente')).not.toBeInTheDocument();
   });
 
   it('respeita módulos contratados da clínica também via contexto', () => {

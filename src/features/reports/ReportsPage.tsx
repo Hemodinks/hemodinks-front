@@ -5,8 +5,10 @@ import { ReportsFiltersPanel } from './ReportsFiltersPanel';
 import { ReportsList } from './ReportsList';
 import { ReportsSummary } from './ReportsSummary';
 import { useReportsPage } from './useReportsPage';
+import { getReportActiveFilters } from './reportActiveFilters';
 import '../billing/billing.css';
 import './reports.css';
+import './reports-mobile.css';
 import { BillingPendingItemsModal } from '../billing/BillingPendingItemsModal';
 import { useBillingChecklistDialog } from '../billing/useBillingChecklistDialog';
 
@@ -19,6 +21,9 @@ type Props = {
 export function ReportsPage({ session, companyName, isMedical }: Props) {
   const report = useReportsPage({ session, companyName, isMedical });
   const checklist = useBillingChecklistDialog(report.records, JSON.stringify([session.token, session.user.clinicaId, report.appliedFilters]));
+  const appliedChips = getReportActiveFilters(report.appliedFilters, report.options).map((chip) => ({
+    key: chip.key, label: chip.label, onRemove: () => report.removeAppliedFilter(chip.remove),
+  }));
   return (
     <section className="workspace billing-workspace reports-workspace" data-tour="reports-overview">
       {isMedical && <AlertMessage type="warning" icon={<Info size={17} />}>Os dados estão restritos aos atendimentos vinculados ao médico autenticado.</AlertMessage>}
@@ -30,10 +35,10 @@ export function ReportsPage({ session, companyName, isMedical }: Props) {
       {report.filterError && <AlertMessage type="error">{report.filterError}</AlertMessage>}
       {report.exportError && <AlertMessage type="error">{report.exportError}</AlertMessage>}
       {report.queryError && <AlertMessage type="error">{report.queryError instanceof Error ? report.queryError.message : 'Não foi possível carregar os relatórios.'}</AlertMessage>}
-      <p className="billing-inline-note" role="status">{report.isFetching
+      {/* Só aparece quando há algo a avisar; a explicação geral da exportação está no painel "Exportar". */}
+      <p className="billing-inline-note reports-status-note" role="status">{report.isFetching
         ? 'Atualizando a consulta. Aguarde para exportar.'
-        : report.queryError ? 'Não foi possível confirmar a consulta. Atualize os dados antes de exportar.'
-          : 'A exportação usa os dados desta consulta. Para incluir alterações recentes, atualize os dados.'}</p>
+        : report.queryError ? 'Não foi possível confirmar a consulta. Atualize os dados antes de exportar.' : ''}</p>
 
       <ReportsFiltersPanel
         filters={report.filters}
@@ -49,6 +54,8 @@ export function ReportsPage({ session, companyName, isMedical }: Props) {
         onClear={report.clearFilters}
         onRefresh={report.refresh}
         onExport={(format) => void report.handleExport(format)}
+        appliedChips={appliedChips}
+        hasPendingChanges={report.hasPendingChanges}
       />
       <ReportsSummary summary={report.summary} pendingItemsCount={report.records.reduce((sum, record) => sum + record.pendingChecklistItems, 0)} onOpenChecklist={() => checklist.open()} />
       <ReportsList

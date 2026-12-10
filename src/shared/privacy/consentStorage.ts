@@ -1,5 +1,5 @@
 export const CONSENT_STORAGE_KEY = 'hemodinks.privacy-consent';
-export const PRIVACY_POLICY_VERSION = '1.2';
+export const PRIVACY_POLICY_VERSION = '1.3';
 export const CONSENT_POLICY_VERSION = PRIVACY_POLICY_VERSION;
 
 export type OptionalConsentCategories = {
@@ -20,6 +20,7 @@ const OPTIONAL_PREFERENCE_KEYS = [
   'hemodinks.tutorials.completed',
   'hemodinks.tutorials.hidden',
   'hemodinks.tutorials.narration-enabled',
+  'hemodinks.patients.saved-filters',
 ] as const;
 
 function isConsentRecord(value: unknown): value is ConsentRecord {

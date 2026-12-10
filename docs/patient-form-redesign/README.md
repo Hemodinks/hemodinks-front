@@ -1,5 +1,11 @@
 # Cadastro e edição de pacientes — relatório de implementação
 
+> **Parcialmente obsoleto (30/11/2026).** A ficha ficou mais larga (até 1320 px) com índice de seções à esquerda em
+> áreas largas, seções curtas em três colunas, "Paciente ativo" em Dados principais, pagamento agrupado no Financeiro,
+> barra de ações fixa no rodapé com "Cadastrar/Salvar" em destaque, asterisco nos obrigatórios, tipo de cirurgia como
+> seletor segmentado e exportação da ficha escondida em "Novo paciente" até haver dados mínimos. O que contradiz isso
+> abaixo fica como registro histórico.
+
 Validação local em 18/09/2026. A ficha continua em uma única tela, com os controles funcionais existentes e os mesmos serviços de persistência.
 
 1. **Arquivos alterados**

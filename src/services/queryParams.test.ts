@@ -15,3 +15,11 @@ describe('surgery type query contract', () => {
     expect(buildListQueryParams({ tipoCirurgia, page: 3 })?.toString()).toBe('page=3');
   });
 });
+
+describe('filtro de situação dos usuários', () => {
+  it('envia ativo=true/false e omite quando é "todos"', () => {
+    expect(buildListQueryParams({ ativo: true, profileId: 2 })?.toString()).toBe('profileId=2&ativo=true');
+    expect(buildListQueryParams({ ativo: false })?.toString()).toBe('ativo=false');
+    expect(buildListQueryParams({ ativo: undefined, page: 1 })?.toString()).toBe('page=1');
+  });
+});

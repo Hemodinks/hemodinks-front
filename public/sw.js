@@ -59,3 +59,28 @@ self.addEventListener('fetch', (event) => {
   if (!isCacheableRequest(event.request)) return;
   event.respondWith(cacheFirst(event.request));
 });
+
+/* Avisos da agenda (#460). O push chega SEM conteúdo (nenhum dado de paciente ou evento passa pelo serviço de push):
+ * a notificação é sempre genérica e abre a agenda, onde o usuário vê o aviso depois de entrar. */
+const AGENDA_URL = '/agenda';
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(self.registration.showNotification('HemoDinks', {
+    body: 'Você tem um novo aviso na agenda.',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/favicon-32.png',
+    tag: 'hemodinks-agenda',
+    renotify: true,
+    data: { url: AGENDA_URL },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(AGENDA_URL, self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+    const existing = windows.find((client) => new URL(client.url).origin === self.location.origin);
+    if (existing) return existing.focus().then((client) => (client && 'navigate' in client ? client.navigate(target) : client));
+    return self.clients.openWindow(target);
+  }));
+});

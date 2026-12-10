@@ -1,0 +1,68 @@
+/* Histórico e gráficos (30/11/2026): cores neutras com destaque por filete + selo de texto, trimestre parcial,
+   aviso compacto, barra 100% empilhada no lugar da rosca e rótulos só no maior e no menor mês. Importado por último. */
+
+/* Cores categóricas dos trimestres, validadas (CVD e visão normal) com o validador de paleta; o escuro tem tons próprios. */
+.billing-workspace { --quarter-1: #257de0; --quarter-2: #f47230; --quarter-3: #00b894; --quarter-4: #f2a600; }
+:root[data-theme="dark"] .billing-workspace { --quarter-1: #338ced; --quarter-2: #e76624; --quarter-3: #00a888; --quarter-4: #d28e05; }
+
+/* Trimestres: fundo neutro; maior/menor ganham filete e selo, o parcial fica tracejado. */
+.billing-history-quarter-card.is-most-profitable,
+.billing-history-quarter-card.is-least-profitable,
+.billing-history-quarter-card.is-neutral,
+.billing-history-quarter-card.is-partial,
+:root[data-theme="dark"] .billing-history-quarter-card.is-most-profitable,
+:root[data-theme="dark"] .billing-history-quarter-card.is-least-profitable { background: var(--input-bg); background-image: none; border-color: var(--line); box-shadow: none; }
+.billing-history-quarter-card.is-most-profitable { --quarter-card-tone: #15803d; border-left: 4px solid #15803d; }
+.billing-history-quarter-card.is-least-profitable { --quarter-card-tone: #b91c1c; border-left: 4px solid #b91c1c; }
+.billing-history-quarter-card.is-partial { --quarter-card-tone: #64748b; border-style: dashed; }
+.billing-history-quarter-card:is(.is-most-profitable, .is-least-profitable) .billing-history-quarter-title :is(strong, span),
+:root[data-theme="dark"] .billing-history-quarter-card:is(.is-most-profitable, .is-least-profitable) .billing-history-quarter-title :is(strong, span) { color: var(--ink); }
+.billing-history-quarter-badge.is-partial { color: #475569; background: #f1f5f9; }
+:root[data-theme="dark"] .billing-history-quarter-badge.is-partial { color: #e2e8f0; background: #334155; }
+.billing-history-quarter-legend .is-partial i { border: 1px dashed #64748b; background: transparent; }
+
+/* Meses: sem preencher a linha inteira de verde/vermelho; selo com texto + filete. */
+.billing-history-month.is-highest, .billing-history-month.is-lowest { border-color: var(--line); }
+.billing-history-month.is-highest { border-left: 4px solid #15803d; }
+.billing-history-month.is-lowest { border-left: 4px solid #b91c1c; }
+.billing-history-month:is(.is-highest, .is-lowest) > .billing-history-month-toggle { color: var(--ink); background: transparent; }
+.billing-history-month:is(.is-highest, .is-lowest) :is(.billing-history-period small, .billing-history-month-value) { color: inherit; }
+.billing-history-month:is(.is-highest, .is-lowest) .billing-history-period small { color: var(--muted); }
+.billing-history-month-badge { justify-self: start; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+.billing-history-month-badge.is-highest { color: #166534; background: #dcfce7; }
+.billing-history-month-badge.is-lowest { color: #991b1b; background: #fee2e2; }
+:root[data-theme="dark"] .billing-history-month-badge.is-highest { color: #bbf7d0; background: #14532d; }
+:root[data-theme="dark"] .billing-history-month-badge.is-lowest { color: #fecaca; background: #7f1d1d; }
+
+/* Linha do mês com o selo: período | selo | valor | seta (sem empurrar o valor para fora). */
+.billing-history-month-toggle { grid-template-columns: minmax(0, 1fr) auto auto 20px; }
+.billing-history-month-toggle:not(:has(.billing-history-month-badge)) { grid-template-columns: minmax(0, 1fr) auto 20px; }
+@media (max-width: 520px) {
+  .billing-history-month-toggle { grid-template-columns: minmax(0, 1fr) auto 20px; }
+  .billing-history-month-badge { grid-column: 1; grid-row: 2; }
+}
+
+/* Aviso de cirurgias sem data: uma linha discreta em vez de faixa amarela. */
+.billing-history-invalid-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; border: 1px solid color-mix(in srgb, #b7791f 40%, var(--line)); border-radius: 8px; color: var(--ink); font-size: .82rem; }
+.billing-history-invalid-note > svg { color: #b7791f; }
+.billing-history-invalid-note .billing-history-invalid-toggle { min-height: 32px; margin-left: auto; padding: 2px 10px; }
+
+/* Gráfico de barras: eixo ajustado aos dados, rótulo acima da barra (só maior e menor) e sem sobra embaixo. */
+.billing-history-charts-grid { align-items: start; }
+.billing-history-bar-column { grid-template-rows: minmax(0, 1fr) 28px; }
+.billing-history-bar-axis { height: calc(100% - 33px); }
+.billing-history-bar-track { position: relative; }
+.billing-history-bar-track .billing-history-bar-value { position: absolute; left: 50%; width: max-content; max-width: none; margin-bottom: 4px; transform: translateX(-50%); color: var(--ink); font-size: .68rem; font-weight: 800; overflow: visible; background: transparent; box-shadow: none; border-radius: 0; min-height: 0; }
+
+/* Participação por trimestre: barra 100% empilhada com 2 px de folga entre os segmentos. */
+.billing-history-pie-layout { justify-items: stretch; gap: 14px; }
+.billing-history-share { display: grid; gap: 10px; }
+.billing-history-share-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
+.billing-history-share-total small { color: var(--muted); font-size: .76rem; font-weight: 800; }
+.billing-history-share-total strong { font-size: 1.15rem; }
+.billing-history-share-total span { color: var(--muted); font-size: .8rem; }
+.billing-history-share-bar { display: flex; gap: 2px; height: 34px; overflow: hidden; border-radius: 8px; background: var(--line); }
+.billing-history-share-segment { min-width: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #0b1220; transition: opacity 160ms ease; }
+.billing-history-share-segment small { overflow: hidden; padding: 0 6px; font-size: .72rem; font-weight: 900; white-space: nowrap; text-overflow: ellipsis; }
+.billing-history-share-segment.is-muted { opacity: .35; }
+.billing-history-share-segment.is-active { outline: 2px solid var(--ink); outline-offset: -2px; }

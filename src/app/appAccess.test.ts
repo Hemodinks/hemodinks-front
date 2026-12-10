@@ -40,7 +40,7 @@ const cases: Array<[string, number, ExpectedAccess]> = [
     canAccessBilling: true,
     canAccessMedicalGroups: false,
     canAccessAgenda: true,
-    canAccessSettings: false,
+    canAccessSettings: true,
     canAccessClinics: false,
   }],
   ['Pacientes', 3, {
@@ -66,7 +66,7 @@ const cases: Array<[string, number, ExpectedAccess]> = [
     canAccessBilling: true,
     canAccessMedicalGroups: true,
     canAccessAgenda: true,
-    canAccessSettings: false,
+    canAccessSettings: true,
     canAccessClinics: false,
   }],
   ['SuperAdministrador', 5, {
@@ -92,7 +92,7 @@ const cases: Array<[string, number, ExpectedAccess]> = [
     canAccessBilling: true,
     canAccessMedicalGroups: false,
     canAccessAgenda: true,
-    canAccessSettings: false,
+    canAccessSettings: true,
     canAccessClinics: false,
   }],
 ];

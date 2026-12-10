@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import type { IdentityChangedHandler } from '../../shared/identityChange';
 import { useQuery } from '@tanstack/react-query';
 import { getUsers } from '../../services';
@@ -7,7 +7,6 @@ import { queryKeys } from '../../shared/queryKeys';
 import {
   formatProfileName,
   getErrorMessage,
-  PAGE_SIZE,
 } from '../../shared/utils/formatters';
 import {
   getPagedItems,
@@ -58,6 +57,9 @@ export function useUsersDomain({
     setCurrentPage,
     sortBy,
     sortDirection,
+    profileFilter,
+    statusFilter,
+    pageSize,
     debouncedSearchTerm,
     setUsersTotalItems,
     setUsersTotalPages,
@@ -82,11 +84,13 @@ export function useUsersDomain({
   });
   const usersQueryParams = useMemo(() => ({
     page: currentPage,
-    pageSize: PAGE_SIZE,
+    pageSize,
     search: debouncedSearchTerm,
+    profileId: profileFilter || undefined,
+    ativo: statusFilter === '' ? undefined : statusFilter === 'ativos',
     sortBy,
     sortDirection,
-  }), [currentPage, debouncedSearchTerm, sortBy, sortDirection]);
+  }), [currentPage, pageSize, debouncedSearchTerm, profileFilter, statusFilter, sortBy, sortDirection]);
   const usersQueryEnabled = Boolean(session && !session.user.precisaTrocarSenha && canAccessUsers && activeView === 'users' && moduleMode === 'list');
   const usersQuery = useQuery({
     queryKey: queryKeys.users(session?.token ?? '', usersQueryParams),
@@ -249,6 +253,9 @@ export function useUsersDomain({
     void refreshUserList(true);
   };
 
+  // #292: openMyProfile muda a cada renderização; como Effect Event não reexecuta o efeito.
+  const openOwnProfile = useEffectEvent(() => openMyProfile());
+  const sessionUserId = session?.user.id;
   useEffect(() => {
     if (activeView !== 'profile') {
       skipProfileAutoOpenRef.current = false;
@@ -256,12 +263,12 @@ export function useUsersDomain({
     }
 
     if (canEditOwnUser
-      && session
+      && sessionUserId !== undefined
       && !skipProfileAutoOpenRef.current
-      && (moduleMode !== 'form' || editingId !== session.user.id)) {
-      openMyProfile();
+      && (moduleMode !== 'form' || editingId !== sessionUserId)) {
+      openOwnProfile();
     }
-  }, [activeView, canEditOwnUser, editingId, moduleMode, session?.user.id]);
+  }, [activeView, canEditOwnUser, editingId, moduleMode, sessionUserId]);
 
   useFormRouteSync({
     active: Boolean(session && !session.user.precisaTrocarSenha && canAccessUsers)
@@ -276,10 +283,15 @@ export function useUsersDomain({
     if (currentPage > totalPages) {
       setCurrentPage(totalPages);
     }
-  }, [currentPage, totalPages]);
+  }, [currentPage, totalPages, setCurrentPage]);
+
+  // Panorama de situação no escopo da lista (vem da API; ausente em respostas antigas).
+  const usersSummary = typeof usersQuery.data?.totalAtivos === 'number' && typeof usersQuery.data?.totalInativos === 'number'
+    ? { ativos: usersQuery.data.totalAtivos, inativos: usersQuery.data.totalInativos } : null;
 
   return {
     ...userList,
+    usersSummary,
     usersError: usersError || recordLoadError,
     ...userForm,
     ...userFileInputs,

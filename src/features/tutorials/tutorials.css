@@ -145,7 +145,7 @@
   }
 }
 
-@media (max-width: 540px) {
+@media (max-width: 600px) {
   .tutorial-mission-popover.driver-popover {
     font-size: 0.9rem;
   }

@@ -5,11 +5,14 @@ import { DashboardPage } from '../features/dashboard/DashboardPage';
 import type { MedicalGroupsDomainState } from '../features/medicalGroups/useMedicalGroupsDomain';
 import type { PatientsDomainState } from '../features/patients/usePatientsDomain';
 import type { UsersDomainState } from '../features/users/useUsersDomain';
-import type { AuthSession, SelectClinicResponse } from '../types';
+import type { AuthSession, DashboardSurgicalBilling, Paciente, SelectClinicResponse } from '../types';
+import { setPendingAgendaPatient } from '../features/events/agendaPatientHandoff';
+import { formatPersonName } from '../shared/utils/formatters';
 import {
   AgendaPage,
   BillingPage,
   BillingHistoryPage,
+  PatientAuditPage,
   ClinicsPage,
   MedicalGroupsPage,
   ModuleFallback,
@@ -37,6 +40,7 @@ type NavigationActions = {
   openMyProfile: () => void;
   openPatientsList: () => void;
   openBilling: () => void;
+  openBillingHistory?: () => void;
   openReports: () => void;
   openTutorials: () => void;
   openMedicalGroups: () => void;
@@ -63,6 +67,7 @@ type AppMainContentProps = {
   dashboardError: string;
   dashboardLoading?: boolean;
   dashboardAvailable?: boolean;
+  surgicalBilling?: DashboardSurgicalBilling | null;
   theme: Theme;
   navigation: NavigationActions;
   sortHandlers: SortHandlers;
@@ -83,6 +88,7 @@ export function AppMainContent({
   dashboardError,
   dashboardLoading,
   dashboardAvailable,
+  surgicalBilling = null,
   theme,
   navigation,
   sortHandlers,
@@ -127,8 +133,10 @@ export function AppMainContent({
       {activeView === 'dashboard' ? (
         <DashboardPage
           userName={session.user.nome}
+          sessionToken={session.token}
           loading={dashboardLoading}
           summaryAvailable={dashboardAvailable}
+          surgicalBilling={surgicalBilling}
           canCreatePatients={canCreatePatients}
           onNewPatient={patientsDomain.openNewPacienteForm}
           companyName={companyName}
@@ -155,6 +163,7 @@ export function AppMainContent({
           onOpenMyProfile={navigation.openMyProfile}
           onOpenPatientsList={navigation.openPatientsList}
           onOpenBilling={navigation.openBilling}
+          onOpenBillingHistory={navigation.openBillingHistory}
           onOpenTutorials={navigation.openTutorials}
           onOpenMedicalGroups={navigation.openMedicalGroups}
           onOpenAgenda={navigation.openAgenda}
@@ -194,6 +203,13 @@ export function AppMainContent({
           setFormData={usersDomain.setFormData}
           setSearchTerm={usersDomain.setSearchTerm}
           setCurrentPage={usersDomain.setCurrentPage}
+          profileFilter={usersDomain.profileFilter}
+          setProfileFilter={usersDomain.setProfileFilter}
+          statusFilter={usersDomain.statusFilter}
+          setStatusFilter={usersDomain.setStatusFilter}
+          usersSummary={usersDomain.usersSummary}
+          pageSize={usersDomain.pageSize}
+          setPageSize={usersDomain.setPageSize}
           onSortChange={sortHandlers.handleUserSortChange}
           closeUserForm={usersDomain.closeUserForm}
           openNewUserForm={usersDomain.openNewUserForm}
@@ -211,6 +227,10 @@ export function AppMainContent({
         />
       ) : activeView === 'patients' ? (
         <PatientsPage
+          onScheduleInAgenda={canAccessAgenda ? (paciente) => {
+            setPendingAgendaPatient({ id: paciente.id, nome: formatPersonName(paciente.nomePaciente), procedimento: paciente.procedimento });
+            navigation.openAgenda();
+          } : undefined}
           moduleMode={moduleMode}
           canCreatePatients={canCreatePatients}
           canEditPatients={canEditPatients}
@@ -250,6 +270,7 @@ export function AppMainContent({
           isTeam={isTeam}
           isMedical={isMedical}
           sessionToken={session.token}
+          savedFiltersScope={`${session.user.clinicaId ?? 0}:${session.user.id}`}
           setPacienteFormData={patientsDomain.setPacienteFormData}
           setPacienteSearchTerm={patientsDomain.setPacienteSearchTerm}
           setPacienteFilters={patientsDomain.setPacienteFilters}
@@ -257,6 +278,8 @@ export function AppMainContent({
           setPacienteCurrentPage={patientsDomain.setPacienteCurrentPage}
           onSortChange={sortHandlers.handlePacienteSortChange}
           closePacienteForm={patientsDomain.closePacienteForm}
+          patientDraftRestored={patientsDomain.patientDraftRestored}
+          discardPatientDraft={patientsDomain.discardPatientDraft}
           openNewPacienteForm={patientsDomain.openNewPacienteForm}
           handleSubmitPaciente={patientsDomain.handleSubmitPaciente}
           handleOpenCbhpmModal={patientsDomain.handleOpenCbhpmModal}
@@ -268,6 +291,7 @@ export function AppMainContent({
           companyName={companyName}
           handleEditPaciente={patientsDomain.handleEditPaciente}
           handleDeletePaciente={patientsDomain.handleDeletePaciente}
+          handleReativarPaciente={patientsDomain.handleReativarPaciente}
           handleOpenPacienteFiles={patientsDomain.handleOpenPacienteFiles}
           handleOpenPacienteObservacoes={patientsDomain.handleOpenPacienteObservacoes}
           setSelectedPatientInfo={patientsDomain.setSelectedPatientInfo}
@@ -284,6 +308,8 @@ export function AppMainContent({
           isAdmin={isAdmin}
           isMedical={isMedical}
         />
+      ) : activeView === 'patientAudit' && isAdmin ? (
+        <PatientAuditPage session={session} medicalUsers={patientsDomain.medicalUsers} convenios={patientsDomain.convenios} />
       ) : activeView === 'billingHistory' ? (
         <BillingHistoryPage
           session={session}
@@ -342,6 +368,8 @@ export function AppMainContent({
           session={session}
           isAdmin={isAdmin}
           isMedical={isMedical}
+          canViewSurgeries={canAccessPatients}
+          onOpenPatient={canAccessPatients ? (pacienteId) => patientsDomain.handleEditPaciente({ id: pacienteId } as Paciente) : undefined}
         />
       )}
     </Suspense>

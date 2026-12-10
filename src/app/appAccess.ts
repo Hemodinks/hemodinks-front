@@ -47,6 +47,8 @@ export function getAppAccess(session: AuthSession | null) {
     (hasSessionFeature(session?.user, LICENSE_FEATURES.pacientesVisualizar) ||
       isMedical) &&
     hasClinicModule(CLINIC_MODULES.patients);
+  // Auditoria de pacientes: só Administrador/SuperAdministrador (a API também exige).
+  const canAccessPatientAudit = isAdmin && canAccessPatients;
   const canManagePatients =
     !anonymousTeam &&
     (hasSessionFeature(session?.user, LICENSE_FEATURES.pacientesGerenciar) ||
@@ -68,7 +70,9 @@ export function getAppAccess(session: AuthSession | null) {
   const canAccessMedicalGroups =
     (isAdmin || isController) &&
     hasClinicModule(CLINIC_MODULES.medicalGroups);
-  const canAccessSettings = isAdmin;
+  // Opções → Configurações (aparência, Painel inicial e a própria conta): todos os perfis, exceto Paciente.
+  // As abas administrativas (monitoramento, segurança, sessões, auditoria) seguem só para Administrador/SuperAdmin.
+  const canAccessSettings = Boolean(session) && !isPatient;
 
   return {
     currentPerfilId,
@@ -80,6 +84,7 @@ export function getAppAccess(session: AuthSession | null) {
     isPatient,
     canAccessDashboard,
     canAccessPatients,
+    canAccessPatientAudit,
     canManagePatients,
     canConsultCbhpm,
     canAccessAgenda,
@@ -98,6 +103,7 @@ export function getAppAccess(session: AuthSession | null) {
     patientReadOnly: isPatient || anonymousTeam,
     canUseDashboardRoute: canAccessDashboard,
     canUsePatientsRoute: canAccessPatients,
+    canUsePatientAuditRoute: canAccessPatientAudit,
     canUseUsersRoute: canAccessUsers,
     canUseProfileRoute: canEditOwnUser,
     canUseBillingRoute: canAccessBilling,

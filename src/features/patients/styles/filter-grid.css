@@ -1,0 +1,66 @@
+/* Grade dos filtros de pacientes e cirurgias. Importada pelo PatientFilters, que também aparece na Auditoria de
+   pacientes: lá o patients.css não é carregado e, sem estas regras, os campos ficavam empilhados um por linha. */
+
+.patient-filter-grid {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.patient-filter-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.filter-field {
+  min-width: 0;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.filter-field input,
+.filter-field select {
+  min-width: 0;
+  min-height: 38px;
+}
+
+/* Limpar filtros não é destrutivo: botão neutro (antes vermelho). */
+.patient-clear-filters {
+  width: 100%;
+  min-height: 38px;
+  padding-inline: 12px;
+  background: transparent;
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.patient-clear-filters:hover {
+  background: var(--soft);
+}
+
+/* Rótulos iguais para select, combobox e data (antes cada componente tinha um tamanho). */
+.patient-filter-grid :is(.filter-field, .filter-field > label) { color: var(--muted); font-size: .78rem; font-weight: 800; }
+/* Mesma altura dos demais campos (44 px): o input interno do combobox múltiplo não herda os 44 px da listagem. */
+.patient-filter-grid .multi-combobox-control { min-height: 44px; padding-block: 3px; }
+
+@media (min-width: 761px) and (max-width: 1180px) {
+  .patient-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .patient-clear-filters {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .patient-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}

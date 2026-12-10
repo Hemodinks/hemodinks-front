@@ -63,11 +63,11 @@ describe('App — pacientes e CBHPM', () => {
 
     const { user } = await renderAuthenticatedApp();
 
-    expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /^pacientes/i }));
+    await openPatientsModule(user);
 
     const patientRow = await screen.findByText('Paciente Hemodinks', {}, { timeout: 5_000 });
-    const observationButton = within(patientRow.closest('tr')!).getByRole('button', { name: /observações de paciente hemodinks/i });
+    // Observações não lidas aparecem como selo junto ao nome (antes numa coluna própria).
+    const observationButton = within(patientRow.closest('tr')!).getByRole('button', { name: /observações não lidas de paciente hemodinks/i });
     expect(within(observationButton).getByText('3')).toBeInTheDocument();
     expect(observationButton).toHaveClass('has-unread-observations');
 
@@ -87,7 +87,7 @@ describe('App — pacientes e CBHPM', () => {
     await openPatientsModule(user);
     const row = await screen.findByText('Paciente Hemodinks');
 
-    await user.click(within(row.closest('tr')!).getByRole('button', { name: /informações adicionais de paciente hemodinks/i }));
+    await user.click(within(row.closest('tr')!).getByRole('button', { name: 'Paciente Hemodinks', description: 'Abre as informações adicionais do paciente' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Paciente Hemodinks' });
     expect(within(dialog).getByText('Hospital')).toBeInTheDocument();
@@ -140,7 +140,22 @@ describe('App — pacientes e CBHPM', () => {
       procedimento: 'Procedimento manual Hemodinks',
       porte: '1A',
       valorReferencia: null,
-    });
+    }, 1);
+  });
+
+  it('adiciona o mesmo procedimento varias vezes com a quantidade do modal CBHPM', async () => {
+    const onSelect = vi.fn();
+    const { CbhpmLookupModal } = await import('./features/patients/CbhpmLookupModal');
+    render(<CbhpmLookupModal items={[{ id: 7, codigo: '10101012', procedimento: 'Consulta em horário normal', porte: '2B', valorReferencia: 67.82 }]}
+      filters={{ codigo: '', procedimento: '', porte: '' }} isAdmin canConsult loading={false} error="" canSearch filterHint=""
+      currentPage={1} totalPages={1} totalItems={1} visibleStart={1} visibleEnd={1} sortBy="codigo" sortDirection="asc"
+      onFiltersChange={vi.fn()} onPageChange={vi.fn()} onSortChange={vi.fn()} onRefresh={vi.fn()} onSelect={onSelect} onClose={vi.fn()} />);
+    const row = screen.getByText('10101012').closest('tr')!;
+    await userEvent.click(within(row).getByRole('button', { name: 'Aumentar quantidade' }));
+    await userEvent.click(within(row).getByRole('button', { name: 'Aumentar quantidade' }));
+    expect(within(row).getByRole('spinbutton', { name: 'Quantidade de 10101012' })).toHaveValue(3);
+    await userEvent.click(within(row).getByRole('button', { name: /Adicionar 3×/ }));
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ codigo: '10101012' }), 3);
   });
 
   it('permite cadastrar procedimento manual sem codigo no modal CBHPM', async () => {
@@ -187,7 +202,7 @@ describe('App — pacientes e CBHPM', () => {
       procedimento: 'Procedimento sem codigo',
       porte: null,
       valorReferencia: null,
-    });
+    }, 1);
   });
 
   it('mantem foco ao digitar nos filtros do modal CBHPM', async () => {
@@ -438,7 +453,7 @@ describe('App — pacientes e CBHPM', () => {
 
     await openPatientsModule(user);
     expect(await screen.findByText('Paciente Hemodinks')).toBeInTheDocument();
-    await user.click(screen.getByLabelText('Filtros de pacientes', { selector: 'summary' }));
+    await user.click(screen.getByRole('button', { name: /^Filtros de pacientes/ }));
 
     await user.type(screen.getByLabelText('Cirurgião'), 'Ana Hemodinks');
     await user.click(screen.getByRole('option', { name: 'Ana Hemodinks' }));

@@ -69,8 +69,8 @@ export function registerPasswordPolicyCases<TSession extends Session>({ setup, l
     const admin = { ...session, user: { ...session.user, perfilId: 5 } };
     await setup(page, admin);
     await login(page, '/clinicas', admin);
-    await page.getByRole('button', { name: 'Nova clinica', exact: true }).click();
-    await page.getByLabel('Nome da clinica').fill('Clínica nova'); await page.getByLabel('Slug', { exact: true }).fill('nova');
+    await page.getByRole('button', { name: 'Nova clínica', exact: true }).click();
+    await page.getByLabel('Nome da clínica').fill('Clínica nova'); await page.getByLabel('Identificador (slug)', { exact: true }).fill('nova');
     await page.getByLabel('CNPJ', { exact: true }).fill('11222333000181');
     await page.getByLabel('Nome', { exact: true }).fill('Administrador'); await page.getByLabel('Email', { exact: true }).fill('admin@example.com');
     await page.getByLabel('Senha inicial', { exact: true }).fill('password');
@@ -86,10 +86,10 @@ export function registerPasswordPolicyCases<TSession extends Session>({ setup, l
       baselineWidths.set(width, await page.evaluate(() => document.documentElement.scrollWidth));
     }
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.getByRole('button', { name: 'Salvar clinica' }).click();
+    await page.getByRole('button', { name: 'Salvar clínica' }).click();
     await expect(page.getByRole('alert')).toContainText('Não foi possível verificar');
     for (const label of ['Senha inicial', 'Senha coletiva inicial']) await expect(page.getByLabel(label, { exact: true })).toHaveAttribute('aria-describedby', 'clinic-password-api-error');
-    await expect(page.getByLabel('Nome da clinica')).toHaveValue('Clínica nova');
+    await expect(page.getByLabel('Nome da clínica')).toHaveValue('Clínica nova');
     const a11y = await new AxeBuilder({ page }).include('.clinic-form-panel').withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(a11y.violations).toEqual([]);
     for (const width of [1440, 1280, 768, 390]) {

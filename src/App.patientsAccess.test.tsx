@@ -1,5 +1,6 @@
 vi.mock('./services/sessionService', async (importOriginal) => ({ ...(await importOriginal<object>()), restoreSession: vi.fn().mockResolvedValue(null) }));
 vi.mock('./services', async () => (await import('./test/appServicesMock')).createServicesMock());
+vi.mock('./services/mfaService', async () => (await import('./test/appServicesMock')).createMfaServiceMock());
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from './services';
@@ -37,7 +38,8 @@ describe('App — acesso a pacientes por perfil', () => {
     expect(screen.queryByLabelText('Convênio')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Procedimento')).not.toBeInTheDocument();
     expect(api.getPacientes).toHaveBeenCalledWith('jwt-token', { page: 1, pageSize: 10, search: '', sortBy: 'data', sortDirection: 'desc' });
-    expect(api.getScopedMedicalUsers).toHaveBeenCalledWith('jwt-token');
+    // A lista de médicos carrega depois da de pacientes; com cobertura (CI) pode chegar um tick depois.
+    await waitFor(() => expect(api.getScopedMedicalUsers).toHaveBeenCalledWith('jwt-token'));
 
     await user.click(screen.getByRole('button', { name: /editar paciente hemodinks/i }));
 
@@ -122,7 +124,8 @@ describe('App — acesso a pacientes por perfil', () => {
     expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^pacientes/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^usuários/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^opções$/i })).not.toBeInTheDocument();
+    // Opções (só a aba Configurações) agora vale para o médico; as abas administrativas seguem ocultas.
+    expect(screen.getByRole('button', { name: /^opções$/i })).toBeInTheDocument();
 
     await openPatientsModule(user);
     expect(await screen.findByText('Paciente Hemodinks')).toBeInTheDocument();
@@ -244,10 +247,12 @@ describe('App — acesso a pacientes por perfil', () => {
     await user.click(screen.getByRole('button', { name: /^pacientes/i }));
     expect(await screen.findByText('Paciente Hemodinks')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: /novo paciente/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Exportar' }));
     expect(screen.getByRole('button', { name: /exportar planilha/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /exportar pdf/i })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
     expect(screen.getByRole('button', { name: /editar paciente hemodinks/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /excluir paciente hemodinks/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /inativar paciente hemodinks/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /novo paciente/i }));
     expect(await screen.findByRole('heading', { name: 'Novo paciente' })).toBeInTheDocument();

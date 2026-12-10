@@ -37,6 +37,8 @@ describe('App — login, sessão e troca de clínica', () => {
     await waitFor(() => expect(submit).toBeEnabled());
     expect(submit).toHaveAccessibleName('Entrar');
     expect(submit).toHaveAccessibleDescription('Você já pode clicar em Entrar.');
+    // Pronto para entrar: a mensagem continua para leitores de tela, mas sai da tela.
+    expect(screen.getByRole('status')).toHaveClass('sr-only');
     expect(email).toHaveValue('person@example.com');
     expect(password).toHaveValue('ExamplePassword123!');
     expect(screen.queryByText(/Verificando sessão/)).not.toBeInTheDocument();
@@ -81,6 +83,7 @@ describe('App — login, sessão e troca de clínica', () => {
     render(<App />);
 
     expect(await screen.findByText('GM Tech Solutions')).toBeInTheDocument();
+    expect(screen.getByText('Desenvolvido por')).toBeInTheDocument();
 
     await user.type(await screen.findByLabelText('Email'), 'multi-clinica@example.com');
     await user.type(screen.getByLabelText('Senha'), 'SenhaAlterada@123');
@@ -118,7 +121,8 @@ describe('App — login, sessão e troca de clínica', () => {
     expect(within(userRow).queryByText('529.982.247-25')).not.toBeInTheDocument();
     expect(api.getUsers).toHaveBeenCalledWith('jwt-token', { page: 1, pageSize: 10, search: '', sortBy: 'recent', sortDirection: 'desc' });
 
-    await user.click(within(userRow).getByLabelText('Contato de Ana Hemodinks'));
+    await user.click(within(userRow).getByRole('button', { name: 'Mais ações de Ana Hemodinks' }));
+    await user.click(screen.getByRole('button', { name: 'Contato de Ana Hemodinks' }));
 
     const contactDialog = screen.getByRole('dialog', { name: 'Ana Hemodinks' });
     expect(within(contactDialog).getByText('ana@hemodinks.com')).toBeInTheDocument();
@@ -325,11 +329,18 @@ describe('App — login, sessão e troca de clínica', () => {
 
     await user.type(await screen.findByLabelText('Email'), 'multi-clinica@example.com');
     await user.click(screen.getByRole('button', { name: /esqueci minha senha/i }));
+    // "Esqueci minha senha" só abre a tela de recuperação; o envio é no botão principal.
+    expect(screen.getByRole('heading', { name: 'Recuperar senha' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Entrar' })).not.toBeInTheDocument();
+    expect(api.resetPassword).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Enviar instruções' }));
 
     await waitFor(() => {
       expect(api.resetPassword).toHaveBeenCalledWith('multi-clinica@example.com', 'hemodinks');
     });
 
+    // Senha temporária: volta sozinho para o login, com a senha vazia.
+    expect(await screen.findByRole('heading', { name: 'Acesso ao sistema' })).toBeInTheDocument();
     expect(screen.getByLabelText('Senha')).toHaveValue('');
     expect(screen.getByText(/credencial temporária fornecida pela clínica/i)).toBeInTheDocument();
     expect(api.authenticate).not.toHaveBeenCalled();
@@ -346,15 +357,21 @@ describe('App — login, sessão e troca de clínica', () => {
 
     await user.type(await screen.findByLabelText('Email'), 'multi-clinica@example.com');
     await user.click(screen.getByRole('button', { name: /esqueci minha senha/i }));
+    await user.click(screen.getByRole('button', { name: 'Enviar instruções' }));
 
     await waitFor(() => {
       expect(api.resetPassword).toHaveBeenCalledWith('multi-clinica@example.com', 'hemodinks');
     });
 
-    expect(screen.getByLabelText('Senha')).toHaveValue('');
     expect(screen.getByText(
       'Enviamos um email com o link para redefinir sua senha. Use o link recebido para cadastrar uma nova senha.',
     )).toBeInTheDocument();
+    // Enviado: some o "Enviar instruções" e o botão principal passa a ser "Voltar para o login".
+    expect(screen.queryByRole('button', { name: 'Enviar instruções' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Voltar para o login' }));
+    expect(screen.getByRole('heading', { name: 'Acesso ao sistema' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveValue('multi-clinica@example.com');
+    expect(screen.getByLabelText('Senha')).toHaveValue('');
   });
 
   it('mostra a tela publica de nova senha quando o link de reset possui token', async () => {

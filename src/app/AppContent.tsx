@@ -30,8 +30,12 @@ import { useAppChrome } from "./useAppChrome";
 import { TutorialProvider } from "../features/tutorials/TutorialProvider";
 import { LoadingOverlay } from "../shared/components/LoadingOverlay";
 
-const AuthenticatedAppContent = lazy(() => import("./AuthenticatedAppContent")
-  .then(module => ({ default: module.AuthenticatedAppContent })));
+// #382: tabelas só existem depois do login, então o CSS delas sai do CSS inicial.
+// Pedido antes da área logada para o <link> entrar primeiro e as telas continuarem sobrescrevendo.
+const AuthenticatedAppContent = lazy(() => Promise.all([
+  import("../shared/components/styles/tables.css"),
+  import("./AuthenticatedAppContent"),
+]).then(([, module]) => ({ default: module.AuthenticatedAppContent })));
 const SESSION_EXPIRED_MESSAGE =
   "Sua sessao expirou. Entre novamente para continuar.";
 export function AppContent() {
@@ -91,14 +95,14 @@ function AppSessionContent({ auth, loginFlow }: {
       setOpenDashboardAfterLogin(false);
       navigateToView(view, replace);
     },
-    [navigateToView],
+    [navigateToView, setOpenDashboardAfterLogin],
   );
   const navigateToFormFromInteraction = useCallback(
     (view: FormView, recordId: number | null = null, replace = false) => {
       setOpenDashboardAfterLogin(false);
       navigateToForm(view, recordId, replace);
     },
-    [navigateToForm],
+    [navigateToForm, setOpenDashboardAfterLogin],
   );
   const returnToLogin = (infoMessage = "") => {
     resetLoginState(infoMessage);
@@ -209,7 +213,7 @@ function AppSessionContent({ auth, loginFlow }: {
       return;
     }
     setOpenDashboardAfterLogin(false);
-  }, [normalizedPath, openDashboardAfterLogin]);
+  }, [normalizedPath, openDashboardAfterLogin, setOpenDashboardAfterLogin]);
   const resetProfileRouteState = () => {
     if (activeView === "profile") {
       usersDomain.resetUserFormState({ suppressProfileAutoOpen: true });
@@ -256,6 +260,12 @@ function AppSessionContent({ auth, loginFlow }: {
   const openPatientsListFromMenu = () => {
     resetProfileRouteState();
     patientsDomain.openPatientsList();
+  };
+
+  const openPatientAudit = () => {
+    resetProfileRouteState();
+    if (!access.canAccessPatientAudit) return openDashboard();
+    navigateToViewFromInteraction('patientAudit');
   };
 
   const openMedicalGroups = () => {
@@ -411,6 +421,7 @@ function AppSessionContent({ auth, loginFlow }: {
         resetProfileRouteState();
         patientsDomain.openPatientsWithConsolidationPending();
       },
+      openPatientAudit,
       openBilling,
       openBillingHistory,
       openReports,

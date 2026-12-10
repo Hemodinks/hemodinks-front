@@ -1,0 +1,40 @@
+/* Painel do PopoverMenu: fica no <body>, com posição fixa calculada a partir do acionador. */
+.popover-menu-panel {
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  gap: 4px;
+  min-width: 200px;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-strong, var(--panel));
+  color: var(--ink);
+  box-shadow: 0 14px 32px rgba(24, 33, 47, 0.18);
+}
+
+.popover-menu-panel > button,
+.popover-menu-item {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  font-size: .88rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.popover-menu-panel > button:hover,
+.popover-menu-item:hover { background: var(--soft); }
+.popover-menu-panel :is(button, select, input):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.popover-menu-item.is-danger { color: var(--action-danger, #b91c1c); }
+.popover-menu-item .popover-menu-count { margin-left: auto; padding: 1px 6px; border-radius: 6px; background: var(--soft); font-size: .72rem; }

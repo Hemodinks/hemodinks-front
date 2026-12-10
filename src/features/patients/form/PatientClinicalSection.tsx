@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { Convenio, Hospital, OpmeFornecedor, PacienteFormData } from '../../../types';
 import { AlertMessage, ComboboxField } from '../../../shared/components/ui';
 import { PatientFormSection } from './PatientFormSection';
+import { PATIENT_FORM_SECTIONS } from './patientFormSections';
 import { SurgeryTypeField } from '../../../shared/components/SurgeryTypeField';
 import {
   findConvenioByDescription,
@@ -44,7 +45,7 @@ export function PatientClinicalSection({
 }: Props) {
   return (
     <>
-      <PatientFormSection title="Dados da cirurgia" description="Selecione uma opção ou digite um novo hospital, convênio ou fornecedor para cadastrar ao salvar.">
+      <PatientFormSection id={PATIENT_FORM_SECTIONS.cirurgia.id} columns={3} title="Dados da cirurgia" description="Selecione uma opção ou digite um novo hospital, convênio ou fornecedor para cadastrar ao salvar.">
         <SurgeryTypeField value={formData.tipoCirurgia} onChange={(tipoCirurgia) => setFormData((current) => ({ ...current, tipoCirurgia }))} disabled={formReadOnly} />
         <div className="patient-form-slot">
           <ComboboxField
@@ -58,7 +59,7 @@ export function PatientClinicalSection({
             }}
             disabled={formReadOnly}
             maxLength={MAX_NAME_LENGTH}
-            placeholder={convenios.length ? 'Selecione ou digite o convênio' : 'Digite o convênio'}
+            placeholder={convenios.length ? 'Selecione ou digite' : 'Digite o convênio'}
             noOptionsLabel="Novo convênio: será cadastrado ao salvar."
           />
           {conveniosError && <AlertMessage type="error">{conveniosError}</AlertMessage>}
@@ -75,7 +76,7 @@ export function PatientClinicalSection({
             }}
             disabled={formReadOnly}
             maxLength={MAX_NAME_LENGTH}
-            placeholder={hospitais.length ? 'Selecione ou digite o hospital' : 'Digite o hospital'}
+            placeholder={hospitais.length ? 'Selecione ou digite' : 'Digite o hospital'}
             noOptionsLabel="Novo hospital: será cadastrado ao salvar."
             required
           />
@@ -92,13 +93,13 @@ export function PatientClinicalSection({
               setFormData((current) => ({ ...current, opmeFornecedorId: selectedFornecedor?.idFornecedor ?? null, opmeFornecedor }));
             }}
             maxLength={MAX_NAME_LENGTH}
-            placeholder={opmeFornecedores.length ? 'Selecione ou digite o fornecedor OPME' : 'Digite o fornecedor OPME'}
+            placeholder={opmeFornecedores.length ? 'Selecione ou digite' : 'Digite o fornecedor OPME'}
             noOptionsLabel="Novo fornecedor: será cadastrado ao salvar."
           />
           {opmeFornecedoresError && <AlertMessage type="error">{opmeFornecedoresError}</AlertMessage>}
         </div>
       </PatientFormSection>
-      <PatientFormSection title="Equipe médica" description="Selecione um cirurgião ou ao menos um médico auxiliar. O cirurgião também pode atuar como auxiliar.">
+      <PatientFormSection id={PATIENT_FORM_SECTIONS.equipe.id} columns={3} required title="Equipe médica" description="Selecione um cirurgião ou ao menos um médico auxiliar. O cirurgião também pode atuar como auxiliar.">
         <div className="patient-form-slot">
           <ComboboxField
             label="Cirurgião"
@@ -106,7 +107,7 @@ export function PatientClinicalSection({
             options={getMedicalOptions('medico')}
             onValueChange={(value) => updateMedicalTeamMember('medico', value)}
             disabled={formReadOnly || (!medicalUsersAvailable && !formData.medico)}
-            placeholder={medicalUsersAvailable ? 'Digite para buscar um cirurgião' : 'Nenhum médico cadastrado'}
+            placeholder={medicalUsersAvailable ? 'Buscar cirurgião' : 'Nenhum médico cadastrado'}
           />
         </div>
         <div className="patient-form-slot">
@@ -116,7 +117,7 @@ export function PatientClinicalSection({
             options={getMedicalOptions('medicoAuxiliar1')}
             onValueChange={(value) => updateMedicalTeamMember('medicoAuxiliar1', value)}
             disabled={formReadOnly || (!medicalUsersAvailable && !formData.medicoAuxiliar1)}
-            placeholder={medicalUsersAvailable ? 'Digite para buscar um médico auxiliar' : 'Nenhum médico cadastrado'}
+            placeholder={medicalUsersAvailable ? 'Buscar médico' : 'Nenhum médico cadastrado'}
           />
         </div>
         <div className="patient-form-slot">
@@ -126,7 +127,7 @@ export function PatientClinicalSection({
             options={getMedicalOptions('medicoAuxiliar2')}
             onValueChange={(value) => updateMedicalTeamMember('medicoAuxiliar2', value)}
             disabled={formReadOnly || (!medicalUsersAvailable && !formData.medicoAuxiliar2)}
-            placeholder={medicalUsersAvailable ? 'Digite para buscar um médico auxiliar' : 'Nenhum médico cadastrado'}
+            placeholder={medicalUsersAvailable ? 'Buscar médico' : 'Nenhum médico cadastrado'}
           />
         </div>
       </PatientFormSection>

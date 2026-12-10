@@ -1,7 +1,10 @@
 import { CalculatorPreferenceProvider } from '../features/calculator/CalculatorPreferenceProvider';
+import { ClockPreferenceProvider } from '../features/clock/ClockPreferenceProvider';
+import { WeatherPreferenceProvider } from '../features/weather/WeatherPreferenceProvider';
+import { NewsPreferenceProvider } from '../features/news/NewsPreferenceProvider';
 import type { ReactNode } from 'react';
 import type { AppView, ModuleMode, Theme } from '../appTypes';
-import type { AuthSession, SelectClinicResponse } from '../types';
+import type { AuthSession, Paciente, SelectClinicResponse } from '../types';
 import type { AppChromeState } from './useAppChrome';
 import type { UsersDomainState } from '../features/users/useUsersDomain';
 import type { PatientsDomainState } from '../features/patients/usePatientsDomain';
@@ -12,6 +15,7 @@ import { getAllowedTutorialIds } from '../features/tutorials/tutorialAccess';
 import { TutorialProvider } from '../features/tutorials/TutorialProvider';
 import { useAppAccess } from './AppAccessContext';
 import { AppMainContent } from './AppMainContent';
+import { toSurgicalBilling } from '../features/dashboard/surgicalBilling';
 import { AppModals } from './AppModals';
 import { buildBreadcrumbItems, getAppTitle } from './appViewMeta';
 import { ClinicCnpjWarning } from '../features/clinics/ClinicCnpjWarning';
@@ -20,6 +24,7 @@ import { ConsolidationDatePendingWarning } from '../features/patients/Consolidat
 type Navigation = {
   openDashboard: () => void; openUsersList: () => void; openMyProfile: () => void;
   openPatientsList: () => void; openPatientsListFromMenu: () => void; openPatientsWithConsolidationPending: () => void;
+  openPatientAudit: () => void;
   openBilling: () => void; openBillingHistory: () => void; openReports: () => void; openTutorials: () => void;
   openMedicalGroups: () => void; openAgenda: () => void; openSettings: () => void; openClinics: () => void;
   openCurrentClinic: () => void;
@@ -60,7 +65,8 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
   const unreadAgendaNotificationCount = appChrome.dashboardSummary?.unreadAgendaNotificationCount ?? 0;
   const notificationCount = appChrome.notificationsOpen && appChrome.notifications.length
     ? appChrome.notifications.length
-    : pendingPaymentsCount + upcomingEventsCount + (appChrome.dashboardSummary?.unreadObservationCount ?? 0) + unreadAgendaNotificationCount;
+    : pendingPaymentsCount + upcomingEventsCount + (appChrome.dashboardSummary?.unreadObservationCount ?? 0) + unreadAgendaNotificationCount
+      + appChrome.unreadPlatformNotificationCount;
   const usersCount = appChrome.dashboardSummary?.usersCount ?? usersDomain.usersTotalItems;
   const pacientesCount = appChrome.dashboardSummary?.pacientesCount ?? patientsDomain.pacientesTotalItems;
   const currentClinicPhoto = appChrome.systemSettings.fotoEmpresa && session.user.clinicaSlug
@@ -76,7 +82,8 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
     openDashboard: navigation.openDashboard,
     openModuleByView: {
       dashboard: navigation.openDashboard, users: navigation.openUsersList, profile: navigation.openMyProfile,
-      patients: navigation.openPatientsList, billing: navigation.openBilling, billingHistory: navigation.openBillingHistory,
+      patients: navigation.openPatientsList, patientAudit: navigation.openPatientAudit,
+      billing: navigation.openBilling, billingHistory: navigation.openBillingHistory,
       reports: navigation.openReports, tutorials: navigation.openTutorials, medicalGroups: navigation.openMedicalGroups,
       agenda: navigation.openAgenda, settings: navigation.openSettings, clinics: navigation.openClinics,
     },
@@ -88,6 +95,9 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
 
   return (
     <CalculatorPreferenceProvider session={session}>
+    <ClockPreferenceProvider session={session}>
+    <WeatherPreferenceProvider session={session}>
+    <NewsPreferenceProvider session={session}>
     <TutorialProvider activeView={activeView} allowedTutorialIds={allowedTutorialIds}>
       <AppShell
         banner={<div className="app-banner-stack">
@@ -107,6 +117,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
         currentUserProfile={formatProfileName(session.user.perfilId, session.user.perfilNome)}
         canAccessDashboard={access.canAccessDashboard}
         canAccessPatients={access.canAccessPatients}
+        canAccessPatientAudit={access.canAccessPatientAudit}
         canAccessUsers={access.canAccessUsers}
         canEditOwnUser={access.canEditOwnUser}
         canAccessBilling={access.canAccessBilling}
@@ -115,6 +126,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
         canAccessAgenda={access.canAccessAgenda}
         canAccessClinics={access.canAccessClinics}
         usersCount={usersCount}
+        activeUsersCount={appChrome.dashboardSummary ? activeUsersCount : undefined}
         pacientesCount={pacientesCount}
         medicalGroupsCount={medicalGroupsDomain.medicalGroupsCount}
         pendingPaymentsCount={pendingPaymentsCount}
@@ -129,6 +141,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
         onOpenUsersList={navigation.openUsersList}
         onOpenMyProfile={navigation.openMyProfile}
         onOpenPatientsList={navigation.openPatientsListFromMenu}
+        onOpenPatientAudit={navigation.openPatientAudit}
         onOpenBilling={navigation.openBilling}
         onOpenBillingHistory={navigation.openBillingHistory}
         onOpenReports={navigation.openReports}
@@ -137,6 +150,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
         onOpenAgenda={navigation.openAgenda}
         onOpenSettings={navigation.openSettings}
         onOpenClinics={navigation.openClinics}
+        onOpenPatient={(id) => patientsDomain.handleEditPaciente({ id } as Paciente)}
         modals={<AppModals
           session={session}
           usersDomain={usersDomain}
@@ -146,8 +160,10 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
           notifications={appChrome.notifications}
           notificationsLoading={appChrome.notificationsLoading}
           notificationsError={appChrome.notificationsError}
-          notificationCount={notificationCount}
+          markedReadCount={appChrome.markedReadCount}
           onCloseNotifications={() => appChrome.setNotificationsOpen(false)}
+          onOpenBilling={access.canAccessBilling ? navigation.openBilling : undefined}
+          onOpenAgenda={access.canAccessAgenda ? navigation.openAgenda : undefined}
           onOpenObservation={(pacienteId) => { appChrome.setNotificationsOpen(false); void patientsDomain.handleOpenPacienteObservacoesById(pacienteId); }}
           onCbhpmSortChange={sortHandlers.handleCbhpmSortChange}
           onPasswordChanged={usersDomain.handlePasswordChanged}
@@ -166,10 +182,11 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
           dashboardError={appChrome.dashboardError}
           dashboardLoading={appChrome.dashboardLoading}
           dashboardAvailable={Boolean(appChrome.dashboardSummary)}
+          surgicalBilling={toSurgicalBilling(appChrome.dashboardSummary)}
           theme={theme}
           navigation={{
             openUsersList: navigation.openUsersList, openMyProfile: navigation.openMyProfile, openPatientsList: navigation.openPatientsList,
-            openBilling: navigation.openBilling, openReports: navigation.openReports, openTutorials: navigation.openTutorials,
+            openBilling: navigation.openBilling, openBillingHistory: navigation.openBillingHistory, openReports: navigation.openReports, openTutorials: navigation.openTutorials,
             openMedicalGroups: navigation.openMedicalGroups, openAgenda: navigation.openAgenda, openSettings: navigation.openSettings, openClinics: navigation.openClinics,
           }}
           sortHandlers={sortHandlers}
@@ -179,6 +196,9 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
         />
       </AppShell>
     </TutorialProvider>
+    </NewsPreferenceProvider>
+    </WeatherPreferenceProvider>
+    </ClockPreferenceProvider>
     </CalculatorPreferenceProvider>
   );
 }

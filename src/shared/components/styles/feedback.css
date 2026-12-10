@@ -152,6 +152,10 @@
   line-height: 1.5;
 }
 
+.error-boundary-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.error-boundary-actions > * { flex: 1 1 180px; }
+.error-boundary-actions > a { border-color: var(--line); color: var(--ink); text-decoration: none; }
+
 .vital-line {
   grid-column: 1 / -1;
   display: grid;

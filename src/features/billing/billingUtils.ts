@@ -264,7 +264,7 @@ function buildBillingChecklist(record: Omit<BillingRecord, 'billingChecklist' | 
           label: 'Repasse médico via hospital/clínica',
           value: [formatCurrency(record.netAmount), record.repasseMedicoObservacao].filter(Boolean).join(' | '),
           status: 'warning',
-          hint: 'Líquido estimado a partir de pagamento menos glosa.',
+          hint: 'Líquido estimado: faturado menos glosa.',
         }
       : {
           label: 'Repasse médico via hospital/clínica',
@@ -382,7 +382,9 @@ export function buildBillingRecords(pacientes: Paciente[]) {
       repasseMedicoObservacao: faturamento?.repasseMedicoObservacao?.trim() || '',
       tipoFaturamentoParticular: faturamento?.tipoFaturamentoParticular?.trim() || '',
       reciboNotaContrato: faturamento?.reciboNotaContrato?.trim() || '',
-      netAmount: faturamento?.repasseMedico ?? paymentInfo.amount - glosaInfo.amount,
+      // Líquido = faturado − glosa. Não usa repasseMedico: a API grava nele o valor recebido sem descontar a glosa
+      // e mantém valores antigos quando pagamento e glosa são apagados, o que fazia o líquido passar do faturado.
+      netAmount: paymentInfo.amount - glosaInfo.amount,
       status,
       statusLabel: getBillingStatusLabel(status),
       filesCount: paciente.arquivosCount ?? paciente.arquivos.length,

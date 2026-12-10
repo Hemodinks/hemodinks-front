@@ -28,11 +28,16 @@ async function navigate(page: Page, label: string) {
   const openMenu = page.getByRole('button', { name: 'Abrir menu', exact: true });
   await expect.poll(async () => await menu.isVisible() || await openMenu.isVisible()).toBe(true);
   if (!await menu.isVisible()) await openMenu.click();
+  // Administrador: Pacientes - Cirurgias e Faturamento são accordions.
+  const patientsToggle = menu.getByRole('button', { name: /^Pacientes - Cirurgias(?: \d+)?$/ });
+  if (label === 'Pacientes' && await patientsToggle.getAttribute('aria-expanded') === 'false') await patientsToggle.click();
   if (label === 'Relatórios' || label === 'Faturamento') {
     const toggle = menu.getByRole('button', { name: /^Faturamento(?: \d+)?$/ });
     if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
   }
-  const name = label === 'Pacientes' ? /^Pacientes - Cirurgias(?: \d+)?$/ : label === 'Agenda' ? 'Agenda e notificações'
+  const patientsName = label === 'Pacientes' && await patientsToggle.getAttribute('aria-expanded') !== null
+    ? /^Cadastro de Pacientes(?: \d+)?$/ : /^Pacientes - Cirurgias(?: \d+)?$/;
+  const name = label === 'Pacientes' ? patientsName : label === 'Agenda' ? 'Agenda e notificações'
     : label === 'Faturamento' ? 'Gestão de faturamento' : label;
   await page.getByLabel('Menu da clínica').getByRole('button', { name, exact: true }).click();
 }
@@ -245,12 +250,16 @@ export function registerTenantIsolationCases(helpers: Helpers) {
     const other = await context.newPage();
     await setup(other, state.server);
     await other.goto('/relatorios');
-    await expect(other.getByRole('heading', { name: marker(1), exact: true })).toBeVisible();
+    // Relatórios em tabela: o nome do paciente fica na célula (antes era o título de um card).
+    await expect(other.locator('.reports-table').getByText(marker(1), { exact: true })).toBeVisible();
+    await expect(other.getByRole('button', { name: 'Exportar', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Menu do usuário', exact: true }).click();
     await page.getByRole('button', { name: 'Sair', exact: true }).click();
     await expect(other.getByRole('heading', { name: 'Acesso ao sistema' })).toBeVisible();
     await expect(other.getByText(marker(1), { exact: true })).toHaveCount(0);
     await expect(other.getByRole('button', { name: 'Exportar PDF', exact: true })).toHaveCount(0);
+    // "Exportar PDF" agora fica dentro do painel; o botão "Exportar" da barra é o que existia na sessão.
+    await expect(other.getByRole('button', { name: 'Exportar', exact: true })).toHaveCount(0);
     await other.close();
   });
 

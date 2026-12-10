@@ -60,16 +60,10 @@
   --app-chip-border: rgba(82, 121, 174, 0.32);
 }
 
-.tech-credit {
-  position: fixed;
-  top: 18px;
-  left: clamp(16px, 2.5vw, 40px);
-  z-index: 40;
-  color: var(--blood);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0;
-}
+.tech-credit { justify-self: center; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 12px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--panel); font-size: .74rem; font-weight: 700; }
+.tech-credit strong { color: var(--ink); font-weight: 800; }
+.tech-credit-mark { width: 16px; height: 16px; flex: 0 0 auto; }
 
 .app-layout {
   width: min(var(--app-layout-max-width), calc(100% - var(--app-layout-gutter)));
@@ -112,10 +106,6 @@
 }
 
 @media (max-width: 1180px) {
-  .tech-credit {
-    padding-top: 12px;
-  }
-
   .app-layout {
     width: min(1160px, calc(100% - 32px));
     gap: 16px;
@@ -181,3 +171,9 @@
     border-radius: 8px;
   }
 }
+
+/* Estilo "Cores neutras" (data-color-style="neutral"): fundos coloridos caem para um leve toque do tom e as
+   cores de ação viram cinza-azulado; perigo, sucesso, alerta e foco não mudam. Contraste: claro #475569 = 7,6:1;
+   escuro #64748b = 4,8:1 com texto branco. A seleção do .app-shell fica em app-shell-modes.css. */
+:root[data-color-style="neutral"] { --control-color-opacity: 8%; --navigation-color-opacity: 8%; --dashboard-color-opacity: 8%; --action-primary: #475569; --action-primary-hover: #334155; --action-secondary: #475569; --action-secondary-hover: #334155; --action-accent: #475569; --action-accent-hover: #334155; --clinics-accent: #475569; }
+:root[data-theme="dark"][data-color-style="neutral"] { --action-primary: #64748b; --action-primary-hover: #475569; --action-secondary: #64748b; --action-secondary-hover: #475569; --action-accent: #64748b; --action-accent-hover: #475569; --clinics-accent: #94a3b8; }

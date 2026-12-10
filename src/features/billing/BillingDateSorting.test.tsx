@@ -52,7 +52,7 @@ describe('colunas de data do faturamento', () => {
     const file = new Promise<Blob>((resolve) => { finish = resolve; });
     vi.mocked(downloadBillingHistoryFile).mockReturnValueOnce(file);
     const user = setup(true);
-    await user.click(await screen.findByRole('button', { name: /Dezembro.*2 atendimento/i }));
+    await user.click(await screen.findByRole('button', { name: /Dezembro.*2 cirurgias/i }));
     await user.click(await screen.findByRole('button', { name: 'Baixar privado.pdf' }));
     advanceSessionEpoch();
     await act(async () => { finish(new Blob(['clinic A'])); await file; });
@@ -66,7 +66,7 @@ describe('colunas de data do faturamento', () => {
 
   it('alterna a data da cirurgia dentro do mes do historico', async () => {
     const user = setup(true);
-    await user.click(await screen.findByRole('button', { name: /Dezembro.*2 atendimento/i }));
+    await user.click(await screen.findByRole('button', { name: /Dezembro.*2 cirurgias/i }));
     await verifyClicks(user, 'Cirurgias Consolidadas');
   });
 

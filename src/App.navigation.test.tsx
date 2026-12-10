@@ -1,6 +1,8 @@
 vi.mock('./services/sessionService', async (importOriginal) => ({ ...(await importOriginal<object>()), restoreSession: vi.fn().mockResolvedValue(null) }));
 vi.mock('./services', async () => (await import('./test/appServicesMock')).createServicesMock());
+vi.mock('./services/mfaService', async () => (await import('./test/appServicesMock')).createMfaServiceMock());
 import { screen, waitFor, within } from '@testing-library/react';
+import type userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildEmptyForm } from './features/events/AgendaPage';
 import * as api from './services';
@@ -8,6 +10,18 @@ import type { User } from './types';
 import { baseUser, buildMedicalLicense, paged } from './test/appTestData';
 import { openUsersModule, renderAuthenticatedApp } from './test/appTestUi';
 import { resetAppTestState } from './test/appTestSetup';
+
+
+// O menu "Visual do sistema" fecha se o foco sair dele (ex.: a página termina de carregar e recebe o foco).
+// Abre e escolhe até a opção ficar marcada, sem depender do instante do carregamento.
+async function chooseInAppearanceMenu(user: ReturnType<typeof userEvent.setup>, option: 'Claro' | 'Escuro') {
+  await waitFor(async () => {
+    if (!screen.queryByRole('group', { name: 'Visual do sistema' })) await user.click(screen.getByRole('button', { name: 'Visual do sistema' }));
+    const button = within(screen.getByRole('group', { name: 'Visual do sistema' })).getByRole('button', { name: option });
+    if (button.getAttribute('aria-pressed') !== 'true') await user.click(button);
+    expect(document.documentElement.getAttribute('data-theme')).toBe(option === 'Escuro' ? 'dark' : null);
+  });
+}
 
 describe('App — navegação, permissões, agenda e configurações', () => {
   beforeEach(resetAppTestState);
@@ -32,16 +46,16 @@ describe('App — navegação, permissões, agenda e configurações', () => {
 
     await user.click(within(sidebar).getByRole('button', { name: /^clínicas$/i }));
     expect(await screen.findByRole('heading', { name: 'Clínicas', level: 1 })).toBeInTheDocument();
-    expect(await screen.findByText('0 clinicas cadastradas')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /nova clinica/i }));
+    expect(await screen.findByText('Nenhuma clínica cadastrada')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /nova clínica/i }));
     const planSelect = screen.getByLabelText('Plano');
     expect(planSelect).toHaveValue('Trial');
     expect(within(planSelect).getByRole('option', { name: 'Completa' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Trial ate')).toBeInTheDocument();
+    expect(screen.getByLabelText('Trial até')).toBeInTheDocument();
     await user.selectOptions(planSelect, 'Completa');
-    expect(screen.queryByLabelText('Trial ate')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Trial até')).not.toBeInTheDocument();
     await user.selectOptions(planSelect, 'Parcial');
-    expect(screen.queryByLabelText('Trial ate')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Trial até')).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Módulos contratados' })).toBeInTheDocument();
     expect(screen.getByLabelText('Pacientes')).toBeInTheDocument();
     const clinicPassword = screen.getByLabelText('Senha inicial');
@@ -50,7 +64,10 @@ describe('App — navegação, permissões, agenda e configurações', () => {
     expect(clinicPassword).toHaveAttribute('type', 'text');
 
     const navigationButtons = within(within(sidebar).getByRole('navigation', { name: 'Navegação principal' })).getAllByRole('button');
-    expect(navigationButtons.at(-1)).toHaveTextContent('Tutoriais interativos');
+    expect(navigationButtons.at(-2)).toHaveTextContent('Tutoriais interativos');
+    // O suporte agora abre um painel (botão), e não mais um link mailto direto.
+    expect(navigationButtons.at(-1)).toHaveAccessibleName('Falar com o suporte');
+    expect(navigationButtons.at(-1)).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('permite ao superadministrador editar o próprio perfil sem rebaixá-lo', async () => {
@@ -241,13 +258,15 @@ describe('App — navegação, permissões, agenda e configurações', () => {
 
     await user.click(screen.getByRole('button', { name: /^opções$/i }));
     expect(await screen.findByRole('heading', { name: 'Opções', level: 1 })).toBeInTheDocument();
+    // A página de Opções carrega sob demanda; espera terminar antes de abrir o menu do topo.
+    expect(await screen.findByRole('group', { name: 'Tema do sistema' })).toBeInTheDocument();
 
-    await user.click(screen.getByTitle('Usar tema claro'));
+    await chooseInAppearanceMenu(user, 'Claro');
 
     expect(document.documentElement).not.toHaveAttribute('data-theme');
     expect(localStorage.getItem('hemodinks.theme')).toBe('light');
 
-    await user.click(screen.getByTitle('Usar tema escuro'));
+    await chooseInAppearanceMenu(user, 'Escuro');
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
     expect(localStorage.getItem('hemodinks.theme')).toBe('dark');
@@ -307,17 +326,37 @@ describe('App — navegação, permissões, agenda e configurações', () => {
     expect(screen.queryByText('System.InvalidOperationException: Falha técnica')).not.toBeInTheDocument();
   });
 
-  it('oculta configuracao para medico e bloqueia a rota direta', async () => {
+  it('nao abre sessoes ativas para administrador mesmo pela URL', async () => {
+    await renderAuthenticatedApp({ initialPath: '/opcoes?aba=sessoes' });
+
+    expect(await screen.findByRole('group', { name: 'Tema do sistema' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Monitoramento' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sessões ativas' })).not.toBeInTheDocument();
+  });
+
+  it('libera so a aba Configuracoes de Opcoes para medico, sem abas administrativas nem auditoria', async () => {
     await renderAuthenticatedApp({
-      initialPath: '/configuracoes',
+      initialPath: '/opcoes?aba=auditoria',
       sessionOverrides: { perfilId: 2, perfilNome: 'Médicos' },
     });
 
-    expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^opções$/i })).not.toBeInTheDocument();
-    await waitFor(() => {
-      expect(window.location.pathname).toBe('/dashboard');
+    expect(await screen.findByRole('heading', { name: 'Aparência' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Painel inicial e ferramentas' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Seções de opções' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Auditoria de configurações')).not.toBeInTheDocument();
+    expect(screen.queryByText('Alterações de configurações')).not.toBeInTheDocument();
+  });
+
+  it('continua bloqueando Opcoes para paciente', async () => {
+    await renderAuthenticatedApp({
+      initialPath: '/opcoes',
+      sessionOverrides: { perfilId: 3, perfilNome: 'Pacientes' },
     });
+
+    await waitFor(() => {
+      expect(window.location.pathname).not.toBe('/opcoes');
+    });
+    expect(screen.queryByRole('heading', { name: 'Aparência' })).not.toBeInTheDocument();
   });
 
   it('leva medico para o painel ao entrar mesmo quando a URL inicial e meu cadastro', async () => {
@@ -368,11 +407,36 @@ describe('App — navegação, permissões, agenda e configurações', () => {
     expect(api.getDashboardNotifications).toHaveBeenCalledWith('jwt-token');
 
     const dialog = await screen.findByRole('dialog', { name: 'Notificações' });
-    expect(within(dialog).getByText('1 aviso encontrado')).toBeInTheDocument();
+    expect(await within(dialog).findByRole('button', { name: 'Todas 1' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(dialog).getByRole('button', { name: 'Pendências 1' })).toBeInTheDocument();
+    // Pendência (pagamento) não tem estado de leitura e leva ao faturamento.
+    expect(within(dialog).queryByText('Não lida')).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: /Pagamento pendente.*Abrir faturamento/ })).toBeInTheDocument();
     expect(within(dialog).getByText('Pagamento pendente')).toBeInTheDocument();
     expect(within(dialog).getByText('Paciente Hemodinks')).toBeInTheDocument();
     expect(within(dialog).getByText('Médico: Dra. Ana')).toBeInTheDocument();
     expect(within(dialog).getByText('Procedimento: Consulta')).toBeInTheDocument();
+  });
+
+  it('mostra ao SuperAdmin os avisos da plataforma no sino e marca como lidos ao abrir', async () => {
+    vi.mocked(api.getPlatformNotifications).mockResolvedValue({ naoLidas: 1, itens: [{
+      id: 3, tipo: 'suporte-duvida', titulo: 'Dra. Ana (Clínica Beta) enviou uma dúvida sobre "Erro ao salvar"',
+      resumo: 'O cadastro não salva.', clinicaNome: 'Clínica Beta', dataCadastro: '2026-12-02T12:00:00Z', lidaEm: null,
+    }] });
+    const { user } = await renderAuthenticatedApp({ sessionOverrides: { perfilId: 5, perfilNome: 'SuperAdministrador' } });
+    expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: /^notificações/i })).toHaveTextContent('1'));
+    await user.click(screen.getByRole('button', { name: /^notificações/i }));
+    const dialog = await screen.findByRole('dialog', { name: 'Notificações' });
+    expect(within(dialog).getByText('Dra. Ana (Clínica Beta) enviou uma dúvida sobre "Erro ao salvar"')).toBeInTheDocument();
+    expect(within(dialog).getByText('Clínica: Clínica Beta')).toBeInTheDocument();
+    expect(api.markPlatformNotificationsAsRead).toHaveBeenCalledWith('jwt-token');
+  });
+
+  it('não consulta avisos da plataforma para quem não é SuperAdmin', async () => {
+    await renderAuthenticatedApp();
+    expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeInTheDocument();
+    expect(api.getPlatformNotifications).not.toHaveBeenCalled();
   });
 
   it('redireciona medico que tenta acessar usuarios pela URL', async () => {
@@ -400,10 +464,15 @@ describe('App — navegação, permissões, agenda e configurações', () => {
 
     await user.click(screen.getByRole('button', { name: /^opções$/i }));
     expect(await screen.findByRole('heading', { name: 'Opções', level: 1 })).toBeInTheDocument();
+    // A página de Opções carrega sob demanda; espera terminar antes de abrir o menu do topo.
+    expect(await screen.findByRole('group', { name: 'Tema do sistema' })).toBeInTheDocument();
 
-    await user.click(screen.getByTitle('Usar tema claro'));
+    await chooseInAppearanceMenu(user, 'Claro');
 
     expect(document.documentElement).not.toHaveAttribute('data-theme');
-    expect(screen.getByTitle('Usar tema escuro')).toBeInTheDocument();
+    await waitFor(async () => {
+      if (!screen.queryByRole('group', { name: 'Visual do sistema' })) await user.click(screen.getByRole('button', { name: 'Visual do sistema' }));
+      expect(within(screen.getByRole('group', { name: 'Visual do sistema' })).getByRole('button', { name: 'Escuro' })).toHaveAttribute('aria-pressed', 'false');
+    });
   });
 });

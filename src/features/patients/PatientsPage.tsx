@@ -45,6 +45,7 @@ type PatientsPageProps = {
   isTeam: boolean;
   isMedical: boolean;
   sessionToken: string;
+  savedFiltersScope?: string;
   setPacienteFormData: Dispatch<SetStateAction<PacienteFormData>>;
   setPacienteSearchTerm: (value: string) => void;
   setPacienteFilters: Dispatch<SetStateAction<PacienteFilters>>;
@@ -52,6 +53,8 @@ type PatientsPageProps = {
   setPacienteCurrentPage: (page: number | ((current: number) => number)) => void;
   onSortChange: (field: string) => void;
   closePacienteForm: () => void;
+  patientDraftRestored?: boolean;
+  discardPatientDraft?: () => void;
   openNewPacienteForm: () => void;
   handleSubmitPaciente: (event: FormEvent<HTMLFormElement>) => void;
   handleOpenCbhpmModal: () => void;
@@ -61,8 +64,10 @@ type PatientsPageProps = {
   handleDeletePacienteArquivo: (paciente: Paciente, arquivoId: number) => void | Promise<void>;
   handleExportPacientes: (format: PacienteExportFormat) => void | Promise<void>;
   companyName: string;
+  onScheduleInAgenda?: (paciente: Paciente) => void;
   handleEditPaciente: (paciente: Paciente) => void | Promise<void>;
   handleDeletePaciente: (paciente: Paciente) => void | Promise<void>;
+  handleReativarPaciente: (paciente: Paciente) => void | Promise<void>;
   handleOpenPacienteFiles: (paciente: Paciente) => void | Promise<void>;
   handleOpenPacienteObservacoes: (paciente: Paciente) => void | Promise<void>;
   setSelectedPatientInfo: (paciente: Paciente) => void;
@@ -110,6 +115,7 @@ export function PatientsPage({
   isTeam,
   isMedical,
   sessionToken,
+  savedFiltersScope,
   setPacienteFormData,
   setPacienteSearchTerm,
   setPacienteFilters,
@@ -117,6 +123,8 @@ export function PatientsPage({
   setPacienteCurrentPage,
   onSortChange,
   closePacienteForm,
+  patientDraftRestored = false,
+  discardPatientDraft,
   openNewPacienteForm,
   handleSubmitPaciente,
   handleOpenCbhpmModal,
@@ -126,8 +134,10 @@ export function PatientsPage({
   handleDeletePacienteArquivo,
   handleExportPacientes,
   companyName,
+  onScheduleInAgenda,
   handleEditPaciente,
   handleDeletePaciente,
+  handleReativarPaciente,
   handleOpenPacienteFiles,
   handleOpenPacienteObservacoes,
   setSelectedPatientInfo,
@@ -158,6 +168,8 @@ export function PatientsPage({
           isMedical={isMedical}
           setPacienteFormData={setPacienteFormData}
           onClose={closePacienteForm}
+          draftRestored={patientDraftRestored}
+          onDiscardDraft={discardPatientDraft}
           onSubmit={handleSubmitPaciente}
           onOpenCbhpmModal={handleOpenCbhpmModal}
           onRemovePacienteProcedimento={handleRemovePacienteProcedimento}
@@ -165,7 +177,9 @@ export function PatientsPage({
           onRemovePendingPatientFile={removePendingPatientFile}
           onDeletePacienteArquivo={handleDeletePacienteArquivo}
           onOpenPacienteObservacoes={editingPaciente ? () => void handleOpenPacienteObservacoes(editingPaciente) : undefined}
+          canViewAudit={isAdmin}
           companyName={companyName}
+          onScheduleInAgenda={editingPaciente && onScheduleInAgenda ? () => onScheduleInAgenda(editingPaciente) : undefined}
         />
       ) : (
         <PatientList
@@ -185,6 +199,7 @@ export function PatientsPage({
           pacienteExportLoading={pacienteExportLoading}
           pacienteExportScope={pacienteExportScope}
           sessionToken={sessionToken}
+          savedFiltersScope={savedFiltersScope}
           canCreatePatients={canCreatePatients}
           canEditPatients={canEditPatients}
           canDeletePatients={canDeletePatients}
@@ -205,6 +220,7 @@ export function PatientsPage({
           onExportPacientes={handleExportPacientes}
           onEditPaciente={handleEditPaciente}
           onDeletePaciente={handleDeletePaciente}
+          onReativarPaciente={handleReativarPaciente}
           onOpenPacienteFiles={handleOpenPacienteFiles}
           onOpenPacienteObservacoes={handleOpenPacienteObservacoes}
           onSelectPatientInfo={setSelectedPatientInfo}

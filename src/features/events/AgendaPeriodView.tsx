@@ -1,30 +1,24 @@
 import { useMemo } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { AgendaEvent } from '../../types';
-import { IconButton } from '../../shared/components/ui';
 import { AgendaEventCard, type AgendaEventActions } from './AgendaEventCard';
 import { indexMonthEvents } from './agendaMonth';
-import { fromDateKey, monthTitle, toDateKey } from './agendaUtils';
+import { fromDateKey, selectedDayTitle, toDateKey } from './agendaUtils';
 import { listEventGroups, weekDays } from './agendaViews';
 
 type Props = AgendaEventActions & {
   view: 'week' | 'list'; visibleMonth: Date; selectedDate: string; todayKey: string;
   events: AgendaEvent[]; loading: boolean;
-  onSelectDate: (date: Date) => void; onPrevious: () => void; onNext: () => void;
+  onSelectDate: (date: Date) => void;
 };
-const dayLabel = (date: Date) => new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
-export function AgendaPeriodView({ view, visibleMonth, selectedDate, todayKey, events, loading, onSelectDate, onPrevious, onNext, ...actions }: Props) {
+const dayLabel = selectedDayTitle;
+// A navegação do período (‹ título › Hoje) fica na barra comum da agenda (AgendaViewToolbar).
+export function AgendaPeriodView({ view, visibleMonth, selectedDate, todayKey, events, loading, onSelectDate, ...actions }: Props) {
   const days = useMemo(() => weekDays(selectedDate), [selectedDate]);
   const byDay = useMemo(() => indexMonthEvents(days, events), [days, events]);
   const first = toDateKey(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1));
   const groups = useMemo(() => listEventGroups(events, first, todayKey), [events, first, todayKey]);
   const card = (event: AgendaEvent, day?: string) => <AgendaEventCard key={event.id} agendaEvent={event} {...actions} idSuffix={day} />;
   return <section className="agenda-period-view" aria-label={view === 'week' ? 'Agenda da semana' : 'Agenda em lista'} aria-busy={loading}>
-    <div className="agenda-monthbar agenda-periodbar">
-      <IconButton label={view === 'week' ? 'Semana anterior' : 'Mes anterior'} onClick={onPrevious}><ChevronLeft size={18} /></IconButton>
-      <strong>{view === 'week' ? `${dayLabel(days[0])} a ${dayLabel(days[6])} de ${days[6].getFullYear()}` : monthTitle(visibleMonth)}</strong>
-      <IconButton label={view === 'week' ? 'Próxima semana' : 'Proximo mes'} onClick={onNext}><ChevronRight size={18} /></IconButton>
-    </div>
     <p className="agenda-period-hint">Selecione um dia para usá-lo ao criar um novo evento.</p>
     {loading ? <p role="status">Carregando eventos...</p> : view === 'week' ? <div className="agenda-week-grid">
       {days.map(day => {

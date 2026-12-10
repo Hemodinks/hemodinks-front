@@ -1,5 +1,6 @@
 vi.mock('./services/sessionService', async (importOriginal) => ({ ...(await importOriginal<object>()), restoreSession: vi.fn().mockResolvedValue(null) }));
 vi.mock('./services', async () => (await import('./test/appServicesMock')).createServicesMock());
+vi.mock('./services/mfaService', async () => (await import('./test/appServicesMock')).createMfaServiceMock());
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -100,7 +101,7 @@ describe('App — privacidade e aceite jurídico', () => {
 
     await waitFor(() => expect(JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY) ?? '{}')).toMatchObject({
       necessary: true,
-      version: '1.2',
+      version: '1.3',
       preferences: false,
       analytics: false,
       updatedAt: '2026-09-03T16:00:00Z',
@@ -124,7 +125,7 @@ describe('App — privacidade e aceite jurídico', () => {
 
     await waitFor(() => expect(api.updateCurrentPrivacyPreference).toHaveBeenCalledWith(
       'jwt-token',
-      '1.2',
+      '1.3',
       true,
       false,
     ));
@@ -141,7 +142,7 @@ describe('App — privacidade e aceite jurídico', () => {
 
     await waitFor(() => expect(api.updateCurrentPrivacyPreference).toHaveBeenCalledWith(
       'jwt-token',
-      '1.2',
+      '1.3',
       false,
       false,
     ));
@@ -149,7 +150,7 @@ describe('App — privacidade e aceite jurídico', () => {
 
   it.each([
     ['/termos-de-uso', 'Termos de Uso', 'Versão: 1.1'],
-    ['/politica-de-privacidade', 'Aviso de Privacidade do HemoDinks', 'Versão: 1.2'],
+    ['/politica-de-privacidade', 'Aviso de Privacidade do HemoDinks', 'Versão: 1.3'],
   ])('abre a rota pública %s sem carregar dados da aplicação', async (path, title, version) => {
     window.history.pushState({}, '', path);
     render(<App />);
@@ -182,7 +183,7 @@ describe('App — privacidade e aceite jurídico', () => {
     await waitFor(() => expect(submit).toBeEnabled());
     await user.click(submit);
 
-    expect(api.acceptCurrentLegalDocuments).toHaveBeenCalledWith('jwt-token', '1.1', '1.2');
+    expect(api.acceptCurrentLegalDocuments).toHaveBeenCalledWith('jwt-token', '1.1', '1.3');
     await waitFor(() => expect(window.location.pathname).toBe('/'));
   });
 
@@ -213,7 +214,7 @@ describe('App — privacidade e aceite jurídico', () => {
     }));
     await user.click(screen.getByRole('button', { name: 'Aceitar e continuar' }));
 
-    expect(api.acceptCurrentLegalDocuments).toHaveBeenCalledWith('jwt-token', '1.1', '1.2');
+    expect(api.acceptCurrentLegalDocuments).toHaveBeenCalledWith('jwt-token', '1.1', '1.3');
     expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeVisible();
   });
 

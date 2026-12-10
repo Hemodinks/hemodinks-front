@@ -1,21 +1,9 @@
-import { getSurgeryTypeLabel } from '../../shared/surgeryType';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  ClipboardList,
-  Eye,
-  FileText,
-  ReceiptText,
-  Info,
-  TriangleAlert,
-  Wallet,
-} from 'lucide-react';
+import { CheckCircle2, ChevronDown, ClipboardList, Info, ReceiptText, TriangleAlert, Wallet } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertMessage, DataPanel, IconButton } from '../../shared/components/ui';
-import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
+import { AlertMessage, DataPanel } from '../../shared/components/ui';
+import { pluralize } from '../../shared/utils/pluralize';
 import './billing.css';
 import { formatCurrency, formatPersonName } from '../../shared/utils/formatters';
 import {
@@ -25,6 +13,8 @@ import {
 } from './BillingPageComponents';
 import { BillingDetailView } from './BillingDetailView';
 import { BillingFiltersPanel } from './BillingFiltersPanel';
+import { BillingResultsTable } from './BillingResultsTable';
+import { getBillingActiveFilters } from './billingActiveFilters';
 import {
   areBillingFiltersEqual,
   getUniqueSortedOptions,
@@ -42,7 +32,7 @@ import {
   summarizeBillingRecords,
 } from './billingUtils';
 import type { BillingPageProps } from './billingPageTypes';
-import { BillingPendingItemsModal, CHECKLIST_COUNT_DESCRIPTION } from './BillingPendingItemsModal';
+import { BillingPendingItemsModal } from './BillingPendingItemsModal';
 import { useBillingChecklistDialog } from './useBillingChecklistDialog';
 
 const BILLING_PAGE_SIZE = 10;
@@ -61,20 +51,21 @@ export function BillingPage({
   const [sortBy, setSortBy] = useState<BillingSortField>('patient');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [summaryRecordId, setSummaryRecordId] = useState<number | null>(null);
+  // Celular: só Faturado e Líquido à vista; os outros indicadores e o texto completo do aviso abrem ao tocar.
+  const [showAllKpis, setShowAllKpis] = useState(false);
+  const [alertExpanded, setAlertExpanded] = useState(false);
   const detailRecordId = parseBillingDetailId(searchParams.get('detalhe'));
 
-  useEffect(() => {
-    if (!isMedical) {
-      return;
+  // #292: médico vê só o próprio faturamento; o filtro é fixado na própria renderização quando o perfil/nome muda.
+  const doctorScope = isMedical ? session.user.nome : null;
+  const [doctorScopeFor, setDoctorScopeFor] = useState<string | null | undefined>(undefined);
+  if (doctorScopeFor !== doctorScope) {
+    setDoctorScopeFor(doctorScope);
+    if (doctorScope !== null) {
+      setFilters((current) => current.medico === doctorScope ? current : { ...current, medico: doctorScope });
+      setAppliedFilters((current) => current.medico === doctorScope ? current : { ...current, medico: doctorScope });
     }
-
-    setFilters((current) => current.medico === session.user.nome
-      ? current
-      : { ...current, medico: session.user.nome });
-    setAppliedFilters((current) => current.medico === session.user.nome
-      ? current
-      : { ...current, medico: session.user.nome });
-  }, [isMedical, session.user.nome]);
+  }
 
   const billingQuery = useQuery({
     queryKey: [
@@ -133,9 +124,12 @@ export function BillingPage({
     records: visibleBillingRecords,
   } = billingPage;
 
-  useEffect(() => {
+  // #292: página além do total (filtro reduziu a lista) volta para a última, na própria renderização.
+  const [pagesFor, setPagesFor] = useState(totalPages);
+  if (pagesFor !== totalPages) {
+    setPagesFor(totalPages);
     setCurrentPage((page) => Math.min(page, totalPages));
-  }, [totalPages]);
+  }
 
   const doctorFilterOptions = getUniqueSortedOptions([
     ...medicalUsers.map((user) => formatPersonName(user.nome)),
@@ -167,15 +161,10 @@ export function BillingPage({
     ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(billingQuery.dataUpdatedAt))
     : '';
 
-  useEffect(() => {
-    if (summaryRecordId == null) {
-      return;
-    }
-
-    if (!billingRecords.some((record) => record.id === summaryRecordId)) {
-      setSummaryRecordId(null);
-    }
-  }, [billingRecords, summaryRecordId]);
+  // #292: resumo de registro que saiu da lista fecha na própria renderização.
+  if (summaryRecordId != null && !billingRecords.some((record) => record.id === summaryRecordId)) {
+    setSummaryRecordId(null);
+  }
 
   const clearFilters = () => {
     const nextFilters = createEmptyBillingFilters(defaultDoctorFilter);
@@ -184,15 +173,28 @@ export function BillingPage({
     setCurrentPage(1);
   };
 
+  const normalizeFilters = (value: typeof filters) => ({
+    ...value,
+    search: value.search.trim(),
+    medico: value.medico.trim(),
+    convenio: value.convenio.trim(),
+    hospital: value.hospital.trim(),
+    procedimento: value.procedimento.trim(),
+  });
+  const hasPendingChanges = !areBillingFiltersEqual(normalizeFilters(filters), appliedFilters);
+  // Remover uma etiqueta aplica na hora (a etiqueta mostra um filtro já aplicado).
+  const appliedChips = getBillingActiveFilters(appliedFilters, { lockedDoctor: isMedical }).map((chip) => ({
+    key: chip.key,
+    label: chip.label,
+    onRemove: () => {
+      setFilters((current) => chip.remove(current));
+      setAppliedFilters((current) => chip.remove(current));
+      setCurrentPage(1);
+    },
+  }));
+
   const applyFilters = () => {
-    const nextFilters = {
-      ...filters,
-      search: filters.search.trim(),
-      medico: filters.medico.trim(),
-      convenio: filters.convenio.trim(),
-      hospital: filters.hospital.trim(),
-      procedimento: filters.procedimento.trim(),
-    };
+    const nextFilters = normalizeFilters(filters);
 
     if (areBillingFiltersEqual(nextFilters, appliedFilters)) {
       setCurrentPage(1);
@@ -262,11 +264,21 @@ export function BillingPage({
   }
 
   return (
-    <section className="workspace billing-workspace" data-tour="billing-overview">
+    <section className="workspace billing-workspace billing-list-page" data-tour="billing-overview">
       {(summary.nonNumericPaymentCount > 0 || summary.nonNumericGlosaCount > 0) && (
         <AlertMessage type="warning" icon={<TriangleAlert size={17} />}>
-          {summary.nonNumericPaymentCount > 0 && `${summary.nonNumericPaymentCount} registro(s) possuem pagamento preenchido sem valor monetário estruturado. `}
-          {summary.nonNumericGlosaCount > 0 && `${summary.nonNumericGlosaCount} registro(s) possuem glosa preenchida sem valor monetário estruturado.`}
+          <span className={`billing-data-alert ${alertExpanded ? 'is-expanded' : ''}`}>
+            <span className="billing-data-alert-short">
+              {pluralize(summary.nonNumericPaymentCount + summary.nonNumericGlosaCount, 'valor sem formato monetário', 'valores sem formato monetário')}.
+            </span>
+            <span className="billing-data-alert-full">
+              {summary.nonNumericPaymentCount > 0 && `${pluralize(summary.nonNumericPaymentCount, 'registro tem', 'registros têm')} pagamento preenchido sem valor monetário estruturado. `}
+              {summary.nonNumericGlosaCount > 0 && `${pluralize(summary.nonNumericGlosaCount, 'registro tem', 'registros têm')} glosa preenchida sem valor monetário estruturado.`}
+            </span>
+            <button type="button" className="billing-data-alert-toggle" aria-expanded={alertExpanded} onClick={() => setAlertExpanded((current) => !current)}>
+              {alertExpanded ? 'Ocultar detalhes' : 'Ver detalhes'}
+            </button>
+          </span>
         </AlertMessage>
       )}
 
@@ -288,53 +300,60 @@ export function BillingPage({
         onClear={clearFilters}
         onStartMonthChange={updateCompetenciaInicio}
         onEndMonthChange={updateCompetenciaFinal}
+        appliedChips={appliedChips}
+        hasPendingChanges={hasPendingChanges}
       />
 
-      <section className="billing-summary-grid" aria-label="Resumo financeiro" data-tour="billing-summary">
+      <section id="billing-summary-grid" className={`billing-summary-grid ${showAllKpis ? '' : 'is-collapsed'}`} aria-label="Resumo financeiro" data-tour="billing-summary">
         <BillingSummaryCard
-          title="Faturado informado"
+          title="Valor faturado"
           value={formatCurrency(summary.totalGrossAmount)}
-          caption={`${summary.totalRecords} cirurgia(s) consideradas`}
+          caption={pluralize(summary.totalRecords, 'cirurgia considerada', 'cirurgias consideradas')}
           tone="gross"
           icon={<Wallet size={18} />}
         />
         <BillingSummaryCard
-          title="Líquido estimado"
+          title="Valor líquido"
           value={formatCurrency(summary.totalNetAmount)}
-          caption="Pagamento menos glosa informada"
+          caption="Faturado menos glosas informadas"
           tone="net"
           icon={<ReceiptText size={18} />}
         />
         <BillingSummaryCard
           title="Glosas"
           value={formatCurrency(summary.totalGlosaAmount)}
-          caption={`${summary.glosaCasesCount} cirurgia(s) com glosa`}
+          caption={pluralize(summary.glosaCasesCount, 'cirurgia com glosa', 'cirurgias com glosa')}
           tone="glosa"
           icon={<TriangleAlert size={18} />}
         />
         <BillingSummaryCard
           title="Cirurgias"
           value={String(summary.totalRecords)}
-          caption={`${summary.particularCount} particulares | ${summary.convenioCount} por convênio`}
+          caption={`${summary.particularCount} particulares · ${summary.convenioCount} convênio · ${summary.authorizationCount} com autorização · ${summary.attachmentCount} com anexos`}
           tone="records"
           icon={<ClipboardList size={18} />}
         />
         <BillingSummaryCard
           title="Pagamentos pendentes"
           value={String(summary.pendingCount)}
-          caption={`${summary.paidCount} pagos | ${summary.missingAmountCount} sem valor informado`}
+          caption={`${summary.paidCount} pagos · ${summary.missingAmountCount} sem valor informado`}
           tone="paid"
           icon={<CheckCircle2 size={18} />}
         />
         <BillingSummaryCard
-          title="Atendimentos com checklist incompleto"
-          value={String(summary.recordsWithPendingItems)}
-          caption={`${billingRecords.reduce((sum, record) => sum + record.pendingChecklistItems, 0)} itens pendentes do checklist · ${summary.authorizationCount} autorizações | ${summary.attachmentCount} com anexos · Ver motivos`}
-          tone="attention"
+          title="Checklist incompleto"
+          value={`${summary.recordsWithPendingItems} de ${summary.totalRecords}`}
+          caption={pluralize(billingRecords.reduce((sum, record) => sum + record.pendingChecklistItems, 0), 'item pendente', 'itens pendentes')}
+          tone={summary.recordsWithPendingItems > 0 ? 'attention' : 'records'}
           icon={<Info size={18} />}
           onClick={() => checklist.open()}
+          actionLabel="Ver motivos"
         />
       </section>
+      <button type="button" className="billing-kpis-toggle" aria-expanded={showAllKpis} aria-controls="billing-summary-grid" onClick={() => setShowAllKpis((current) => !current)}>
+        {showAllKpis ? 'Mostrar menos indicadores' : `Ver mais indicadores (${summary.recordsWithPendingItems > 0 ? 3 : 4})`}
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
 
       <section className="billing-insights-grid">
         <BillingRankingPanel
@@ -360,104 +379,27 @@ export function BillingPage({
       <DataPanel className="billing-table-panel" data-tour="billing-results">
         <div className="billing-section-heading">
           <div>
-            <span className="eyebrow">Cirurgias faturadas</span>
-            <h3>Grade de consulta</h3>
+            <span className="eyebrow">Resultados</span>
+            <h3>Cirurgias faturadas <span className="billing-results-count">· {summary.totalRecords}</span></h3>
           </div>
           <span className="billing-inline-note">Totais calculados a partir dos campos de pagamento e glosa do cadastro.</span>
         </div>
-
-        <div className="table-wrap">
-          <table className="billing-table">
-            <thead>
-              <tr>
-                <SortableTableHeader field="patient" label="Paciente" activeField={sortBy} direction={sortDirection} onSortChange={changeSort} />
-                <SortableTableHeader field="doctor" label="Cirurgião" activeField={sortBy} direction={sortDirection} onSortChange={changeSort} />
-                <SortableTableHeader field="status" label="Status" activeField={sortBy} direction={sortDirection} onSortChange={changeSort} />
-                <SortableTableHeader field="paymentDate" label="Data do pagamento" activeField={sortBy} direction={sortDirection} onSortChange={changeSort} />
-                <th>Resumo</th>
-                <th>Visualizar</th><th>Tipo de cirurgia</th>
-              </tr>
-            </thead>
-            <tbody>
-              {billingQuery.isPending ? (
-                <tr>
-                  <td colSpan={7} className="empty-row">Carregando faturamento médico...</td>
-                </tr>
-              ) : visibleBillingRecords.length ? (
-                visibleBillingRecords.map((record) => (
-                  <tr key={record.id}>
-                    <td data-label="Paciente">
-                      <div className="billing-patient-cell">
-                        <div>
-                          <strong>{record.patientName}</strong>
-                          <span>{record.filesCount} anexo(s)</span>
-                          <button type="button" className="billing-checklist-count" title={CHECKLIST_COUNT_DESCRIPTION} aria-label={`Itens pendentes do checklist de ${record.patientName}: ${record.pendingChecklistItems}`} onClick={() => checklist.open(record.id)}>{record.pendingChecklistItems} itens pendentes do checklist · Ver motivos</button>
-                        </div>
-                      </div>
-                    </td>
-                    <td data-label="Cirurgião">
-                      <strong>{record.doctorName}</strong>
-                      <span>{record.assistantNames.length ? `Auxiliares: ${record.assistantNames.join(', ')}` : 'Sem auxiliares informados'}</span>
-                    </td>
-                    <td data-label="Status">
-                      <span className={`status-pill ${record.status === 'paid' ? 'ok' : record.status === 'pending' ? 'warning' : 'inactive'}`}>
-                        {record.statusLabel}
-                      </span>
-                    </td>
-                    <td data-label="Data do pagamento">{record.paymentDateLabel}</td>
-                    <td data-label="Resumo">
-                      <IconButton
-                        className="billing-row-action"
-                        label={`Informações resumidas de ${record.patientName}`}
-                        title="Informações resumidas"
-                        onClick={() => setSummaryRecordId(record.id)}
-                      >
-                        <FileText size={18} />
-                      </IconButton>
-                    </td>
-                    <td data-label="Visualizar">
-                      <IconButton
-                        className="billing-row-action"
-                        label={`Visualizar faturamento de ${record.patientName}`}
-                        title="Visualizar faturamento"
-                        onClick={() => openBillingDetail(record.id)}
-                      >
-                        <Eye size={18} />
-                      </IconButton>
-                    </td>
-                    <td data-label="Tipo de cirurgia">{getSurgeryTypeLabel(record.paciente.tipoCirurgia)}</td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={7} className="empty-row">Nenhuma cirurgia encontrada para os filtros informados.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <div className="pagination-bar">
-          <span>{visibleStart}-{visibleEnd} de {billingRecords.length}</span>
-          <div className="pagination-actions">
-            <IconButton
-              label="Página anterior do faturamento"
-              title="Página anterior"
-              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-              disabled={visiblePage === 1}
-            >
-              <ChevronLeft size={18} />
-            </IconButton>
-            <span className="page-indicator">Página {visiblePage} de {totalPages}</span>
-            <IconButton
-              label="Próxima página do faturamento"
-              title="Próxima página"
-              onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-              disabled={visiblePage === totalPages}
-            >
-              <ChevronRight size={18} />
-            </IconButton>
-          </div>
-        </div>
+        <BillingResultsTable
+          records={visibleBillingRecords}
+          totalRecords={billingRecords.length}
+          isPending={billingQuery.isPending}
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+          visibleStart={visibleStart}
+          visibleEnd={visibleEnd}
+          visiblePage={visiblePage}
+          totalPages={totalPages}
+          onSortChange={changeSort}
+          onPageChange={setCurrentPage}
+          onOpenSummary={(record) => setSummaryRecordId(record.id)}
+          onOpenDetail={(record) => openBillingDetail(record.id)}
+          onOpenChecklist={(record) => checklist.open(record.id)}
+        />
       </DataPanel>
 
       {checklist.isOpen && <BillingPendingItemsModal records={checklist.records} individual={checklist.individual} onClose={checklist.close} />}

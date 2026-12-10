@@ -1,6 +1,6 @@
-import type { CbhpmListQuery, ListQuery, PacienteListQuery } from '../types';
+import type { CbhpmListQuery, ListQuery, PacienteListQuery, UserListQuery } from '../types';
 
-export function buildListQueryParams(query?: ListQuery | PacienteListQuery | CbhpmListQuery) {
+export function buildListQueryParams(query?: ListQuery | PacienteListQuery | CbhpmListQuery | UserListQuery) {
   const params = new URLSearchParams();
 
   if (query?.page) {
@@ -19,6 +19,10 @@ export function buildListQueryParams(query?: ListQuery | PacienteListQuery | Cbh
     params.set('profileId', String(query.profileId));
   }
 
+  if (query && 'ativo' in query && typeof query.ativo === 'boolean') {
+    params.set('ativo', String(query.ativo));
+  }
+
   if (query && 'tipoCirurgia' in query && query.tipoCirurgia) {
     params.set('tipoCirurgia', query.tipoCirurgia);
   }
@@ -29,6 +33,10 @@ export function buildListQueryParams(query?: ListQuery | PacienteListQuery | Cbh
 
   if (query && 'pendenciaDataConsolidacao' in query && query.pendenciaDataConsolidacao) {
     params.set('pendenciaDataConsolidacao', 'true');
+  }
+
+  if (query && 'situacao' in query && query.situacao && query.situacao !== 'ativos') {
+    params.set('situacao', query.situacao);
   }
 
   if (query && 'medicoUserIds' in query && query.medicoUserIds?.trim()) {

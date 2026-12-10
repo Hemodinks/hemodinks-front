@@ -25,8 +25,8 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     title: 'Usuários',
     description: 'Cadastre, localize e mantenha os acessos dos usuários da clínica.',
     flows: [
-      { id: 'users-create', title: 'Cadastrar usuário', steps: ['Selecione “Novo usuário”.', 'Preencha os dados pessoais e escolha o perfil.', 'Adicione foto ou documentos, se necessário.', 'Selecione “Cadastrar usuário”.'] },
-      { id: 'users-manage', title: 'Editar ou excluir usuário', steps: ['Localize o usuário pela busca ou pela tabela.', 'Use o lápis para editar e salve as alterações.', 'Use a lixeira para excluir e confirme a operação.'] },
+      { id: 'users-create', title: 'Cadastrar usuário', steps: ['Selecione “Novo usuário”.', 'Preencha os dados pessoais e escolha o perfil (abaixo dele aparece o que o perfil acessa).', 'Adicione foto ou documentos, se necessário.', 'Selecione “Cadastrar usuário”.'] },
+      { id: 'users-manage', title: 'Editar ou excluir usuário', steps: ['Localize o usuário pela busca ou pelo filtro de perfil.', 'Use o lápis para editar e salve as alterações.', 'Em “⋯”, veja detalhes e contato, gere uma senha temporária ou exclua o usuário.'] },
     ],
   },
   profile: {
@@ -41,22 +41,22 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     description: 'Gerencie pacientes, cirurgias, procedimentos, arquivos e observações.',
     flows: [
       { id: 'patients-create', title: 'Cadastrar paciente ou cirurgia', steps: ['Selecione “Novo paciente”.', 'Informe paciente, hospital, cirurgião e convênio.', 'Adicione um ou mais procedimentos.', 'Complete os demais dados e selecione “Cadastrar paciente”.'] },
-      { id: 'patients-filter-export', title: 'Filtrar e exportar', steps: ['Abra os filtros e informe os critérios desejados.', 'Aplique a consulta e confira a lista.', 'Escolha o escopo da exportação.', 'Selecione PDF ou Planilha.'] },
-      { id: 'patients-manage', title: 'Gerenciar um cadastro', steps: ['Localize o paciente na tabela.', 'Use as ações da linha para editar, consultar arquivos ou observações.', 'Salve as alterações ou confirme a ação solicitada.'] },
+      { id: 'patients-filter-export', title: 'Filtrar e exportar', steps: ['Selecione “Filtros” e informe os critérios desejados.', 'Confira a lista; os filtros aplicados aparecem como etiquetas acima da tabela.', 'Selecione “Exportar” e escolha o escopo da exportação.', 'Selecione PDF ou Planilha.'] },
+      { id: 'patients-manage', title: 'Gerenciar um cadastro', steps: ['Localize o paciente na tabela; selecione o nome para ver as informações adicionais.', 'Use o lápis para editar e “Mais ações” (⋯) para observações, inativar ou reativar. Anexos aparecem como selo ao lado do lápis.', 'Salve as alterações ou confirme a ação solicitada.'] },
     ],
   },
   billing: {
     title: 'Faturamento médico',
     description: 'Consulte a visão financeira consolidada dos atendimentos.',
     flows: [
-      { id: 'billing-query', title: 'Consultar faturamento', steps: ['Informe o período e os filtros necessários.', 'Selecione “Consultar”.', 'Confira os totais e a lista de cirurgias.', 'Abra uma linha para consultar seus detalhes.'] },
+      { id: 'billing-query', title: 'Consultar faturamento', steps: ['Busque pelo paciente ou selecione “Filtros” e informe o período e os critérios.', 'Selecione “Consultar”; os filtros aplicados aparecem como etiquetas.', 'Confira os indicadores e a lista de cirurgias.', 'Use as ações da linha para ver o resumo ou o faturamento completo.'] },
     ],
   },
   reports: {
     title: 'Relatórios',
     description: 'Monte consultas analíticas e gere arquivos para conferência.',
     flows: [
-      { id: 'reports-export', title: 'Consultar e exportar relatório', steps: ['Informe período, médicos, equipes ou outros filtros.', 'Selecione “Consultar”.', 'Confira a quantidade de atendimentos encontrada.', 'Selecione “Exportar PDF” ou “Exportar Planilha”.'] },
+      { id: 'reports-export', title: 'Consultar e exportar relatório', steps: ['Selecione “Filtros” e informe período, equipe, locais ou situação.', 'Selecione “Consultar” e confira a quantidade de cirurgias encontrada.', 'Use “Detalhes” na linha para ver valores, procedimentos e checklist.', 'Selecione “Exportar”, escolha o formato e depois PDF ou Planilha.'] },
     ],
   },
   tutorials: {
@@ -64,6 +64,14 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     description: 'Assista a demonstrações sanitizadas dos principais fluxos do Hemodinks.',
     flows: [
       { id: 'tutorials-watch', title: 'Assistir a um tutorial', steps: ['Escolha o tutorial desejado.', 'Use os controles do player para reproduzir, pausar ou ajustar o volume.', 'Acompanhe a narração e as legendas exibidas no vídeo.'] },
+    ],
+  },
+  patientAudit: {
+    title: 'Auditoria de pacientes',
+    description: 'Acompanhe quem incluiu, alterou, inativou ou reativou pacientes e atendimentos da clínica.',
+    flows: [
+      { id: 'patient-audit-filter', title: 'Consultar a auditoria', steps: ['Abra os filtros e informe o paciente, o período, a ação ou os mesmos critérios de Pacientes - Cirurgias.', 'Deixe “Somente alterações” marcado para esconder as consultas.', 'Confira na coluna “Detalhes” o motivo informado ou os valores antes e depois.'] },
+      { id: 'patient-audit-settings', title: 'Auditar atendimentos', steps: ['Abra Opções → Configurações.', 'Ligue “Auditar alterações de pacientes e atendimentos”.', 'A partir daí, cada alteração passa a guardar os valores antes e depois (textos clínicos só como “alterado”).'] },
     ],
   },
   billingHistory: {
@@ -80,7 +88,7 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     title: 'Grupos médicos',
     description: 'Organize médicos em grupos utilizados pela agenda e pelas notificações.',
     flows: [
-      { id: 'groups-create', title: 'Cadastrar grupo médico', steps: ['Selecione “Novo grupo médico”.', 'Informe o nome do grupo.', 'Selecione os médicos participantes.', 'Selecione “Cadastrar grupo médico”.'] },
+      { id: 'groups-create', title: 'Cadastrar grupo médico', steps: ['Selecione “Novo grupo médico”.', 'Informe o nome do grupo.', 'Selecione os médicos participantes (use a busca ou “Selecionar todos”; ao menos um é obrigatório).', 'Selecione “Cadastrar grupo médico”.'] },
       { id: 'groups-manage', title: 'Editar ou excluir grupo', steps: ['Localize o grupo pela busca ou pela tabela.', 'Use o lápis para alterar nome ou participantes.', 'Use a lixeira para excluir e confirme a operação.'] },
     ],
   },
@@ -88,7 +96,7 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     title: 'Agenda e notificações',
     description: 'Cadastre compromissos e controle seus lembretes e destinatários.',
     flows: [
-      { id: 'agenda-create', title: 'Cadastrar evento', steps: ['Selecione “Novo evento”.', 'Preencha título, início e término.', 'Defina lembrete e destinatários, se necessário.', 'Selecione “Criar evento”.'] },
+      { id: 'agenda-create', title: 'Cadastrar evento', steps: ['Selecione “Novo evento” ou o “+” de um dia no calendário.', 'Preencha título, início e término (os atalhos de duração ajustam o término).', 'Defina lembretes e destinatários, se necessário; a mensagem aparece depois de escolher os destinatários.', 'Selecione “Criar evento”.'] },
       { id: 'agenda-manage', title: 'Gerenciar evento', steps: ['Localize o evento no calendário ou na lista.', 'Abra o evento para editar seus dados.', 'Salve, marque como concluído ou exclua o evento.'] },
     ],
   },
@@ -107,8 +115,8 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     description: 'Administre tenants, planos, módulos, identidade visual e equipes.',
     flows: [
       { id: 'clinics-create', title: 'Cadastrar clínica', steps: ['Selecione a opção para adicionar uma clínica.', 'Informe identidade, plano, módulos e limites.', 'Cadastre o administrador e, se necessário, a equipe inicial.', 'Selecione “Salvar clínica”.'] },
-      { id: 'clinics-switch', title: 'Entrar em outra clínica', steps: ['Localize a clínica na listagem.', 'Selecione a ação para acessar a clínica.', 'Confirme a troca e aguarde o painel ser atualizado.'] },
-      { id: 'clinics-manage', title: 'Editar ou desativar clínica', steps: ['Localize a clínica desejada.', 'Abra a edição para ajustar dados, módulos ou foto.', 'Salve as alterações ou confirme a desativação.'] },
+      { id: 'clinics-switch', title: 'Entrar em outra clínica', steps: ['Localize a clínica na listagem (a busca aceita nome, identificador ou CNPJ).', 'Selecione “Acessar” na linha da clínica.', 'Confirme a troca e aguarde o painel ser atualizado.'] },
+      { id: 'clinics-manage', title: 'Editar ou desativar clínica', steps: ['Localize a clínica desejada (o Administrador vê o resumo da própria clínica).', 'Abra a edição para ajustar dados, logo ou equipes; plano, módulos e assinatura só o SuperAdministrador altera.', 'Salve as alterações ou, em “⋯”, confirme a desativação.'] },
     ],
   },
 };

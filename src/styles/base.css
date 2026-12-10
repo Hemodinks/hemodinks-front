@@ -1,3 +1,10 @@
+/* Breakpoints de celular (#385): use um destes valores em @media (max-width: …) novos.
+   760px  celular: uma coluna, menu recolhido e trilho de ferramentas só com ícones
+   600px  celular: barras, cartões e modais compactos
+   520px  celular estreito: ações em largura total
+   420px  telas muito estreitas
+   Abaixo de 420px (374/360/340) só ajustes pontuais de aparelhos pequenos. Acima de 760px (860 a 1280) ficam os
+   ajustes de desktop estreito e tablet de cada tela (980px muda a navegação; 1180px, o trilho e grades de filtros). */
 :root {
   color: #1f2937;
   background: #f6f7f4;

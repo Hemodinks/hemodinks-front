@@ -20,6 +20,10 @@ export type AgendaFormData = {
   notificationUserIds: number[];
   notificationGroupIds: number[];
   sendEmailOnCreate: boolean;
+  /** #461: undefined = sem vínculo (campo não enviado); null = desvincular; número = paciente vinculado. */
+  pacienteId?: number | null;
+  /** Nome só para exibir o vínculo vindo da ficha; não é enviado. */
+  pacienteNome?: string;
 };
 
 export type AgendaSection = 'calendario' | 'cadastro';
@@ -39,8 +43,17 @@ export function fromDateKey(value: string) {
   return new Date(year, month - 1, day);
 }
 
+// Só a primeira letra maiúscula ("Dezembro de 2026"); o text-transform: capitalize produzia "Dezembro De 2026".
+export function capitalizeFirst(value: string) {
+  return value ? value[0].toLocaleUpperCase('pt-BR') + value.slice(1) : value;
+}
+
 export function monthTitle(date: Date) {
-  return new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(date);
+  return capitalizeFirst(new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(date));
+}
+
+export function selectedDayTitle(date: Date) {
+  return capitalizeFirst(new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(date));
 }
 
 export function formatDateTime(value: string) {
@@ -96,8 +109,11 @@ export function monthGrid(monthDate: Date) {
   const firstOfMonth = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
   const start = new Date(firstOfMonth);
   start.setDate(start.getDate() - start.getDay());
+  // Só as semanas que tocam o mês (4 a 6); antes eram sempre 42 dias, com uma linha inteira do mês seguinte.
+  const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
+  const weeks = Math.ceil((firstOfMonth.getDay() + daysInMonth) / 7);
 
-  return Array.from({ length: 42 }, (_, index) => {
+  return Array.from({ length: weeks * 7 }, (_, index) => {
     const date = new Date(start);
     date.setDate(start.getDate() + index);
     return date;

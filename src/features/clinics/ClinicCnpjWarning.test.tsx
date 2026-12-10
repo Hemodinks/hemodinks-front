@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlatformClinic } from '../../types';
 import { queryClient } from '../../queryClient';
@@ -29,7 +29,7 @@ const renderWarning = (session = mockSession(), onUpdateClinic = vi.fn()) => ren
 );
 
 describe('ClinicCnpjWarning', () => {
-  beforeEach(() => vi.mocked(getPlatformClinic).mockReset());
+  beforeEach(() => { vi.mocked(getPlatformClinic).mockReset(); sessionStorage.clear(); });
 
   it.each([1, 5])('exibe aviso permanente para perfil administrativo %s quando falta CNPJ', async (perfilId) => {
     vi.mocked(getPlatformClinic).mockResolvedValue(clinic(1, null));
@@ -73,4 +73,26 @@ describe('ClinicCnpjWarning', () => {
     expect(await screen.findByText('Cadastro da clínica incompleto')).toBeInTheDocument();
     expect(getPlatformClinic).toHaveBeenCalledWith(2, secondSession.token);
   });
+
+  it('dispensa o aviso na sessão atual e volta em outra clínica enquanto faltar CNPJ', async () => {
+    vi.mocked(getPlatformClinic).mockImplementation(async (id) => clinic(id, null));
+    const session = mockSession({ clinicaId: 1 });
+    const view = renderWarning(session);
+    expect(await screen.findByText('Cadastro da clínica incompleto')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dispensar aviso do cadastro da clínica' }));
+    expect(screen.queryByText('Cadastro da clínica incompleto')).not.toBeInTheDocument();
+    view.unmount();
+    renderWarning(session);
+    await waitFor(() => expect(getPlatformClinic).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('Cadastro da clínica incompleto')).not.toBeInTheDocument();
+
+    cleanupAndRender({ ...session, token: 'jwt-token-2', user: { ...session.user, clinicaId: 2 } });
+    expect(await screen.findByText('Cadastro da clínica incompleto')).toBeInTheDocument();
+  });
 });
+
+function cleanupAndRender(session: ReturnType<typeof mockSession>) {
+  cleanup();
+  return renderWarning(session);
+}

@@ -178,3 +178,24 @@ it('does not queue email when event creation fails', async () => {
   await act(() => result.current.handleSubmit(submit()));
   expect(queueEventEmailNotification).not.toHaveBeenCalled();
 });
+it('#461: sends pacienteId only when the event has or had a patient link', async () => {
+  const { setPendingAgendaPatient } = await import('./agendaPatientHandoff');
+  setPendingAgendaPatient({ id: 42, nome: 'Maria', procedimento: 'Cateterismo' });
+  const linked = renderHook(() => useAgendaController({ session, isMedical: false }));
+  await waitFor(() => expect(linked.result.current.notificationRecipientsLoading).toBe(false));
+  expect(linked.result.current.activeSection).toBe('cadastro');
+  expect(linked.result.current.formData).toMatchObject({ title: 'Cirurgia: Cateterismo', pacienteId: 42, pacienteNome: 'Maria' });
+  await act(() => linked.result.current.handleSubmit(submit()));
+  expect(vi.mocked(services.createAgendaEvent).mock.calls[0][0]).toMatchObject({ pacienteId: 42 });
+  linked.unmount();
+
+  const plain = await setup();
+  act(() => plain.result.current.setFormData(current => ({ ...current, title: 'Sem paciente', startTime: '16:00', endTime: '17:00' })));
+  await act(() => plain.result.current.handleSubmit(submit()));
+  expect(vi.mocked(services.createAgendaEvent).mock.calls[1][0]).not.toHaveProperty('pacienteId');
+
+  act(() => plain.result.current.handleEdit({ ...saved, pacienteId: 42 }));
+  act(() => plain.result.current.setFormData(current => ({ ...current, pacienteId: null })));
+  await act(() => plain.result.current.handleSubmit(submit()));
+  expect(vi.mocked(services.updateAgendaEvent).mock.calls[0][1]).toMatchObject({ pacienteId: null });
+});

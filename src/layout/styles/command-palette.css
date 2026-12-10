@@ -1,0 +1,23 @@
+/* Busca rápida (Ctrl+K). Carregada sob demanda com a paleta. */
+.command-palette-backdrop { align-items: flex-start; padding-top: min(12vh, 120px); }
+.modal-panel.command-palette { width: min(620px, calc(100vw - 24px)); max-height: min(70vh, 560px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0; margin-top: 0; padding: 0; overflow: hidden; }
+.command-palette-input { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.command-palette-input > svg { flex-shrink: 0; color: var(--teal); }
+.command-palette-input input { flex: 1; min-width: 0; min-height: 40px; padding: 0; border: 0; outline: 0; box-shadow: none; background: transparent; color: var(--ink); font-size: 1rem; }
+.command-palette-input kbd { padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font-size: .72rem; font-family: inherit; }
+.command-palette-list { margin: 0; padding: 6px; overflow-y: auto; list-style: none; }
+.command-palette-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px;
+  border-radius: 8px; color: var(--ink); cursor: pointer; }
+.command-palette-list li > svg { color: var(--muted); }
+.command-palette-list li.is-active { background: color-mix(in srgb, var(--teal) 14%, transparent); }
+.command-palette-list li.is-active > svg { color: var(--teal); }
+.command-palette-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.command-palette-list small { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .78rem; }
+.command-palette-status { margin: 0; padding: 8px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
+@media (max-width: 520px) {
+  .command-palette-backdrop { padding-top: 12px; }
+  .command-palette-list li { grid-template-columns: 20px minmax(0, 1fr); }
+  .command-palette-list small { grid-column: 2; max-width: none; }
+}
+:root[data-color-style="neutral"] .command-palette-list li.is-active { background: var(--soft); }

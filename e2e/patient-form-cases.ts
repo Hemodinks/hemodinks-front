@@ -16,6 +16,11 @@ async function addProcedure(page: Page) {
 }
 
 async function download(page: Page, label: string, extension: string, prefix: string) {
+  // A exportação da listagem fica no painel do botão "Exportar"; a da ficha é direta.
+  if (/^Exportar (PDF|Planilha)$/.test(label)) await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+  // No celular a exportação da ficha fica no menu "Exportar ficha".
+  const fichaMenu = page.getByRole('button', { name: 'Exportar ficha', exact: true });
+  if (/^Exportar ficha /.test(label) && await fichaMenu.isVisible()) await fichaMenu.click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: label, exact: true }).click();
   const file = await pending;
@@ -29,6 +34,8 @@ async function download(page: Page, label: string, extension: string, prefix: st
 
 async function noOverflow(page: Page) {
   const problems = await page.locator('.patient-form-panel :is(input:not(.sr-only), textarea, button, .combobox-listbox)').evaluateAll((elements) => elements.filter((el) => {
+    // Atalhos de seção no celular: faixa com rolagem horizontal própria, os de fora da tela são esperados.
+    if (el.closest('.patient-form-section-nav ol')) return false;
     const rect = el.getBoundingClientRect();
     return rect.width && (rect.left < -1 || rect.right > window.innerWidth + 1);
   }).map((el) => el.outerHTML.slice(0, 150)));
@@ -185,7 +192,8 @@ export function registerPatientFormTests({ setup, login }: Dependencies) {
       const api = await mockPatientFormApi(page, base.pacientes[0], base.token);
       await login(page, '/pacientes');
       await page.getByRole('button', { name: 'Novo paciente', exact: true }).click();
-      await expect(page.getByRole('button', { name: 'Exportar ficha PDF' })).toBeDisabled();
+      // Sem dados mínimos, a exportação da ficha nem aparece em "Novo paciente".
+      await expect(page.getByRole('button', { name: 'Exportar ficha PDF' })).toHaveCount(0);
       await page.getByRole('button', { name: 'Cadastrar paciente' }).click();
       await expect(page.getByLabel('Paciente', { exact: true })).toBeFocused();
       await page.getByLabel('Paciente', { exact: true }).fill('Paciente Fluxo Completo');
@@ -259,21 +267,24 @@ export function registerPatientFormTests({ setup, login }: Dependencies) {
       const api = await mockPatientFormApi(page, base.pacientes[0], base.token);
       api.patients.push({ ...api.patients[0], id: 22, nomePaciente: 'Paciente Outro', procedimento: 'Outro procedimento' });
       await login(page, '/pacientes');
-      await page.locator('.patient-filters-accordion > summary').click();
+      await page.getByRole('button', { name: /^Filtros de pacientes/ }).click();
       await page.getByLabel('Procedimento', { exact: true }).fill('Consulta');
       await expect(page.locator('.patients-table tbody tr')).toHaveCount(1);
       expect(api.queries.some((query) => query.get('procedimento') === 'Consulta')).toBe(true);
       const row = page.locator('.patients-table tbody tr').first();
       await expect(row.locator('td').nth(0)).toHaveText('Paciente Hemodinks');
       await expect(row.locator('td').nth(1).getByTitle('Editar')).toBeVisible();
-      await expect(row.locator('td').nth(1).getByTitle('Excluir', { exact: true })).toBeVisible();
+      await expect(row.locator('td').nth(1).getByTitle('Inativar', { exact: true })).toHaveCount(0);
+      await expect(row.getByRole('button', { name: 'Mais ações de Paciente Hemodinks', exact: true })).toBeVisible();
       const bytes = await download(page, 'Exportar Planilha', 'xlsx', 'pacientes-');
       expect(bytes.toString()).toContain('Paciente Hemodinks');
       expect(bytes.toString()).not.toContain('Paciente Outro');
       await download(page, 'Exportar PDF', 'pdf', 'pacientes-');
-      await row.getByTitle('Excluir', { exact: true }).click();
+      await row.getByRole('button', { name: 'Mais ações de Paciente Hemodinks', exact: true }).click();
+      await page.getByRole('button', { name: 'Inativar Paciente Hemodinks', exact: true }).click();
+      await page.getByRole('dialog').getByLabel('Motivo (obrigatório)').fill('Paciente transferido');
       await page.getByRole('dialog').getByRole('button', { name: 'Sim', exact: true }).click();
-      await expect(page.getByText('Paciente excluído.', { exact: true })).toBeVisible();
+      await expect(page.getByText('Paciente inativado.', { exact: true })).toBeVisible();
       expect(api.patients.some((p) => p.id === 10)).toBe(false);
     });
 
@@ -344,6 +355,37 @@ export function registerPatientFormTests({ setup, login }: Dependencies) {
             await page.screenshot({ path: testInfo.outputPath(`ficha-${width}-${theme}.png`), fullPage: true });
           }
         }
+      });
+    }
+
+    for (const width of [1440, 820, 390]) {
+      test(`issue315: trilha de auditoria do paciente sob demanda em ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const base = await setup(page);
+        await mockPatientFormApi(page, base.pacientes[0], base.token);
+        const auditRequests: string[] = [];
+        await page.route('http://localhost:5000/api/auditoria-clinica**', (route) => {
+          auditRequests.push(route.request().url());
+          return route.fulfill({ json: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1, items: [{
+            id: 1, dataUtc: '2026-11-23T15:00:00Z', usuarioId: 1, equipeOperadorId: null, usuarioNome: 'George Marcone',
+            equipeOperadorNome: null, acao: 'paciente.ler', recurso: 'paciente', recursoId: String(base.pacientes[0].id),
+            statusCode: 200, sucesso: true, ipTruncado: '203.0.113.0' }] } });
+        });
+        await login(page, '/pacientes');
+        await page.getByRole('button', { name: 'Editar Paciente Hemodinks', exact: true }).click();
+        // A trilha fica numa aba da ficha e só consulta a API quando a aba é aberta.
+        const tab = page.getByRole('tab', { name: 'Trilha de auditoria' });
+        await expect(tab).toBeVisible();
+        expect(auditRequests).toHaveLength(0);
+        await tab.click();
+        const table = page.getByRole('table', { name: 'Trilha de auditoria do paciente' });
+        await expect(table.getByText('Visualizou o cadastro')).toBeVisible();
+        await expect(table.getByText('George Marcone')).toBeVisible();
+        expect(auditRequests).toHaveLength(1);
+        expect(new URL(auditRequests[0]).searchParams.get('pacienteId')).toBe(String(base.pacientes[0].id));
+        await page.getByRole('tab', { name: 'Dados do paciente' }).click();
+        await expect(page.getByLabel('Paciente', { exact: true })).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       });
     }
   });

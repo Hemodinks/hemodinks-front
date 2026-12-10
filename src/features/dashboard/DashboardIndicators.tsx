@@ -1,0 +1,67 @@
+import { useEffect, useState } from 'react';
+import { Gauge } from 'lucide-react';
+import { getIndicadoresClinica, type IndicadoresClinica } from '../../services';
+import { pluralize } from '../../shared/utils/pluralize';
+import './dashboard-indicators.css';
+
+type Props = { token: string; onOpenBilling?: () => void };
+type State = { loading: boolean; data: IndicadoresClinica | null; failed: boolean };
+
+export const INDICATOR_PERIODS = [3, 6, 12] as const;
+const days = (value: number | null) => value == null ? '—' : `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${value === 1 ? 'dia' : 'dias'}`;
+const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const percent = (value: number | null) => value == null ? '—' : value.toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
+
+function isIndicadores(value: unknown): value is IndicadoresClinica {
+  return Boolean(value) && typeof value === 'object' && typeof (value as IndicadoresClinica).cirurgiasConsolidadas === 'number';
+}
+
+// Indicadores de gestão no painel (#462): tempo até consolidar, até receber e taxa de glosa. Cartões, sem gráfico.
+// Só para quem acessa o faturamento; o recorte (clínica, médico ou equipe) vem da API. Falha aqui não afeta o painel.
+export function DashboardIndicators({ token, onOpenBilling }: Props) {
+  const [meses, setMeses] = useState<number>(6);
+  const [state, setState] = useState<State>({ loading: true, data: null, failed: false });
+
+  useEffect(() => {
+    let active = true;
+    getIndicadoresClinica(token, meses)
+      .then(data => { if (active) setState({ loading: false, data: isIndicadores(data) ? data : null, failed: !isIndicadores(data) }); })
+      .catch(() => { if (active) setState({ loading: false, data: null, failed: true }); });
+    return () => { active = false; };
+  }, [token, meses]);
+
+  const changePeriod = (period: number) => {
+    if (period === meses) return;
+    setMeses(period);
+    setState(current => ({ ...current, loading: true }));
+  };
+  const data = state.data;
+  const cards = data ? [
+    { label: 'Da solicitação à consolidação', value: days(data.diasMediosSolicitacaoConsolidacao),
+      hint: data.amostraSolicitacaoConsolidacao ? `Média de ${pluralize(data.amostraSolicitacaoConsolidacao, 'cirurgia', 'cirurgias')}` : 'Sem cirurgias com data de solicitação' },
+    { label: 'Da consolidação ao recebimento', value: days(data.diasMediosConsolidacaoRecebimento),
+      hint: data.amostraConsolidacaoRecebimento ? `Média de ${pluralize(data.amostraConsolidacaoRecebimento, 'cirurgia paga', 'cirurgias pagas')}` : 'Nenhuma cirurgia paga com data' },
+    { label: 'Taxa de glosa', value: percent(data.taxaGlosa),
+      hint: data.valorFaturado ? `${money(data.valorGlosado)} de ${money(data.valorFaturado)}` : 'Sem valores faturados' },
+    { label: 'Cirurgias consolidadas', value: data.cirurgiasConsolidadas.toLocaleString('pt-BR'), hint: `Nos últimos ${meses} meses` },
+  ] : [];
+
+  return <section className="dashboard-section dashboard-indicators" aria-labelledby="dashboard-indicators-title" aria-busy={state.loading}>
+    <div className="dashboard-indicators-head">
+      <h3 id="dashboard-indicators-title"><Gauge size={21} aria-hidden="true" />Indicadores<small>pela data da consolidação</small></h3>
+      <div className="dashboard-indicators-periods" role="group" aria-label="Período dos indicadores">
+        {INDICATOR_PERIODS.map(period => <button key={period} type="button" aria-pressed={meses === period}
+          className={meses === period ? 'is-active' : undefined} onClick={() => changePeriod(period)}>{period} meses</button>)}
+      </div>
+    </div>
+    {state.loading && !data ? <p className="dashboard-indicators-state" role="status">Calculando indicadores…</p>
+      : state.failed || !data ? <p className="dashboard-indicators-state">Não foi possível calcular os indicadores agora.</p>
+      : <dl className="dashboard-indicators-grid">
+        {cards.map(card => <div key={card.label} className="dashboard-indicators-card">
+          <dt>{card.label}</dt>
+          <dd><strong>{card.value}</strong><small>{card.hint}</small></dd>
+        </div>)}
+      </dl>}
+    {onOpenBilling && data && <button type="button" className="dashboard-indicators-link" onClick={onOpenBilling}>Ver faturamento</button>}
+  </section>;
+}

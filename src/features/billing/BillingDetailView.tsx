@@ -35,12 +35,12 @@ export function BillingDetailView({
     <section className="workspace billing-workspace">
       <section className="billing-detail-view">
         <div className="billing-detail-toolbar">
-          <Button className="billing-back-button" onClick={onBack}>
-            <ArrowLeft size={16} />
-            Voltar para pacientes
+          <Button className="billing-back-button" onClick={onBack} aria-label="Voltar ao faturamento">
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span className="billing-back-full">Voltar ao faturamento</span><span className="billing-back-short">Voltar</span>
           </Button>
           <div className="billing-detail-toolbar-actions">
-            {lastUpdatedLabel && <span className="billing-detail-toolbar-note">Atualizado em {lastUpdatedLabel}</span>}
+            {lastUpdatedLabel && <span className="billing-detail-toolbar-note"><span className="billing-detail-toolbar-prefix">Atualizado em </span>{lastUpdatedLabel}</span>}
             <IconButton
               label="Atualizar faturamento médico"
               title="Atualizar faturamento"
@@ -125,7 +125,7 @@ export function BillingDetailView({
                 <div className="billing-section-heading">
                   <div><span className="eyebrow">Checklist do faturamento</span><h4>Pontos solicitados para auditoria médica</h4></div>
                 </div>
-                <BillingChecklist items={record.billingChecklist} />
+                <BillingChecklist items={record.billingChecklist} groupConferred />
               </section>
             </>
           ) : (

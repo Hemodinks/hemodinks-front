@@ -22,22 +22,23 @@ function setup() {
   return { ...view, client, session, user: userEvent.setup() };
 }
 
+// Resultados em tabela: os dados, valores e checklist abrem pela ação "Detalhes" da linha.
 async function openRecordInfo(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByText('Ver dados e valores do atendimento'));
+  await user.click(await screen.findByRole('button', { name: 'Detalhes de Atendimento A' }));
 }
 
 describe('motivos de checklist dos relatórios', () => {
-  it('mantém os dados e valores fechados e o cabeçalho do atendimento visível', async () => {
+  it('mantém os detalhes fechados, com a linha do atendimento, o PDF e a ação Detalhes visíveis', async () => {
     const { user } = setup();
-    expect(await screen.findByRole('heading', { name: 'Atendimento A' })).toBeVisible();
-    const paymentLabel = screen.getByText('Tipo de cirurgia', { selector: 'dt' });
-    const pdf = screen.getByRole('button', { name: 'PDF' });
-    expect(paymentLabel).not.toBeVisible();
-    expect(screen.getByText('Faturado', { selector: 'span' })).not.toBeVisible();
-    expect(pdf).toBeVisible();
+    expect(await screen.findByText('Atendimento A', { selector: 'td strong' })).toBeVisible();
+    expect(screen.queryByText('Tipo de cirurgia', { selector: 'dt' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'PDF de Atendimento A' })).toBeVisible();
+    const details = screen.getByRole('button', { name: 'Detalhes de Atendimento A' });
+    expect(details).toHaveAttribute('aria-expanded', 'false');
     await openRecordInfo(user);
-    expect(paymentLabel).toBeVisible();
-    expect(screen.getByText('Faturado', { selector: 'span' })).toBeVisible();
+    expect(details).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Tipo de cirurgia', { selector: 'dt' })).toBeVisible();
+    expect(screen.getByText('Faturado', { selector: '.report-financial-grid span' })).toBeVisible();
   });
 
   it('abre somente alertas reais do atendimento pago e separa a situação financeira', async () => {
@@ -64,7 +65,7 @@ describe('motivos de checklist dos relatórios', () => {
 
   it('oferece Completo por padrão e permite selecionar Sintético antes da geração', async () => {
     const { user } = setup();
-    await user.click(screen.getByText('Filtros', { selector: 'span' }));
+    await user.click(screen.getByRole('button', { name: 'Exportar' }));
     const select = screen.getByRole('combobox', { name: 'Formato do relatório' });
     expect(select).toHaveValue('complete');
     await user.selectOptions(select, 'synthetic');
@@ -73,13 +74,13 @@ describe('motivos de checklist dos relatórios', () => {
 
   it('aplica filtros à lista global de motivos sem manter registros da consulta anterior', async () => {
     const { user } = setup();
-    await user.click(await screen.findByRole('button', { name: /Atendimentos com checklist incompleto/ }));
+    await user.click(await screen.findByRole('button', { name: /Checklist incompleto/ }));
     expect(screen.getByRole('dialog')).toHaveTextContent('Atendimento A');
     await user.keyboard('{Escape}');
-    await user.click(screen.getByText('Filtros', { selector: 'span' }));
+    await user.click(screen.getByRole('button', { name: /^Filtros dos relatórios/ }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'pending');
     await user.click(screen.getByRole('button', { name: 'Consultar' }));
-    await user.click(screen.getByRole('button', { name: /Atendimentos com checklist incompleto/ }));
+    await user.click(screen.getByRole('button', { name: /Checklist incompleto/ }));
     expect(screen.getByRole('dialog')).not.toHaveTextContent('Atendimento A');
     expect(screen.getByRole('dialog')).toHaveTextContent('Nenhuma pendência encontrada');
   });

@@ -78,7 +78,6 @@
 
 .agenda-monthbar {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 40px;
   align-items: center;
   gap: 10px;
   margin: 14px 0 12px;
@@ -118,9 +117,7 @@
 .agenda-day {
   position: relative;
   min-width: 0;
-  min-height: 94px;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
   align-items: start;
   gap: 5px;
   border: 1px solid var(--line);
@@ -564,7 +561,6 @@
   }
 
   .agenda-day {
-    min-height: 74px;
     padding: 6px;
   }
 

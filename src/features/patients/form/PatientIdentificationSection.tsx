@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { PacienteFormData } from '../../../types';
 import { DateInput } from '../../../shared/components/DateInput';
-import { TextField } from '../../../shared/components/ui';
+import { CheckboxField, TextField } from '../../../shared/components/ui';
 import { isValidDate, MAX_NAME_LENGTH } from '../../../shared/utils/formatters';
 import { getSurgeryStatusLabel, type StatusCirurgia } from '../../../shared/surgeryStatus';
 import { getPatientChronologyError } from '../patientUtils';
@@ -51,6 +51,8 @@ export function PatientIdentificationSection({ formData, setFormData }: Props) {
         <span>Status da cirurgia</span>
         <span className={`status-pill ${status === 'Consolidada' ? 'ok' : 'warning'}`}>{getSurgeryStatusLabel(status)}</span>
       </p>
+      {/* Situação do cadastro (antes ficava em Financeiro). */}
+      <CheckboxField className="patient-active-field" label="Paciente ativo" checked={formData.ativo} onCheckedChange={(checked) => setFormData((current) => ({ ...current, ativo: checked }))} />
     </>
   );
 }

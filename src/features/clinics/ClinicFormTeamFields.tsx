@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { TeamIdentificationMode } from '../../types';
 import { PasswordInput } from '../../shared/components/PasswordInput';
 import { TextField } from '../../shared/components/ui';
@@ -7,12 +7,14 @@ import { MAX_TEAM_NAME_LENGTH } from '../../shared/utils/formatterConstants';
 import { getTeamIdentificationDescription, TEAM_IDENTIFICATION_OPTIONS } from '../../shared/utils/teamIdentification';
 import { MAX_ADMIN_PASSWORD_LENGTH, MAX_BRAZIL_MOBILE_MASK_LENGTH, type ClinicFormData } from './clinicFormModel';
 
-type Props = { passwordError?: boolean; editing: boolean; form: ClinicFormData; setForm: Dispatch<SetStateAction<ClinicFormData>> };
+// existingTeams: na edição, a lista das equipes da clínica fica no topo desta mesma seção (antes era um painel à parte).
+type Props = { passwordError?: boolean; editing: boolean; form: ClinicFormData; setForm: Dispatch<SetStateAction<ClinicFormData>>; existingTeams?: ReactNode };
 
-export function ClinicFormTeamFields({ editing, form, setForm, passwordError }: Props) {
+export function ClinicFormTeamFields({ editing, form, setForm, passwordError, existingTeams }: Props) {
   return (
-    <fieldset className="clinic-team-fields" data-tour="clinics-team">
-      <legend>{editing ? 'Adicionar equipe' : 'Equipe inicial'}</legend>
+    <fieldset className="clinic-form-section clinic-team-fields" data-tour="clinics-team">
+      <legend>{editing ? 'Equipes' : 'Equipe inicial'}</legend>
+      {existingTeams}
       <label className="clinic-team-toggle"><input type="checkbox" checked={form.criarEquipeInicial} onChange={(event) => setForm((current) => ({ ...current, criarEquipeInicial: event.target.checked }))} />{editing ? 'Adicionar uma nova equipe a esta clínica' : 'Cadastrar uma equipe junto com a clínica'}</label>
       <small className="file-hint">A equipe usará uma conta coletiva vinculada exclusivamente a esta clínica.</small>
       {form.criarEquipeInicial && <div className="clinic-team-content">

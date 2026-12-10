@@ -3,6 +3,7 @@ import { queueEventEmailNotification } from '../../services/eventEmailService';
 import { agendaRange, type AgendaView } from './agendaViews';
 import type { AgendaEventFilters } from '../../services/eventsService';
 import { useAgendaRecipients } from './useAgendaRecipients';
+import { clearPendingAgendaPatient, peekPendingAgendaPatient } from './agendaPatientHandoff';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   completeAgendaEvent, createAgendaEvent, deleteAgendaEvent,
@@ -25,7 +26,10 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
   const todayKey = useMemo(() => toDateKey(new Date()), []);
   const [visibleMonth, setVisibleMonth] = useState(() => fromDateKey(todayKey));
   const [selectedDate, setSelectedDate] = useState(todayKey);
-  const [activeSection, setActiveSection] = useState<AgendaSection>('calendario');
+  // #461: vindo de "Agendar na agenda" na ficha, abre o cadastro já vinculado ao paciente.
+  const [handoff] = useState(peekPendingAgendaPatient);
+  useEffect(() => { clearPendingAgendaPatient(); }, []);
+  const [activeSection, setActiveSection] = useState<AgendaSection>(handoff ? 'cadastro' : 'calendario');
   const [view, setView] = useState<AgendaView>('month');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -40,14 +44,15 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
   const range = agendaRange(view, visibleMonth, selectedDate);
   const { events, loading, eventsError, loadEvents, invalidateEvents } = useAgendaEvents(session, range.from, range.to, filters);
   const { medicalUsers, notificationRecipientOptions, notificationRecipientsLoading, notificationRecipientsError, recipientSearch } = useAgendaRecipients(session);
-  const [holidays, setHolidays] = useState<PublicHoliday[]>([]);
-  const [holidayLoading, setHolidayLoading] = useState(false);
   const [formLoading, setFormLoading] = useState(false);
   const [error, setError] = useState('');
-  const [holidayError, setHolidayError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [editingEventId, setEditingEventId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<AgendaFormData>(() => buildEmptyForm(todayKey, isMedical, session.user.id));
+  const [formData, setFormData] = useState<AgendaFormData>(() => {
+    const empty = buildEmptyForm(todayKey, isMedical, session.user.id);
+    return handoff ? { ...empty, title: handoff.procedimento?.trim() ? `Cirurgia: ${handoff.procedimento.trim()}`.slice(0, 255) : 'Cirurgia',
+      pacienteId: handoff.id, pacienteNome: handoff.nome } : empty;
+  });
 
   const manualEnd = useRef(false);
   const [validationAttempted, setValidationAttempted] = useState(false);
@@ -64,6 +69,23 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
   };
 
   const days = useMemo(() => monthGrid(visibleMonth), [visibleMonth]);
+  // #292: feriados guardados com a chave dos anos pedidos; "carregando" e erro saem dela (sem setState síncrono).
+  // Durante a carga continua valendo a lista anterior, como antes.
+  const holidayYears = useMemo(() => Array.from(new Set(days.map((date) => date.getFullYear()))), [days]);
+  const holidayKey = holidayYears.join(',');
+  const [holidayState, setHolidayState] = useState<{ key: string; holidays: PublicHoliday[]; error: string }>({ key: '', holidays: [], error: '' });
+  const holidays = holidayState.holidays;
+  const holidayLoading = holidayState.key !== holidayKey;
+  const holidayError = holidayLoading ? '' : holidayState.error;
+  useEffect(() => {
+    let active = true;
+    void Promise.all(holidayYears.map((year) => getBrazilPublicHolidays(year)))
+      .then((result) => { if (active) setHolidayState({ key: holidayKey, holidays: result.flat(), error: '' }); })
+      .catch((caughtError) => {
+        if (active) setHolidayState((current) => ({ key: holidayKey, holidays: current.holidays, error: getErrorMessage(caughtError) }));
+      });
+    return () => { active = false; };
+  }, [holidayKey, holidayYears]);
   const holidayByDate = useMemo(() => new Map(holidays.filter((holiday) => holiday.global || holiday.types?.includes('Public'))
     .map((holiday) => [holiday.date, holiday])), [holidays]);
   const selectedHoliday = holidayByDate.get(selectedDate);
@@ -71,12 +93,6 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
     .sort((first, second) => new Date(first.start).getTime() - new Date(second.start).getTime()), [events, selectedDate]);
   const pendingEventsCount = events.filter((event) => !event.isCompleted).length;
 
-  useEffect(() => {
-    const years = Array.from(new Set(days.map((date) => date.getFullYear())));
-    setHolidayLoading(true); setHolidayError('');
-    void Promise.all(years.map((year) => getBrazilPublicHolidays(year))).then((result) => setHolidays(result.flat()))
-      .catch((caughtError) => setHolidayError(getErrorMessage(caughtError))).finally(() => setHolidayLoading(false));
-  }, [days]);
   const resetForm = (dateKey = selectedDate) => { manualEnd.current = false; setValidationAttempted(false); setServerFieldErrors({}); setEditingEventId(null); setFormData(buildEmptyForm(dateKey, isMedical, session.user.id)); };
   const openCalendarSection = () => setActiveSection('calendario');
   const openCadastroSection = () => setActiveSection('cadastro');
@@ -111,6 +127,7 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
       notifyMedicalProfile: formData.notifyMedicalProfile, notifyUser: formData.notifyUser, reminderPeriodMinutes: reminderPeriod,
       notificationMessage: formData.notificationMessage.trim() || null, notifyAllAllowedRecipients: formData.notifyAllAllowedRecipients,
       notificationUserIds: formData.notificationUserIds, notificationGroupIds: formData.notificationGroupIds,
+      ...(formData.pacienteId !== undefined ? { pacienteId: formData.pacienteId } : {}),
     };
   };
   const toggleNotificationUser = (userId: number) => setFormData((current) => ({ ...current,
@@ -120,6 +137,8 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
     notificationGroupIds: current.notificationGroupIds.includes(groupId) ? current.notificationGroupIds.filter((id) => id !== groupId) : [...current.notificationGroupIds, groupId],
   }));
   const openDraftForSelectedDate = () => { resetForm(selectedDate); openCadastroSection(); };
+  // "+" de um dia no calendário: seleciona o dia e abre o cadastro já com a data (sem depender do estado ainda não aplicado).
+  const openDraftForDate = (date: Date) => { handleSelectDate(date); resetForm(toDateKey(date)); openCadastroSection(); };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setError(''); setSuccessMessage('');
@@ -168,7 +187,8 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
       endTime: agendaEvent.isAllDay ? '10:00' : toTimeInput(end), notifyMedicalProfile: agendaEvent.notifyMedicalProfile,
       medicalUserId: agendaEvent.medicalUserId ? String(agendaEvent.medicalUserId) : '', notifyUser: agendaEvent.notifyUser,
       reminderPeriodMinutes: String(agendaEvent.reminderPeriodMinutes ?? defaultReminderMinutes), notificationMessage: '',
-      notifyAllAllowedRecipients: false, notificationUserIds: [], notificationGroupIds: [], sendEmailOnCreate: false });
+      notifyAllAllowedRecipients: false, notificationUserIds: [], notificationGroupIds: [], sendEmailOnCreate: false,
+      ...(agendaEvent.pacienteId ? { pacienteId: agendaEvent.pacienteId } : {}) });
   };
   const completeSelectedEvent = async (agendaEvent: AgendaEvent) => {
     setError(''); setSuccessMessage('');
@@ -190,6 +210,6 @@ export function useAgendaController({ session, isMedical }: UseAgendaControllerO
     notificationRecipientsLoading, notificationRecipientsError, recipientSearch, loading, holidayLoading, formLoading, error: error || eventsError, holidayError,
     successMessage, editingEventId, formData, setFormData, fieldErrors, changeScheduleField, days, holidayByDate, selectedHoliday, selectedEvents, pendingEventsCount,
     loadEvents, openCalendarSection, openCadastroSection, handleSelectDate, handlePreviousMonth, handleNextMonth, handleToday,
-    resetForm, toggleNotificationUser, toggleNotificationGroup, openDraftForSelectedDate, handleSubmit, handleEdit, handleComplete,
+    resetForm, toggleNotificationUser, toggleNotificationGroup, openDraftForSelectedDate, openDraftForDate, handleSubmit, handleEdit, handleComplete,
     handleDelete, confirmationDialog };
 }

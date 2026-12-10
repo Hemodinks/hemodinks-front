@@ -63,8 +63,7 @@
 .cookie-modal-actions { justify-content: flex-end; }
 
 @media (max-width: 760px) {
-  .cookie-banner { grid-template-columns: 1fr; }
-  .cookie-banner-actions { display: grid; grid-template-columns: 1fr; }
+  .cookie-banner { grid-template-columns: 1fr; padding: 12px; gap: 10px; }
   .cookie-category { align-items: flex-start; }
   .cookie-modal-actions { display: grid; grid-template-columns: 1fr; }
 }

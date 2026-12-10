@@ -3,7 +3,9 @@ import type { IdentityChangedHandler } from '../../shared/identityChange';
 import type { AuthSession, User, UserFormData } from '../../types';
 import { UserForm } from './UserForm';
 import { UserList } from './UserList';
+import type { UserStatusFilter } from './useUserList';
 import './users.css';
+import './users-mobile.css';
 
 type UsersPageProps = {
   identitySession: AuthSession;
@@ -37,6 +39,13 @@ type UsersPageProps = {
   setFormData: Dispatch<SetStateAction<UserFormData>>;
   setSearchTerm: (value: string) => void;
   setCurrentPage: (page: number | ((current: number) => number)) => void;
+  profileFilter: number | '';
+  setProfileFilter: (value: number | '') => void;
+  statusFilter: UserStatusFilter;
+  setStatusFilter: (value: UserStatusFilter) => void;
+  usersSummary: { ativos: number; inativos: number } | null;
+  pageSize: number;
+  setPageSize: (value: number) => void;
   onSortChange: (field: string) => void;
   closeUserForm: () => void;
   openNewUserForm: () => void;
@@ -85,6 +94,13 @@ export function UsersPage({
   setFormData,
   setSearchTerm,
   setCurrentPage,
+  profileFilter,
+  setProfileFilter,
+  statusFilter,
+  setStatusFilter,
+  usersSummary,
+  pageSize,
+  setPageSize,
   onSortChange,
   closeUserForm,
   openNewUserForm,
@@ -148,6 +164,13 @@ export function UsersPage({
           isSuperAdmin={isSuperAdmin}
           onSearchChange={setSearchTerm}
           onPageChange={setCurrentPage}
+          profileFilter={profileFilter}
+          onProfileFilterChange={setProfileFilter}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          usersSummary={usersSummary}
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
           onSortChange={onSortChange}
           onRefresh={refreshUsers}
           onOpenNewUserForm={openNewUserForm}

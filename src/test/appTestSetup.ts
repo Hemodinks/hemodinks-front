@@ -17,8 +17,8 @@ export const currentLegalAcceptance = {
   },
   privacyNotice: {
     documentType: 'PrivacyNoticeAcknowledgement' as const,
-    currentVersion: '1.2',
-    acceptedVersion: '1.2',
+    currentVersion: '1.3',
+    acceptedVersion: '1.3',
     acceptedAtUtc: '2026-09-03T15:30:00Z',
     isCurrent: true,
   },
@@ -37,8 +37,8 @@ export const pendingLegalAcceptance = {
 
 export const currentPrivacyPreference = {
   hasPreference: true,
-  currentDocumentVersion: '1.2',
-  documentVersion: '1.2',
+  currentDocumentVersion: '1.3',
+  documentVersion: '1.3',
   preferencesEnabled: true,
   analyticsEnabled: false,
   acceptedAtUtc: '2026-09-03T15:30:00Z',
@@ -86,6 +86,8 @@ export function resetAppTestState() {
     upcomingEventsCount: 0,
   });
   vi.mocked(api.getDashboardNotifications).mockResolvedValue([]);
+  vi.mocked(api.getPlatformNotifications).mockResolvedValue({ naoLidas: 0, itens: [] });
+  vi.mocked(api.markPlatformNotificationsAsRead).mockResolvedValue({ updated: 0 });
   vi.mocked(api.getCurrentLicenca).mockResolvedValue(buildMedicalLicense());
   vi.mocked(api.getSystemSettings).mockResolvedValue({
     id: 1,
@@ -112,6 +114,8 @@ export function resetAppTestState() {
     dataAtualizacao: '2026-06-22T12:00:00Z',
   });
   vi.mocked(api.getAgendaEvents).mockResolvedValue([]);
+  vi.mocked(api.getAuditoriaConfiguracao).mockResolvedValue({ auditarAtendimentos: false });
+  vi.mocked(api.updateAuditoriaConfiguracao).mockResolvedValue({ auditarAtendimentos: false });
   vi.mocked(api.getAgendaMedicalUsers).mockResolvedValue([]);
   vi.mocked(api.getAgendaNotificationRecipientOptions).mockResolvedValue({
     canNotifyAllAllowedRecipients: true,

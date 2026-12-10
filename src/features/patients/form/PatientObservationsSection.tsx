@@ -14,10 +14,10 @@ type Props = {
 export function PatientObservationsSection({ editingPacienteId, formData, setFormData, onOpen }: Props) {
   return (
     <div className="patient-observation-field">
-      <div className="patient-observation-header">
-        <span className="field-label">Observacoes</span>
-        {editingPacienteId && onOpen && <Button className="patient-observation-action" onClick={onOpen}><MessageSquareText size={16} />Abrir conversa</Button>}
-      </div>
+      {/* O rótulo do campo ("Nova observação") já identifica o bloco; só o atalho da conversa fica acima. */}
+      {editingPacienteId && onOpen && <div className="patient-observation-header">
+        <Button className="patient-observation-action" onClick={onOpen}><MessageSquareText size={16} />Abrir conversa</Button>
+      </div>}
       <TextareaField
         label="Nova observação"
         value={formData.novaObservacao}

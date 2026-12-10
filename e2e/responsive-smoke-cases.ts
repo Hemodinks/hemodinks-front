@@ -25,6 +25,9 @@ async function expectNoOverflow(page: Page) {
 }
 
 async function downloadReport(page: Page, name: string, extension: 'pdf' | 'xlsx') {
+  // A exportação da listagem de pacientes fica no painel do botão "Exportar".
+  const opener = page.getByRole('button', { name: 'Exportar', exact: true });
+  if (await opener.count()) await opener.click();
   const button = page.getByRole('button', { name, exact: true });
   await expectWithinViewport(page, button);
   const pending = page.waitForEvent('download');
@@ -60,7 +63,7 @@ export function registerResponsiveSmokeCases({ setup, login }: Dependencies) {
     test('responsive #163: login, menu e navegação acessível', async ({ page }) => {
       await setup(page);
       await login(page, '/dashboard');
-      await expect(page.getByRole('heading', { name: 'Olá, George' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), George$/ })).toBeVisible();
       await expectNoOverflow(page);
       const openMenu = page.getByRole('button', { name: 'Abrir menu', exact: true });
       if (await openMenu.isVisible()) {
@@ -71,6 +74,8 @@ export function registerResponsiveSmokeCases({ setup, login }: Dependencies) {
       const patients = page.getByRole('button', { name: /^Pacientes(?:\s|$)/ });
       await expectWithinViewport(page, patients);
       await patients.click();
+      // Administrador: accordion (Cadastro de Pacientes, Auditoria).
+      if (await patients.getAttribute('aria-expanded') !== null) await page.getByRole('button', { name: /^Cadastro de Pacientes/ }).click();
       await expect(page.getByRole('heading', { name: 'Pacientes', exact: true })).toBeVisible();
       await expect(page.locator('.patient-list-panel')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Novo paciente', exact: true })).toBeVisible();
@@ -138,7 +143,7 @@ export function registerResponsiveSmokeCases({ setup, login }: Dependencies) {
       await login(page, '/pacientes');
       const rows = page.locator('.patients-table tbody tr');
       await expect(rows).toHaveCount(2);
-      await page.locator('.patient-filters-accordion > summary').click();
+      await page.getByRole('button', { name: /^Filtros de pacientes/ }).click();
       const procedure = page.getByLabel('Procedimento', { exact: true });
       await expectWithinViewport(page, procedure);
       await procedure.fill('Consulta');

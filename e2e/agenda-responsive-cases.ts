@@ -5,6 +5,11 @@ type Helpers = {
   mockApi: (page: Page) => Promise<{ createdEventPayload: unknown }>;
   loginViaUi: (page: Page, path?: string) => Promise<void>;
 };
+// Celular: seções do cadastro começam recolhidas; abre se o botão existir e estiver fechado.
+export async function expandAgendaSection(page: Page, name: string) {
+  const toggle = page.getByRole('button', { name, exact: true });
+  if (await toggle.count() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+}
 export function registerAgendaResponsiveCases({ mockApi, loginViaUi }: Helpers) {
   for (const viewport of [{ name: 'desktop', width: 1440, height: 900 },
     { name: 'tablet', width: 820, height: 1180 }, { name: 'mobile', width: 390, height: 844 }, { name: 'mobile-compact', width: 320, height: 740 }]) {
@@ -33,8 +38,11 @@ export function registerAgendaResponsiveCases({ mockApi, loginViaUi }: Helpers) 
       await page.getByLabel('Descrição', { exact: true }).fill('Cadastro responsivo com destinatários');
       await page.getByLabel('Hora', { exact: true }).first().fill('09:00');
       await expect(page.getByLabel('Hora', { exact: true }).nth(1)).toHaveValue('10:00');
-      await page.getByLabel('Mensagem da notificação').fill('Reunião da clínica selecionada');
+      // A mensagem aparece depois de escolher o destinatário (para quem → mensagem → e-mail).
+      await expandAgendaSection(page, 'Destinatários');
+      await expect(page.getByLabel('Mensagem da notificação')).toHaveCount(0);
       await page.locator('.agenda-recipient-list input[type="checkbox"]').first().check();
+      await page.getByLabel('Mensagem da notificação').fill('Reunião da clínica selecionada');
       const bounds = await page.getByLabel('Início', { exact: true }).boundingBox();
       const timeBounds = await page.getByLabel('Hora', { exact: true }).first().boundingBox();
       if (viewport.width <= 760) expect(timeBounds!.y).toBeGreaterThan(bounds!.y + bounds!.height);

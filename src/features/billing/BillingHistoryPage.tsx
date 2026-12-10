@@ -2,7 +2,7 @@ import { SurgeryStatusFilter } from '../../shared/components/SurgeryStatusFilter
 import { SurgeryTypeFilter } from '../../shared/components/SurgeryTypeField';
 import type { StatusCirurgia } from '../../shared/surgeryStatus';
 import { getSurgeryTypeLabel, type TipoCirurgia } from '../../shared/surgeryType';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { sessionEpoch } from '../../services/sessionEpoch';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3, CalendarClock, ChevronDown, Download, FileText, History, ReceiptText, Trash2, TriangleAlert, Upload, Wallet } from 'lucide-react';
@@ -13,10 +13,12 @@ import { formatCurrency, toDisplayDate } from '../../shared/utils/formatters';
 import { BillingSummaryModal } from './BillingPageComponents';
 import { BillingHistoryCharts, BillingHistoryMonthSummary, QuarterlyDashboard } from './BillingHistoryInsights';
 import { buildBillingHistory, getBillingHistoryMonthTone, getBillingQuarterHighlights } from './billingHistory';
+import { pluralize } from '../../shared/utils/pluralize';
 import { loadBillingPatients, sortBillingRecords, type BillingDateSortField } from './billingPageUtils';
 import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
 import type { BillingPageProps } from './billingPageTypes';
 import { buildBillingRecords, createEmptyBillingFilters, filterBillingRecords, type BillingRecord } from './billingUtils';
+import { useConfirmationDialog } from '../../shared/components/ConfirmationDialog';
 import './billing.css';
 
 type BillingHistoryPageProps = BillingPageProps & { canManageFiles: boolean };
@@ -47,6 +49,8 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
   const [statusCirurgia, setStatusCirurgia] = useState<StatusCirurgia | ''>('');
   const [openYears, setOpenYears] = useState<Set<number>>(new Set());
   const [openMonth, setOpenMonth] = useState<string | null>(null);
+  // Celular: meses sem cirurgias e sem arquivos ficam recolhidos atrás de um botão (no desktop continuam visíveis).
+  const [showEmptyMonths, setShowEmptyMonths] = useState(false);
   const [activeTab, setActiveTab] = useState<'history' | 'charts'>('history');
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [summaryRecordId, setSummaryRecordId] = useState<number | null>(null);
@@ -87,16 +91,20 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
     ? null
     : records.find((record) => record.id === summaryRecordId) ?? null;
 
-  useEffect(() => {
+  // #292: anos novos (filtro ou carga) reconciliam seleção e expansão na própria renderização.
+  const [yearsFor, setYearsFor] = useState<typeof history.years | null>(null);
+  if (yearsFor !== history.years) {
+    setYearsFor(history.years);
     const newestYear = history.years[0]?.year;
-    if (newestYear == null) return;
-    const availableYears = new Set(history.years.map((year) => year.year));
-    setOpenYears((current) => {
-      const remainingYears = new Set([...current].filter((year) => availableYears.has(year)));
-      return remainingYears.size ? remainingYears : new Set([newestYear]);
-    });
-    setSelectedYear((current) => current != null && availableYears.has(current) ? current : newestYear);
-  }, [history.years]);
+    if (newestYear != null) {
+      const availableYears = new Set(history.years.map((year) => year.year));
+      setOpenYears((current) => {
+        const remainingYears = new Set([...current].filter((year) => availableYears.has(year)));
+        return remainingYears.size ? remainingYears : new Set([newestYear]);
+      });
+      setSelectedYear((current) => current != null && availableYears.has(current) ? current : newestYear);
+    }
+  }
 
   const toggleYear = (year: number) => {
     setSelectedYear(year);
@@ -147,8 +155,18 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
     }
   };
 
-  const handleDeleteFile = async (fileId: number) => {
-    if (!window.confirm('Deseja excluir este arquivo do histórico?')) return;
+  // #311: confirmação no Modal do sistema (tema, foco e teclado), não no window.confirm nativo.
+  const { confirmAction, confirmationDialog } = useConfirmationDialog();
+  const handleDeleteFile = (fileId: number, fileName: string) => confirmAction({
+    tone: 'delete',
+    title: 'Excluir arquivo?',
+    message: `Deseja excluir "${fileName}" do histórico? Esta ação não poderá ser desfeita.`,
+    confirmLabel: 'Excluir',
+    cancelLabel: 'Cancelar',
+    onConfirm: () => deleteFile(fileId),
+  });
+
+  const deleteFile = async (fileId: number) => {
     const key = `delete-${fileId}`;
     setBusyFileKey(key);
     setFileMessage(null);
@@ -175,10 +193,10 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
           </div>
         </div>
         <div className="billing-history-tabs" role="tablist" aria-label="Visualização do histórico">
-          <button type="button" role="tab" aria-selected={activeTab === 'history'} className={activeTab === 'history' ? 'is-active' : ''} onClick={() => setActiveTab('history')}>
+          <button type="button" role="tab" aria-selected={activeTab === 'history'} className={activeTab === 'history' ? 'is-active' : ''} style={{ '--tab-tint': '#0f766e' } as CSSProperties} onClick={() => setActiveTab('history')}>
             <History size={18} />Histórico
           </button>
-          <button type="button" role="tab" aria-selected={activeTab === 'charts'} className={activeTab === 'charts' ? 'is-active' : ''} onClick={() => setActiveTab('charts')}>
+          <button type="button" role="tab" aria-selected={activeTab === 'charts'} className={activeTab === 'charts' ? 'is-active' : ''} style={{ '--tab-tint': '#1d4ed8' } as CSSProperties} onClick={() => setActiveTab('charts')}>
             <BarChart3 size={18} />Gráficos
           </button>
         </div>
@@ -203,10 +221,14 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
 
       {fileMessage && <ToastMessage type={fileMessage.type}>{fileMessage.text}</ToastMessage>}
 
+      {/* Aviso compacto (antes uma faixa amarela larga nas duas abas). */}
       {history.recordsWithoutAttendanceDate.length > 0 && (
-        <AlertMessage type="warning" icon={<TriangleAlert size={17} />}>
+        <p className="billing-history-invalid-note" role="status">
+          <TriangleAlert size={15} aria-hidden="true" />
           <span className="billing-history-invalid-alert-copy">
-            {history.recordsWithoutAttendanceDate.length} atendimento(s) não possuem uma data válida para Cirurgias Consolidadas e não foram agrupados.
+            {history.recordsWithoutAttendanceDate.length === 1
+              ? '1 cirurgia sem data de consolidação válida ficou fora do histórico.'
+              : `${history.recordsWithoutAttendanceDate.length} cirurgias sem data de consolidação válida ficaram fora do histórico.`}
           </span>
           <Button
             className="billing-history-invalid-toggle"
@@ -216,7 +238,7 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
           >
             {showInvalidRecords ? 'Ocultar atendimentos' : 'Ver atendimentos'}
           </Button>
-        </AlertMessage>
+        </p>
       )}
 
       {showInvalidRecords && history.recordsWithoutAttendanceDate.length > 0 && (
@@ -271,6 +293,9 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
             const yearIsOpen = openYears.has(yearGroup.year);
             const yearPanelId = `billing-history-year-${yearGroup.year}`;
             const quarterHighlights = getBillingQuarterHighlights(yearGroup);
+            const isEmptyMonth = (month: number, records: number) => records === 0 && openMonth !== `${yearGroup.year}-${month}`
+              && !historyFiles.some((file) => file.ano === yearGroup.year && file.mes === month);
+            const emptyMonths = yearGroup.months.filter((monthGroup) => isEmptyMonth(monthGroup.month, monthGroup.records.length)).length;
             return (
               <DataPanel className={`billing-history-year ${yearIsOpen ? 'is-open' : ''}`} key={yearGroup.year}>
                 <button
@@ -280,7 +305,7 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                   aria-controls={yearPanelId}
                   onClick={() => toggleYear(yearGroup.year)}
                 >
-                  <span className="billing-history-period"><strong>{yearGroup.year}</strong><small>{yearGroup.summary.totalRecords} atendimento(s)</small></span>
+                  <span className="billing-history-period"><strong>{yearGroup.year}</strong><small>{pluralize(yearGroup.summary.totalRecords, 'cirurgia', 'cirurgias')}</small></span>
                   <span className="billing-history-totals">
                     <span><Wallet size={16} />{formatCurrency(yearGroup.summary.totalGrossAmount)}</span>
                     <span><ReceiptText size={16} />Líquido {formatCurrency(yearGroup.summary.totalNetAmount)}</span>
@@ -288,15 +313,15 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                   <ChevronDown className="billing-history-chevron" size={20} aria-hidden="true" />
                 </button>
 
-                {yearIsOpen && (
-                  <div id={yearPanelId} className="billing-history-months">
+                {yearIsOpen && <>
+                  <div id={yearPanelId} className={`billing-history-months ${showEmptyMonths ? '' : 'hides-empty'}`}>
                     {yearGroup.months.map((monthGroup) => {
                       const monthKey = `${yearGroup.year}-${monthGroup.month}`;
                       const monthIsOpen = openMonth === monthKey;
                       const monthPanelId = `billing-history-month-${monthKey}`;
                       const monthTone = getBillingHistoryMonthTone(monthGroup.month, quarterHighlights);
                       return (
-                        <section className={`billing-history-month is-${monthTone} ${monthIsOpen ? 'is-open' : ''}`} key={monthKey}>
+                        <section className={`billing-history-month is-${monthTone} ${monthIsOpen ? 'is-open' : ''} ${isEmptyMonth(monthGroup.month, monthGroup.records.length) ? 'is-empty' : ''}`} key={monthKey}>
                           <button
                             type="button"
                             className="billing-history-month-toggle"
@@ -304,7 +329,9 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                             aria-controls={monthPanelId}
                             onClick={() => toggleMonth(yearGroup.year, monthGroup.month)}
                           >
-                            <span className="billing-history-period"><strong>{monthGroup.name}</strong><small>{monthGroup.summary.totalRecords} atendimento(s)</small></span>
+                            <span className="billing-history-period"><strong>{monthGroup.name}</strong><small>{pluralize(monthGroup.summary.totalRecords, 'cirurgia', 'cirurgias')}</small></span>
+                            {/* Destaque com texto (antes só a cor da linha inteira indicava maior/menor do trimestre). */}
+                            {monthTone !== 'neutral' && <span className={`billing-history-month-badge is-${monthTone}`}>{monthTone === 'highest' ? 'Maior do trimestre' : 'Menor do trimestre'}</span>}
                             <span className="billing-history-month-value">{formatCurrency(monthGroup.summary.totalGrossAmount)}</span>
                             <ChevronDown className="billing-history-chevron" size={18} aria-hidden="true" />
                           </button>
@@ -341,7 +368,7 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                                         <span><FileText size={17} /><span><strong>{file.nomeOriginal}</strong><small>{formatFileSize(file.tamanhoBytes)} · {new Date(file.dataUpload).toLocaleString('pt-BR')}</small></span></span>
                                         <span className="billing-history-file-actions">
                                           <IconButton label={`Baixar ${file.nomeOriginal}`} disabled={busyFileKey !== null} onClick={() => void handleDownloadFile(file.id, file.nomeOriginal)}><Download size={17} /></IconButton>
-                                          {canManageFiles && <IconButton label={`Excluir ${file.nomeOriginal}`} disabled={busyFileKey !== null} onClick={() => void handleDeleteFile(file.id)}><Trash2 size={17} /></IconButton>}
+                                          {canManageFiles && <IconButton label={`Excluir ${file.nomeOriginal}`} disabled={busyFileKey !== null} onClick={() => handleDeleteFile(file.id, file.nomeOriginal)}><Trash2 size={17} /></IconButton>}
                                         </span>
                                       </li>
                                     ))}
@@ -379,7 +406,13 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                       );
                     })}
                   </div>
-                )}
+                  {emptyMonths > 0 && (
+                    <button type="button" className="billing-history-empty-toggle" aria-expanded={showEmptyMonths} aria-controls={yearPanelId}
+                      onClick={() => setShowEmptyMonths((current) => !current)}>
+                      {showEmptyMonths ? 'Ocultar meses sem cirurgias' : `Mostrar ${pluralize(emptyMonths, 'mês sem cirurgias', 'meses sem cirurgias')}`}
+                    </button>
+                  )}
+                  </>}
               </DataPanel>
             );
           })}
@@ -388,6 +421,7 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
       )}
 
       {summaryRecord && <BillingSummaryModal record={summaryRecord} authToken={session.token} onClose={() => setSummaryRecordId(null)} />}
+      {confirmationDialog}
     </section>
   );
 }

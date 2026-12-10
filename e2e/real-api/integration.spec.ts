@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
     }
   });
   await page.addInitScript(() => localStorage.setItem('hemodinks.privacy-consent', JSON.stringify({
-    necessary: true, version: '1.2', updatedAt: new Date().toISOString(), preferences: true, analytics: false,
+    necessary: true, version: '1.3', updatedAt: new Date().toISOString(), preferences: true, analytics: false,
   })));
 });
 test.afterEach(async ({ page }, info) => {
@@ -68,7 +68,14 @@ async function navigate(page: Page, label: string) {
     const toggle = menu.getByRole('button', { name: /^Faturamento(?: \d+)?$/ });
     if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
   }
-  await menu.getByRole('button', { name: label === 'Pacientes' ? /^Pacientes - Cirurgias(?: \d+)?$/ : label, exact: true }).click();
+  if (label === 'Pacientes') {
+    // Administrador: accordion (Cadastro de Pacientes, Auditoria); demais perfis: botão direto.
+    const patients = menu.getByRole('button', { name: /^Pacientes - Cirurgias(?: \d+)?$/ });
+    if (await patients.getAttribute('aria-expanded') === null) return patients.click();
+    if (await patients.getAttribute('aria-expanded') !== 'true') await patients.click();
+    return menu.getByRole('button', { name: /^Cadastro de Pacientes(?: \d+)?$/ }).click();
+  }
+  await menu.getByRole('button', { name: label, exact: true }).click();
 }
 
 test('login: credencial inválida e acesso sem token são negados pela API real', async ({ page, request }) => {
@@ -185,8 +192,9 @@ test('exportações: PDF e XLSX da UI contêm A e excluem B usando dados reais',
   await login(page);
   await navigate(page, 'Relatórios');
   await expect(page.getByText(f.a.patientName, { exact: true }).first()).toBeVisible();
-  await page.locator('summary').filter({ hasText: 'Filtros' }).click();
   for (const [label, extension] of [['Exportar Planilha', 'xlsx'], ['Exportar PDF', 'pdf']]) {
+    // A exportação fica no painel do botão "Exportar", que fecha a cada arquivo gerado.
+    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', { name: label, exact: true }).click(),
@@ -213,7 +221,9 @@ test('equipes: UI e API listam somente equipes da clínica selecionada', async (
   expect(await response.text()).toContain(f.a.teamName);
   expect(await response.text()).not.toContain(f.b.teamName);
   await navigate(page, 'Clínicas');
-  await page.getByRole('button', { name: `Editar ${f.a.nome}`, exact: true }).click();
+  // Administrador vê o resumo da própria clínica (sem tabela) e abre a edição por ele.
+  await expect(page.getByRole('heading', { name: f.a.nome, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Editar dados da clínica', exact: true }).click();
   await expect(page.getByText(f.a.teamName, { exact: true }).first()).toBeVisible();
   await expect(page.getByText(f.b.teamName, { exact: true })).toHaveCount(0);
 });

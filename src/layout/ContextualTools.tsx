@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 import { Calculator as CalculatorIcon, CircleHelp, X } from 'lucide-react';
 import type { AppView } from '../appTypes';
 import { Calculator } from '../features/calculator/Calculator';
@@ -20,13 +20,17 @@ export function ContextualTools({ activeView }: { activeView: AppView }) {
   useEffect(() => {
     if (active) root.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
   }, [active]);
-  useEffect(() => { if (!visible) setOpen(current => current === 'calculator' ? null : current); }, [visible]);
+  const recolhido = useRecolherAoRolar(root, active);
+  // #292: calculadora oculta nas preferências fecha o painel na própria renderização.
+  if (!visible && open === 'calculator') setOpen(null);
   const close = () => {
     (active === 'help' ? helpTrigger : calculatorTrigger).current?.focus();
     setOpen(null);
   };
 
-  return <aside ref={root} className={`contextual-tools contextual-flow-drawer view-${activeView}${active ? ' is-open' : ''}`}
+  // Escape delegado: os gatilhos e painéis internos são controles nativos; a área só fecha o painel aberto.
+  // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+  return <aside ref={root} className={`contextual-tools contextual-flow-drawer view-${activeView}${active ? ' is-open' : ''}${recolhido && !active ? ' is-recolhido' : ''}`}
     aria-label="Ajuda contextual" onKeyDown={event => {
       if (event.key === 'Escape' && active) { event.preventDefault(); event.stopPropagation(); close(); }
     }}>
@@ -50,4 +54,38 @@ export function ContextualTools({ activeView }: { activeView: AppView }) {
       </div>
     </div>
   </aside>;
+}
+
+const CAMPO_DE_TEXTO = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select, [contenteditable="true"]';
+
+// No celular os botões flutuam sobre o conteúdo: somem ao rolar para baixo ou ao digitar num campo
+// (o teclado ocupa a tela) e voltam ao rolar para cima, no topo ou no fim da página. O CSS só aplica isso no celular.
+function useRecolherAoRolar(root: RefObject<HTMLElement | null>, painel: string | null) {
+  const [recolhido, setRecolhido] = useState(false);
+  // Abrir ou fechar um painel sempre mostra os botões: senão, a rolagem com o painel aberto os deixaria escondidos.
+  const [painelVisto, setPainelVisto] = useState(painel);
+  if (painelVisto !== painel) { setPainelVisto(painel); setRecolhido(false); }
+  useEffect(() => {
+    let ultimo = window.scrollY;
+    const campo = (alvo: EventTarget | null) =>
+      alvo instanceof Element && alvo.matches(CAMPO_DE_TEXTO) && !root.current?.contains(alvo);
+    const onScroll = () => {
+      const y = window.scrollY;
+      const noFim = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
+      if (y < 16 || noFim || y < ultimo - 4) setRecolhido(false);
+      else if (y > ultimo + 4) setRecolhido(true);
+      ultimo = y;
+    };
+    const onFocusIn = (event: FocusEvent) => { if (campo(event.target)) setRecolhido(true); };
+    const onFocusOut = (event: FocusEvent) => { if (campo(event.target) && !campo(event.relatedTarget)) setRecolhido(false); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+    };
+  }, [root]);
+  return recolhido;
 }

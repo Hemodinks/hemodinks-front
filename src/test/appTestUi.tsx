@@ -8,7 +8,11 @@ import { mockSession, toLoginResponse } from './appTestData';
 
 export function getVisibleFirstColumnValues() {
   const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
-  return rows.map((row) => within(row).getAllByRole('cell')[0].textContent?.trim() ?? '');
+  // Na lista de usuários o e-mail aparece abaixo do nome; o valor da coluna é o nome.
+  return rows.map((row) => {
+    const cell = within(row).getAllByRole('cell')[0];
+    return (cell.querySelector('.users-name-text strong') ?? cell).textContent?.trim() ?? '';
+  });
 }
 
 export async function renderAuthenticatedApp(options?: {
@@ -28,7 +32,7 @@ export async function renderAuthenticatedApp(options?: {
   render(<App />);
 
   await user.type(await screen.findByLabelText('Email'), session.user.email);
-  await user.type(screen.getByLabelText('Senha'), options?.password ?? 'SenhaAlterada@123');
+  await user.type(await screen.findByLabelText('Senha'), options?.password ?? 'SenhaAlterada@123');
   await user.click(screen.getByRole('button', { name: /entrar/i }));
 
   return { user, session };
@@ -42,6 +46,9 @@ export async function openUsersModule(user: ReturnType<typeof userEvent.setup>) 
 
 export async function openPatientsModule(user: ReturnType<typeof userEvent.setup>) {
   expect(await screen.findByRole('heading', { name: 'Painel inicial' })).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: /^pacientes/i }));
+  const entry = screen.getByRole('button', { name: /^pacientes/i });
+  await user.click(entry);
+  // Administrador: "Pacientes - Cirurgias" é um accordion (Cadastro de Pacientes, Auditoria).
+  if (entry.hasAttribute('aria-expanded')) await user.click(screen.getByRole('button', { name: /^cadastro de pacientes/i }));
   expect(window.location.pathname).toBe('/pacientes');
 }

@@ -144,7 +144,7 @@
 .patient-form-guidance { margin: 0 0 24px; color: var(--muted); font-size: .82rem; line-height: 1.6; }
 .patient-form-layout { gap: 24px; min-width: 0; }
 .patient-form-fields { display: grid; gap: 24px; min-width: 0; }
-.patient-form-section { min-width: 0; padding-top: 24px; border-top: 1px solid var(--line); }
+.patient-form-section { min-width: 0; padding-top: 24px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
 .patient-form-section:first-of-type { border-top: 0; padding-top: 0; }
 .patient-form-section-heading { margin-bottom: 16px; }
 .patient-form-section-heading h3 { margin: 0; font-size: 1rem; line-height: 1.5; }
@@ -185,8 +185,83 @@
   .patient-form-header .panel-title-actions { width: 100%; margin-left: 0; justify-content: space-between; }
   .patient-form-exports { flex: 1; }
   .patient-form-exports .ghost-button { width: 100%; }
-  .patient-form-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .patient-form-actions .primary-action { grid-row: 1; }
+  .patient-form-actions { display: grid; }
   .patient-form-panel :is(.procedure-select-button, .file-action) { width: 100%; }
 }
 .surgery-status-indicator { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; margin: 0; color: var(--muted); font-size: .84rem; font-weight: 600; }
+
+/* Trilha de auditoria do paciente (#315) */
+.patient-audit-content { display: grid; gap: 12px; margin-top: 8px; }
+.patient-audit-content .table-wrap { max-width: 100%; overflow-x: auto; }
+.patient-audit-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
+.patient-form-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; border-bottom: 1px solid var(--line); }
+.patient-form-tabs button {
+  min-height: 48px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px;
+  border: 0; border-bottom: 3px solid transparent; color: var(--muted); background: transparent; cursor: pointer; font-weight: 900;
+}
+.patient-form-tabs button:hover, .patient-form-tabs button.is-active { color: var(--action-primary); }
+.patient-form-tabs button.is-active {
+  border-bottom-color: var(--action-primary);
+  background: color-mix(in srgb, var(--action-primary) 7%, transparent);
+}
+.patient-audit-tabpanel { display: grid; gap: 12px; }
+
+/* Ficha mais larga, com índice de seções à esquerda em áreas largas (aproveita o espaço antes vazio). */
+.patient-form-panel.module-form-panel { width: min(1320px, 100%); }
+.patient-form-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
+.patient-form-section-nav { display: none; }
+@container (min-width: 1000px) {
+  .patient-form-body { grid-template-columns: 200px minmax(0, 1fr); }
+  .patient-form-section-nav { display: block; position: sticky; top: 16px; }
+  .patient-form-section-fields.is-three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.patient-form-section-nav ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; border-left: 2px solid var(--line); }
+.patient-form-section-nav button { width: 100%; min-height: 40px; margin-left: -2px; padding: 8px 12px; border: 0; border-left: 2px solid transparent; border-radius: 0 8px 8px 0; background: transparent; color: var(--muted); box-shadow: none; font-size: .84rem; font-weight: 700; text-align: left; cursor: pointer; }
+.patient-form-section-nav button:hover { color: var(--ink); background: var(--soft); }
+.patient-form-section-nav button[aria-current="location"] { color: var(--ink); border-left-color: var(--action-primary); background: color-mix(in srgb, var(--action-primary) 8%, transparent); font-weight: 800; }
+.patient-form-section-heading h3:focus { outline: none; }
+
+/* Obrigatórios: asterisco visual (a regra completa está no texto de orientação da ficha). */
+.patient-form-panel .required-mark { color: var(--action-danger, #b91c1c); }
+.patient-form-panel label:has(> input[required]) { grid-template-columns: max-content minmax(0, 1fr); column-gap: 4px; }
+.patient-form-panel label:has(> input[required]) > input { grid-column: 1 / -1; }
+/* `/ ""` deixa o asterisco só visual: sem isso o Chrome o inclui no nome acessível do campo ("Hospital *"). */
+.patient-form-panel label:has(> input[required])::after { content: "*" / ""; grid-row: 1; grid-column: 2; color: var(--action-danger, #b91c1c); }
+.patient-form-panel .combobox-field:has(input[required]) > label { display: block; margin-bottom: 7px; }
+.patient-form-panel .combobox-field:has(input[required]) > label::after { content: " *" / ""; color: var(--action-danger, #b91c1c); }
+
+/* Tipo de cirurgia como seletor segmentado (as três opções na mesma linha) e rótulo igual aos demais campos. */
+.patient-form-panel .surgery-type-field { grid-column: 1 / -1; }
+.patient-form-panel .surgery-type-field legend { color: var(--ink); font-size: .9rem; font-weight: 800; }
+.patient-form-panel .surgery-type-options { display: inline-flex; flex-wrap: nowrap; gap: 0; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.patient-form-panel .surgery-type-options label { padding: 0 16px; border-left: 1px solid var(--line); font-weight: 700; white-space: nowrap; }
+.patient-form-panel .surgery-type-options label:first-child { border-left: 0; }
+.patient-form-panel .surgery-type-options label:has(input:checked) { background: color-mix(in srgb, var(--teal) 12%, transparent); color: var(--ink); }
+.patient-form-panel .surgery-type-options label:has(input:focus-visible) { outline: 2px solid var(--teal); outline-offset: -2px; }
+@container (max-width: 600px) {
+  .patient-form-panel .surgery-type-options { display: grid; width: 100%; }
+  .patient-form-panel .surgery-type-options label { border-left: 0; border-top: 1px solid var(--line); }
+  .patient-form-panel .surgery-type-options label:first-child { border-top: 0; }
+}
+
+/* Linhas de campos que se ajustam à largura (Financeiro) e o grupo de pagamento. */
+.patient-form-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 20px; align-items: end; }
+.patient-payment-group { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 8px; }
+.patient-payment-group legend { padding: 0 6px; color: var(--ink); font-size: .9rem; font-weight: 800; }
+
+/* Ações sempre à mão: barra fixa no rodapé enquanto a ficha estiver na tela; salvar em destaque. */
+.patient-form-actions { position: sticky; bottom: 0; z-index: 5; margin-inline: -4px; padding: 14px 4px; background: var(--panel-strong); backdrop-filter: blur(8px); }
+.patient-form-actions .primary-action { background: color-mix(in srgb, var(--action-primary) 85%, black); border-color: transparent; color: #fff; }
+.patient-form-actions .primary-action:hover:not(:disabled) { background: color-mix(in srgb, var(--action-primary) 70%, black); }
+.patient-form-actions .primary-action svg { color: currentColor; }
+/* Em telas estreitas a barra fixa fica numa linha só (Cancelar | Cadastrar), para não cobrir a ficha. */
+@container (max-width: 600px) {
+  .patient-form-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; padding-block: 10px; }
+  .patient-form-actions .primary-action { grid-row: auto; }
+  .patient-form-actions button { padding-inline: 10px; white-space: normal; }
+}
+
+/* Aviso de rascunho restaurado do "Novo paciente" (#371). */
+.patient-draft-notice { margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.patient-draft-notice > span { flex: 1 1 260px; min-width: 0; }
