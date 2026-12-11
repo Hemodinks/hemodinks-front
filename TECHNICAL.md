@@ -343,6 +343,7 @@ Arquivos principais:
 - `src/features/settings/MonitoringPage.tsx`
 - `src/features/settings/ActiveSessionsPanel.tsx`
 - `src/features/settings/ConvenioGlosaDeadlinePanel.tsx`
+- `src/features/settings/SurgeryReadinessSettingsPanel.tsx`
 - `src/shared/hooks/useThemePreference.ts`
 - `src/services/monitoringService.ts`
 
@@ -361,6 +362,7 @@ Responsabilidades:
 - consulta paginada dos erros tecnicos da clinica, com 25 registros por pagina
 - eventos de seguranca (`/api/monitoramento/seguranca`)
 - aba `Convenios` (`?aba=convenios`), so Administrador e SuperAdministrador (#515): dias para recurso de glosa por convenio (1 a 365 ou vazio), salvos com `PUT /api/convenios/{id}/prazo-recurso-glosa`. O cadastro do paciente tem o grupo `Recurso de glosa` (data da glosa, prazo e envio; prazo vazio e calculado pela API com os dias do convenio, e trocar a data da glosa limpa o prazo). O painel mostra `Prazos de recurso de glosa` (vencidos e vencendo em ate 7 dias, campos `glosasPrazo*` do resumo) e a central de avisos trata `tipo = PrazoRecursoGlosa` como pendencia que abre o paciente
+- grupo `Clinica` de `Configuracoes` (so Administrador e SuperAdministrador, #519): `Pendencias antes da cirurgia` define a janela (1 a 30 dias, padrao 7) e se OPME e ao menos um documento anexado sao exigidos (a guia e sempre exigida). O painel mostra `Antes da cirurgia` (campos `pendenciasCirurgia*` do resumo; cirurgias da agenda vinculadas a paciente, abre a ficha) e a central de avisos trata `tipo = PendenciaCirurgia` como pendencia agregada que leva ao painel
 - aba `Sessoes ativas`, so para SuperAdministrador (`ActiveSessionsPanel`, `GET /api/platform/sessoes-ativas`, atualiza a cada 60 s): status verde para quem esta online e laranja para quem esteve online nas ultimas `janelaRecenteHoras` (8 h, campo `recentes`); sem `recentes` (API anterior ao #331), mostra so os online
 - exibicao de modulo, descricao, timestamp, metodo, linha, usuario, operacao de banco, request ID e fluxo de classes
 - exibicao opcional da query relacionada dentro de `details`
@@ -562,6 +564,8 @@ Endpoints consumidos (extraidos de `src/services` e `src/features`):
 | Catalogos (lookups) | `GET` | `/api/cbhpm` |
 | Catalogos (lookups) | `GET` | `/api/convenios` |
 | Opcoes · Convenios | `PUT` | `/api/convenios/{id}/prazo-recurso-glosa` |
+| Opcoes · Configuracoes | `GET` | `/api/pendencias-cirurgia/configuracao` |
+| Opcoes · Configuracoes | `PUT` | `/api/pendencias-cirurgia/configuracao` |
 | Catalogos (lookups) | `GET` | `/api/hospitais` |
 | Catalogos (lookups) | `GET` | `/api/opme` |
 | Opcoes e monitoramento | `GET` | `/api/monitoramento/erros` |

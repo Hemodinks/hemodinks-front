@@ -505,3 +505,9 @@
 .convenio-glosa-list label { overflow-wrap: anywhere; font-weight: 600; }
 .convenio-glosa-list input { width: 100%; }
 @media (max-width: 520px) { .convenio-glosa-list li { grid-template-columns: minmax(0, 1fr) 90px; } .convenio-glosa-list button { grid-column: 1 / -1; } }
+
+/* #519: Opções → Configurações → Clínica, regras de pendências antes da cirurgia. */
+.surgery-readiness-form { display: grid; gap: 10px; }
+.surgery-readiness-days { display: grid; gap: 6px; max-width: 320px; font-weight: 600; }
+.surgery-readiness-days input { width: 120px; }
+.surgery-readiness-form .helper-text { margin: -4px 0 4px; }

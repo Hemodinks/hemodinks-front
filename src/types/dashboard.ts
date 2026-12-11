@@ -17,7 +17,25 @@ export type DashboardSummary = {
   glosasPrazoAVencerCount?: number | null;
   glosasPrazoVencidoCount?: number | null;
   glosasPrazoRecurso?: DashboardGlosaPrazo[] | null;
+  // #519: cirurgias da agenda nos próximos dias sem guia, OPME ou documento (nulos sem acesso).
+  cirurgiasComPendenciaCount?: number | null;
+  pendenciasCirurgiaDias?: number | null;
+  pendenciasCirurgia?: DashboardPendenciaCirurgia[] | null;
 };
+
+export type DashboardPendenciaTipo = 'Guia' | 'Opme' | 'Documento';
+
+export type DashboardPendenciaCirurgia = {
+  eventId: number;
+  pacienteId: number;
+  nomePaciente: string;
+  /** Início do evento (UTC) ou, em dia inteiro, a data civil à meia-noite sem fuso. */
+  dataCirurgia: string;
+  diaInteiro: boolean;
+  pendencias: DashboardPendenciaTipo[];
+};
+
+export type DashboardSurgeryReadiness = { total: number; dias: number; itens: DashboardPendenciaCirurgia[] };
 
 export type DashboardGlosaPrazo = {
   pacienteId: number;

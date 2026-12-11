@@ -8,6 +8,7 @@ import { COLOR_STYLE_KEY, ColorStylePreferenceProvider } from './ColorStylePrefe
 
 vi.mock('../../features/settings/MfaSettingsPanel', () => ({ MfaSettingsPanel: () => null }));
 vi.mock('../../features/settings/AuditSettingsPanel', () => ({ AuditSettingsPanel: () => null }));
+vi.mock('../../features/settings/SurgeryReadinessSettingsPanel', () => ({ SurgeryReadinessSettingsPanel: () => null }));
 const privacy = vi.hoisted(() => ({ preferences: true }));
 vi.mock('../../features/privacy/ConsentProvider', () => ({
   useConsent: () => ({ consent: { preferences: privacy.preferences } }),
