@@ -9,7 +9,7 @@ export function registerReceivablesCases<TSession extends Session>({ setup, logi
   login: (page: Page, route?: string, session?: TSession) => Promise<void>;
   session: TSession;
 }) {
-  test('a receber: faixas, previsão explicada e convênios no histórico de faturamento', async ({ page }) => {
+  test('a receber: faixas, previsão explicada e convênios no histórico de faturamento', async ({ page }, testInfo) => {
     test.slow(); // auditoria axe em três larguras
     await setup(page, session);
     await page.route('**/api/faturamentos-medicos/a-receber', route => route.fulfill({ json: {
@@ -36,6 +36,14 @@ export function registerReceivablesCases<TSession extends Session>({ setup, logi
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const audit = await new AxeBuilder({ page }).include('.billing-receivables').withTags(['wcag2a', 'wcag2aa']).analyze();
       expect(audit.violations).toEqual([]);
+    }
+    // Cores dos indicadores: contraste também no tema escuro e no estilo de cores neutras.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const [theme, style] of [['light', 'default'], ['dark', 'default'], ['light', 'neutral']]) {
+      await page.evaluate(([t, c]) => { document.documentElement.dataset.theme = t; document.documentElement.dataset.colorStyle = c; }, [theme, style]);
+      await page.locator('.billing-receivables').screenshot({ path: testInfo.outputPath(`a-receber-${theme}-${style}.png`) });
+      const audit = await new AxeBuilder({ page }).include('.billing-receivables').withTags(['wcag2a', 'wcag2aa']).analyze();
+      expect(audit.violations, `${theme}/${style}`).toEqual([]);
     }
   });
 }

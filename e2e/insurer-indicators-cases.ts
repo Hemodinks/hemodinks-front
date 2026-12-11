@@ -9,7 +9,7 @@ export function registerInsurerIndicatorsCases<TSession extends Session>({ setup
   login: (page: Page, route?: string, session?: TSession) => Promise<void>;
   session: TSession;
 }) {
-  test('indicadores por convênio: tabela ordenável com destaque de glosa', async ({ page }) => {
+  test('indicadores por convênio: tabela ordenável com destaque de glosa', async ({ page }, testInfo) => {
     test.slow(); // auditoria axe em três larguras
     await setup(page, session);
     const convenio = (nome: string, valorFaturado: number, valorGlosado: number, dias: number | null) => ({
@@ -46,6 +46,14 @@ export function registerInsurerIndicatorsCases<TSession extends Session>({ setup
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const audit = await new AxeBuilder({ page }).include('.dashboard-indicators').withTags(['wcag2a', 'wcag2aa']).analyze();
       expect(audit.violations).toEqual([]);
+    }
+    // Cores dos indicadores: contraste também no tema escuro e no estilo de cores neutras.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const [theme, style] of [['light', 'default'], ['dark', 'default'], ['light', 'neutral']]) {
+      await page.evaluate(([t, c]) => { document.documentElement.dataset.theme = t; document.documentElement.dataset.colorStyle = c; }, [theme, style]);
+      await page.locator('.dashboard-indicators').screenshot({ path: testInfo.outputPath(`indicadores-${theme}-${style}.png`) });
+      const audit = await new AxeBuilder({ page }).include('.dashboard-indicators').withTags(['wcag2a', 'wcag2aa']).analyze();
+      expect(audit.violations, `${theme}/${style}`).toEqual([]);
     }
   });
 }

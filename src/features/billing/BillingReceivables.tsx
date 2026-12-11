@@ -4,6 +4,8 @@ import { getAReceber, type AReceber, type AReceberConvenio } from '../../service
 import { AlertMessage, DataPanel } from '../../shared/components/ui';
 import { formatCurrency } from '../../shared/utils/formatters';
 import { pluralize } from '../../shared/utils/pluralize';
+import { ToneBadge, ToneDot } from '../../shared/components/indicatorTone/ToneBadge';
+import { toneForTerm, type IndicatorTone } from '../../shared/components/indicatorTone/indicatorTone';
 import './billing-receivables.css';
 
 type Props = { token: string };
@@ -15,9 +17,17 @@ function isAReceber(value: unknown): value is AReceber {
     && typeof (value as AReceber).total?.valor === 'number' && typeof (value as AReceber).previsao?.atrasado === 'number';
 }
 
+const TERM_LABELS: Partial<Record<IndicatorTone, string>> = { good: 'Até 30', average: '31–60', warning: '61–90', bad: 'Acima de 90' };
+
 function paymentTerm(item: AReceberConvenio) {
   if (item.prazoMedioDias == null) return 'Sem histórico';
   return item.usaMediaClinica ? `${days(item.prazoMedioDias)} (média da clínica)` : days(item.prazoMedioDias);
+}
+
+// Prazo médio com o selo do período (texto + cor); passou de 90 dias fica vermelho.
+function PaymentTerm({ item }: { item: AReceberConvenio }) {
+  const tone = toneForTerm(item.prazoMedioDias);
+  return <span className="billing-receivables-term">{paymentTerm(item)}<ToneBadge tone={tone} label={TERM_LABELS[tone]} /></span>;
 }
 
 // #516: "quanto vou receber e quando?" — cirurgias consolidadas e não pagas, no recorte do faturamento (a API aplica
@@ -36,20 +46,27 @@ export function BillingReceivables({ token }: Props) {
     </AlertMessage>;
   }
 
-  const aging = [
-    { label: 'Até 30 dias', value: data.total.ate30 },
-    { label: '31 a 60 dias', value: data.total.de31a60 },
-    { label: '61 a 90 dias', value: data.total.de61a90 },
-    { label: 'Acima de 90 dias', value: data.total.acima90 },
+  // Cores por período (30, 60, 90 dias): verde, amarelo, laranja e vermelho acima de 90. Faixa zerada fica neutra.
+  type Card = { label: string; value: number; tone: IndicatorTone; hint?: string };
+  const tinted = (value: number, tone: IndicatorTone): IndicatorTone => value > 0 ? tone : 'neutral';
+  const aging: Card[] = [
+    { label: 'Até 30 dias', value: data.total.ate30, tone: tinted(data.total.ate30, 'good') },
+    { label: '31 a 60 dias', value: data.total.de31a60, tone: tinted(data.total.de31a60, 'average') },
+    { label: '61 a 90 dias', value: data.total.de61a90, tone: tinted(data.total.de61a90, 'warning') },
+    { label: 'Acima de 90 dias', value: data.total.acima90, tone: tinted(data.total.acima90, 'bad') },
   ];
-  const forecast = [
-    { label: 'Previsão já passou', value: data.previsao.atrasado, hint: 'Pagamento esperado antes de hoje' },
-    { label: 'Próximos 30 dias', value: data.previsao.proximos30 },
-    { label: '31 a 60 dias', value: data.previsao.de31a60 },
-    { label: '61 a 90 dias', value: data.previsao.de61a90 },
-    ...(data.previsao.depois90 > 0 ? [{ label: 'Depois de 90 dias', value: data.previsao.depois90 }] : []),
-    ...(data.previsao.semPrevisao > 0 ? [{ label: 'Sem previsão', value: data.previsao.semPrevisao, hint: 'Nenhum pagamento nos últimos 12 meses' }] : []),
+  const forecast: Card[] = [
+    { label: 'Previsão já passou', value: data.previsao.atrasado, hint: 'Pagamento esperado antes de hoje', tone: tinted(data.previsao.atrasado, 'bad') },
+    { label: 'Próximos 30 dias', value: data.previsao.proximos30, tone: tinted(data.previsao.proximos30, 'good') },
+    { label: '31 a 60 dias', value: data.previsao.de31a60, tone: tinted(data.previsao.de31a60, 'average') },
+    { label: '61 a 90 dias', value: data.previsao.de61a90, tone: tinted(data.previsao.de61a90, 'warning') },
+    ...(data.previsao.depois90 > 0 ? [{ label: 'Depois de 90 dias', value: data.previsao.depois90, tone: 'bad' as const }] : []),
+    ...(data.previsao.semPrevisao > 0 ? [{ label: 'Sem previsão', value: data.previsao.semPrevisao, hint: 'Nenhum pagamento nos últimos 12 meses', tone: 'neutral' as const }] : []),
   ];
+  const card = (item: Card) => <div key={item.label} className="billing-receivables-card tone-card" data-tone={item.tone}>
+    <dt>{item.label}</dt>
+    <dd><strong>{formatCurrency(item.value)}</strong>{item.hint && <small>{item.hint}</small>}</dd>
+  </div>;
   const clinicTerm = data.prazoMedioClinicaDias == null
     ? 'A clínica ainda não tem pagamentos registrados nos últimos 12 meses.'
     : `Média da clínica: ${days(data.prazoMedioClinicaDias)} (${pluralize(data.amostraClinica, 'pagamento', 'pagamentos')}).`;
@@ -63,9 +80,7 @@ export function BillingReceivables({ token }: Props) {
       {data.total.quantidade === 0 ? <p className="empty-row" role="status">Nenhum valor a receber no momento.</p> : <>
         <h4>Tempo desde a consolidação</h4>
         <dl className="billing-receivables-grid">
-          {aging.map(item => <div key={item.label} className="billing-receivables-card">
-            <dt>{item.label}</dt><dd><strong>{formatCurrency(item.value)}</strong></dd>
-          </div>)}
+          {aging.map(card)}
         </dl>
 
         <h4>Previsão de entrada</h4>
@@ -74,10 +89,7 @@ export function BillingReceivables({ token }: Props) {
           Convênios com menos de {pluralize(data.minimoPagamentos, 'pagamento', 'pagamentos')} usam a média da clínica. {clinicTerm}
         </p>
         <dl className="billing-receivables-grid">
-          {forecast.map(item => <div key={item.label} className="billing-receivables-card">
-            <dt>{item.label}</dt>
-            <dd><strong>{formatCurrency(item.value)}</strong>{item.hint && <small>{item.hint}</small>}</dd>
-          </div>)}
+          {forecast.map(card)}
         </dl>
 
         <h4>Por convênio</h4>
@@ -86,8 +98,9 @@ export function BillingReceivables({ token }: Props) {
         <div className="billing-receivables-table" role="region" aria-label="A receber por convênio" tabIndex={0}>
           <table>
             <thead><tr>
-              <th scope="col">Convênio</th><th scope="col">Em aberto</th><th scope="col">Até 30</th><th scope="col">31–60</th>
-              <th scope="col">61–90</th><th scope="col">Acima de 90</th><th scope="col">Prazo médio</th>
+              <th scope="col">Convênio</th><th scope="col">Em aberto</th><th scope="col"><ToneDot tone="good" />Até 30</th>
+              <th scope="col"><ToneDot tone="average" />31–60</th><th scope="col"><ToneDot tone="warning" />61–90</th>
+              <th scope="col"><ToneDot tone="bad" />Acima de 90</th><th scope="col">Prazo médio</th>
             </tr></thead>
             <tbody>
               {data.convenios.map(item => <tr key={`${item.convenioId ?? 'texto'}-${item.convenio}`}>
@@ -97,11 +110,15 @@ export function BillingReceivables({ token }: Props) {
                 <td>{formatCurrency(item.faixas.de31a60)}</td>
                 <td>{formatCurrency(item.faixas.de61a90)}</td>
                 <td>{formatCurrency(item.faixas.acima90)}</td>
-                <td>{paymentTerm(item)}</td>
+                <td><PaymentTerm item={item} /></td>
               </tr>)}
             </tbody>
           </table>
         </div>
+        <ul className="tone-legend" aria-label="Legenda das cores por período">
+          <li><ToneDot tone="good" />Até 30 dias</li><li><ToneDot tone="average" />31 a 60 dias</li>
+          <li><ToneDot tone="warning" />61 a 90 dias</li><li><ToneDot tone="bad" />Acima de 90 dias ou previsão vencida</li>
+        </ul>
       </>}
     </DataPanel>
   </section>;

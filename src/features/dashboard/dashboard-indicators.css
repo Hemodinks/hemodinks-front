@@ -42,3 +42,7 @@
 .dashboard-insurers-table tr.is-worst > th { box-shadow: inset 3px 0 0 var(--action-primary); }
 .dashboard-insurers-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--action-primary); border-radius: 999px;
   color: var(--ink); background: color-mix(in srgb, var(--action-primary) 12%, transparent); font-size: .72rem; font-weight: 800; vertical-align: middle; }
+/* Cores dos indicadores (verde ótimo, amarelo na média, vermelho crítico): tons em shared/components/indicatorTone. */
+.dashboard-indicators-card.tone-card { padding-top: 16px; }
+.dashboard-indicators-card dd .tone-badge { margin: 4px 0 2px; }
+.dashboard-insurers-table td .tone-dot { margin-right: 6px; }
