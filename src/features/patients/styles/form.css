@@ -265,3 +265,6 @@
 /* Aviso de rascunho restaurado do "Novo paciente" (#371). */
 .patient-draft-notice { margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .patient-draft-notice > span { flex: 1 1 260px; min-width: 0; }
+.patient-form-subheading { margin: 4px 0 -8px; color: var(--muted); font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.patient-form-subheading:first-child { margin-top: 0; }
+.patient-form-section-fields > .toggle-row.patient-active-field { grid-column: auto; align-self: center; }

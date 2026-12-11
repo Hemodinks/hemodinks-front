@@ -9,6 +9,7 @@ import {
   getLocalBrazilPhoneDigits,
   isValidBirthDate,
   isValidBrazilMobilePhone,
+  isValidEmail,
   isValidDate,
   normalizeCpfForPayload,
   normalizePhoneForPayload,
@@ -27,6 +28,7 @@ export const emptyPacienteForm: PacienteFormData = {
   cpf: '',
   email: '',
   telefone: '',
+  emailContato: '',
   fotoPerfil: null,
   dataNascimento: '',
   hospitalId: null,
@@ -180,6 +182,7 @@ export function getPacienteFormData(paciente: Paciente): PacienteFormData {
     cpf: formatCpfInput(paciente.cpf || ''),
     email: paciente.email,
     telefone: formatPhoneInput(paciente.telefone),
+    emailContato: paciente.emailContato ?? '',
     fotoPerfil: paciente.fotoPerfil ?? null,
     dataNascimento: toDisplayDate(paciente.dataNascimento),
     hospitalId: paciente.hospitalId ?? null,
@@ -235,6 +238,10 @@ export function validatePacienteForm(data: PacienteFormData) {
   // Telefone é opcional; preenchido, precisa ser celular com DDD (é o número usado no WhatsApp).
   if (getLocalBrazilPhoneDigits(data.telefone) && !isValidBrazilMobilePhone(data.telefone)) {
     return 'Informe um celular brasileiro válido com DDD para o paciente.';
+  }
+
+  if (data.emailContato.trim() && !isValidEmail(data.emailContato.trim())) {
+    return 'Informe um e-mail válido para o paciente.';
   }
 
   if (!data.hospitalId && !data.hospital.trim()) {
@@ -311,6 +318,7 @@ export function toPacientePayload(data: PacienteFormData): PacientePayload {
     cpf,
     email: data.email.trim(),
     telefone,
+    emailContato: data.emailContato.trim(),
     fotoPerfil: data.fotoPerfil || null,
     dataNascimento: isValidBirthDate(data.dataNascimento) ? toApiDate(data.dataNascimento) : DEFAULT_PATIENT_BIRTH_DATE,
     hospitalId: data.hospitalId,

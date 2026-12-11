@@ -43,7 +43,7 @@ export const pacienteFormExportColumns: readonly PatientExportColumn<PacienteFor
   { header: 'Informações Adicionais', getValue: (form) => form.diagnostico || '-' },
   { header: 'Tratamento médico', getValue: (form) => form.tratamentoMedico || '-' },
   { header: 'CPF', getValue: (form) => form.cpf || '-' },
-  { header: 'E-mail', getValue: (form) => form.email || '-' },
+  { header: 'E-mail', getValue: (form) => form.emailContato || '-' },
   { header: 'Telefone', getValue: (form) => form.telefone || '-' },
   { header: 'Data nascimento', getValue: (form) => toDisplayDate(form.dataNascimento || '') || '-' },
   { header: 'Hospital', getValue: (form) => form.hospital || '-' },

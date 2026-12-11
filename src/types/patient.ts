@@ -96,6 +96,8 @@ export type Paciente = {
   cpf?: string | null;
   email: string;
   telefone: string;
+  /** E-mail de contato (opcional, só informativo; não é login). */
+  emailContato?: string | null;
   fotoPerfil?: string | null;
   dataNascimento?: string | null;
   ativo: boolean;
@@ -120,6 +122,7 @@ export type PacienteFormData = {
   cpf: string;
   email: string;
   telefone: string;
+  emailContato: string;
   fotoPerfil?: string | null;
   dataNascimento: string;
   hospitalId: number | null;

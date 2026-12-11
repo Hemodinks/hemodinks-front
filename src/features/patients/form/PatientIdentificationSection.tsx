@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { PacienteFormData } from '../../../types';
 import { DateInput } from '../../../shared/components/DateInput';
 import { CheckboxField, TextField } from '../../../shared/components/ui';
-import { formatPhoneInput, isValidDate, MAX_NAME_LENGTH } from '../../../shared/utils/formatters';
+import { formatPhoneInput, isValidDate, MAX_EMAIL_LENGTH, MAX_NAME_LENGTH } from '../../../shared/utils/formatters';
 
 // Máscara "+55 (DDD) 99999-9999" tem até 19 caracteres.
 const MAX_PHONE_MASK_LENGTH = 19;
@@ -35,6 +35,7 @@ export function PatientIdentificationSection({ formData, setFormData }: Props) {
         maxLength={MAX_NAME_LENGTH}
         required
       />
+      <p className="patient-form-subheading patient-form-full-width">Contato</p>
       <TextField
         label="Telefone (WhatsApp)"
         type="tel"
@@ -45,6 +46,17 @@ export function PatientIdentificationSection({ formData, setFormData }: Props) {
         onValueChange={(value) => setFormData((current) => ({ ...current, telefone: formatPhoneInput(value) }))}
         maxLength={MAX_PHONE_MASK_LENGTH}
       />
+      <TextField
+        label="E-mail"
+        type="email"
+        inputMode="email"
+        autoComplete="off"
+        placeholder="nome@exemplo.com"
+        value={formData.emailContato}
+        onValueChange={(value) => setFormData((current) => ({ ...current, emailContato: value.slice(0, MAX_EMAIL_LENGTH) }))}
+        maxLength={MAX_EMAIL_LENGTH}
+      />
+      <p className="patient-form-subheading patient-form-full-width">Cirurgia</p>
       <DateInput
         id="patient-procedure-date"
         label="Data da Solicitação"
