@@ -27,6 +27,7 @@ import { registerAgendaRecipientCases } from './agenda-recipient-cases';
 import { registerAgendaMonthCases } from './agenda-month-cases';
 import { registerAgendaResponsiveCases } from './agenda-responsive-cases';
 import { registerAgendaCalendarExportCases } from './agenda-calendar-export-cases';
+import { registerAgendaWhatsappCases } from './agenda-whatsapp-cases';
 import { registerSettingsLayoutCases } from './settings-layout-cases';
 import { registerLoginRecoveryLayoutCases } from './login-recovery-layout-cases';
 import { registerSupportLayoutCases } from './support-layout-cases';
@@ -125,6 +126,7 @@ registerDashboardWarmupCases();
 
 registerAgendaResponsiveCases({ mockApi, loginViaUi });
 registerAgendaCalendarExportCases({ mockApi, loginViaUi });
+registerAgendaWhatsappCases({ mockApi, loginViaUi });
 
 registerAgendaMonthCases({ mockApi, loginViaUi });
 

@@ -101,6 +101,8 @@ export function getAppAccess(session: AuthSession | null) {
     canDeletePatients: isAdmin && hasClinicModule(CLINIC_MODULES.patients),
     canManagePatientObservacoes: canManagePatients,
     patientReadOnly: isPatient || anonymousTeam,
+    // #417: mensagem no WhatsApp para o paciente (a API exclui o perfil Paciente).
+    canSendPatientWhatsapp: canAccessPatients && !isPatient,
     canUseDashboardRoute: canAccessDashboard,
     canUsePatientsRoute: canAccessPatients,
     canUsePatientAuditRoute: canAccessPatientAudit,

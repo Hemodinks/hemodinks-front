@@ -41,6 +41,13 @@ export async function mockApi(page: Page, loginSession = session, options: {
     // #519: regras de pendências antes da cirurgia (Opções → Configurações → Clínica).
     pendenciasCirurgia: { dias: 7, exigirOpme: false, exigirDocumento: false },
     pendenciasCirurgiaPayload: null as Payload | null,
+    // #417: modelos de mensagem do WhatsApp da clínica e registros do link (sem texto).
+    mensagensWhatsapp: {
+      preOperatorio: 'Olá, {primeiroNome}! Sua cirurgia está marcada para {data} às {hora}, no {hospital}.',
+      posOperatorio: 'Olá, {primeiroNome}! Esperamos que sua recuperação esteja tranquila.',
+      lembreteConsulta: 'Olá, {primeiroNome}! Lembrete da sua consulta em {data} às {hora}, no {hospital}.',
+    },
+    whatsappRegistros: [] as number[],
     clinic: {
       id: 1,
       nome: 'Clínica Hemodinks',
@@ -211,6 +218,17 @@ export async function mockApi(page: Page, loginSession = session, options: {
           upcomingEventsCount: state.events.length,
         },
       });
+    }
+
+    if (path === '/api/mensagens-whatsapp') {
+      if (method === 'PUT') state.mensagensWhatsapp = request.postDataJSON() as typeof state.mensagensWhatsapp;
+      return route.fulfill({ json: state.mensagensWhatsapp });
+    }
+
+    const whatsappMatch = path.match(/^\/api\/pacientes\/(\d+)\/whatsapp$/);
+    if (whatsappMatch && method === 'POST') {
+      state.whatsappRegistros.push(Number(whatsappMatch[1]));
+      return route.fulfill({ status: 204, body: '' });
     }
 
     if (path === '/api/pendencias-cirurgia/configuracao') {

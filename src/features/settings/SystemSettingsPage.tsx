@@ -17,6 +17,7 @@ import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID, TEAM_PROFILE_ID } from "../..
 import { MfaSettingsPanel } from "./MfaSettingsPanel";
 import { AuditSettingsPanel } from "./AuditSettingsPanel";
 import { SurgeryReadinessSettingsPanel } from "./SurgeryReadinessSettingsPanel";
+import { WhatsappMessagesSettingsPanel } from "./WhatsappMessagesSettingsPanel";
 import { SettingsCardHeading, SettingsGroup } from "./SettingsCardHeading";
 import "./settings.css";
 import "./settings-layout.css";
@@ -149,6 +150,7 @@ function SystemSettingsContent({
           description="Valem para todos os usuários da clínica ativa.">
           <AuditSettingsPanel session={session} />
           <SurgeryReadinessSettingsPanel session={session} />
+          <WhatsappMessagesSettingsPanel session={session} />
         </SettingsGroup>
       )}
     </section>

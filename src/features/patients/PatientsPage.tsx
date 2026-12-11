@@ -65,6 +65,7 @@ type PatientsPageProps = {
   handleExportPacientes: (format: PacienteExportFormat) => void | Promise<void>;
   companyName: string;
   onScheduleInAgenda?: (paciente: Paciente) => void;
+  canSendWhatsapp?: boolean;
   handleEditPaciente: (paciente: Paciente) => void | Promise<void>;
   handleDeletePaciente: (paciente: Paciente) => void | Promise<void>;
   handleReativarPaciente: (paciente: Paciente) => void | Promise<void>;
@@ -135,6 +136,7 @@ export function PatientsPage({
   handleExportPacientes,
   companyName,
   onScheduleInAgenda,
+  canSendWhatsapp,
   handleEditPaciente,
   handleDeletePaciente,
   handleReativarPaciente,
@@ -180,6 +182,7 @@ export function PatientsPage({
           canViewAudit={isAdmin}
           companyName={companyName}
           onScheduleInAgenda={editingPaciente && onScheduleInAgenda ? () => onScheduleInAgenda(editingPaciente) : undefined}
+          canSendWhatsapp={canSendWhatsapp}
         />
       ) : (
         <PatientList
