@@ -6,8 +6,8 @@
   background: color-mix(in srgb, var(--whatsapp-accent) 7%, transparent); }
 .patient-whatsapp-icon { display: inline-grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px;
   color: var(--whatsapp-accent); background: color-mix(in srgb, var(--whatsapp-accent) 14%, transparent); }
-.patient-whatsapp-title { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.patient-whatsapp-title h2 { margin: 0; font-size: 1.15rem; }
+.patient-whatsapp-title { display: grid; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.patient-whatsapp-title h2 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
 .patient-whatsapp-recipient { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--muted); font-size: .85rem; font-weight: 600; overflow-wrap: anywhere; }
 .patient-whatsapp-recipient { column-gap: 10px; }
 .patient-whatsapp-phone { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
