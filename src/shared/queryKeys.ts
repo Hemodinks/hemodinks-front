@@ -28,6 +28,7 @@ export const queryKeys = {
   hospitais: (token: string) => ['hospitais', token] as const,
   convenios: (token: string) => ['convenios', token] as const,
   opmeFornecedores: (token: string) => ['opmeFornecedores', token] as const,
+  motivosGlosa: (token: string) => ['motivosGlosa', token] as const,
   cbhpm: (
     token: string,
     query?: CbhpmListQuery,

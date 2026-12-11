@@ -293,6 +293,8 @@ describe('services api client', () => {
       dataGlosa: null,
       prazoRecursoGlosa: null,
       dataEnvioRecursoGlosa: null,
+      motivoGlosaId: null,
+      motivoGlosa: null,
       ativo: true,
     };
 

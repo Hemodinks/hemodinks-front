@@ -26,6 +26,10 @@ export function registerInsurerIndicatorsCases<TSession extends Session>({ setup
         convenio('Bradesco', 3000, 300, 20), convenio('Unimed', 2000, 100, 30),
         convenio('Amil', 1000, 20, 45), convenio('Cassi', 500, 180, null),
       ],
+      motivosGlosa: [
+        { motivo: 'Documentação incompleta', cirurgias: 3, valorGlosado: 400, participacao: 0.6667 },
+        { motivo: 'Não informado', cirurgias: 2, valorGlosado: 200, participacao: 0.3333 },
+      ],
     } }));
     await login(page, '/', session);
 
@@ -34,6 +38,8 @@ export function registerInsurerIndicatorsCases<TSession extends Session>({ setup
     await expect(table.getByText('Maior glosa')).toHaveCount(3);
     await table.getByRole('button', { name: 'Taxa de glosa' }).click();
     await expect(table.getByRole('rowheader').first()).toContainText('Cassi');
+    const reasons = page.getByRole('region', { name: 'Glosa por motivo' });
+    await expect(reasons.getByRole('row', { name: /Documentação incompleta/ })).toContainText('66,7%');
 
     for (const width of [1440, 820, 390]) {
       await page.setViewportSize({ width, height: 900 });
