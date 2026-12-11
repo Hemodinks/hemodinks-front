@@ -50,9 +50,8 @@ Em ambiente publicado, o front conversa com a base configurada em `VITE_API_URL`
 ## Requisitos
 
 - Node.js 22
-- npm 10.9 (o do Node 22 e do CI; fixado em `packageManager`). Com npm 11 o install avisa (`EBADDEVENGINES`) e
-  reescreve o `package-lock.json` de um jeito que o `npm ci` do CI rejeita: ao mexer em dependencias, use
-  `npx npm@10.9.11 install`.
+- npm 11.14 (fixado em `packageManager`; desde a #405 o CI instala essa mesma versão depois do `setup-node`).
+  Com outra versão maior o install avisa (`EBADDEVENGINES`); ao mexer em dependências, use o npm do `packageManager`.
 - Chromium do Playwright para E2E e auditoria de acessibilidade
 
 Bootstrap em maquina nova:

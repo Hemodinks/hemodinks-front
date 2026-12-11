@@ -3,11 +3,11 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "packageManager": "npm@10.9.11",
+  "packageManager": "npm@11.14.1",
   "devEngines": {
     "packageManager": {
       "name": "npm",
-      "version": "^10.9.0",
+      "version": "^11.14.0",
       "onFail": "warn"
     }
   },
