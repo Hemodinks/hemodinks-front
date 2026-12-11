@@ -1,35 +1,62 @@
+/* Notificar por e-mail. Visual do sistema: acento por --teal, tons por --tone-*, bloco neutro no fim. */
 .agenda-email-backdrop { z-index: 10003; }
-.modal-panel.agenda-email-modal { width: min(680px, 100%); min-width: 0; background: var(--background); display: flex; flex-direction: column; overflow: hidden; }
-.agenda-email-heading, .agenda-email-description, .agenda-email-actions { flex-shrink: 0; }
+.modal-panel.agenda-email-modal { --email-accent: var(--teal); width: min(680px, 100%); min-width: 0; padding: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+.agenda-email-heading, .agenda-email-reason, .agenda-email-actions { flex-shrink: 0; }
 .agenda-email-modal h2, .agenda-email-modal p { overflow-wrap: anywhere; }
-.agenda-email-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
-.agenda-email-heading h2 { margin: 0; min-width: 0; font-size: 1.25rem; }
+.agenda-email-heading { display: flex; align-items: center; gap: 12px; padding: 16px 18px 14px; border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--email-accent) 7%, transparent); }
+.agenda-email-icon { display: inline-grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px;
+  color: var(--email-accent); background: color-mix(in srgb, var(--email-accent) 14%, transparent); }
+.agenda-email-heading h2 { flex: 1 1 auto; margin: 0; min-width: 0; font-size: 1.2rem; }
 .agenda-email-heading .agenda-email-close { flex: 0 0 44px; width: 44px; min-height: 44px; background: transparent; border-color: transparent; box-shadow: none; }
 .agenda-email-heading .agenda-email-close:hover { background: var(--line); }
-.agenda-email-description { margin: 16px 0; line-height: 1.6; color: var(--muted); }
-.agenda-email-body { display: grid; gap: 14px; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
-.agenda-email-body > p { margin: 0; line-height: 1.6; }
+.agenda-email-description { margin: 0; padding: 10px 12px; border-left: 3px solid var(--email-accent); border-radius: 0 8px 8px 0;
+  color: var(--muted); font-size: .9rem; background: var(--input-bg, var(--panel)); }
+.agenda-email-body { display: grid; gap: 14px; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; }
+.agenda-email-body > p { margin: 0; line-height: 1.55; }
+.agenda-email-body:focus-visible { outline: 2px solid var(--email-accent); outline-offset: -2px; }
 .agenda-email-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.agenda-email-summary > div { border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
-.agenda-email-summary dt { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
-.agenda-email-summary dd { margin: 6px 0 0; font-size: 1.4rem; font-weight: 700; }
-.agenda-email-copy { border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
-.agenda-email-copy label { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
-.agenda-email-copy input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; }
-.agenda-email-copy p { margin: 8px 0 0; font-size: .85rem; line-height: 1.5; color: var(--muted); }
-.agenda-email-recipients { list-style: none; padding: 0; margin: 0; display: grid; }
-.agenda-email-recipients li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 12px 0; overflow-wrap: anywhere; }
-.agenda-email-recipients li > div { display: grid; gap: 4px; min-width: 0; }
-.agenda-email-recipients span, .agenda-email-note { font-size: .85rem; color: var(--muted); }
-.agenda-email-status { border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: .8rem; }
-.agenda-email-reason { font-size: .9rem; }
-.agenda-email-reason:empty { display: none; }
-.agenda-email-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 18px; }
+.agenda-email-summary > div { --card-tone: transparent; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--input-bg, var(--panel)); box-shadow: inset 4px 0 0 var(--card-tone); }
+.agenda-email-summary > div[data-tone="good"] { --card-tone: var(--tone-good); }
+.agenda-email-summary > div[data-tone="warning"] { --card-tone: var(--tone-warning); }
+.agenda-email-summary > div[data-tone="bad"] { --card-tone: var(--tone-bad); }
+.agenda-email-summary dt { font-size: .78rem; font-weight: 700; color: var(--muted); overflow-wrap: anywhere; }
+.agenda-email-summary dd { margin: 4px 0 0; font-size: 1.35rem; font-weight: 800; }
+.agenda-email-copy { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--input-bg, var(--panel)); }
+.agenda-email-copy label { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+.agenda-email-copy input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--email-accent); }
+.agenda-email-copy p { margin: 6px 0 0 28px; font-size: .84rem; line-height: 1.5; color: var(--muted); }
+.agenda-email-copy .agenda-email-copy-recipient { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; color: var(--ink); }
+.agenda-email-recipients { list-style: none; padding: 0; margin: 0; display: grid; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.agenda-email-recipients li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px; overflow-wrap: anywhere; }
+.agenda-email-recipients li + li { border-top: 1px solid var(--line); }
+.agenda-email-recipients li > div { display: grid; gap: 2px; min-width: 0; }
+.agenda-email-recipients span, .agenda-email-note { font-size: .84rem; color: var(--muted); }
+.agenda-email-status { --status-tone: var(--muted); display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap;
+  color: color-mix(in srgb, var(--status-tone) 78%, var(--ink)); border: 1px solid color-mix(in srgb, var(--status-tone) 45%, transparent);
+  background: color-mix(in srgb, var(--status-tone) 14%, transparent); }
+.agenda-email-status-sent { --status-tone: var(--tone-good); }
+.agenda-email-status-pending { --status-tone: var(--tone-warning); }
+.agenda-email-status-failed { --status-tone: var(--tone-bad); }
+.agenda-email-status-available { --status-tone: var(--email-accent); }
+.agenda-email-reason { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 18px; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: .86rem; line-height: 1.5; background: color-mix(in srgb, var(--email-accent) 5%, transparent); }
+.agenda-email-reason svg { flex: 0 0 auto; margin-top: 2px; color: var(--email-accent); }
+.agenda-email-reason:has(> span:empty) { display: none; }
+.agenda-email-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line); }
+.agenda-email-actions > button:first-child { margin-right: auto; }
 .agenda-email-actions button { flex: 0 1 auto; width: auto; min-height: 44px; white-space: normal; }
 @media (max-width: 520px) {
+  .agenda-email-heading, .agenda-email-body { padding-inline: 14px; }
   .agenda-email-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .agenda-email-recipients li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .agenda-email-status { justify-self: start; }
-  .agenda-email-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .agenda-email-actions button { width: 100%; }
+  .agenda-email-reason { padding-inline: 14px; }
+  .agenda-email-actions { display: grid; grid-template-columns: minmax(0, 1fr); padding: 12px 14px; }
+  .agenda-email-actions button { width: 100%; margin-right: 0; }
 }
+/* Cores neutras: o acento vira tinta; os tons de status continuam com rótulo em texto. */
+:root[data-color-style="neutral"] .agenda-email-modal { --email-accent: var(--ink); }
