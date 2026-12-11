@@ -403,6 +403,7 @@ describe('App — pacientes e CBHPM', () => {
       cpf: '',
       email: '',
       telefone: '',
+      emailContato: '',
       fotoPerfil: null,
       dataNascimento: '1900-01-01',
       hospitalId: null,

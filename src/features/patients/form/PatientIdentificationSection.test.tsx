@@ -42,3 +42,26 @@ describe('telefone do paciente (usado no WhatsApp)', () => {
     expect(validatePacienteForm({ ...base, telefone: '+55 (34) 99404-3678' })).not.toContain('celular');
   });
 });
+
+describe('e-mail de contato do paciente', () => {
+  it('é opcional, limitado a 255 caracteres, validado e enviado como emailContato', async () => {
+    let latest = emptyPacienteForm;
+    function Form() {
+      const [formData, setFormData] = useState<PacienteFormData>(emptyPacienteForm);
+      latest = formData;
+      return <PatientIdentificationSection formData={formData} setFormData={setFormData} />;
+    }
+    render(<Form />);
+    const field = screen.getByLabelText('E-mail');
+    expect(field).toHaveAttribute('maxLength', '255');
+    expect(screen.getByLabelText('Paciente')).toHaveAttribute('maxLength', '255');
+    expect(screen.getByLabelText('Telefone (WhatsApp)')).toHaveAttribute('maxLength', '19');
+    await userEvent.type(field, ' zeca@exemplo.com ');
+    expect(toPacientePayload(latest).emailContato).toBe('zeca@exemplo.com');
+
+    const base = { ...emptyPacienteForm, nomePaciente: 'Zeca', hospital: 'UMC', medico: 'Dr. A' };
+    expect(validatePacienteForm({ ...base, emailContato: 'sem-arroba' })).toBe('Informe um e-mail válido para o paciente.');
+    expect(validatePacienteForm({ ...base, emailContato: '' })).not.toContain('e-mail');
+    expect(validatePacienteForm({ ...base, emailContato: 'zeca@exemplo.com' })).not.toContain('e-mail');
+  });
+});
