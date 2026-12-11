@@ -38,6 +38,9 @@ export async function mockApi(page: Page, loginSession = session, options: {
       ? { preferences: true, analytics: false }
       : options.privacyPreference,
     privacyPreferencePayload: null as Payload | null,
+    // #519: regras de pendências antes da cirurgia (Opções → Configurações → Clínica).
+    pendenciasCirurgia: { dias: 7, exigirOpme: false, exigirDocumento: false },
+    pendenciasCirurgiaPayload: null as Payload | null,
     clinic: {
       id: 1,
       nome: 'Clínica Hemodinks',
@@ -208,6 +211,14 @@ export async function mockApi(page: Page, loginSession = session, options: {
           upcomingEventsCount: state.events.length,
         },
       });
+    }
+
+    if (path === '/api/pendencias-cirurgia/configuracao') {
+      if (method === 'PUT') {
+        state.pendenciasCirurgiaPayload = request.postDataJSON() as Payload;
+        state.pendenciasCirurgia = state.pendenciasCirurgiaPayload as typeof state.pendenciasCirurgia;
+      }
+      return route.fulfill({ json: state.pendenciasCirurgia });
     }
 
     if (path === '/api/dashboard/notifications') {

@@ -6,6 +6,7 @@ import { CalculatorPreferenceProvider, useCalculatorPreference } from './Calcula
 // Os paineis de MFA (#150) e de auditoria buscam a API com react-query; aqui so importa a preferencia da calculadora.
 vi.mock('../settings/MfaSettingsPanel', () => ({ MfaSettingsPanel: () => null }));
 vi.mock('../settings/AuditSettingsPanel', () => ({ AuditSettingsPanel: () => null }));
+vi.mock('../settings/SurgeryReadinessSettingsPanel', () => ({ SurgeryReadinessSettingsPanel: () => null }));
 
 const privacy = vi.hoisted(() => ({ preferences: true }));
 vi.mock('../privacy/ConsentProvider', () => ({

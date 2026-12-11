@@ -16,6 +16,7 @@ import { SettingsSaveProvider, useSettingsSave } from "./SettingsSaveFeedback";
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID, TEAM_PROFILE_ID } from "../../shared/utils/formatterConstants";
 import { MfaSettingsPanel } from "./MfaSettingsPanel";
 import { AuditSettingsPanel } from "./AuditSettingsPanel";
+import { SurgeryReadinessSettingsPanel } from "./SurgeryReadinessSettingsPanel";
 import { SettingsCardHeading, SettingsGroup } from "./SettingsCardHeading";
 import "./settings.css";
 import "./settings-layout.css";
@@ -147,6 +148,7 @@ function SystemSettingsContent({
         <SettingsGroup id="settings-group-clinic" title="Clínica"
           description="Valem para todos os usuários da clínica ativa.">
           <AuditSettingsPanel session={session} />
+          <SurgeryReadinessSettingsPanel session={session} />
         </SettingsGroup>
       )}
     </section>

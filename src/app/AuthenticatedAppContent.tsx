@@ -15,7 +15,7 @@ import { getAllowedTutorialIds } from '../features/tutorials/tutorialAccess';
 import { TutorialProvider } from '../features/tutorials/TutorialProvider';
 import { useAppAccess } from './AppAccessContext';
 import { AppMainContent } from './AppMainContent';
-import { toSurgicalBilling } from '../features/dashboard/surgicalBilling';
+import { toSurgeryReadiness, toSurgicalBilling } from '../features/dashboard/surgicalBilling';
 import { AppModals } from './AppModals';
 import { buildBreadcrumbItems, getAppTitle } from './appViewMeta';
 import { ClinicCnpjWarning } from '../features/clinics/ClinicCnpjWarning';
@@ -165,6 +165,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
           onOpenBilling={access.canAccessBilling ? navigation.openBilling : undefined}
           onOpenAgenda={access.canAccessAgenda ? navigation.openAgenda : undefined}
           onOpenPatient={access.canAccessPatients ? (id) => patientsDomain.handleEditPaciente({ id } as Paciente) : undefined}
+          onOpenDashboard={navigation.openDashboard}
           onOpenObservation={(pacienteId) => { appChrome.setNotificationsOpen(false); void patientsDomain.handleOpenPacienteObservacoesById(pacienteId); }}
           onCbhpmSortChange={sortHandlers.handleCbhpmSortChange}
           onPasswordChanged={usersDomain.handlePasswordChanged}
@@ -184,6 +185,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
           dashboardLoading={appChrome.dashboardLoading}
           dashboardAvailable={Boolean(appChrome.dashboardSummary)}
           surgicalBilling={toSurgicalBilling(appChrome.dashboardSummary)}
+          surgeryReadiness={toSurgeryReadiness(appChrome.dashboardSummary)}
           theme={theme}
           navigation={{
             openUsersList: navigation.openUsersList, openMyProfile: navigation.openMyProfile, openPatientsList: navigation.openPatientsList,

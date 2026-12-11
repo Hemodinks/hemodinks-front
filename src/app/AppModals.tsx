@@ -27,6 +27,7 @@ type AppModalsProps = {
   onOpenBilling?: () => void;
   onOpenAgenda?: () => void;
   onOpenPatient?: (pacienteId: number) => void;
+  onOpenDashboard?: () => void;
   onCbhpmSortChange: (field: string) => void;
   onPasswordChanged: (message: string) => void;
   confirmationDialog: ReactNode;
@@ -47,6 +48,7 @@ export function AppModals({
   onOpenBilling,
   onOpenAgenda,
   onOpenPatient,
+  onOpenDashboard,
   onCbhpmSortChange,
   onPasswordChanged,
   confirmationDialog,
@@ -71,6 +73,7 @@ export function AppModals({
           onOpenBilling={onOpenBilling}
           onOpenAgenda={onOpenAgenda}
           onOpenPatient={onOpenPatient}
+          onOpenDashboard={onOpenDashboard}
           onClose={onCloseNotifications}
         />
       )}

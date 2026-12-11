@@ -24,6 +24,7 @@ export const queryKeys = {
   pacienteAuditoria: (token: string, pacienteId: number, page: number, pageSize = 20) => ['pacienteAuditoria', token, pacienteId, page, pageSize] as const,
   auditoriaGeral: (token: string, page: number, filtros: string) => ['auditoriaGeral', token, page, filtros] as const,
   auditoriaConfiguracao: (token: string) => ['auditoriaConfiguracao', token] as const,
+  pendenciasCirurgiaConfiguracao: (token: string) => ['pendenciasCirurgiaConfiguracao', token] as const,
   hospitais: (token: string) => ['hospitais', token] as const,
   convenios: (token: string) => ['convenios', token] as const,
   opmeFornecedores: (token: string) => ['opmeFornecedores', token] as const,

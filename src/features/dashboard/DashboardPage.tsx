@@ -1,13 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { CalendarClock, CheckCircle2, CircleCheck, FileText, Info, Users, UserPlus, CalendarDays, Wallet, UserRound } from 'lucide-react';
 import './dashboard.css';
-import type { DashboardSurgicalBilling } from '../../types';
+import type { DashboardSurgeryReadiness as SurgeryReadiness, DashboardSurgicalBilling } from '../../types';
 import { AlertMessage, ToastMessage } from '../../shared/components/ui';
 import { APP_MODULES } from '../../shared/navigation/appModules';
 import { formatCurrency } from '../../shared/utils/formatters';
 import { DashboardStats } from './DashboardStats';
 import { DashboardPendingItems } from './DashboardPendingItems';
 import { DashboardGlosaDeadlines } from './DashboardGlosaDeadlines';
+import { DashboardSurgeryReadiness } from './DashboardSurgeryReadiness';
 import { DashboardQuickActions, type DashboardAction } from './DashboardQuickActions';
 import { useGreeting } from './greeting';
 import { DashboardDayContext } from './DashboardDayContext';
@@ -56,6 +57,8 @@ type DashboardPageProps = {
   onOpenBilling: () => void;
   onOpenBillingHistory?: () => void;
   surgicalBilling?: DashboardSurgicalBilling | null;
+  /** #519: cirurgias da agenda com guia, OPME ou documento faltando (nulo sem acesso). */
+  surgeryReadiness?: SurgeryReadiness | null;
   onOpenTutorials: () => void;
   onOpenMedicalGroups: () => void;
   onOpenAgenda: () => void;
@@ -129,6 +132,8 @@ export function DashboardPage(props: DashboardPageProps) {
       loading={loading} available={available}
       onOpenBilling={props.onOpenBilling} onOpenAgenda={props.onOpenAgenda}
     />}
+    {props.surgeryReadiness && available && !loading && <DashboardSurgeryReadiness readiness={props.surgeryReadiness}
+      onOpenPatient={canAccessPatients ? props.onOpenPatient : undefined} />}
     {surgical && available && !loading && <DashboardGlosaDeadlines recursos={surgical.recursosGlosa}
       onOpenPatient={canAccessPatients ? props.onOpenPatient : undefined} />}
     {surgical && available && !loading && <Suspense fallback={null}>
