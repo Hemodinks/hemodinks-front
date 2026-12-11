@@ -115,3 +115,46 @@ export type AReceber = {
 export function getAReceber(token: string) {
   return get<AReceber>('/api/faturamentos-medicos/a-receber', token);
 }
+
+// #518: conciliação pelo demonstrativo do convênio (CSV ou XML TISS). O arquivo é lido pela API em memória e descartado;
+// a prévia não grava nada e a confirmação reenvia o mesmo arquivo.
+export type ConciliacaoSituacao =
+  | 'pago' | 'pago-com-glosa' | 'glosa-total' | 'ja-conciliado' | 'sem-correspondencia' | 'ambiguo' | 'duplicado' | 'invalido';
+
+export type ConciliacaoItem = {
+  linha: number;
+  guia: string | null;
+  nomeArquivo: string | null;
+  dataAtendimento: string | null;
+  valorInformado: number | null;
+  valorPago: number;
+  valorGlosa: number;
+  motivoGlosa: string | null;
+  dataPagamento: string | null;
+  pacienteId: number | null;
+  pacienteNome: string | null;
+  situacao: ConciliacaoSituacao;
+  mensagem: string | null;
+};
+
+export type Conciliacao = {
+  formato: string;
+  confirmada: boolean;
+  aplicados: number;
+  resumo: { itens: number; aBaixar: number; jaConciliados: number; semCorrespondencia: number; pendentes: number; valorPago: number; valorGlosa: number };
+  itens: ConciliacaoItem[];
+};
+
+function conciliacaoBody(file: File) {
+  const body = new FormData();
+  body.append('arquivo', file);
+  return body;
+}
+
+export function previewConciliacao(token: string, file: File) {
+  return upload<Conciliacao>('/api/faturamentos-medicos/conciliacao/previa', conciliacaoBody(file), token);
+}
+
+export function confirmConciliacao(token: string, file: File) {
+  return upload<Conciliacao>('/api/faturamentos-medicos/conciliacao/confirmar', conciliacaoBody(file), token);
+}

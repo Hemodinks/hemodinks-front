@@ -6,4 +6,6 @@ export type BillingPageProps = {
   convenios: Convenio[];
   isAdmin: boolean;
   isMedical: boolean;
+  /** #518: importar demonstrativo do convênio (Administrador, SuperAdministrador e Controle). */
+  canReconcile?: boolean;
 };
