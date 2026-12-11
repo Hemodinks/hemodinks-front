@@ -29,3 +29,7 @@
   .billing-receivables-card { padding: 10px 12px; }
   .billing-receivables-card strong { font-size: 1.05rem; }
 }
+/* Cores por período (30/60/90 dias): tons em shared/components/indicatorTone; aqui só o encaixe no layout. */
+.billing-receivables-card.tone-card { padding-top: 14px; }
+.billing-receivables-table thead th .tone-dot { margin-right: 5px; }
+.billing-receivables-term { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }

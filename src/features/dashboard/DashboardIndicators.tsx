@@ -4,6 +4,8 @@ import { getIndicadoresClinica, type IndicadoresClinica } from '../../services';
 import { pluralize } from '../../shared/utils/pluralize';
 import { DashboardInsurerIndicators } from './DashboardInsurerIndicators';
 import { DashboardGlosaReasons } from './DashboardGlosaReasons';
+import { ToneBadge } from '../../shared/components/indicatorTone/ToneBadge';
+import { toneForDays, toneForGlosa, type IndicatorTone } from '../../shared/components/indicatorTone/indicatorTone';
 import './dashboard-indicators.css';
 
 type Props = { token: string; onOpenBilling?: () => void };
@@ -38,14 +40,16 @@ export function DashboardIndicators({ token, onOpenBilling }: Props) {
     setState(current => ({ ...current, loading: true }));
   };
   const data = state.data;
-  const cards = data ? [
-    { label: 'Da solicitação à consolidação', value: days(data.diasMediosSolicitacaoConsolidacao),
+  // Cores (#517, ajuste visual): verde ótimo, amarelo na média, vermelho crítico. Cirurgias só ficam vermelhas se zeradas.
+  const cards: { label: string; value: string; hint: string; tone: IndicatorTone }[] = data ? [
+    { label: 'Da solicitação à consolidação', value: days(data.diasMediosSolicitacaoConsolidacao), tone: toneForDays(data.diasMediosSolicitacaoConsolidacao),
       hint: data.amostraSolicitacaoConsolidacao ? `Média de ${pluralize(data.amostraSolicitacaoConsolidacao, 'cirurgia', 'cirurgias')}` : 'Sem cirurgias com data de solicitação' },
-    { label: 'Da consolidação ao recebimento', value: days(data.diasMediosConsolidacaoRecebimento),
+    { label: 'Da consolidação ao recebimento', value: days(data.diasMediosConsolidacaoRecebimento), tone: toneForDays(data.diasMediosConsolidacaoRecebimento),
       hint: data.amostraConsolidacaoRecebimento ? `Média de ${pluralize(data.amostraConsolidacaoRecebimento, 'cirurgia paga', 'cirurgias pagas')}` : 'Nenhuma cirurgia paga com data' },
-    { label: 'Taxa de glosa', value: percent(data.taxaGlosa),
+    { label: 'Taxa de glosa', value: percent(data.taxaGlosa), tone: toneForGlosa(data.taxaGlosa),
       hint: data.valorFaturado ? `${money(data.valorGlosado)} de ${money(data.valorFaturado)}` : 'Sem valores faturados' },
-    { label: 'Cirurgias consolidadas', value: data.cirurgiasConsolidadas.toLocaleString('pt-BR'), hint: `Nos últimos ${meses} meses` },
+    { label: 'Cirurgias consolidadas', value: data.cirurgiasConsolidadas.toLocaleString('pt-BR'), hint: `Nos últimos ${meses} meses`,
+      tone: data.cirurgiasConsolidadas === 0 ? 'bad' : 'neutral' },
   ] : [];
 
   return <section className="dashboard-section dashboard-indicators" aria-labelledby="dashboard-indicators-title" aria-busy={state.loading}>
@@ -59,9 +63,9 @@ export function DashboardIndicators({ token, onOpenBilling }: Props) {
     {state.loading && !data ? <p className="dashboard-indicators-state" role="status">Calculando indicadores…</p>
       : state.failed || !data ? <p className="dashboard-indicators-state">Não foi possível calcular os indicadores agora.</p>
       : <dl className="dashboard-indicators-grid">
-        {cards.map(card => <div key={card.label} className="dashboard-indicators-card">
+        {cards.map(card => <div key={card.label} className="dashboard-indicators-card tone-card" data-tone={card.tone}>
           <dt>{card.label}</dt>
-          <dd><strong>{card.value}</strong><small>{card.hint}</small></dd>
+          <dd><strong>{card.value}</strong><ToneBadge tone={card.tone} /><small>{card.hint}</small></dd>
         </div>)}
       </dl>}
     {data && !state.failed && <DashboardInsurerIndicators convenios={data.convenios ?? []} />}

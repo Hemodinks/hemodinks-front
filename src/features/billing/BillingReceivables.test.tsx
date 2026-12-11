@@ -50,6 +50,28 @@ describe('BillingReceivables (#516)', () => {
     expect(rows[3]).toHaveTextContent('Sem histórico');
   });
 
+  it('colore faixas e prazo por período (30, 60, 90 dias) com selo em texto', async () => {
+    vi.mocked(getAReceber).mockResolvedValue(data({ convenios: [
+      { convenioId: 1, convenio: 'Unimed', faixas: faixas(100), prazoMedioDias: 30, amostraPagamentos: 3, usaMediaClinica: false },
+      { convenioId: 2, convenio: 'Amil', faixas: faixas(100), prazoMedioDias: 86.7, amostraPagamentos: 3, usaMediaClinica: false },
+      { convenioId: 3, convenio: 'Sul América', faixas: faixas(100), prazoMedioDias: 91.5, amostraPagamentos: 3, usaMediaClinica: false },
+    ] }));
+    renderPanel();
+
+    const tone = async (label: string) => (await screen.findAllByText(label))[0].closest('.tone-card')?.getAttribute('data-tone');
+    expect(await tone('Até 30 dias')).toBe('good');
+    expect(await tone('Acima de 90 dias')).toBe('bad');
+    expect(await tone('Previsão já passou')).toBe('bad');
+    expect(await tone('Próximos 30 dias')).toBe('good');
+    expect(screen.getAllByText('61 a 90 dias').map(item => item.closest('.tone-card')?.getAttribute('data-tone')).filter(Boolean)).toEqual(['warning', 'neutral']);
+
+    const rows = within(screen.getByRole('region', { name: 'A receber por convênio' })).getAllByRole('row');
+    expect(within(rows[1]).getByText('Até 30').closest('.tone-badge')).toHaveAttribute('data-tone', 'good');
+    expect(within(rows[2]).getByText('61–90').closest('.tone-badge')).toHaveAttribute('data-tone', 'warning');
+    expect(within(rows[3]).getByText('Acima de 90').closest('.tone-badge')).toHaveAttribute('data-tone', 'bad');
+    expect(screen.getByRole('list', { name: 'Legenda das cores por período' })).toHaveTextContent('Acima de 90 dias ou previsão vencida');
+  });
+
   it('mostra o valor sem previsão e a clínica sem histórico', async () => {
     vi.mocked(getAReceber).mockResolvedValue(data({
       prazoMedioClinicaDias: null, amostraClinica: 0,

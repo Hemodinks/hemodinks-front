@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import type { IndicadorConvenio } from '../../services';
 import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
 import { pluralize } from '../../shared/utils/pluralize';
+import { ToneDot } from '../../shared/components/indicatorTone/ToneBadge';
+import { toneForDays, toneForGlosa } from '../../shared/components/indicatorTone/indicatorTone';
 
 type SortField = 'convenio' | 'cirurgias' | 'valorFaturado' | 'valorGlosado' | 'taxaGlosa' | 'diasMediosConsolidacaoRecebimento';
 type Props = { convenios: IndicadorConvenio[] };
@@ -61,14 +63,19 @@ export function DashboardInsurerIndicators({ convenios }: Props) {
               <td>{item.cirurgias.toLocaleString('pt-BR')}</td>
               <td>{money(item.valorFaturado)}</td>
               <td>{money(item.valorGlosado)}</td>
-              <td>{percent(item.taxaGlosa)}</td>
+              <td><ToneDot tone={toneForGlosa(item.taxaGlosa)} />{percent(item.taxaGlosa)}</td>
               <td title={item.amostraConsolidacaoRecebimento ? `Média de ${pluralize(item.amostraConsolidacaoRecebimento, 'cirurgia paga', 'cirurgias pagas')}` : undefined}>
-                {days(item.diasMediosConsolidacaoRecebimento)}
+                <ToneDot tone={toneForDays(item.diasMediosConsolidacaoRecebimento)} />{days(item.diasMediosConsolidacaoRecebimento)}
               </td>
             </tr>;
           })}
         </tbody>
       </table>
     </div>
+    <ul className="tone-legend" aria-label="Legenda das cores">
+      <li><ToneDot tone="good" />Glosa até 3% · até 30 dias</li>
+      <li><ToneDot tone="average" />Glosa até 7% · 31 a 60 dias</li>
+      <li><ToneDot tone="bad" />Acima disso</li>
+    </ul>
   </div>;
 }
