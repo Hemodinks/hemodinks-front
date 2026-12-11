@@ -3,6 +3,8 @@ import type { AgendaEvent } from '../../types';
 import { IconButton } from '../../shared/components/ui';
 import { eventTime } from './agendaMonth';
 import { formatDateTime, toDateKey, allDayEventLabel } from './agendaUtils';
+import { AgendaAddToCalendar } from './AgendaAddToCalendar';
+import type { SurgeryContext } from './calendarExport';
 
 export type AgendaEventActions = {
   isAdmin: boolean; currentUserId: number;
@@ -12,8 +14,10 @@ export type AgendaEventActions = {
   onDelete: (event: AgendaEvent) => void;
   /** #461: só para quem acessa Pacientes; abre a ficha do paciente vinculado. */
   onOpenPatient?: (pacienteId: number) => void;
+  /** #416: iniciais e hospital para "Adicionar à minha agenda"; só para quem acessa Pacientes. */
+  loadSurgeryContext?: (pacienteId: number) => Promise<SurgeryContext>;
 };
-export function AgendaEventCard({ agendaEvent, isAdmin, currentUserId, onComplete, onEdit, onDelete, onNotifyEmail, onOpenPatient, idSuffix }: AgendaEventActions & { agendaEvent: AgendaEvent; idSuffix?: string }) {
+export function AgendaEventCard({ agendaEvent, isAdmin, currentUserId, onComplete, onEdit, onDelete, onNotifyEmail, onOpenPatient, loadSurgeryContext, idSuffix }: AgendaEventActions & { agendaEvent: AgendaEvent; idSuffix?: string }) {
   const canManage = isAdmin || agendaEvent.userId === currentUserId;
   return (
     <article className={`agenda-event-item ${agendaEvent.isCompleted ? 'completed' : ''}`} key={agendaEvent.id} id={`agenda-event-${agendaEvent.id}${idSuffix ? `-${idSuffix}` : ''}`} tabIndex={-1}>
@@ -33,6 +37,7 @@ export function AgendaEventCard({ agendaEvent, isAdmin, currentUserId, onComplet
         {agendaEvent.pacienteId && onOpenPatient ? <button type="button" className="agenda-event-patient" onClick={() => onOpenPatient(agendaEvent.pacienteId!)}>
           <ClipboardList size={15} aria-hidden="true" />Abrir ficha do paciente
         </button> : null}
+        {!agendaEvent.isCompleted && <AgendaAddToCalendar agendaEvent={agendaEvent} loadSurgeryContext={loadSurgeryContext} />}
       </div>
       {canManage && (
         <div className="agenda-event-actions">
