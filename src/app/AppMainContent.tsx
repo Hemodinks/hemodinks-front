@@ -313,6 +313,7 @@ export function AppMainContent({
           convenios={patientsDomain.convenios}
           isAdmin={isAdmin}
           isMedical={isMedical}
+          canReconcile={isAdmin || isController}
         />
       ) : activeView === 'patientAudit' && isAdmin ? (
         <PatientAuditPage session={session} medicalUsers={patientsDomain.medicalUsers} convenios={patientsDomain.convenios} />
