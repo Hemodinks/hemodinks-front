@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { Info, Mail, X } from 'lucide-react';
 import type { AgendaEvent, AuthSession } from '../../types';
 import { Modal } from '../../shared/components/Modal';
 import { AlertMessage, Button, IconButton } from '../../shared/components/ui';
@@ -50,6 +50,7 @@ export function AgendaEventEmailModal({ event, session, onClose }: Props) {
   return createPortal(<Modal titleId={titleId} descriptionId={descriptionId} className="agenda-email-modal" backdropClassName="agenda-email-backdrop"
     onClose={() => { if (!email.submitting) onClose(); }}>
     <header className="agenda-email-heading">
+      <span className="agenda-email-icon" aria-hidden="true"><Mail size={20} /></span>
       <h2 id={titleId}>Notificar por e-mail</h2>
       <IconButton label="Fechar notificação por e-mail" tone="muted" className="agenda-email-close" onClick={onClose} disabled={email.submitting}>
         <X size={20} aria-hidden="true" />
@@ -67,9 +68,9 @@ export function AgendaEventEmailModal({ event, session, onClose }: Props) {
       {preview && <>
         <dl className="agenda-email-summary" aria-label="Resumo do envio">
           <div><dt>Destinatários</dt><dd>{preview.recipientCount}</dd></div>
-          <div><dt>Na fila</dt><dd>{preview.pendingCount}</dd></div>
-          <div><dt>Enviados</dt><dd>{preview.sentCount}</dd></div>
-          <div><dt>Falhas</dt><dd>{preview.failedCount}</dd></div>
+          <div data-tone={preview.pendingCount ? 'warning' : undefined}><dt>Na fila</dt><dd>{preview.pendingCount}</dd></div>
+          <div data-tone={preview.sentCount ? 'good' : undefined}><dt>Enviados</dt><dd>{preview.sentCount}</dd></div>
+          <div data-tone={preview.failedCount ? 'bad' : undefined}><dt>Falhas</dt><dd>{preview.failedCount}</dd></div>
         </dl>
         <div className="agenda-email-copy">
           <label htmlFor={copyId}><input id={copyId} type="checkbox" checked={email.copyToCreator}
@@ -78,7 +79,10 @@ export function AgendaEventEmailModal({ event, session, onClose }: Props) {
           <p id={copyId + '-description'}>{unavailableCopy || (email.copyLocked
             ? 'A seleção foi mantida para repetir com segurança a mesma solicitação, se necessário.'
             : 'A cópia é opcional. Se o criador já estiver na lista, receberá apenas uma mensagem.')}</p>
-          {creator?.recipient && <p>{creator.recipient.nome} · {creator.recipient.email} · {statusLabels[creator.recipient.status]}</p>}
+          {creator?.recipient && <p className="agenda-email-copy-recipient">
+            <span>{creator.recipient.nome} · {creator.recipient.email}</span>
+            <small className={'agenda-email-status agenda-email-status-' + creator.recipient.status}>{statusLabels[creator.recipient.status]}</small>
+          </p>}
         </div>
         {preview.failedCount > 0 && <AlertMessage type="warning">{preview.failedCount} envio(s) falharam. Atualize o status; se a falha persistir, informe ao suporte o evento e o horário da tentativa. Nenhum envio já solicitado será duplicado por este modal. <SupportReportLink getContext={supportContext} /></AlertMessage>}
         {preview.excludedCount > 0 && <p className="agenda-email-note">Alguns destinatários foram excluídos por indisponibilidade ou falta de permissão atual.</p>}
@@ -89,8 +93,8 @@ export function AgendaEventEmailModal({ event, session, onClose }: Props) {
         </ul> : <p>Este evento não possui destinatários disponíveis para e-mail. Os destinatários são registrados na criação do evento.</p>}
         <p className="agenda-email-note">“Enviado” indica aceitação pelo serviço de envio. Não há confirmação de entrega na caixa de entrada.</p>
       </>}
-      <p id={reasonId} className="agenda-email-reason" role="status">{blockedReason}</p>
     </div>
+    <p id={reasonId} className="agenda-email-reason" role="status"><Info size={16} aria-hidden="true" /><span>{blockedReason}</span></p>
     <footer className="agenda-email-actions">
       <Button type="button" onClick={onClose} disabled={email.submitting}>{email.result ? 'Fechar' : 'Cancelar'}</Button>
       {!email.loading && <Button type="button" onClick={email.retry} disabled={email.submitting || email.refreshingStatus}>Atualizar destinatários</Button>}
