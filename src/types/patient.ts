@@ -40,6 +40,9 @@ export type PacienteFaturamento = {
   dataGlosa?: string | null;
   prazoRecursoGlosa?: string | null;
   dataEnvioRecursoGlosa?: string | null;
+  /** #517: motivo da glosa (lista da clínica). */
+  motivoGlosaId?: number | null;
+  motivoGlosa?: string | null;
   conferenciaPagamentoRealizada: boolean;
   dataPagamento?: string | null;
   repasseMedico?: number | null;
@@ -144,13 +147,17 @@ export type PacienteFormData = {
   dataGlosa: string;
   prazoRecursoGlosa: string;
   dataEnvioRecursoGlosa: string;
+  /** #517: id quando escolhido da lista; texto novo é cadastrado pela API ao salvar. */
+  motivoGlosaId: number | null;
+  motivoGlosa: string;
   ativo: boolean;
   novaObservacao: string;
 };
 
 type PacienteDateField = 'dataPagamento' | 'dataGlosa' | 'prazoRecursoGlosa' | 'dataEnvioRecursoGlosa';
 
-export type PacientePayload = Omit<PacienteFormData, 'novaObservacao' | PacienteDateField> & Record<PacienteDateField, string | null>;
+export type PacientePayload = Omit<PacienteFormData, 'novaObservacao' | 'motivoGlosa' | PacienteDateField>
+  & Record<PacienteDateField, string | null> & { motivoGlosa: string | null };
 
 export type PacienteObservacao = {
   id: number;

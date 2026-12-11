@@ -43,6 +43,15 @@ export type IndicadoresClinica = {
   taxaGlosa: number | null;
   // #517: quebra por convênio (ausente em respostas antigas).
   convenios?: IndicadorConvenio[];
+  // #517 (fase 2): glosa por motivo no período.
+  motivosGlosa?: IndicadorMotivoGlosa[];
+};
+
+export type IndicadorMotivoGlosa = {
+  motivo: string;
+  cirurgias: number;
+  valorGlosado: number;
+  participacao: number;
 };
 
 export type IndicadorConvenio = {
@@ -55,6 +64,13 @@ export type IndicadorConvenio = {
   diasMediosConsolidacaoRecebimento: number | null;
   amostraConsolidacaoRecebimento: number;
 };
+
+// #517: motivos de glosa da clínica (lista inicial + cadastrados ao salvar um paciente com motivo novo).
+export type MotivoGlosa = { id: number; descricao: string };
+
+export function getMotivosGlosa(token: string) {
+  return get<MotivoGlosa[]>('/api/motivos-glosa/', token);
+}
 
 export function getIndicadoresClinica(token: string, meses: number) {
   return get<IndicadoresClinica>('/api/faturamentos-medicos/indicadores', token, { params: { meses } });

@@ -210,7 +210,8 @@ export function PatientForm({
             <PatientProceduresSection procedimentos={pacienteFormData.procedimentos} formReadOnly={formReadOnly} onOpen={onOpenCbhpmModal} onRemove={onRemovePacienteProcedimento} />
           </PatientFormSection>
           <PatientFormSection id={PATIENT_FORM_SECTIONS.financeiro.id} title="Financeiro">
-            <PatientFinancialSection formData={pacienteFormData} setFormData={setPacienteFormData} estimatedValue={estimatedValue} />
+            <PatientFinancialSection formData={pacienteFormData} setFormData={setPacienteFormData} estimatedValue={estimatedValue}
+              sessionToken={sessionToken} />
           </PatientFormSection>
           <PatientFormSection id={PATIENT_FORM_SECTIONS.complementares.id} title="Informações complementares">
             <PatientAdditionalInfoSection editingPacienteId={editingPacienteId} formData={pacienteFormData} setFormData={setPacienteFormData} onOpen={onOpenPacienteObservacoes} />

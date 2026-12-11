@@ -52,6 +52,8 @@ export const emptyPacienteForm: PacienteFormData = {
   dataGlosa: '',
   prazoRecursoGlosa: '',
   dataEnvioRecursoGlosa: '',
+  motivoGlosaId: null,
+  motivoGlosa: '',
   ativo: true,
   novaObservacao: '',
 };
@@ -203,6 +205,8 @@ export function getPacienteFormData(paciente: Paciente): PacienteFormData {
     dataGlosa: toDisplayDate(paciente.faturamento?.dataGlosa),
     prazoRecursoGlosa: toDisplayDate(paciente.faturamento?.prazoRecursoGlosa),
     dataEnvioRecursoGlosa: toDisplayDate(paciente.faturamento?.dataEnvioRecursoGlosa),
+    motivoGlosaId: paciente.faturamento?.motivoGlosaId ?? null,
+    motivoGlosa: paciente.faturamento?.motivoGlosa ?? '',
     ativo: paciente.ativo,
     novaObservacao: '',
   });
@@ -330,6 +334,9 @@ export function toPacientePayload(data: PacienteFormData): PacientePayload {
     dataGlosa: toOptionalApiDate(data.dataGlosa),
     prazoRecursoGlosa: toOptionalApiDate(data.prazoRecursoGlosa),
     dataEnvioRecursoGlosa: toOptionalApiDate(data.dataEnvioRecursoGlosa),
+    // #517: id da lista ou texto novo (cadastrado pela API); vazio limpa o motivo.
+    motivoGlosaId: data.motivoGlosa.trim() ? data.motivoGlosaId : null,
+    motivoGlosa: data.motivoGlosa.trim() || null,
     ativo: data.ativo,
   };
 }

@@ -442,6 +442,8 @@ describe('App — pacientes e CBHPM', () => {
       dataGlosa: null,
       prazoRecursoGlosa: null,
       dataEnvioRecursoGlosa: null,
+      motivoGlosaId: null,
+      motivoGlosa: null,
       ativo: true,
     }, 'jwt-token');
     expect(await screen.findByText('Paciente cadastrado com sucesso.')).toBeInTheDocument();

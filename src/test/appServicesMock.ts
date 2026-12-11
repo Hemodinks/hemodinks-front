@@ -52,6 +52,7 @@ export function createServicesMock() {
     clearMonitoringErrors: vi.fn(),
     getScopedMedicalUsers: vi.fn(),
     getOpmeFornecedores: vi.fn(),
+    getMotivosGlosa: vi.fn(),
     getUsers: vi.fn(),
     getUser: vi.fn(),
     getUserProfilePhoto: vi.fn(),

@@ -167,6 +167,10 @@ export function resetAppTestState() {
     { idFornecedor: 3, fornecedor: 'GE' },
     { idFornecedor: 4, fornecedor: 'Spyner' },
   ]);
+  vi.mocked(api.getMotivosGlosa).mockResolvedValue([
+    { id: 1, descricao: 'Documentação incompleta' },
+    { id: 2, descricao: 'Outro' },
+  ]);
   vi.mocked(api.getPaciente).mockResolvedValue(basePaciente);
   vi.mocked(api.getPacienteObservacoes).mockResolvedValue([]);
   vi.mocked(api.getPacientes).mockResolvedValue(paged([basePaciente]));

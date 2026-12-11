@@ -1,14 +1,23 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { PacienteFormData } from '../../../types';
+import { getMotivosGlosa } from '../../../services';
+import { queryKeys } from '../../../shared/queryKeys';
 import { DateInput } from '../../../shared/components/DateInput';
-import { CheckboxField, TextField } from '../../../shared/components/ui';
+import { AlertMessage, CheckboxField, ComboboxField, TextField } from '../../../shared/components/ui';
 import { formatCurrency, formatCurrencyInput, MAX_NAME_LENGTH } from '../../../shared/utils/formatters';
+import { LOOKUP_CACHE_TIME_MS } from '../patientDomainHelpers';
 
 type Props = {
   formData: PacienteFormData;
   setFormData: Dispatch<SetStateAction<PacienteFormData>>;
   estimatedValue: number;
+  sessionToken?: string;
 };
+
+// #517: mesmo limite da API (GlosaMotivo.DescricaoMaxLength).
+const MAX_MOTIVO_GLOSA = 120;
+const normalize = (value: string) => value.trim().toLocaleLowerCase('pt-BR');
 
 // O prazo do recurso pode estar no futuro; o DateInput limita a hoje por padrão.
 const MAX_PRAZO_RECURSO = '2100-12-31';
@@ -16,7 +25,15 @@ const MAX_PRAZO_RECURSO = '2100-12-31';
 // Valores da cirurgia numa linha e o pagamento agrupado (status, valor pago e data), que são preenchidos juntos.
 // #515: o recurso de glosa (data da glosa, prazo e envio) fica em grupo próprio; prazo em branco é calculado pela API
 // com os dias do convênio, e trocar a data da glosa limpa o prazo para ele ser recalculado.
-export function PatientFinancialSection({ formData, setFormData, estimatedValue }: Props) {
+// #517: motivo da glosa vem da lista da clínica; um texto novo é cadastrado pela API ao salvar e entra na lista.
+export function PatientFinancialSection({ formData, setFormData, estimatedValue, sessionToken = '' }: Props) {
+  const motivosQuery = useQuery({
+    queryKey: queryKeys.motivosGlosa(sessionToken),
+    queryFn: () => getMotivosGlosa(sessionToken),
+    enabled: Boolean(sessionToken),
+    staleTime: LOOKUP_CACHE_TIME_MS,
+  });
+  const motivos = Array.isArray(motivosQuery.data) ? motivosQuery.data : [];
   return (
     <>
       <div className="patient-form-row">
@@ -54,6 +71,24 @@ export function PatientFinancialSection({ formData, setFormData, estimatedValue 
             onChange={(prazoRecursoGlosa) => setFormData((current) => ({ ...current, prazoRecursoGlosa }))} />
           <DateInput id="patient-glosa-appeal-date" label="Recurso enviado em" value={formData.dataEnvioRecursoGlosa}
             onChange={(dataEnvioRecursoGlosa) => setFormData((current) => ({ ...current, dataEnvioRecursoGlosa }))} />
+        </div>
+        <div className="patient-form-row">
+          <div className="patient-form-slot">
+            <ComboboxField
+              label="Motivo da glosa"
+              value={formData.motivoGlosa}
+              options={motivos.map(motivo => motivo.descricao)}
+              onValueChange={(value) => {
+                const motivoGlosa = value.slice(0, MAX_MOTIVO_GLOSA);
+                const selecionado = motivos.find(motivo => normalize(motivo.descricao) === normalize(motivoGlosa));
+                setFormData((current) => ({ ...current, motivoGlosaId: selecionado?.id ?? null, motivoGlosa }));
+              }}
+              maxLength={MAX_MOTIVO_GLOSA}
+              placeholder={motivos.length ? 'Selecione ou digite' : 'Digite o motivo da glosa'}
+              noOptionsLabel="Novo motivo: será cadastrado ao salvar."
+            />
+            {motivosQuery.error && <AlertMessage type="error">Não foi possível carregar os motivos de glosa.</AlertMessage>}
+          </div>
         </div>
         <p className="helper-text">Prazo em branco é calculado pela data da glosa e pelos dias do convênio. Com o envio informado, o aviso do painel some.</p>
       </fieldset>

@@ -122,6 +122,7 @@ export function usePatientCrudActions(options: UsePatientCrudActionsOptions) {
         queryClient.invalidateQueries({ queryKey: queryKeys.hospitais(session.token) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.convenios(session.token) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.opmeFornecedores(session.token) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.motivosGlosa(session.token) }),
       ]);
       if (!patientForm.editingPacienteId) onPatientCreated?.();
       patientForm.resetPacienteForm();
