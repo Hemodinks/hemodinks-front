@@ -6,12 +6,15 @@
 .billing-receivables-head h3 svg { flex-shrink: 0; color: var(--teal); }
 .billing-receivables-head p { margin: 0; color: var(--muted); }
 .billing-receivables-head p strong { color: var(--ink); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-.billing-receivables h4 { margin: 20px 0 0; font-size: .95rem; font-weight: 800; color: var(--ink); }
+.billing-receivables h4 { display: flex; align-items: center; gap: 8px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--line);
+  font-size: .95rem; font-weight: 800; color: var(--ink); }
+.billing-receivables h4:first-of-type { margin-top: 16px; }
+.billing-receivables h4 svg { flex-shrink: 0; color: var(--teal); }
 .billing-receivables-rule { margin: 6px 0 0; color: var(--muted); font-size: .88rem; line-height: 1.45; }
 .billing-receivables-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0 0; }
-.billing-receivables-card { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.billing-receivables-card { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
 .billing-receivables-card dt { color: var(--muted); font-size: .82rem; font-weight: 700; }
-.billing-receivables-card dd { display: grid; gap: 2px; margin: 4px 0 0; }
+.billing-receivables-card dd { display: grid; gap: 6px; margin: 6px 0 0; }
 .billing-receivables-card strong { color: var(--ink); font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
 .billing-receivables-card small { color: var(--muted); font-size: .78rem; }
 .billing-receivables-table { margin-top: 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
@@ -30,6 +33,15 @@
   .billing-receivables-card strong { font-size: 1.05rem; }
 }
 /* Cores por período (30/60/90 dias): tons em shared/components/indicatorTone; aqui só o encaixe no layout. */
-.billing-receivables-card.tone-card { padding-top: 14px; }
+.billing-receivables-card.tone-card { padding-left: 18px; }
+.billing-receivables-share { display: block; height: 6px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.billing-receivables-share > span { display: block; height: 100%; min-width: 2px; border-radius: inherit; background: var(--tone, var(--muted)); }
+.billing-receivables-card[data-tone="neutral"] .billing-receivables-share > span { background: var(--muted); }
+.billing-receivables-table td.billing-receivables-band { background: color-mix(in srgb, var(--tone) 11%, transparent); color: var(--ink); font-weight: 700; }
+.billing-receivables-table td.billing-receivables-zero { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.billing-receivables-table td.billing-receivables-open { color: var(--ink); font-weight: 800; }
+.billing-receivables-table tbody tr:hover > * { background-color: var(--row-hover); }
+.billing-receivables-table tbody tr:hover > td.billing-receivables-band { background: color-mix(in srgb, var(--tone) 18%, var(--row-hover)); }
+:root[data-color-style="neutral"] .billing-receivables-table td.billing-receivables-band { background: transparent; }
 .billing-receivables-table thead th .tone-dot { margin-right: 5px; }
 .billing-receivables-term { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }

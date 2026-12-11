@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Wallet } from 'lucide-react';
+import { Building2, CalendarClock, Hourglass, Wallet } from 'lucide-react';
 import { getAReceber, type AReceber, type AReceberConvenio } from '../../services';
 import { AlertMessage, DataPanel } from '../../shared/components/ui';
 import { formatCurrency } from '../../shared/utils/formatters';
@@ -63,10 +63,20 @@ export function BillingReceivables({ token }: Props) {
     ...(data.previsao.depois90 > 0 ? [{ label: 'Depois de 90 dias', value: data.previsao.depois90, tone: 'bad' as const }] : []),
     ...(data.previsao.semPrevisao > 0 ? [{ label: 'Sem previsão', value: data.previsao.semPrevisao, hint: 'Nenhum pagamento nos últimos 12 meses', tone: 'neutral' as const }] : []),
   ];
+  // Participação de cada faixa no total em aberto: barra na cor da faixa + percentual escrito.
+  const share = (value: number) => data.total.valor > 0 ? Math.min(1, Math.max(0, value / data.total.valor)) : 0;
   const card = (item: Card) => <div key={item.label} className="billing-receivables-card tone-card" data-tone={item.tone}>
     <dt>{item.label}</dt>
-    <dd><strong>{formatCurrency(item.value)}</strong>{item.hint && <small>{item.hint}</small>}</dd>
+    <dd>
+      <strong>{formatCurrency(item.value)}</strong>
+      <span className="billing-receivables-share" aria-hidden="true"><span style={{ width: `${share(item.value) * 100}%` }} /></span>
+      <small>{share(item.value).toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 0 })} do total{item.hint ? ` · ${item.hint}` : ''}</small>
+    </dd>
   </div>;
+  // Célula da faixa: valor com fundo leve na cor do período; zero fica apagado.
+  const band = (value: number, tone: IndicatorTone) => value > 0
+    ? <td className="billing-receivables-band" data-tone={tone}>{formatCurrency(value)}</td>
+    : <td className="billing-receivables-zero">{formatCurrency(0)}</td>;
   const clinicTerm = data.prazoMedioClinicaDias == null
     ? 'A clínica ainda não tem pagamentos registrados nos últimos 12 meses.'
     : `Média da clínica: ${days(data.prazoMedioClinicaDias)} (${pluralize(data.amostraClinica, 'pagamento', 'pagamentos')}).`;
@@ -78,12 +88,12 @@ export function BillingReceivables({ token }: Props) {
         <p><strong>{formatCurrency(data.total.valor)}</strong> em {pluralize(data.total.quantidade, 'cirurgia consolidada não paga', 'cirurgias consolidadas não pagas')}</p>
       </div>
       {data.total.quantidade === 0 ? <p className="empty-row" role="status">Nenhum valor a receber no momento.</p> : <>
-        <h4>Tempo desde a consolidação</h4>
+        <h4><Hourglass size={17} aria-hidden="true" />Tempo desde a consolidação</h4>
         <dl className="billing-receivables-grid">
           {aging.map(card)}
         </dl>
 
-        <h4>Previsão de entrada</h4>
+        <h4><CalendarClock size={17} aria-hidden="true" />Previsão de entrada</h4>
         <p className="billing-receivables-rule">
           Baseada no prazo médio de pagamento de cada convênio nos últimos 12 meses (data do pagamento − data da consolidação).
           Convênios com menos de {pluralize(data.minimoPagamentos, 'pagamento', 'pagamentos')} usam a média da clínica. {clinicTerm}
@@ -92,7 +102,7 @@ export function BillingReceivables({ token }: Props) {
           {forecast.map(card)}
         </dl>
 
-        <h4>Por convênio</h4>
+        <h4><Building2 size={17} aria-hidden="true" />Por convênio</h4>
         {/* Rolagem horizontal no celular: a região precisa receber foco pelo teclado. */}
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
         <div className="billing-receivables-table" role="region" aria-label="A receber por convênio" tabIndex={0}>
@@ -105,11 +115,11 @@ export function BillingReceivables({ token }: Props) {
             <tbody>
               {data.convenios.map(item => <tr key={`${item.convenioId ?? 'texto'}-${item.convenio}`}>
                 <th scope="row">{item.convenio}<small>{pluralize(item.faixas.quantidade, 'cirurgia', 'cirurgias')}</small></th>
-                <td>{formatCurrency(item.faixas.valor)}</td>
-                <td>{formatCurrency(item.faixas.ate30)}</td>
-                <td>{formatCurrency(item.faixas.de31a60)}</td>
-                <td>{formatCurrency(item.faixas.de61a90)}</td>
-                <td>{formatCurrency(item.faixas.acima90)}</td>
+                <td className="billing-receivables-open">{formatCurrency(item.faixas.valor)}</td>
+                {band(item.faixas.ate30, 'good')}
+                {band(item.faixas.de31a60, 'average')}
+                {band(item.faixas.de61a90, 'warning')}
+                {band(item.faixas.acima90, 'bad')}
                 <td><PaymentTerm item={item} /></td>
               </tr>)}
             </tbody>

@@ -69,6 +69,23 @@ function getBillingStatusLabel(status: BillingRecordStatus) {
   return 'Sem valor';
 }
 
+// Dados da glosa (ficha → Recurso de glosa): em branco não impedem salvar; com glosa, cada campo vazio vira pendência.
+const GLOSA_DATA_FIELDS = [
+  ['dataGlosa', 'Data da glosa'],
+  ['prazoRecursoGlosa', 'Prazo do recurso'],
+  ['dataEnvioRecursoGlosa', 'Recurso enviado em'],
+  ['motivoGlosa', 'Motivo da glosa'],
+] as const;
+
+export function buildGlosaDataChecklistItem(record: Pick<BillingRecord, 'paciente' | 'glosaHasNumericValue' | 'glosaAmount'>): BillingChecklistItem | null {
+  if (!record.glosaHasNumericValue || record.glosaAmount <= 0) return null;
+  const faturamento = record.paciente.faturamento;
+  const blank = GLOSA_DATA_FIELDS.filter(([field]) => !String(faturamento?.[field] ?? '').trim()).map(([, label]) => label);
+  return blank.length
+    ? { label: 'Dados da glosa', value: `Em branco: ${blank.join(', ')}`, status: 'missing', hint: 'Preencha em Financeiro → Recurso de glosa, na ficha do paciente.' }
+    : { label: 'Dados da glosa', value: 'Data, prazo, envio do recurso e motivo informados', status: 'ok' };
+}
+
 function buildBillingChecklist(record: Omit<BillingRecord, 'billingChecklist' | 'pendingChecklistItems'>) {
   const checklist: BillingChecklistItem[] = [
     record.paymentHasNumericValue
@@ -295,6 +312,8 @@ function buildBillingChecklist(record: Omit<BillingRecord, 'billingChecklist' | 
           status: 'ok',
         },
   ];
+  const glosaDataItem = buildGlosaDataChecklistItem(record);
+  if (glosaDataItem) checklist.push(glosaDataItem);
 
   return {
     checklist,

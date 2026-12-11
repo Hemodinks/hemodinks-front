@@ -1,11 +1,14 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Info, ShieldAlert, Wallet } from 'lucide-react';
 import type { PacienteFormData } from '../../../types';
 import { getMotivosGlosa } from '../../../services';
 import { queryKeys } from '../../../shared/queryKeys';
 import { DateInput } from '../../../shared/components/DateInput';
 import { AlertMessage, CheckboxField, ComboboxField, TextField } from '../../../shared/components/ui';
 import { formatCurrency, formatCurrencyInput, MAX_NAME_LENGTH } from '../../../shared/utils/formatters';
+import { getCurrencyInputValue } from '../patientUtils';
+import '../styles/patient-finance.css';
 import { LOOKUP_CACHE_TIME_MS } from '../patientDomainHelpers';
 
 type Props = {
@@ -34,16 +37,19 @@ export function PatientFinancialSection({ formData, setFormData, estimatedValue,
     staleTime: LOOKUP_CACHE_TIME_MS,
   });
   const motivos = Array.isArray(motivosQuery.data) ? motivosQuery.data : [];
+  const glosaTone = getCurrencyInputValue(formData.repasseGlosa) > 0 ? 'bad' : 'neutral';
   return (
     <>
-      <div className="patient-form-row">
+      <div className="patient-form-row patient-finance-summary">
         <TextField label="Autorização" type="text" value={formData.autorizacao} onValueChange={(value) => setFormData((current) => ({ ...current, autorizacao: value.slice(0, MAX_NAME_LENGTH) }))} maxLength={MAX_NAME_LENGTH} />
         <TextField label="Valor estimado" type="text" value={formatCurrency(estimatedValue)} onValueChange={() => undefined} disabled aria-readonly="true" />
-        <TextField label="Glosa" type="text" value={formData.repasseGlosa} onValueChange={() => undefined} disabled aria-readonly="true" />
+        <div className="patient-finance-glosa" data-tone={glosaTone}>
+          <TextField label="Glosa" type="text" value={formData.repasseGlosa} onValueChange={() => undefined} disabled aria-readonly="true" />
+        </div>
       </div>
       <fieldset className="patient-payment-group">
-        <legend>Pagamento</legend>
-        <div className="patient-form-row">
+        <legend><Wallet size={16} aria-hidden="true" />Pagamento</legend>
+        <div className="patient-form-row patient-payment-row">
           <CheckboxField
             label="Status Pago"
             checked={formData.statusPago}
@@ -63,7 +69,7 @@ export function PatientFinancialSection({ formData, setFormData, estimatedValue,
         </div>
       </fieldset>
       <fieldset className="patient-payment-group">
-        <legend>Recurso de glosa</legend>
+        <legend><ShieldAlert size={16} aria-hidden="true" />Recurso de glosa</legend>
         <div className="patient-form-row">
           <DateInput id="patient-glosa-date" label="Data da glosa" value={formData.dataGlosa}
             onChange={(dataGlosa) => setFormData((current) => ({ ...current, dataGlosa, prazoRecursoGlosa: dataGlosa === current.dataGlosa ? current.prazoRecursoGlosa : '' }))} />
@@ -90,7 +96,9 @@ export function PatientFinancialSection({ formData, setFormData, estimatedValue,
             {motivosQuery.error && <AlertMessage type="error">Não foi possível carregar os motivos de glosa.</AlertMessage>}
           </div>
         </div>
-        <p className="helper-text">Prazo em branco é calculado pela data da glosa e pelos dias do convênio. Com o envio informado, o aviso do painel some.</p>
+        <p className="patient-finance-note"><Info size={15} aria-hidden="true" />
+          <span>Prazo em branco é calculado pela data da glosa e pelos dias do convênio. Com o envio informado, o aviso do painel some.
+            Campos em branco não impedem salvar: com glosa, entram como pendência no checklist do faturamento.</span></p>
       </fieldset>
     </>
   );

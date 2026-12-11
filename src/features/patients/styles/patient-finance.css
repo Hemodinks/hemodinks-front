@@ -1,0 +1,28 @@
+/* Financeiro da ficha: resumo (autorização, valor estimado, glosa) e grupos de pagamento e recurso de glosa como cartões
+   com cabeçalho. Acento pelo Visual do sistema; a glosa usa o tom "crítico" (--tone-bad) quando há valor glosado. */
+.patient-finance-summary { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px;
+  background: color-mix(in srgb, var(--soft) 60%, var(--panel)); }
+.patient-finance-summary input:disabled { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; opacity: 1;
+  -webkit-text-fill-color: var(--ink); background: var(--panel); }
+.patient-finance-glosa { min-width: 0; }
+.patient-finance-glosa[data-tone="bad"] input:disabled { border-color: color-mix(in srgb, var(--tone-bad) 55%, var(--line));
+  background: color-mix(in srgb, var(--tone-bad) 8%, var(--panel)); box-shadow: inset 3px 0 0 var(--tone-bad); }
+
+.patient-payment-group { padding: 12px 16px 16px; border-radius: 10px; background: var(--panel); }
+.patient-payment-group > * + * { margin-top: 14px; }
+.patient-payment-group legend { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border: 1px solid var(--line);
+  border-radius: 999px; background: color-mix(in srgb, var(--soft) 70%, var(--panel)); }
+.patient-payment-group legend svg { flex: 0 0 auto; color: var(--teal); }
+.patient-payment-group:has(#patient-glosa-date) legend svg { color: var(--tone-bad); }
+.patient-payment-row > .toggle-row { align-self: end; min-height: 44px; display: flex; align-items: center; }
+.patient-finance-note { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 8px;
+  color: var(--muted); background: color-mix(in srgb, var(--soft) 70%, transparent); font-size: .84rem; line-height: 1.45; }
+.patient-finance-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--action-primary); }
+
+:root[data-color-style="neutral"] .patient-finance-glosa[data-tone="bad"] input:disabled { background: var(--panel); }
+
+@media (max-width: 760px) {
+  .patient-finance-summary { padding: 12px; }
+  .patient-payment-group { padding: 0 0 4px; border: 0; background: transparent; }
+  .patient-payment-group legend { margin-bottom: 8px; }
+}
