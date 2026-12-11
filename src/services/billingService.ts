@@ -46,3 +46,43 @@ export type IndicadoresClinica = {
 export function getIndicadoresClinica(token: string, meses: number) {
   return get<IndicadoresClinica>('/api/faturamentos-medicos/indicadores', token, { params: { meses } });
 }
+
+// #516: valores a receber (consolidadas e não pagas) por faixa de dias, convênio e previsão de entrada.
+export type AReceberFaixas = {
+  quantidade: number;
+  valor: number;
+  ate30: number;
+  de31a60: number;
+  de61a90: number;
+  acima90: number;
+};
+
+export type AReceberConvenio = {
+  convenioId: number | null;
+  convenio: string;
+  faixas: AReceberFaixas;
+  prazoMedioDias: number | null;
+  amostraPagamentos: number;
+  usaMediaClinica: boolean;
+};
+
+export type AReceber = {
+  dataReferencia: string;
+  minimoPagamentos: number;
+  prazoMedioClinicaDias: number | null;
+  amostraClinica: number;
+  total: AReceberFaixas;
+  convenios: AReceberConvenio[];
+  previsao: {
+    atrasado: number;
+    proximos30: number;
+    de31a60: number;
+    de61a90: number;
+    depois90: number;
+    semPrevisao: number;
+  };
+};
+
+export function getAReceber(token: string) {
+  return get<AReceber>('/api/faturamentos-medicos/a-receber', token);
+}

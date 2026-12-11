@@ -146,7 +146,7 @@ O Vite sobe em `http://localhost:5173` com `--host 0.0.0.0`.
 | `/meu-cadastro` | autoatendimento do medico ou paciente |
 | `/pacientes` | pacientes/cirurgias: listagem, cadastro (`/pacientes/novo`, `/pacientes/<id>`), observacoes, filtros (tipo e status da cirurgia) e exportacoes |
 | `/faturamento-medico` | leitura financeira consolidada a partir dos pacientes |
-| `/historico-faturamento` | histórico mensal, destaques trimestrais, gráficos e arquivos de faturamento |
+| `/historico-faturamento` | histórico mensal, destaques trimestrais, gráficos, arquivos e aba "A receber" (#516) |
 | `/relatorios` | relatorios analiticos com filtros e exportacao PDF/XLSX |
 | `/tutoriais-interativos` | biblioteca de videos e missoes guiadas |
 | `/grupos-medicos` | grupos de medicos usados em notificacoes da agenda (`/grupos-medicos/novo`, `/grupos-medicos/<id>`) |
@@ -183,6 +183,7 @@ O front e apenas UX: a autorizacao e da API (matriz completa em `hemodinks-api/d
 - relatorios analiticos com filtros combinados
 - faturamento medico derivado dos dados de pacientes e procedimentos
 - histórico de faturamento por data de atendimento, com dashboard trimestral, gráfico de barras mensal e barra de participação por trimestre (o trimestre em andamento aparece como parcial)
+- aba "A receber" no histórico (#516): valor consolidado e não pago por faixa de dias desde a consolidação, por convênio, e previsão de entrada pelo prazo médio de pagamento de cada convênio nos últimos 12 meses
 - destaques verde/vermelho para maior e menor faturamento de cada trimestre e composição financeira no accordion mensal
 - tooltips acessíveis nos gráficos e arquivos vinculados por ano/mês
 - grupos medicos usados como destinatarios de notificacao

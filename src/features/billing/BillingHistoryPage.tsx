@@ -12,6 +12,7 @@ import { downloadBlob } from '../../shared/utils/downloadFile';
 import { formatCurrency, toDisplayDate } from '../../shared/utils/formatters';
 import { BillingSummaryModal } from './BillingPageComponents';
 import { BillingHistoryCharts, BillingHistoryMonthSummary, QuarterlyDashboard } from './BillingHistoryInsights';
+import { BillingReceivables } from './BillingReceivables';
 import { buildBillingHistory, getBillingHistoryMonthTone, getBillingQuarterHighlights } from './billingHistory';
 import { pluralize } from '../../shared/utils/pluralize';
 import { loadBillingPatients, sortBillingRecords, type BillingDateSortField } from './billingPageUtils';
@@ -51,7 +52,7 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
   const [openMonth, setOpenMonth] = useState<string | null>(null);
   // Celular: meses sem cirurgias e sem arquivos ficam recolhidos atrás de um botão (no desktop continuam visíveis).
   const [showEmptyMonths, setShowEmptyMonths] = useState(false);
-  const [activeTab, setActiveTab] = useState<'history' | 'charts'>('history');
+  const [activeTab, setActiveTab] = useState<'history' | 'charts' | 'receivables'>('history');
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [summaryRecordId, setSummaryRecordId] = useState<number | null>(null);
   const [showInvalidRecords, setShowInvalidRecords] = useState(false);
@@ -199,9 +200,13 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
           <button type="button" role="tab" aria-selected={activeTab === 'charts'} className={activeTab === 'charts' ? 'is-active' : ''} style={{ '--tab-tint': '#1d4ed8' } as CSSProperties} onClick={() => setActiveTab('charts')}>
             <BarChart3 size={18} />Gráficos
           </button>
+          <button type="button" role="tab" aria-selected={activeTab === 'receivables'} className={activeTab === 'receivables' ? 'is-active' : ''} onClick={() => setActiveTab('receivables')}>
+            <Wallet size={18} />A receber
+          </button>
         </div>
       </DataPanel>
 
+      {activeTab === 'receivables' ? <BillingReceivables token={session.token} /> : <>
       <DataPanel><div className="billing-filter-grid" role="group" aria-label="Filtros do histórico">
         <SurgeryTypeFilter className="filter-field" value={tipoCirurgia} onChange={setTipoCirurgia} />
         <SurgeryStatusFilter className="filter-field" value={statusCirurgia} onChange={setStatusCirurgia} />
@@ -419,6 +424,7 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
           </div>
         </>
       )}
+      </>}
 
       {summaryRecord && <BillingSummaryModal record={summaryRecord} authToken={session.token} onClose={() => setSummaryRecordId(null)} />}
       {confirmationDialog}

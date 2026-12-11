@@ -1,0 +1,31 @@
+/* A receber no histórico de faturamento (#516). Acento pelas variáveis do Visual do sistema, sem cor fixa. */
+/* Item do grid do workspace: sem min-width 0 a tabela larga empurraria a página para os lados. */
+.billing-receivables, .billing-receivables > * { min-width: 0; max-width: 100%; }
+.billing-receivables-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.billing-receivables-head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.15rem; font-weight: 800; }
+.billing-receivables-head h3 svg { flex-shrink: 0; color: var(--teal); }
+.billing-receivables-head p { margin: 0; color: var(--muted); }
+.billing-receivables-head p strong { color: var(--ink); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.billing-receivables h4 { margin: 20px 0 0; font-size: .95rem; font-weight: 800; color: var(--ink); }
+.billing-receivables-rule { margin: 6px 0 0; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.billing-receivables-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0 0; }
+.billing-receivables-card { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.billing-receivables-card dt { color: var(--muted); font-size: .82rem; font-weight: 700; }
+.billing-receivables-card dd { display: grid; gap: 2px; margin: 4px 0 0; }
+.billing-receivables-card strong { color: var(--ink); font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.billing-receivables-card small { color: var(--muted); font-size: .78rem; }
+.billing-receivables-table { margin-top: 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.billing-receivables-table:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 2px; }
+.billing-receivables-table table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: .88rem; }
+.billing-receivables-table th, .billing-receivables-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.billing-receivables-table thead th { color: var(--muted); font-size: .78rem; font-weight: 800; background: var(--panel); }
+.billing-receivables-table th:first-child { text-align: left; }
+.billing-receivables-table tbody th { color: var(--ink); background: transparent; font-weight: 700; text-transform: none; white-space: normal; }
+.billing-receivables-table tbody th small { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; font-weight: 600; }
+.billing-receivables-table tbody tr:last-child > * { border-bottom: 0; }
+@media (max-width: 520px) {
+  .billing-receivables-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .billing-receivables-card { padding: 10px 12px; }
+  .billing-receivables-card strong { font-size: 1.05rem; }
+}

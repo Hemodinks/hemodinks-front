@@ -247,3 +247,9 @@
     transform: none;
   }
 }
+/* Três abas no histórico (#516): em telas estreitas o rótulo fica sem ícone para caber sem cortar. */
+@media (max-width: 400px) {
+  .billing-history-tabs { gap: 2px; padding: 0 6px; }
+  .billing-history-tabs button { min-width: 0; padding: 0 6px; font-size: .9rem; white-space: nowrap; }
+  .billing-history-tabs button svg { display: none; }
+}
