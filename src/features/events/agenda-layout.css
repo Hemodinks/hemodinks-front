@@ -188,3 +188,16 @@
 .agenda-event-patient:hover { background: color-mix(in srgb, var(--teal) 10%, transparent); }
 .agenda-event-patient svg { color: var(--teal); }
 :root[data-color-style="neutral"] .agenda-patient-link { border-color: var(--line); background: var(--soft); }
+/* #416: "Adicionar à minha agenda" (.ics / Google Agenda), no padrão do "Abrir ficha do paciente". */
+.agenda-add-calendar { margin-top: 6px; max-width: 100%; }
+.agenda-add-calendar > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--line));
+  border-radius: 6px; color: var(--ink); font-size: .8rem; font-weight: 700; cursor: pointer; list-style: none; }
+.agenda-add-calendar > summary::-webkit-details-marker { display: none; }
+.agenda-add-calendar > summary:hover, .agenda-add-calendar[open] > summary { background: color-mix(in srgb, var(--teal) 10%, transparent); }
+.agenda-add-calendar svg { flex: 0 0 auto; color: var(--teal); }
+.agenda-add-calendar-options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.agenda-add-calendar-options > button, .agenda-add-calendar-options > a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px;
+  border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); font: inherit; font-size: .8rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+.agenda-add-calendar-options > button:hover, .agenda-add-calendar-options > a:hover { background: color-mix(in srgb, var(--teal) 10%, transparent); }
+.agenda-add-calendar-options > small, .agenda-add-calendar-options > [role="status"] { flex-basis: 100%; color: var(--muted); font-size: .75rem; }
+:root[data-color-style="neutral"] .agenda-add-calendar > summary { border-color: var(--line); }

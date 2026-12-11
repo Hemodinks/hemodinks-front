@@ -12,6 +12,7 @@ import { AgendaEventForm } from './AgendaEventForm';
 import { useAgendaController } from './useAgendaController';
 import { useSurgeryRequestDays } from './useSurgeryRequestDays';
 import { toDateKey } from './agendaUtils';
+import { getPaciente } from '../../services';
 import './events.css';
 import './agenda-views.css';
 import './agenda-layout.css';
@@ -37,6 +38,10 @@ function AgendaPageContent({ session, isAdmin, isMedical, canViewSurgeries = fal
   const surgeries = useSurgeryRequestDays(session, canViewSurgeries && monthView,
     agenda.days.length ? toDateKey(agenda.days[0]) : '', agenda.days.length ? toDateKey(agenda.days[agenda.days.length - 1]) : '');
   const calendar = agenda.activeSection === 'calendario';
+  // #416: mesma regra do "Abrir ficha do paciente": só quem acessa Pacientes lê iniciais e hospital (rota existente).
+  const loadSurgeryContext = onOpenPatient
+    ? (pacienteId: number) => getPaciente(pacienteId, session.token).then(paciente => ({ nomePaciente: paciente.nomePaciente, hospital: paciente.hospital }))
+    : undefined;
   return <section className="workspace agenda-workspace" data-tour="agenda-overview">
     <DataPanel className="agenda-panel">
       <div className="data-header agenda-header">
@@ -65,12 +70,13 @@ function AgendaPageContent({ session, isAdmin, isMedical, canViewSurgeries = fal
         onSelectDate={agenda.handleSelectDate} onOpenDraftForSelectedDate={agenda.openDraftForSelectedDate}
         onCreateOnDate={agenda.openDraftForDate}
         onNotifyEmail={setEmailEvent} onComplete={agenda.handleComplete} onEdit={agenda.handleEdit} onDelete={agenda.handleDelete}
-        onOpenPatient={onOpenPatient}
+        onOpenPatient={onOpenPatient} loadSurgeryContext={loadSurgeryContext}
         surgeryCounts={canViewSurgeries ? surgeries.counts : undefined} onOpenSurgeries={canViewSurgeries ? setSurgeryDate : undefined}
       /> : <AgendaPeriodView view={agenda.view} visibleMonth={agenda.visibleMonth} selectedDate={agenda.selectedDate}
         todayKey={agenda.todayKey} events={agenda.events} loading={agenda.loading} isAdmin={isAdmin} currentUserId={session.user.id}
         onSelectDate={agenda.handleSelectDate}
-        onNotifyEmail={setEmailEvent} onComplete={agenda.handleComplete} onEdit={agenda.handleEdit} onDelete={agenda.handleDelete} onOpenPatient={onOpenPatient} />}
+        onNotifyEmail={setEmailEvent} onComplete={agenda.handleComplete} onEdit={agenda.handleEdit} onDelete={agenda.handleDelete} onOpenPatient={onOpenPatient}
+        loadSurgeryContext={loadSurgeryContext} />}
       </> : <AgendaEventForm
         editingEventId={agenda.editingEventId} formData={agenda.formData} formLoading={agenda.formLoading}
         medicalUsers={agenda.medicalUsers} notificationRecipientOptions={agenda.notificationRecipientOptions}

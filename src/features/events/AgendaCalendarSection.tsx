@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CalendarPlus, ChevronDown, ChevronRight, Plus, Stethoscope } from 'lucide-react';
 import { pluralize } from '../../shared/utils/pluralize';
 import { AgendaMonthGrid } from './AgendaMonthGrid';
-import { AgendaEventCard } from './AgendaEventCard';
+import { AgendaEventCard, type AgendaEventActions } from './AgendaEventCard';
 import { AgendaMobileDatePicker } from './AgendaMobileDatePicker';
 import { AgendaMonthHolidays } from './AgendaMonthHolidays';
 import type { AgendaEvent, PublicHoliday } from '../../types';
@@ -30,6 +30,7 @@ type AgendaCalendarSectionProps = {
   onEdit: (agendaEvent: AgendaEvent) => void;
   onDelete: (agendaEvent: AgendaEvent) => void;
   onOpenPatient?: (pacienteId: number) => void;
+  loadSurgeryContext?: AgendaEventActions['loadSurgeryContext'];
   surgeryCounts?: Map<string, number>;
   onOpenSurgeries?: (dateKey: string) => void;
 };
@@ -38,7 +39,7 @@ type AgendaCalendarSectionProps = {
 export function AgendaCalendarSection({
   visibleMonth, days, events, selectedDate, selectedEvents, selectedHoliday, holidayByDate, todayKey, loading, holidayLoading,
   isAdmin, currentUserId, onSelectDate, onOpenDraftForSelectedDate, onCreateOnDate, onNotifyEmail, onComplete, onEdit, onDelete,
-  onOpenPatient, surgeryCounts, onOpenSurgeries,
+  onOpenPatient, loadSurgeryContext, surgeryCounts, onOpenSurgeries,
 }: AgendaCalendarSectionProps) {
   const selectedPanel = useRef<HTMLDivElement>(null);
   const [reveal, setReveal] = useState<{ id?: number } | null>(null);
@@ -47,7 +48,8 @@ export function AgendaCalendarSection({
   const activeEvents = selectedEvents.filter(event => !event.isCompleted);
   const completedEvents = selectedEvents.filter(event => event.isCompleted);
   const card = (agendaEvent: AgendaEvent) => <AgendaEventCard key={agendaEvent.id} agendaEvent={agendaEvent} isAdmin={isAdmin}
-    currentUserId={currentUserId} onNotifyEmail={onNotifyEmail} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} onOpenPatient={onOpenPatient} />;
+    currentUserId={currentUserId} onNotifyEmail={onNotifyEmail} onComplete={onComplete} onEdit={onEdit} onDelete={onDelete} onOpenPatient={onOpenPatient}
+    loadSurgeryContext={loadSurgeryContext} />;
   useEffect(() => {
     if (!reveal || loading) return;
     const frame = requestAnimationFrame(() => {
