@@ -233,3 +233,37 @@
   color: var(--teal);
   background: color-mix(in srgb, var(--teal) 10%, var(--panel-strong));
 }
+
+/* Conversa (layout de chat): cabeçalho e envio fixos, mensagens roláveis no meio; as minhas à direita.
+   Acento pelo Visual do sistema (--action-accent / --teal); no estilo neutro os balões ficam neutros. */
+.modal-panel.patient-observacoes-modal { gap: 0; padding: 0; background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+.patient-observation-header-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  margin: 0; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.patient-observation-header-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+  color: var(--action-accent); background: color-mix(in srgb, var(--action-accent) 13%, transparent); }
+.patient-observation-header-text { display: grid; min-width: 0; }
+.patient-observation-header-text h2 { margin: 2px 0 0; overflow-wrap: anywhere; }
+.patient-observation-thread { display: grid; align-content: start; gap: 12px; flex: 1 1 auto; min-height: 140px; padding: 16px 18px;
+  overflow-y: auto; overscroll-behavior: contain; background: color-mix(in srgb, var(--soft) 55%, transparent); }
+.patient-observation-thread .patient-observation-list { overflow: visible; padding: 0; }
+.patient-observation-list li.is-inbound { justify-items: start; }
+.patient-observation-list li.is-outbound { justify-items: end; }
+.patient-observation-list li .patient-observation-card { width: min(88%, 560px); border-radius: 14px 14px 14px 4px; }
+.patient-observation-list li.is-outbound .patient-observation-card { border-radius: 14px 14px 4px 14px;
+  border-color: color-mix(in srgb, var(--action-accent) 30%, var(--line)); background: color-mix(in srgb, var(--action-accent) 8%, var(--panel-strong)); }
+.patient-observation-meta-row { align-items: center; }
+.patient-observation-meta-row .patient-observation-reply-action { min-height: 32px; margin-left: auto; padding: 0 10px; font-size: .8rem; }
+.patient-observation-empty { display: grid; justify-items: center; gap: 6px; padding: 28px 12px; color: var(--muted); text-align: center; }
+.patient-observation-empty svg { color: var(--action-accent); }
+.patient-observation-empty strong { color: var(--ink); }
+.patient-observation-compose { margin: 0; padding: 14px 18px 16px; border-top: 1px solid var(--line); }
+.patient-observation-compose .observation-textarea textarea { min-height: 84px; }
+.patient-observation-compose .patient-observation-reply-banner { margin: 0; border-left: 3px solid var(--action-accent); }
+:root[data-color-style="neutral"] .patient-observation-header-icon { color: var(--ink); background: var(--soft); }
+:root[data-color-style="neutral"] .patient-observation-list li.is-outbound .patient-observation-card { border-color: var(--line); background: var(--soft); }
+@media (max-width: 600px) {
+  .patient-observation-header-bar, .patient-observation-thread, .patient-observation-compose { padding-inline: 12px; }
+  .patient-observation-header-icon { display: none; }
+  .patient-observation-header-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .patient-observation-list li .patient-observation-card { width: 100%; }
+}

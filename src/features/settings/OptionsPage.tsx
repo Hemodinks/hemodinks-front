@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { IdentityChangedHandler } from '../../shared/identityChange';
 import { Activity, Handshake, History, Shield, SlidersHorizontal, Users } from 'lucide-react';
@@ -31,13 +31,14 @@ type OptionsSection = 'configuracoes' | 'convenios' | 'auditoria' | 'monitoramen
 export function OptionsPage(props: OptionsPageProps) {
   const isSuperAdmin = props.session.user.perfilId === SUPER_ADMIN_PROFILE_ID;
   const isAdministrative = props.session.user.perfilId === ADMIN_PROFILE_ID || isSuperAdmin;
-  const tabs: Array<{ id: OptionsSection; label: string; icon: ReactNode; visible: boolean }> = [
-    { id: 'configuracoes', label: 'Configurações', icon: <SlidersHorizontal size={17} aria-hidden="true" />, visible: true },
-    { id: 'convenios', label: 'Convênios', icon: <Handshake size={17} aria-hidden="true" />, visible: isAdministrative },
-    { id: 'auditoria', label: 'Auditoria de configurações', icon: <History size={17} aria-hidden="true" />, visible: isAdministrative },
-    { id: 'monitoramento', label: 'Monitoramento', icon: <Activity size={17} aria-hidden="true" />, visible: isAdministrative },
-    { id: 'seguranca', label: 'Eventos de segurança', icon: <Shield size={17} aria-hidden="true" />, visible: isAdministrative },
-    { id: 'sessoes', label: 'Sessões ativas', icon: <Users size={17} aria-hidden="true" />, visible: isSuperAdmin },
+  // Cor de cada aba por token do Visual do sistema (mesmo padrão das abas do Histórico).
+  const tabs: Array<{ id: OptionsSection; label: string; icon: ReactNode; visible: boolean; tint: string }> = [
+    { id: 'configuracoes', label: 'Configurações', icon: <SlidersHorizontal size={17} aria-hidden="true" />, visible: true, tint: 'var(--teal)' },
+    { id: 'convenios', label: 'Convênios', icon: <Handshake size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--amber)' },
+    { id: 'auditoria', label: 'Auditoria de configurações', icon: <History size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-violet)' },
+    { id: 'monitoramento', label: 'Monitoramento', icon: <Activity size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-blue)' },
+    { id: 'seguranca', label: 'Eventos de segurança', icon: <Shield size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--blood)' },
+    { id: 'sessoes', label: 'Sessões ativas', icon: <Users size={17} aria-hidden="true" />, visible: isSuperAdmin, tint: 'var(--hue-sky)' },
   ];
   const visibleTabs = tabs.filter((tab) => tab.visible);
   const location = useLocation();
@@ -53,7 +54,7 @@ export function OptionsPage(props: OptionsPageProps) {
       {visibleTabs.length > 1 && <nav className="options-navigation" aria-label="Seções de opções">
         {visibleTabs.map((tab) => (
           <button key={tab.id} type="button" className={section === tab.id ? 'active' : ''}
-            aria-current={section === tab.id ? 'page' : undefined} onClick={() => select(tab.id)}>
+            aria-current={section === tab.id ? 'page' : undefined} style={{ '--tab-tint': tab.tint } as CSSProperties} onClick={() => select(tab.id)}>
             {tab.icon}{tab.label}
           </button>
         ))}

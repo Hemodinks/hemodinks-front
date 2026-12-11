@@ -194,13 +194,13 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
           </div>
         </div>
         <div className="billing-history-tabs" role="tablist" aria-label="Visualização do histórico">
-          <button type="button" role="tab" aria-selected={activeTab === 'history'} className={activeTab === 'history' ? 'is-active' : ''} style={{ '--tab-tint': '#0f766e' } as CSSProperties} onClick={() => setActiveTab('history')}>
+          <button type="button" role="tab" aria-selected={activeTab === 'history'} className={activeTab === 'history' ? 'is-active' : ''} style={{ '--tab-tint': 'var(--teal)' } as CSSProperties} onClick={() => setActiveTab('history')}>
             <History size={18} />Histórico
           </button>
-          <button type="button" role="tab" aria-selected={activeTab === 'charts'} className={activeTab === 'charts' ? 'is-active' : ''} style={{ '--tab-tint': '#1d4ed8' } as CSSProperties} onClick={() => setActiveTab('charts')}>
+          <button type="button" role="tab" aria-selected={activeTab === 'charts'} className={activeTab === 'charts' ? 'is-active' : ''} style={{ '--tab-tint': 'var(--hue-blue)' } as CSSProperties} onClick={() => setActiveTab('charts')}>
             <BarChart3 size={18} />Gráficos
           </button>
-          <button type="button" role="tab" aria-selected={activeTab === 'receivables'} className={activeTab === 'receivables' ? 'is-active' : ''} onClick={() => setActiveTab('receivables')}>
+          <button type="button" role="tab" aria-selected={activeTab === 'receivables'} className={activeTab === 'receivables' ? 'is-active' : ''} style={{ '--tab-tint': 'var(--amber)' } as CSSProperties} onClick={() => setActiveTab('receivables')}>
             <Wallet size={18} />A receber
           </button>
         </div>

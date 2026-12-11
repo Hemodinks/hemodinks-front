@@ -1,16 +1,20 @@
-/* Tons dos indicadores: cores semânticas do Visual do sistema (HemoDinks), discretas; no estilo neutro só o ícone/ponto mantém a cor. */
-[data-tone="good"] { --tone: var(--teal); }
-[data-tone="average"] { --tone: var(--amber); }
-[data-tone="warning"] { --tone: color-mix(in srgb, var(--amber) 50%, var(--blood)); }
-[data-tone="bad"] { --tone: var(--blood); }
+/* Tons dos indicadores: verde (ótimo), amarelo (na média), laranja (atenção) e vermelho (crítico), pelos tokens
+   --tone-* do Visual do sistema. No estilo "Cores neutras" o cartão fica neutro e a cor fica no filete, no ícone e no ponto. */
+[data-tone="good"] { --tone: var(--tone-good); }
+[data-tone="average"] { --tone: var(--tone-average); }
+[data-tone="warning"] { --tone: var(--tone-warning); }
+[data-tone="bad"] { --tone: var(--tone-bad); }
 [data-tone="neutral"] { --tone: var(--line); }
-.tone-card[data-tone]:not([data-tone="neutral"]) { border-color: color-mix(in srgb, var(--tone) 38%, var(--line));
-  background: color-mix(in srgb, var(--tone) 7%, var(--panel)); box-shadow: inset 0 3px 0 var(--tone); }
-.tone-badge { display: inline-flex; align-items: center; gap: 4px; width: fit-content; padding: 1px 8px; border: 1px solid color-mix(in srgb, var(--tone) 55%, var(--line));
-  border-radius: 999px; background: color-mix(in srgb, var(--tone) 12%, transparent); color: var(--ink); font-size: .72rem; font-weight: 800; line-height: 1.5; white-space: nowrap; }
-.tone-badge svg { flex: 0 0 auto; color: var(--tone); }
-.tone-dot { display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--tone); vertical-align: middle; }
-.tone-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0 0; padding: 0; color: var(--muted); font-size: .78rem; list-style: none; }
+
+.tone-card[data-tone]:not([data-tone="neutral"]) { border-color: color-mix(in srgb, var(--tone) 45%, var(--line));
+  background: color-mix(in srgb, var(--tone) 9%, var(--panel)); box-shadow: inset 4px 0 0 var(--tone); }
+.tone-badge { display: inline-flex; align-items: center; gap: 4px; width: fit-content; padding: 1px 8px; border: 1px solid color-mix(in srgb, var(--tone) 60%, var(--line));
+  border-radius: 999px; background: color-mix(in srgb, var(--tone) 14%, var(--panel)); color: var(--ink); font-size: .72rem; font-weight: 800; line-height: 1.5; white-space: nowrap; }
+.tone-badge svg { flex: 0 0 auto; color: color-mix(in srgb, var(--tone) 85%, var(--ink)); }
+.tone-dot { display: inline-block; flex: 0 0 auto; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--tone);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 22%, transparent); vertical-align: middle; }
+.tone-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; padding: 0; color: var(--muted); font-size: .78rem; list-style: none; }
 .tone-legend li { display: inline-flex; align-items: center; }
-:root[data-color-style="neutral"] .tone-card[data-tone] { border-color: var(--line); background: var(--panel); box-shadow: none; }
+
+:root[data-color-style="neutral"] .tone-card[data-tone] { border-color: var(--line); background: var(--panel); }
 :root[data-color-style="neutral"] .tone-badge { border-color: var(--line); background: var(--soft); }
