@@ -439,6 +439,9 @@ describe('App — pacientes e CBHPM', () => {
       repasseGlosa: 'R$ 174,55',
       statusPago: false,
       dataPagamento: null,
+      dataGlosa: null,
+      prazoRecursoGlosa: null,
+      dataEnvioRecursoGlosa: null,
       ativo: true,
     }, 'jwt-token');
     expect(await screen.findByText('Paciente cadastrado com sucesso.')).toBeInTheDocument();

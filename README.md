@@ -151,7 +151,7 @@ O Vite sobe em `http://localhost:5173` com `--host 0.0.0.0`.
 | `/tutoriais-interativos` | biblioteca de videos e missoes guiadas |
 | `/grupos-medicos` | grupos de medicos usados em notificacoes da agenda (`/grupos-medicos/novo`, `/grupos-medicos/<id>`) |
 | `/agenda` | agenda e notificacoes internas |
-| `/opcoes` (alias `/configuracoes`) | configurações da conta e monitoramento técnico de erros |
+| `/opcoes` (alias `/configuracoes`) | configurações da conta e monitoramento técnico de erros; `?aba=convenios` (Administrador/SuperAdministrador) define os dias para recurso de glosa por convênio |
 | `/clinicas` | SuperAdministrador: CRUD, identidade visual, troca de clinica e painel de usuarios online (sessoes ativas de todas as clinicas); Administrador: a propria clinica e suas equipes |
 
 ## Perfis e acesso

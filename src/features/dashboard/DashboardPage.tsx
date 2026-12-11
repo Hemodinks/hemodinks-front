@@ -7,6 +7,7 @@ import { APP_MODULES } from '../../shared/navigation/appModules';
 import { formatCurrency } from '../../shared/utils/formatters';
 import { DashboardStats } from './DashboardStats';
 import { DashboardPendingItems } from './DashboardPendingItems';
+import { DashboardGlosaDeadlines } from './DashboardGlosaDeadlines';
 import { DashboardQuickActions, type DashboardAction } from './DashboardQuickActions';
 import { useGreeting } from './greeting';
 import { DashboardDayContext } from './DashboardDayContext';
@@ -60,6 +61,8 @@ type DashboardPageProps = {
   onOpenAgenda: () => void;
   onOpenSettings: () => void;
   onOpenClinics: () => void;
+  /** #515: abre o cadastro do paciente a partir de um prazo de recurso de glosa. */
+  onOpenPatient?: (pacienteId: number) => void;
 };
 
 export function DashboardPage(props: DashboardPageProps) {
@@ -126,6 +129,8 @@ export function DashboardPage(props: DashboardPageProps) {
       loading={loading} available={available}
       onOpenBilling={props.onOpenBilling} onOpenAgenda={props.onOpenAgenda}
     />}
+    {surgical && available && !loading && <DashboardGlosaDeadlines recursos={surgical.recursosGlosa}
+      onOpenPatient={canAccessPatients ? props.onOpenPatient : undefined} />}
     {surgical && available && !loading && <Suspense fallback={null}>
       <DashboardMonthlyChart items={surgical.mensal} onOpenHistory={props.onOpenBillingHistory} />
     </Suspense>}

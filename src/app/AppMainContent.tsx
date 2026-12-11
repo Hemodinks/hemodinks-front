@@ -169,6 +169,7 @@ export function AppMainContent({
           onOpenAgenda={navigation.openAgenda}
           onOpenSettings={navigation.openSettings}
           onOpenClinics={navigation.openClinics}
+          onOpenPatient={canAccessPatients ? (pacienteId) => patientsDomain.handleEditPaciente({ id: pacienteId } as Paciente) : undefined}
         />
       ) : activeView === 'users' || activeView === 'profile' ? (
         <UsersPage

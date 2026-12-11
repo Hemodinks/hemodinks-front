@@ -498,3 +498,10 @@
   height: auto;
   border-radius: 8px;
 }
+
+/* #515: Opções → Convênios, uma linha por convênio (nome, dias, salvar). */
+.convenio-glosa-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.convenio-glosa-list li { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.convenio-glosa-list label { overflow-wrap: anywhere; font-weight: 600; }
+.convenio-glosa-list input { width: 100%; }
+@media (max-width: 520px) { .convenio-glosa-list li { grid-template-columns: minmax(0, 1fr) 90px; } .convenio-glosa-list button { grid-column: 1 / -1; } }

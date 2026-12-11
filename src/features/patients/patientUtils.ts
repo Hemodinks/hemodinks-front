@@ -49,6 +49,9 @@ export const emptyPacienteForm: PacienteFormData = {
   repasseGlosa: '',
   statusPago: false,
   dataPagamento: '',
+  dataGlosa: '',
+  prazoRecursoGlosa: '',
+  dataEnvioRecursoGlosa: '',
   ativo: true,
   novaObservacao: '',
 };
@@ -91,6 +94,9 @@ function toApiDate(value: string) {
   const { day, month, year } = parseDisplayDate(value);
   return `${year}-${month}-${day}`;
 }
+
+// Datas que podem estar no futuro (prazo do recurso): basta ser válida.
+const toOptionalApiDate = (value: string) => (value && isValidDate(value) ? toApiDate(value) : null);
 
 export function normalizePacienteProcedimentos(procedimentos: PacienteProcedimento[]) {
   return procedimentos
@@ -194,6 +200,9 @@ export function getPacienteFormData(paciente: Paciente): PacienteFormData {
     repasseGlosa: formatCurrencyInput(paciente.repasseGlosa || ''),
     statusPago: paciente.statusPago,
     dataPagamento: paciente.statusPago ? toDisplayDate(paciente.faturamento?.dataPagamento || '') : '',
+    dataGlosa: toDisplayDate(paciente.faturamento?.dataGlosa),
+    prazoRecursoGlosa: toDisplayDate(paciente.faturamento?.prazoRecursoGlosa),
+    dataEnvioRecursoGlosa: toDisplayDate(paciente.faturamento?.dataEnvioRecursoGlosa),
     ativo: paciente.ativo,
     novaObservacao: '',
   });
@@ -317,6 +326,10 @@ export function toPacientePayload(data: PacienteFormData): PacientePayload {
     dataPagamento: data.statusPago && data.dataPagamento && isValidBirthDate(data.dataPagamento)
       ? toApiDate(data.dataPagamento)
       : null,
+    // #515: sempre enviadas — a API substitui as três no update.
+    dataGlosa: toOptionalApiDate(data.dataGlosa),
+    prazoRecursoGlosa: toOptionalApiDate(data.prazoRecursoGlosa),
+    dataEnvioRecursoGlosa: toOptionalApiDate(data.dataEnvioRecursoGlosa),
     ativo: data.ativo,
   };
 }

@@ -290,6 +290,9 @@ describe('services api client', () => {
       repasseGlosa: '',
       statusPago: true,
       dataPagamento: '2026-06-20',
+      dataGlosa: null,
+      prazoRecursoGlosa: null,
+      dataEnvioRecursoGlosa: null,
       ativo: true,
     };
 
