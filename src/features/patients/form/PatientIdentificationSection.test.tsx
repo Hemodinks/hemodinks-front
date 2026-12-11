@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { PacienteFormData } from '../../../types';
-import { emptyPacienteForm } from '../patientUtils';
+import { emptyPacienteForm, toPacientePayload, validatePacienteForm } from '../patientUtils';
 import { PatientIdentificationSection } from './PatientIdentificationSection';
 
 describe('issue245: status da cirurgia no cadastro', () => {
@@ -19,5 +19,26 @@ describe('issue245: status da cirurgia no cadastro', () => {
     expect(indicator).toHaveTextContent('Status da cirurgiaConsolidada');
     await userEvent.clear(screen.getByLabelText('Cirurgias Consolidadas'));
     expect(indicator).toHaveTextContent('Não consolidada');
+  });
+});
+
+describe('telefone do paciente (usado no WhatsApp)', () => {
+  it('aplica a máscara, valida celular com DDD e envia no formato +55', async () => {
+    let latest = emptyPacienteForm;
+    function Form() {
+      const [formData, setFormData] = useState<PacienteFormData>(emptyPacienteForm);
+      latest = formData;
+      return <PatientIdentificationSection formData={formData} setFormData={setFormData} />;
+    }
+    render(<Form />);
+    const field = screen.getByLabelText('Telefone (WhatsApp)');
+    await userEvent.type(field, '34994043678');
+    expect(field).toHaveValue('+55 (34) 99404-3678');
+    expect(toPacientePayload(latest).telefone).toBe('+5534994043678');
+
+    const base = { ...emptyPacienteForm, nomePaciente: 'Zeca', hospital: 'UMC', medico: 'Dr. A' };
+    expect(validatePacienteForm({ ...base, telefone: '+55 (34) 3333-4444' })).toBe('Informe um celular brasileiro válido com DDD para o paciente.');
+    expect(validatePacienteForm({ ...base, telefone: '' })).not.toContain('celular');
+    expect(validatePacienteForm({ ...base, telefone: '+55 (34) 99404-3678' })).not.toContain('celular');
   });
 });

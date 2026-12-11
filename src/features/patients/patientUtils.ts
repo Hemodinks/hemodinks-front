@@ -8,6 +8,7 @@ import {
   formatPhoneInput,
   getLocalBrazilPhoneDigits,
   isValidBirthDate,
+  isValidBrazilMobilePhone,
   isValidDate,
   normalizeCpfForPayload,
   normalizePhoneForPayload,
@@ -229,6 +230,11 @@ export function validatePacienteForm(data: PacienteFormData) {
   if (consolidationYearError) return consolidationYearError;
   if (!data.nomePaciente.trim()) {
     return 'Informe o nome do paciente.';
+  }
+
+  // Telefone é opcional; preenchido, precisa ser celular com DDD (é o número usado no WhatsApp).
+  if (getLocalBrazilPhoneDigits(data.telefone) && !isValidBrazilMobilePhone(data.telefone)) {
+    return 'Informe um celular brasileiro válido com DDD para o paciente.';
   }
 
   if (!data.hospitalId && !data.hospital.trim()) {
