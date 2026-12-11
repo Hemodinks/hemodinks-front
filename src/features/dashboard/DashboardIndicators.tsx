@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Gauge } from 'lucide-react';
 import { getIndicadoresClinica, type IndicadoresClinica } from '../../services';
 import { pluralize } from '../../shared/utils/pluralize';
+import { DashboardInsurerIndicators } from './DashboardInsurerIndicators';
 import './dashboard-indicators.css';
 
 type Props = { token: string; onOpenBilling?: () => void };
@@ -62,6 +63,7 @@ export function DashboardIndicators({ token, onOpenBilling }: Props) {
           <dd><strong>{card.value}</strong><small>{card.hint}</small></dd>
         </div>)}
       </dl>}
+    {data && !state.failed && <DashboardInsurerIndicators convenios={data.convenios ?? []} />}
     {onOpenBilling && data && <button type="button" className="dashboard-indicators-link" onClick={onOpenBilling}>Ver faturamento</button>}
   </section>;
 }

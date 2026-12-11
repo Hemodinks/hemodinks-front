@@ -26,3 +26,19 @@
 /* Estilo de cor neutro: período ativo sem tinta de destaque. */
 :root[data-color-style="neutral"] .dashboard-indicators-periods button.is-active { border-color: var(--line);
   background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+/* #517: indicadores por convênio. Destaque dos 3 de maior glosa por rótulo e borda, sem cor fixa. */
+.dashboard-insurers { min-width: 0; margin-top: 16px; }
+.dashboard-insurers h4 { margin: 0; font-size: .95rem; font-weight: 800; color: var(--ink); }
+.dashboard-insurers-table { margin-top: 8px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.dashboard-insurers-table:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 2px; }
+.dashboard-insurers-table table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: .88rem; }
+.dashboard-insurers-table th, .dashboard-insurers-table td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dashboard-insurers-table thead th { color: var(--muted); font-size: .78rem; font-weight: 800; }
+.dashboard-insurers-table thead th:first-child, .dashboard-insurers-table tbody th { text-align: left; }
+.dashboard-insurers-table .sort-header-button { justify-content: inherit; }
+.dashboard-insurers-table tbody th { color: var(--ink); background: transparent; font-weight: 700; text-transform: none; white-space: normal; }
+.dashboard-insurers-table tbody tr:last-child > * { border-bottom: 0; }
+.dashboard-insurers-table tr.is-worst > th { box-shadow: inset 3px 0 0 var(--action-primary); }
+.dashboard-insurers-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--action-primary); border-radius: 999px;
+  color: var(--ink); background: color-mix(in srgb, var(--action-primary) 12%, transparent); font-size: .72rem; font-weight: 800; vertical-align: middle; }
