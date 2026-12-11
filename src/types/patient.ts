@@ -36,6 +36,10 @@ export type PacienteFaturamento = {
   valorGlosa?: number | null;
   glosaStatus?: string | null;
   recursoGlosa?: string | null;
+  /** #515: datas no formato yyyy-MM-dd. */
+  dataGlosa?: string | null;
+  prazoRecursoGlosa?: string | null;
+  dataEnvioRecursoGlosa?: string | null;
   conferenciaPagamentoRealizada: boolean;
   dataPagamento?: string | null;
   repasseMedico?: number | null;
@@ -136,13 +140,17 @@ export type PacienteFormData = {
   repasseGlosa: string;
   statusPago: boolean;
   dataPagamento: string;
+  /** #515: dd/MM/yyyy no formulário; prazo vazio é calculado pela API (glosa + dias do convênio). */
+  dataGlosa: string;
+  prazoRecursoGlosa: string;
+  dataEnvioRecursoGlosa: string;
   ativo: boolean;
   novaObservacao: string;
 };
 
-export type PacientePayload = Omit<PacienteFormData, 'novaObservacao' | 'dataPagamento'> & {
-  dataPagamento: string | null;
-};
+type PacienteDateField = 'dataPagamento' | 'dataGlosa' | 'prazoRecursoGlosa' | 'dataEnvioRecursoGlosa';
+
+export type PacientePayload = Omit<PacienteFormData, 'novaObservacao' | PacienteDateField> & Record<PacienteDateField, string | null>;
 
 export type PacienteObservacao = {
   id: number;

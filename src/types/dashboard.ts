@@ -13,6 +13,20 @@ export type DashboardSummary = {
   cirurgiasAReceberCount?: number | null;
   valorAReceber?: number | null;
   faturamentoMensal?: DashboardMonthlyBilling[] | null;
+  // #515: recursos de glosa em aberto vencidos ou vencendo em até 7 dias (nulos sem faturamento).
+  glosasPrazoAVencerCount?: number | null;
+  glosasPrazoVencidoCount?: number | null;
+  glosasPrazoRecurso?: DashboardGlosaPrazo[] | null;
+};
+
+export type DashboardGlosaPrazo = {
+  pacienteId: number;
+  nomePaciente: string;
+  convenio?: string | null;
+  valorGlosa?: number | null;
+  /** yyyy-MM-dd */
+  prazoRecursoGlosa: string;
+  vencido: boolean;
 };
 
 export type DashboardMonthlyBilling = {
@@ -28,6 +42,7 @@ export type DashboardSurgicalBilling = {
   aReceber: number;
   valorAReceber: number;
   mensal: DashboardMonthlyBilling[];
+  recursosGlosa: { aVencer: number; vencidos: number; itens: DashboardGlosaPrazo[] };
 };
 
 export type DashboardNotification = {

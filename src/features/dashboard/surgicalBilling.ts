@@ -9,5 +9,10 @@ export function toSurgicalBilling(summary: DashboardSummary | null | undefined):
     aReceber: summary.cirurgiasAReceberCount,
     valorAReceber: summary.valorAReceber ?? 0,
     mensal: summary.faturamentoMensal ?? [],
+    recursosGlosa: {
+      aVencer: summary.glosasPrazoAVencerCount ?? 0,
+      vencidos: summary.glosasPrazoVencidoCount ?? 0,
+      itens: summary.glosasPrazoRecurso ?? [],
+    },
   };
 }

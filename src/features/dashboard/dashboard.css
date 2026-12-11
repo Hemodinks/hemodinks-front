@@ -24,6 +24,10 @@
 .dashboard-pending button, .dashboard-actions button { width: 100%; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 16px; border: 0; color: var(--ink); background: transparent; text-align: left; }
 .dashboard-pending button span, .dashboard-actions button span { flex: 1; overflow-wrap: anywhere; }
 .dashboard-pending svg, .dashboard-actions svg { flex-shrink: 0; color: var(--teal); }
+/* #515: item sem clique (perfil sem acesso a pacientes) com o mesmo desenho do botão. */
+.dashboard-pending-item { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 16px; font-weight: 600; }
+.dashboard-pending-item span { flex: 1; overflow-wrap: anywhere; }
+.dashboard-glosa-summary { margin: -4px 0 10px; color: var(--muted); }
 .dashboard-pending-state { min-height: 96px; display: flex; align-items: center; gap: 12px; padding: 20px; margin: 0; color: var(--muted); line-height: 1.6; }
 .dashboard-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .dashboard-actions button { border: 1px solid var(--line); border-radius: 10px; }
