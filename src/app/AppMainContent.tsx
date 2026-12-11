@@ -112,6 +112,7 @@ export function AppMainContent({
     canDeletePatients,
     canManagePatientObservacoes,
     patientReadOnly,
+    canSendPatientWhatsapp,
     isAdmin,
     isController,
     isSuperAdmin,
@@ -235,6 +236,7 @@ export function AppMainContent({
             setPendingAgendaPatient({ id: paciente.id, nome: formatPersonName(paciente.nomePaciente), procedimento: paciente.procedimento });
             navigation.openAgenda();
           } : undefined}
+          canSendWhatsapp={canSendPatientWhatsapp}
           moduleMode={moduleMode}
           canCreatePatients={canCreatePatients}
           canEditPatients={canEditPatients}
@@ -373,6 +375,7 @@ export function AppMainContent({
           isAdmin={isAdmin}
           isMedical={isMedical}
           canViewSurgeries={canAccessPatients}
+          canSendWhatsapp={canSendPatientWhatsapp}
           onOpenPatient={canAccessPatients ? (pacienteId) => patientsDomain.handleEditPaciente({ id: pacienteId } as Paciente) : undefined}
         />
       )}

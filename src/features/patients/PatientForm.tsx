@@ -1,5 +1,5 @@
 import { type ChangeEvent, type Dispatch, type FormEvent, type SetStateAction, useEffect, useState, type CSSProperties } from 'react';
-import { CalendarPlus, CalendarX2, ChevronDown, ClipboardList, FileDown, History, Plus, Save, X } from 'lucide-react';
+import { CalendarPlus, CalendarX2, ChevronDown, ClipboardList, FileDown, History, MessageCircle, Plus, Save, X } from 'lucide-react';
 import { PopoverMenu } from '../../shared/components/PopoverMenu';
 import type { Convenio, Hospital, MedicalUserOption, OpmeFornecedor, Paciente, PacienteFormData } from '../../types';
 import { AlertMessage, Button, FormPanel, IconButton, ToastMessage } from '../../shared/components/ui';
@@ -18,6 +18,7 @@ import { PatientAuditSection } from './form/PatientAuditSection';
 import { PatientFilesSection } from './form/PatientFilesSection';
 import { PatientFormSectionNav } from './form/PatientFormSectionNav';
 import { PATIENT_FORM_SECTIONS } from './form/patientFormSections';
+import { PatientWhatsappDialog } from './whatsapp/PatientWhatsappDialog';
 
 type PatientFormProps = {
   canEditPatients: boolean;
@@ -51,6 +52,8 @@ type PatientFormProps = {
   canViewAudit?: boolean;
   /** #461: abre a agenda com um novo evento já vinculado a este paciente (só para quem acessa a Agenda). */
   onScheduleInAgenda?: () => void;
+  /** #417: mensagem pronta no WhatsApp (perfis que operam pacientes; o perfil Paciente não). */
+  canSendWhatsapp?: boolean;
   draftRestored?: boolean;
   onDiscardDraft?: () => void;
 };
@@ -91,11 +94,13 @@ export function PatientForm({
   onOpenPacienteObservacoes,
   canViewAudit = false,
   onScheduleInAgenda,
+  canSendWhatsapp = false,
   draftRestored = false,
   onDiscardDraft,
 }: PatientFormProps) {
   // Remonta o toast a cada tentativa de salvar, mesmo com a mesma mensagem.
   const [submitAttempt, setSubmitAttempt] = useState(0);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
   // Abas da ficha: a trilha de auditoria só existe para paciente salvo e para Administrador/SuperAdministrador.
   const [activeTab, setActiveTab] = useState<'dados' | 'auditoria'>('dados');
   const showAuditTab = canViewAudit && Boolean(editingPaciente);
@@ -138,6 +143,10 @@ export function PatientForm({
           {editingPaciente && onScheduleInAgenda && <Button variant="ghost" className="patient-form-schedule" onClick={onScheduleInAgenda} disabled={pacienteFormLoading} aria-label="Agendar na agenda">
             <CalendarPlus size={16} aria-hidden="true" />Agendar<span className="patient-form-schedule-suffix">&nbsp;na agenda</span>
           </Button>}
+          {editingPaciente && canSendWhatsapp && <Button variant="ghost" className="patient-form-whatsapp" onClick={() => setWhatsappOpen(true)} disabled={pacienteFormLoading}>
+            <MessageCircle size={16} aria-hidden="true" />WhatsApp
+          </Button>}
+          {whatsappOpen && editingPaciente && <PatientWhatsappDialog token={sessionToken} paciente={editingPaciente} onClose={() => setWhatsappOpen(false)} />}
           {/* Em "Novo paciente" a exportação só aparece quando já há dados para a ficha. */}
           {canExportForm && <div className="patient-form-exports" role="group" aria-label="Exportar ficha individual">
             <Button variant="ghost" className="export-pdf-btn" disabled={exportLoading != null} onClick={() => void handleExport('pdf')}><FileDown size={16} aria-hidden="true" />{exportLoading === 'pdf' ? 'Gerando PDF...' : 'Exportar ficha PDF'}</Button>

@@ -42,6 +42,19 @@ describe('"Adicionar à minha agenda" no evento (#416)', () => {
     expect(ics).not.toContain('Maria');
   });
 
+  it('#417: "WhatsApp do paciente" só com vínculo, evento aberto e permissão', async () => {
+    const onWhatsapp = vi.fn();
+    const { rerender } = render(<AgendaEventCard agendaEvent={event()} {...actions} onWhatsapp={onWhatsapp} />);
+    await userEvent.click(screen.getByRole('button', { name: 'WhatsApp do paciente' }));
+    expect(onWhatsapp).toHaveBeenCalledWith(expect.objectContaining({ id: 5, pacienteId: 42 }));
+    rerender(<AgendaEventCard agendaEvent={event()} {...actions} />);
+    expect(screen.queryByRole('button', { name: 'WhatsApp do paciente' })).not.toBeInTheDocument();
+    rerender(<AgendaEventCard agendaEvent={event({ pacienteId: null })} {...actions} onWhatsapp={onWhatsapp} />);
+    expect(screen.queryByRole('button', { name: 'WhatsApp do paciente' })).not.toBeInTheDocument();
+    rerender(<AgendaEventCard agendaEvent={event({ isCompleted: true })} {...actions} onWhatsapp={onWhatsapp} />);
+    expect(screen.queryByRole('button', { name: 'WhatsApp do paciente' })).not.toBeInTheDocument();
+  });
+
   it('sem acesso a Pacientes ou com falha na leitura, sai só "Cirurgia"', async () => {
     const { unmount } = render(<AgendaEventCard agendaEvent={event()} {...actions} />);
     await userEvent.click(screen.getByText('Adicionar à minha agenda'));

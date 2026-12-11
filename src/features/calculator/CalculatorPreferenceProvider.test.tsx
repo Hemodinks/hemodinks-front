@@ -7,6 +7,7 @@ import { CalculatorPreferenceProvider, useCalculatorPreference } from './Calcula
 vi.mock('../settings/MfaSettingsPanel', () => ({ MfaSettingsPanel: () => null }));
 vi.mock('../settings/AuditSettingsPanel', () => ({ AuditSettingsPanel: () => null }));
 vi.mock('../settings/SurgeryReadinessSettingsPanel', () => ({ SurgeryReadinessSettingsPanel: () => null }));
+vi.mock('../settings/WhatsappMessagesSettingsPanel', () => ({ WhatsappMessagesSettingsPanel: () => null }));
 
 const privacy = vi.hoisted(() => ({ preferences: true }));
 vi.mock('../privacy/ConsentProvider', () => ({

@@ -112,3 +112,10 @@
   .settings-audit-table td { border: 0; padding: 4px 12px; }
   .settings-audit-table td::before { content: attr(data-label); display: block; font-size: .7rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
 }
+/* #417: mensagens do WhatsApp da clínica (Opções → Configurações → Clínica). */
+.whatsapp-settings-form { display: grid; gap: 10px; }
+.whatsapp-settings-field { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
+.whatsapp-settings-field textarea { width: 100%; min-width: 0; min-height: 76px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--input-bg, var(--panel)); color: var(--ink); font: inherit; font-weight: 500; line-height: 1.5; resize: vertical; }
+.whatsapp-settings-field textarea[aria-invalid="true"] { border-color: var(--danger); }
+.whatsapp-settings-form .helper-text { margin: 0; }

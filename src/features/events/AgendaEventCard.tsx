@@ -1,4 +1,4 @@
-import { Bell, Check, Clock, ClipboardList, Mail, Pencil, Trash2 } from 'lucide-react';
+import { Bell, Check, Clock, ClipboardList, Mail, MessageCircle, Pencil, Trash2 } from 'lucide-react';
 import type { AgendaEvent } from '../../types';
 import { IconButton } from '../../shared/components/ui';
 import { eventTime } from './agendaMonth';
@@ -16,8 +16,10 @@ export type AgendaEventActions = {
   onOpenPatient?: (pacienteId: number) => void;
   /** #416: iniciais e hospital para "Adicionar à minha agenda"; só para quem acessa Pacientes. */
   loadSurgeryContext?: (pacienteId: number) => Promise<SurgeryContext>;
+  /** #417: mensagem no WhatsApp do paciente vinculado (perfis que operam pacientes). */
+  onWhatsapp?: (event: AgendaEvent) => void;
 };
-export function AgendaEventCard({ agendaEvent, isAdmin, currentUserId, onComplete, onEdit, onDelete, onNotifyEmail, onOpenPatient, loadSurgeryContext, idSuffix }: AgendaEventActions & { agendaEvent: AgendaEvent; idSuffix?: string }) {
+export function AgendaEventCard({ agendaEvent, isAdmin, currentUserId, onComplete, onEdit, onDelete, onNotifyEmail, onOpenPatient, loadSurgeryContext, onWhatsapp, idSuffix }: AgendaEventActions & { agendaEvent: AgendaEvent; idSuffix?: string }) {
   const canManage = isAdmin || agendaEvent.userId === currentUserId;
   return (
     <article className={`agenda-event-item ${agendaEvent.isCompleted ? 'completed' : ''}`} key={agendaEvent.id} id={`agenda-event-${agendaEvent.id}${idSuffix ? `-${idSuffix}` : ''}`} tabIndex={-1}>
@@ -36,6 +38,9 @@ export function AgendaEventCard({ agendaEvent, isAdmin, currentUserId, onComplet
         </div>
         {agendaEvent.pacienteId && onOpenPatient ? <button type="button" className="agenda-event-patient" onClick={() => onOpenPatient(agendaEvent.pacienteId!)}>
           <ClipboardList size={15} aria-hidden="true" />Abrir ficha do paciente
+        </button> : null}
+        {agendaEvent.pacienteId && !agendaEvent.isCompleted && onWhatsapp ? <button type="button" className="agenda-event-patient" onClick={() => onWhatsapp(agendaEvent)}>
+          <MessageCircle size={15} aria-hidden="true" />WhatsApp do paciente
         </button> : null}
         {!agendaEvent.isCompleted && <AgendaAddToCalendar agendaEvent={agendaEvent} loadSurgeryContext={loadSurgeryContext} />}
       </div>

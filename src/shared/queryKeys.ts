@@ -29,6 +29,7 @@ export const queryKeys = {
   convenios: (token: string) => ['convenios', token] as const,
   opmeFornecedores: (token: string) => ['opmeFornecedores', token] as const,
   motivosGlosa: (token: string) => ['motivosGlosa', token] as const,
+  mensagensWhatsapp: (token: string) => ['mensagensWhatsapp', token] as const,
   cbhpm: (
     token: string,
     query?: CbhpmListQuery,
