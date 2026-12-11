@@ -41,6 +41,19 @@ export type IndicadoresClinica = {
   valorFaturado: number;
   valorGlosado: number;
   taxaGlosa: number | null;
+  // #517: quebra por convênio (ausente em respostas antigas).
+  convenios?: IndicadorConvenio[];
+};
+
+export type IndicadorConvenio = {
+  convenioId: number | null;
+  convenio: string;
+  cirurgias: number;
+  valorFaturado: number;
+  valorGlosado: number;
+  taxaGlosa: number | null;
+  diasMediosConsolidacaoRecebimento: number | null;
+  amostraConsolidacaoRecebimento: number;
 };
 
 export function getIndicadoresClinica(token: string, meses: number) {
