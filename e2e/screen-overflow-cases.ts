@@ -117,6 +117,29 @@ export function registerScreenOverflowCases() {
     await expectNoHorizontalScroll(page, 'faturamento');
   });
 
+  test('responsive #163: resumo do mês do histórico não corta rótulos nem valores (#446)', async ({ page }) => {
+    const state = await mockApi(page);
+    state.pacientes = Array.from({ length: 4 }, (_, index) => ({ ...paciente, id: 300 + index,
+      faturamento: { honorariosCirurgiao: 312456.78, valorGlosa: 23456.78 } }));
+    await loginViaUi(page, '/historico-faturamento');
+    await page.getByRole('button', { name: /Junho/ }).first().click();
+    const grid = page.locator('.billing-history-month-summary-grid').first();
+    await expect(grid.getByText('R$ 1.249.827,12')).toBeVisible();
+
+    const clipped = () => grid.evaluate(element => Array.from(element.querySelectorAll('small, strong')).filter(text => {
+      const card = text.closest('article')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const box = range.getBoundingClientRect();
+      return box.right > card.right - 2 || box.left < card.left;
+    }).map(text => text.textContent));
+    expect(await clipped()).toEqual([]);
+    if ((page.viewportSize()?.width ?? 1440) <= 430) {
+      await page.setViewportSize({ width: 320, height: 800 });
+      expect(await clipped(), '320 px').toEqual([]);
+    }
+  });
+
   test('responsive #163: configurações sem rolagem horizontal', async ({ page }) => {
     await mockApi(page);
     await page.route('**/api/auditoria-clinica/configuracao', route => route.fulfill({ json: { auditarAtendimentos: false } }));
