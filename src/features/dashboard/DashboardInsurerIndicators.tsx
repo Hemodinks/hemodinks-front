@@ -60,11 +60,11 @@ export function DashboardInsurerIndicators({ convenios }: Props) {
             const isWorst = worst.has(key(item));
             return <tr key={key(item)} className={isWorst ? 'is-worst' : undefined}>
               <th scope="row">{item.convenio}{isWorst && <span className="dashboard-insurers-badge">Maior glosa</span>}</th>
-              <td>{item.cirurgias.toLocaleString('pt-BR')}</td>
-              <td>{money(item.valorFaturado)}</td>
-              <td>{money(item.valorGlosado)}</td>
-              <td><ToneDot tone={toneForGlosa(item.taxaGlosa)} />{percent(item.taxaGlosa)}</td>
-              <td title={item.amostraConsolidacaoRecebimento ? `Média de ${pluralize(item.amostraConsolidacaoRecebimento, 'cirurgia paga', 'cirurgias pagas')}` : undefined}>
+              <td data-label="Cirurgias">{item.cirurgias.toLocaleString('pt-BR')}</td>
+              <td data-label="Faturado">{money(item.valorFaturado)}</td>
+              <td data-label="Glosado">{money(item.valorGlosado)}</td>
+              <td data-label="Taxa de glosa"><ToneDot tone={toneForGlosa(item.taxaGlosa)} />{percent(item.taxaGlosa)}</td>
+              <td data-label="Até receber" title={item.amostraConsolidacaoRecebimento ? `Média de ${pluralize(item.amostraConsolidacaoRecebimento, 'cirurgia paga', 'cirurgias pagas')}` : undefined}>
                 <ToneDot tone={toneForDays(item.diasMediosConsolidacaoRecebimento)} />{days(item.diasMediosConsolidacaoRecebimento)}
               </td>
             </tr>;

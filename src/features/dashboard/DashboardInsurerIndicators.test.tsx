@@ -43,6 +43,16 @@ describe('DashboardInsurerIndicators (#517)', () => {
     expect(names()).toEqual(['Amil', 'Unimed', 'Bradesco', 'Cassi', 'Sem convênio']);
   });
 
+  it('cada valor leva o nome da coluna para o cartão do celular (#442)', () => {
+    render(<DashboardInsurerIndicators convenios={convenios} />);
+
+    const headers = within(screen.getByRole('region', { name: 'Por convênio' })).getAllByRole('columnheader')
+      .slice(1).map(header => header.textContent?.replace(/[▲▼]/g, '').trim());
+    const labels = within(screen.getByRole('row', { name: /Amil/ })).getAllByRole('cell').map(cell => cell.getAttribute('data-label'));
+    expect(labels).toEqual(headers);
+    expect(labels).toEqual(['Cirurgias', 'Faturado', 'Glosado', 'Taxa de glosa', 'Até receber']);
+  });
+
   it('não renderiza sem convênios', () => {
     const { container } = render(<DashboardInsurerIndicators convenios={[]} />);
     expect(container).toBeEmptyDOMElement();
