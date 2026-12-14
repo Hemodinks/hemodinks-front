@@ -140,6 +140,34 @@ export function registerScreenOverflowCases() {
     }
   });
 
+  test('responsive #163: relatórios com valores na casa do milhão sem cortes e com ações visíveis (#448)', async ({ page }) => {
+    const state = await mockApi(page);
+    state.pacientes = longPatients().map(patient => ({ ...patient, faturamento: { honorariosCirurgiao: 1312456.78, valorGlosa: 23456.78 } }));
+    await loginViaUi(page, '/relatorios');
+    await expect(page.getByText('R$ 7.874.740,68')).toBeVisible();
+
+    const clippedValues = await page.locator('.billing-summary-card').evaluateAll(cards => cards.flatMap(card => {
+      const box = card.getBoundingClientRect();
+      if (!box.width) return [];
+      return Array.from(card.querySelectorAll('strong')).filter(value => {
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        const text = range.getBoundingClientRect();
+        return text.right > box.right - 2 || text.left < box.left;
+      }).map(value => value.textContent);
+    }));
+    expect(clippedValues, 'valor do resumo passa da borda do cartão').toEqual([]);
+
+    const wrap = page.locator('.reports-table-wrap');
+    const hiddenActions = await wrap.evaluate(element => {
+      const edge = element.getBoundingClientRect().right;
+      return Array.from(element.querySelectorAll('tbody td[data-label="Ações"] button'))
+        .filter(button => button.getBoundingClientRect().right > edge + 1).map(button => button.textContent?.trim());
+    });
+    expect(hiddenActions, 'Detalhes/PDF fora da área visível').toEqual([]);
+    await expectNoHorizontalScroll(page, 'relatórios');
+  });
+
   test('responsive #163: configurações sem rolagem horizontal', async ({ page }) => {
     await mockApi(page);
     await page.route('**/api/auditoria-clinica/configuracao', route => route.fulfill({ json: { auditarAtendimentos: false } }));

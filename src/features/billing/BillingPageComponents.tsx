@@ -1,5 +1,5 @@
 import { getSurgeryTypeLabel } from '../../shared/surgeryType';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { Modal } from '../../shared/components/Modal';
 import { IconButton } from '../../shared/components/ui';
@@ -24,7 +24,8 @@ export function BillingSummaryCard({ title, value, caption, tone, icon, onClick,
     <Element className={`billing-summary-card billing-summary-${tone}`} {...(onClick ? { type: 'button' as const, onClick } : {})}>
       <span className="billing-summary-icon">{icon}</span>
       <span className="billing-summary-title">{title}</span>
-      <strong>{value}</strong>
+      {/* #448: o número de caracteres deixa o CSS reduzir só o valor que não cabe no cartão. */}
+      <strong style={{ '--value-chars': value.length } as CSSProperties}>{value}</strong>
       <span className="billing-summary-caption">{caption}</span>
       {onClick && actionLabel && <span className="billing-summary-action">{actionLabel} ›</span>}
     </Element>
