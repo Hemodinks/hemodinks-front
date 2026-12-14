@@ -9,7 +9,7 @@ export type ReportColumn = {
   getValue: (record: ReportRecord) => string;
 };
 
-const numericValue = (record: ReportRecord, amount: number, raw: string, hasNumeric: boolean) => (
+const numericValue = (amount: number, raw: string, hasNumeric: boolean) => (
   hasNumeric ? formatCurrency(amount) : raw || '-'
 );
 
@@ -28,8 +28,8 @@ export const reportColumns: readonly ReportColumn[] = [
   { header: 'Códigos', getValue: (record) => record.procedureCodes.join(', ') || '-' },
   { header: 'Fornecedor OPME', getValue: (record) => record.opmeSupplier },
   { header: 'Autorização', getValue: (record) => record.authorizationCode || '-' },
-  { header: 'Faturado', getValue: (record) => numericValue(record, record.paymentAmount, record.paymentRaw, record.paymentHasNumericValue) },
-  { header: 'Glosa', getValue: (record) => numericValue(record, record.glosaAmount, record.glosaRaw, record.glosaHasNumericValue) },
+  { header: 'Faturado', getValue: (record) => numericValue(record.paymentAmount, record.paymentRaw, record.paymentHasNumericValue) },
+  { header: 'Glosa', getValue: (record) => numericValue(record.glosaAmount, record.glosaRaw, record.glosaHasNumericValue) },
   { header: 'Líquido', getValue: (record) => formatCurrency(record.netAmount) },
   { header: 'Status', getValue: (record) => record.statusLabel },
   { header: 'Itens pendentes do checklist', getValue: (record) => String(record.pendingChecklistItems) },

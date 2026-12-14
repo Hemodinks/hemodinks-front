@@ -34,29 +34,6 @@
   border-radius: 8px;
 }
 
-.list-carousel-wrap {
-  padding: 8px;
-  border-color: rgba(173, 216, 230, 0.75);
-  background: rgba(173, 216, 230, 0.5);
-  box-shadow:
-    inset 0 0 0 1px rgba(173, 216, 230, 0.45),
-    0 10px 24px rgba(14, 116, 144, 0.1);
-}
-
-.list-carousel-wrap table {
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--panel);
-}
-
-.carousel-shell {
-  position: relative;
-}
-
-.carousel-nav {
-  display: none;
-}
-
 table {
   width: 100%;
   min-width: 760px;
@@ -120,8 +97,7 @@ tbody tr:last-child td {
   font-weight: 800;
 }
 
-.status-pill,
-.status-info-button {
+.status-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -161,50 +137,6 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .status-pill.inactive-soft {
   color: color-mix(in srgb, var(--action-danger) 55%, #ffffff);
   background: color-mix(in srgb, var(--action-danger) 16%, transparent);
-}
-
-.status-info-button {
-  width: 42px;
-  height: 38px;
-  gap: 3px;
-  border: 1px solid color-mix(in srgb, var(--action-secondary) 82%, black);
-  border-radius: 8px;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--action-secondary) var(--control-color-opacity), transparent);
-}
-
-.status-info-button.active {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--action-success) var(--control-color-opacity), transparent);
-  border-color: color-mix(in srgb, var(--action-success) 82%, black);
-}
-
-.status-info-button.inactive {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--action-danger) var(--control-color-opacity), transparent);
-  border-color: color-mix(in srgb, var(--action-danger) 82%, black);
-}
-
-.status-info-button.contact {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--action-accent) var(--control-color-opacity), transparent);
-  border-color: color-mix(in srgb, var(--action-accent) 82%, black);
-}
-
-.status-info-button:hover {
-  background: color-mix(in srgb, var(--action-secondary-hover) var(--control-color-opacity), transparent);
-}
-
-.status-info-button.active:hover {
-  background: color-mix(in srgb, var(--action-success-hover) var(--control-color-opacity), transparent);
-}
-
-.status-info-button.inactive:hover {
-  background: color-mix(in srgb, var(--action-danger-hover) var(--control-color-opacity), transparent);
-}
-
-.status-info-button.contact:hover {
-  background: color-mix(in srgb, var(--action-accent-hover) var(--control-color-opacity), transparent);
 }
 
 .row-actions {
@@ -305,157 +237,6 @@ tbody tr:last-child td {
 
   .row-actions {
     justify-content: flex-start;
-  }
-
-  .carousel-shell::before,
-  .carousel-shell::after {
-    content: "";
-    position: absolute;
-    top: 10px;
-    bottom: 14px;
-    z-index: 2;
-    width: 38px;
-    pointer-events: none;
-  }
-
-  .carousel-shell::before {
-    left: 0;
-    background: linear-gradient(90deg, rgba(173, 216, 230, 0.86), rgba(173, 216, 230, 0));
-  }
-
-  .carousel-shell::after {
-    right: 0;
-    background: linear-gradient(270deg, rgba(173, 216, 230, 0.86), rgba(173, 216, 230, 0));
-  }
-
-  .carousel-nav {
-    position: absolute;
-    top: 50%;
-    z-index: 4;
-    width: 36px;
-    min-height: 46px;
-    border: 1px solid color-mix(in srgb, var(--action-accent) 82%, black);
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--ink);
-    background: color-mix(in srgb, var(--action-accent) var(--control-color-opacity), transparent);
-    box-shadow: 0 8px 20px color-mix(in srgb, var(--action-accent) 24%, transparent);
-    transform: translateY(-50%);
-  }
-
-  :root[data-theme="dark"] .carousel-nav {
-    background: color-mix(in srgb, var(--action-accent) var(--control-color-opacity), transparent);
-  }
-
-  .carousel-nav:hover,
-  .carousel-nav:focus-visible {
-    color: var(--ink);
-    background: color-mix(in srgb, var(--action-accent-hover) var(--control-color-opacity), transparent);
-  }
-
-  .carousel-nav-left {
-    left: 6px;
-  }
-
-  .carousel-nav-right {
-    right: 6px;
-  }
-
-  .carousel-nav svg {
-    pointer-events: none;
-  }
-
-  .list-carousel-wrap {
-    overflow-x: auto;
-    overflow-y: hidden;
-    border: 1px solid rgba(173, 216, 230, 0.75);
-    padding: 10px 10px 14px;
-    scroll-padding-inline: 2px;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-  }
-
-  .list-carousel-wrap table,
-  .list-carousel-wrap thead,
-  .list-carousel-wrap tbody,
-  .list-carousel-wrap tr,
-  .list-carousel-wrap th,
-  .list-carousel-wrap td {
-    display: block;
-  }
-
-  .list-carousel-wrap table {
-    width: max-content;
-    min-width: 0;
-    border-collapse: separate;
-  }
-
-  .list-carousel-wrap thead {
-    display: none;
-  }
-
-  .list-carousel-wrap tbody {
-    display: flex;
-    width: max-content;
-    min-width: 100%;
-    gap: 12px;
-  }
-
-  .list-carousel-wrap tbody tr {
-    display: grid;
-    flex: 0 0 min(84vw, 360px);
-    width: min(84vw, 360px);
-    align-content: start;
-    overflow: hidden;
-    scroll-snap-align: center;
-    scroll-margin-inline: 10px;
-  }
-
-  .list-carousel-wrap tbody tr:only-child {
-    flex-basis: min(100%, 360px);
-    width: min(100%, 360px);
-  }
-
-  .list-carousel-wrap td {
-    min-height: 58px;
-    display: grid;
-    grid-template-columns: minmax(82px, 0.34fr) minmax(0, 1fr);
-    gap: 10px;
-    align-items: center;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .list-carousel-wrap td::before {
-    content: attr(data-label);
-    color: var(--muted);
-    font-size: 0.72rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .list-carousel-wrap tbody tr:last-child td:not(:last-child) {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .list-carousel-wrap tbody tr td:last-child {
-    border-bottom: 0;
-  }
-
-  .list-carousel-wrap td.empty-row {
-    min-height: 120px;
-    display: grid;
-    place-items: center;
-    border-bottom: 0;
-    text-align: center;
-  }
-
-  .list-carousel-wrap td.empty-row::before {
-    content: "";
   }
 }
 

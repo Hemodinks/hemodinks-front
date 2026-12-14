@@ -3,17 +3,8 @@
   .billing-summary-grid,
   .billing-detail-kpis,
   .billing-detail-list,
-  .billing-insights-grid,
-  .billing-results-layout {
+  .billing-insights-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .billing-results-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .billing-detail-panel {
-    position: static;
   }
 
   .billing-summary-overview,
