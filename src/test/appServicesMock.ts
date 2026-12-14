@@ -27,6 +27,10 @@ export function createServicesMock() {
     // Painel de auditoria em Opções: sem estes mocks a consulta quebrava e o erro remontava a tela no meio dos testes.
     getAuditoriaConfiguracao: vi.fn(),
     updateAuditoriaConfiguracao: vi.fn(),
+    // #439: consultados em Opções. Sem mock, o erro do vitest aparecia num alerta focado e roubava o foco
+    // de quem estava digitando (ex.: o código da troca de email), deixando os testes instáveis.
+    getPendenciasCirurgiaConfiguracao: vi.fn(async () => ({ dias: 7, exigirOpme: false, exigirDocumento: false })),
+    getMensagensWhatsapp: vi.fn(async () => ({ preOperatorio: '', posOperatorio: '', lembreteConsulta: '' })),
     getAgendaMedicalUsers: vi.fn(),
     getAgendaNotificationRecipientOptions: vi.fn(),
     getBrazilPublicHolidays: vi.fn(),
