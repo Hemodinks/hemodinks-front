@@ -58,8 +58,10 @@ export function ContextualTools({ activeView }: { activeView: AppView }) {
 
 const CAMPO_DE_TEXTO = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select, [contenteditable="true"]';
 
-// No celular os botões flutuam sobre o conteúdo: somem ao rolar para baixo ou ao digitar num campo
-// (o teclado ocupa a tela) e voltam ao rolar para cima, no topo ou no fim da página. O CSS só aplica isso no celular.
+// No celular os botões flutuam sobre o conteúdo: somem ao rolar para baixo ou ao digitar num campo com o teclado
+// virtual aberto e voltam ao rolar para cima, no topo ou no fim da página. O CSS só aplica isso no celular.
+// #452: o teclado é detectado pela área visível (visualViewport) bem menor que a altura sem teclado; campo focado
+// sem teclado (emulação no computador, tablet com teclado físico) mantém os botões. Sem visualViewport, recolhe no foco.
 function useRecolherAoRolar(root: RefObject<HTMLElement | null>, painel: string | null) {
   const [recolhido, setRecolhido] = useState(false);
   // Abrir ou fechar um painel sempre mostra os botões: senão, a rolagem com o painel aberto os deixaria escondidos.
@@ -67,6 +69,14 @@ function useRecolherAoRolar(root: RefObject<HTMLElement | null>, painel: string 
   if (painelVisto !== painel) { setPainelVisto(painel); setRecolhido(false); }
   useEffect(() => {
     let ultimo = window.scrollY;
+    let focado = false;
+    const viewport = window.visualViewport;
+    let alturaSemTeclado = window.innerHeight;
+    const tecladoAberto = () => !viewport || viewport.height < alturaSemTeclado * 0.75;
+    const onViewportResize = () => {
+      if (focado) setRecolhido(tecladoAberto());
+      else alturaSemTeclado = window.innerHeight;
+    };
     const campo = (alvo: EventTarget | null) =>
       alvo instanceof Element && alvo.matches(CAMPO_DE_TEXTO) && !root.current?.contains(alvo);
     const onScroll = () => {
@@ -76,13 +86,21 @@ function useRecolherAoRolar(root: RefObject<HTMLElement | null>, painel: string 
       else if (y > ultimo + 4) setRecolhido(true);
       ultimo = y;
     };
-    const onFocusIn = (event: FocusEvent) => { if (campo(event.target)) setRecolhido(true); };
-    const onFocusOut = (event: FocusEvent) => { if (campo(event.target) && !campo(event.relatedTarget)) setRecolhido(false); };
+    const onFocusIn = (event: FocusEvent) => {
+      if (!campo(event.target)) return;
+      focado = true;
+      setRecolhido(tecladoAberto());
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      if (campo(event.target) && !campo(event.relatedTarget)) { focado = false; setRecolhido(false); }
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
+    viewport?.addEventListener('resize', onViewportResize);
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('focusout', onFocusOut);
     return () => {
       window.removeEventListener('scroll', onScroll);
+      viewport?.removeEventListener('resize', onViewportResize);
       document.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('focusout', onFocusOut);
     };
