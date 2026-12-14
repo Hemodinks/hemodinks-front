@@ -11,6 +11,20 @@ test('restoration uses a synthetic, expiring session for one clinic', () => {
   assert.ok(claims.exp > Date.now() / 1000);
 });
 
+test('legal documents are accepted at the versions the app currently requires', () => {
+  const { readFileSync } = require('node:fs');
+  const read = file => readFileSync(require('node:path').join(__dirname, '..', file), 'utf8');
+  const terms = read('src/features/legal/legalVersions.ts').match(/TERMS_VERSION = '([^']+)'/)[1];
+  const privacy = read('src/shared/privacy/consentStorage.ts').match(/PRIVACY_POLICY_VERSION = '([^']+)'/)[1];
+  const legal = fixture('/api/legal-acceptances/current', 'GET');
+  assert.equal(legal.requiresAcceptance, false);
+  assert.equal(legal.termsOfUse.currentVersion, terms);
+  assert.equal(legal.termsOfUse.acceptedVersion, terms);
+  assert.equal(legal.privacyNotice.currentVersion, privacy);
+  assert.equal(legal.privacyNotice.acceptedVersion, privacy);
+  assert.equal(fixture('/api/privacy-preferences/current', 'GET').documentVersion, privacy);
+});
+
 test('unknown endpoints and writes are not silently accepted', () => {
   assert.equal(fixture('/api/unknown', 'GET'), undefined);
   assert.equal(fixture('/api/users', 'DELETE'), undefined);
