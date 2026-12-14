@@ -19,6 +19,8 @@ module.exports = {
       },
       settings: {
         disableStorageReset: true,
+        // #436: authenticated screens are noindex on purpose (#227); skipping keeps it out of the SEO score.
+        skipAudits: ['is-crawlable'],
       },
     },
     assert: {
