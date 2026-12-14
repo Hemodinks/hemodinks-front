@@ -109,6 +109,23 @@ export function registerScreenOverflowCases() {
     await expectNoHorizontalScroll(page, 'agenda (lista)');
   });
 
+  test('responsive #163: lista da agenda separa o rótulo "Hoje" do contorno do dia (#450)', async ({ page }) => {
+    const state = await mockApi(page);
+    state.events = longEvents();
+    await loginViaUi(page, '/agenda');
+    await page.getByRole('group', { name: 'Visualização da agenda' }).getByRole('button', { name: 'Lista', exact: true }).click();
+    const list = page.getByRole('region', { name: 'Agenda em lista' });
+    const label = list.getByRole('heading', { name: 'Hoje', exact: true });
+    await expect(label).toBeVisible();
+    const today = list.locator('.agenda-period-day[aria-current="date"]');
+    const gap = await today.evaluate((button, heading) => {
+      const style = getComputedStyle(button);
+      const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      return button.getBoundingClientRect().top - outline - (heading as Element).getBoundingClientRect().bottom;
+    }, await label.elementHandle());
+    expect(gap, 'contorno do dia de hoje sobre o rótulo "Hoje"').toBeGreaterThanOrEqual(0);
+  });
+
   test('responsive #163: faturamento sem rolagem horizontal com dados longos', async ({ page }) => {
     const state = await mockApi(page);
     state.pacientes = longPatients();
