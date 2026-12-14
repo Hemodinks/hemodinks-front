@@ -46,3 +46,14 @@
 .dashboard-indicators-card.tone-card { padding-left: 18px; }
 .dashboard-indicators-card dd .tone-badge { margin: 4px 0 2px; }
 .dashboard-insurers-table td .tone-dot { margin-right: 6px; }
+/* #442: no celular a tabela global vira cartões (tables.css); sem isto os cartões herdavam os 640 px do desktop
+   e os valores, alinhados à direita, ficavam fora da área visível (só os pontos coloridos apareciam). */
+@media (max-width: 760px) {
+  .dashboard-insurers-table { overflow-x: visible; border: 0; background: transparent; }
+  .dashboard-insurers-table table { min-width: 0; }
+  .dashboard-insurers-table td { display: flex; align-items: center; gap: 6px; text-align: left; white-space: normal; }
+  .dashboard-insurers-table td::before { margin-right: auto; }
+  .dashboard-insurers-table td .tone-dot { margin-right: 0; }
+  .dashboard-insurers-table tbody tr:last-child > * { border-bottom: 1px solid var(--line); }
+  .dashboard-insurers-table tbody tr > :last-child { border-bottom: 0; }
+}
