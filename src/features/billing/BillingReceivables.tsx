@@ -74,9 +74,10 @@ export function BillingReceivables({ token }: Props) {
     </dd>
   </div>;
   // Célula da faixa: valor com fundo leve na cor do período; zero fica apagado.
-  const band = (value: number, tone: IndicatorTone) => value > 0
-    ? <td className="billing-receivables-band" data-tone={tone}>{formatCurrency(value)}</td>
-    : <td className="billing-receivables-zero">{formatCurrency(0)}</td>;
+  // data-label: no celular a linha vira cartão e cada valor mostra o nome da coluna (#444).
+  const band = (value: number, tone: IndicatorTone, label: string) => value > 0
+    ? <td className="billing-receivables-band" data-tone={tone} data-label={label}>{formatCurrency(value)}</td>
+    : <td className="billing-receivables-zero" data-label={label}>{formatCurrency(0)}</td>;
   const clinicTerm = data.prazoMedioClinicaDias == null
     ? 'A clínica ainda não tem pagamentos registrados nos últimos 12 meses.'
     : `Média da clínica: ${days(data.prazoMedioClinicaDias)} (${pluralize(data.amostraClinica, 'pagamento', 'pagamentos')}).`;
@@ -115,12 +116,12 @@ export function BillingReceivables({ token }: Props) {
             <tbody>
               {data.convenios.map(item => <tr key={`${item.convenioId ?? 'texto'}-${item.convenio}`}>
                 <th scope="row">{item.convenio}<small>{pluralize(item.faixas.quantidade, 'cirurgia', 'cirurgias')}</small></th>
-                <td className="billing-receivables-open">{formatCurrency(item.faixas.valor)}</td>
-                {band(item.faixas.ate30, 'good')}
-                {band(item.faixas.de31a60, 'average')}
-                {band(item.faixas.de61a90, 'warning')}
-                {band(item.faixas.acima90, 'bad')}
-                <td><PaymentTerm item={item} /></td>
+                <td className="billing-receivables-open" data-label="Em aberto">{formatCurrency(item.faixas.valor)}</td>
+                {band(item.faixas.ate30, 'good', 'Até 30 dias')}
+                {band(item.faixas.de31a60, 'average', '31–60 dias')}
+                {band(item.faixas.de61a90, 'warning', '61–90 dias')}
+                {band(item.faixas.acima90, 'bad', 'Acima de 90 dias')}
+                <td data-label="Prazo médio"><PaymentTerm item={item} /></td>
               </tr>)}
             </tbody>
           </table>

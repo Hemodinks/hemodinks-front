@@ -72,6 +72,15 @@ describe('BillingReceivables (#516)', () => {
     expect(screen.getByRole('list', { name: 'Legenda das cores por período' })).toHaveTextContent('Acima de 90 dias ou previsão vencida');
   });
 
+  it('cada valor leva o nome da coluna para o cartão do celular (#444)', async () => {
+    vi.mocked(getAReceber).mockResolvedValue(data());
+    renderPanel();
+
+    const rows = within(await screen.findByRole('region', { name: 'A receber por convênio' })).getAllByRole('row');
+    const labels = Array.from(rows[1].querySelectorAll('td')).map(cell => cell.getAttribute('data-label'));
+    expect(labels).toEqual(['Em aberto', 'Até 30 dias', '31–60 dias', '61–90 dias', 'Acima de 90 dias', 'Prazo médio']);
+  });
+
   it('mostra o valor sem previsão e a clínica sem histórico', async () => {
     vi.mocked(getAReceber).mockResolvedValue(data({
       prazoMedioClinicaDias: null, amostraClinica: 0,

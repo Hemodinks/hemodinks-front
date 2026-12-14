@@ -45,3 +45,14 @@
 :root[data-color-style="neutral"] .billing-receivables-table td.billing-receivables-band { background: transparent; }
 .billing-receivables-table thead th .tone-dot { margin-right: 5px; }
 .billing-receivables-term { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+/* Celular: tables.css transforma a linha em cartão (rótulo do data-label + valor); aqui só tiramos a largura mínima
+   da tabela larga, que empurrava os valores para fora da tela (#444). */
+@media (max-width: 760px) {
+  .billing-receivables-table { overflow-x: visible; border: 0; }
+  .billing-receivables-table table { min-width: 0; }
+  .billing-receivables-table td { display: flex; align-items: center; gap: 6px; text-align: left; white-space: normal; }
+  .billing-receivables-table td::before { margin-right: auto; }
+  .billing-receivables-table .billing-receivables-term { flex-wrap: wrap; }
+  .billing-receivables-table tbody tr:last-child > * { border-bottom: 1px solid var(--line); }
+  .billing-receivables-table tbody tr > :last-child { border-bottom: 0; }
+}
