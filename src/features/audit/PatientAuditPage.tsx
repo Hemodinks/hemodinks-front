@@ -7,7 +7,7 @@ import { DateInput } from '../../shared/components/DateInput';
 import { AlertMessage, DataPanel, SelectField, TextField } from '../../shared/components/ui';
 import { queryKeys } from '../../shared/queryKeys';
 import { getErrorMessage, toDatePickerValue } from '../../shared/utils/formatters';
-import type { AuthSession, Convenio, MedicalUserOption } from '../../types';
+import type { AuditoriaClinicaItem, AuthSession, Convenio, MedicalUserOption, PagedResult } from '../../types';
 import { PatientFilters } from '../patients/PatientFilters';
 import { emptyPacienteFilters, getPacienteFilterQuery } from '../patients/patientUtils';
 import { AuditTrailTable } from './AuditTrailTable';
@@ -48,7 +48,9 @@ export function PatientAuditPage({ session, medicalUsers, convenios }: PatientAu
     placeholderData: keepPreviousData,
     staleTime: 15 * 1000,
   });
-  const data = auditQuery.data;
+  // #454: resposta fora do formato (sem a lista paginada) vira mensagem de erro em vez de derrubar a tela.
+  const data = isAuditPage(auditQuery.data) ? auditQuery.data : undefined;
+  const invalidResponse = auditQuery.data !== undefined && !data;
 
   // Filtro novo sempre volta para a primeira página.
   const changePatientFilters: typeof setPatientFilters = (update) => { setPage(1); setPatientFilters(update); };
@@ -91,6 +93,7 @@ export function PatientAuditPage({ session, medicalUsers, convenios }: PatientAu
 
       <DataPanel>
         {auditQuery.isError && <AlertMessage type="error">{getErrorMessage(auditQuery.error)}</AlertMessage>}
+        {invalidResponse && <AlertMessage type="error">Não foi possível carregar a auditoria. Atualize a página para tentar novamente.</AlertMessage>}
         {auditQuery.isPending && <p role="status">Carregando auditoria...</p>}
         {data && !data.items.length && <p role="status">Nenhum registro encontrado para os filtros escolhidos.</p>}
         {data && data.items.length > 0 && (
@@ -101,4 +104,8 @@ export function PatientAuditPage({ session, medicalUsers, convenios }: PatientAu
       </DataPanel>
     </section>
   );
+}
+
+function isAuditPage(value: unknown): value is PagedResult<AuditoriaClinicaItem> {
+  return Boolean(value) && typeof value === 'object' && Array.isArray((value as PagedResult<AuditoriaClinicaItem>).items);
 }
