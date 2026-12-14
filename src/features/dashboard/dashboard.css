@@ -82,3 +82,9 @@
 /* Card de número com destino (cirurgias a receber / não consolidadas): botão com a mesma aparência. */
 .dashboard-stat-action { width: 100%; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
 .dashboard-stat-action:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+/* #437: reserva o espaço do que chega depois, para o painel não "pular" (layout shift).
+   Clima sob demanda: o lugar dele existe desde o primeiro quadro, com a altura do estado sem cidade. */
+.dashboard-weather-placeholder { flex: 0 1 540px; min-width: 0; min-height: 70px; }
+@media (max-width: 760px) { .dashboard-weather-placeholder { min-height: 118px; } }
+/* "Hoje" carregando: altura de duas linhas (cirurgias e um evento), o caso mais comum depois de carregar. */
+.dashboard-today[aria-busy="true"] .dashboard-today-body { min-height: 104px; }

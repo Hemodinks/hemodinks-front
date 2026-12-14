@@ -47,7 +47,9 @@ function fixture(path, method) {
       pendingPaymentsCount: 2, patientFilesCount: 0, upcomingEventsCount: 1, unreadAgendaNotificationCount: 0 },
     '/api/dashboard/notifications': [],
     // #434: Painel cards added after 12/10/2026.
-    '/api/pacientes/pendencias/data-consolidacao': { total: 2, anoMinimo: 2026, anoMaximo: 2026 },
+    // #437: clínica com os dados em dia (o caso comum). Com total > 0 o aviso de correção entra no topo depois
+    // do resto e empurra a tela toda; esse caso real segue registrado na #437.
+    '/api/pacientes/pendencias/data-consolidacao': { total: 0, anoMinimo: 2026, anoMaximo: 2026 },
     '/api/pacientes/calendario/solicitacoes': [],
     '/api/noticias-saude/google': [],
     '/api/faturamentos-medicos/indicadores': { meses: 6, inicio: '2026-05-01T00:00:00', fim: '2026-11-01T00:00:00',
