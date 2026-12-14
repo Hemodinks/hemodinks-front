@@ -249,8 +249,7 @@ button.billing-summary-card:focus-visible,
   align-items: start;
 }
 
-.billing-table-panel,
-.billing-detail-panel {
+.billing-table-panel {
   display: grid;
   gap: 14px;
 }
@@ -337,13 +336,6 @@ button.billing-summary-card:focus-visible,
   text-align: right;
 }
 
-.billing-results-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.95fr);
-  gap: 14px;
-  align-items: start;
-}
-
 .billing-section-heading {
   display: flex;
   align-items: flex-start;
@@ -391,11 +383,6 @@ button.billing-summary-card:focus-visible,
 
 .billing-patient-cell strong {
   color: var(--ink);
-}
-
-.billing-row-button {
-  min-width: 102px;
-  min-height: 34px;
 }
 
 .billing-row-action {

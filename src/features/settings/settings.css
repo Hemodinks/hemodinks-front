@@ -40,66 +40,11 @@
   background: color-mix(in srgb, var(--action-primary) 10%, transparent);
 }
 
-.monitoring-hero,
-.monitoring-error-card header,
-.monitoring-pagination,
-.monitoring-pagination > div,
-.monitoring-hero-actions {
-  display: flex;
-  align-items: center;
-}
-
-.monitoring-hero,
-.monitoring-pagination {
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.monitoring-hero h2,
-.monitoring-hero p,
-.monitoring-error-card h3 {
-  margin: 4px 0 0;
-}
-
-.monitoring-hero p {
-  color: var(--muted);
-}
-
 .monitoring-list {
   display: grid;
   gap: 12px;
 }
-
-.monitoring-error-card {
-  display: grid;
-  gap: 16px;
-  border-left: 4px solid var(--danger, #c2413b);
-}
-
-.security-event-card { border-left-color: var(--action-primary); }
 .security-monitoring, .security-monitoring > * { min-width: 0; }
-
-.monitoring-error-card header {
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.monitoring-error-card header > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.monitoring-error-card h3 {
-  overflow-wrap: anywhere;
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-.monitoring-error-card time {
-  color: var(--muted);
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
 
 .monitoring-error-icon {
   display: inline-flex;
@@ -194,28 +139,6 @@
   overflow-wrap: anywhere;
 }
 
-.monitoring-empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 32px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.monitoring-pagination > div {
-  gap: 8px;
-}
-
-.monitoring-hero-actions {
-  gap: 10px;
-}
-
-.monitoring-pagination button {
-  min-width: 42px;
-  padding: 0;
-}
-
 .is-spinning {
   animation: monitoring-spin 0.8s linear infinite;
 }
@@ -224,23 +147,6 @@
   to { transform: rotate(360deg); }
 }
 
-.system-settings-hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  border-left: 5px solid var(--action-primary);
-  background:
-    linear-gradient(135deg, rgba(15, 118, 110, 0.11), transparent 68%),
-    var(--panel);
-}
-
-.settings-hero-copy {
-  display: grid;
-  gap: 5px;
-}
-
-.settings-hero-icon,
 .settings-section-icon {
   display: inline-flex;
   align-items: center;
@@ -249,18 +155,6 @@
   background: color-mix(in srgb, var(--action-primary) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--action-primary) 26%, transparent);
   border-radius: 8px;
-}
-
-.settings-hero-icon {
-  width: 48px;
-  height: 48px;
-}
-
-.system-settings-grid {
-  display: grid;
-  grid-template-columns: minmax(320px, 0.85fr) minmax(320px, 1fr);
-  gap: 16px;
-  align-items: start;
 }
 
 .system-settings-panel {
@@ -297,59 +191,6 @@
   height: 40px;
 }
 
-.system-settings-form {
-  display: grid;
-  gap: 14px;
-}
-
-.company-brand-preview {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background:
-    linear-gradient(135deg, rgba(15, 118, 110, 0.08), transparent 72%),
-    var(--input-bg);
-}
-
-.company-brand-photo {
-  width: 72px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: 12px;
-  background: #000;
-}
-
-.company-brand-copy {
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-
-.company-brand-copy strong {
-  color: var(--ink);
-  font-size: 1rem;
-}
-
-.company-brand-copy span {
-  color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.45;
-}
-
-.company-brand-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.system-settings-form .primary-action {
-  justify-self: start;
-  min-width: 178px;
-}
-
 .theme-choice-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -382,17 +223,8 @@
 }
 
 @media (max-width: 860px) {
-  .system-settings-grid,
   .theme-choice-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .system-settings-hero {
-    align-items: flex-start;
-  }
-
-  .company-brand-preview {
-    align-items: flex-start;
   }
 
   .monitoring-metadata {
@@ -401,17 +233,9 @@
 }
 
 @media (max-width: 520px) {
-  .options-navigation,
-  .monitoring-hero,
-  .monitoring-error-card header,
-  .monitoring-pagination {
+  .options-navigation {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  .monitoring-hero-actions {
-    align-items: stretch;
-    flex-direction: column-reverse;
   }
 
   .options-navigation button {
@@ -421,22 +245,6 @@
   .monitoring-metadata {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .monitoring-error-card time {
-    white-space: normal;
-  }
-
-  .company-brand-preview {
-    flex-direction: column;
-  }
-
-  .company-brand-photo {
-    width: 62px;
-    height: 62px;
-  }
-}
-.team-admin-panel {
-  grid-column: 1 / -1;
 }
 .team-list {
   display: grid;
