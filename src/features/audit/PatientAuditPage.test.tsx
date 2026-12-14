@@ -64,4 +64,12 @@ describe('tela geral de auditoria de pacientes', () => {
     renderPage();
     expect(await screen.findByText('Nenhum registro encontrado para os filtros escolhidos.')).toBeInTheDocument();
   });
+
+  it('resposta fora do formato mostra erro em vez de derrubar a tela (#454)', async () => {
+    vi.mocked(listAuditoria).mockResolvedValue({} as Awaited<ReturnType<typeof listAuditoria>>);
+    renderPage();
+    expect(await screen.findByText(/Não foi possível carregar a auditoria/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Auditoria' })).toBeInTheDocument();
+    expect(screen.queryByText('Nenhum registro encontrado para os filtros escolhidos.')).not.toBeInTheDocument();
+  });
 });
