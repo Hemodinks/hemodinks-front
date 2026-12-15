@@ -48,10 +48,10 @@ describe('PDF individual do faturamento', () => {
       statusLabel: 'Pago',
     } as ReportRecord;
 
-    await exportIndividualBillingPdf(record, 'Clínica Teste', 'jwt-token');
+    await exportIndividualBillingPdf(record, 'Clínica Teste', 'jwt-token', undefined, ['Pago x combinado: Conforme o combinado']);
 
     expect(getPacienteObservacoes).toHaveBeenCalledWith(basePaciente.id, 'jwt-token');
-    expect(createPatientFormPdf).toHaveBeenCalledWith(expect.any(Object), expect.any(Object), [observation]);
+    expect(createPatientFormPdf).toHaveBeenCalledWith(expect.any(Object), expect.any(Object), [observation], ['Pago x combinado: Conforme o combinado']);
     expect(save).toHaveBeenCalledOnce();
   });
 });

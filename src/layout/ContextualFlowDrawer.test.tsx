@@ -58,8 +58,11 @@ describe('guia contextual de fluxos', () => {
       'Interpretar os destaques trimestrais',
       'Consultar os gráficos',
       'Gerenciar arquivos mensais',
+      'Ver o que há para receber',
+      'Conferir pago x combinado',
     ]);
     expect(CONTEXTUAL_FLOWS.settings.flows.map((flow) => flow.title)).toContain('Consultar o monitoramento');
     expect(CONTEXTUAL_FLOWS.settings.flows.map((flow) => flow.title)).toContain('Limpar os logs de erro');
+    expect(CONTEXTUAL_FLOWS.settings.flows.map((flow) => flow.title)).toContain('Definir regras de um convênio');
   });
 });

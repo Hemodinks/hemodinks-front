@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Captions, Clock3, MousePointerClick, PlayCircle, ShieldCheck } from 'lucide-react';
+import { Captions, Clock3, MousePointerClick, PlayCircle, Route, ShieldCheck } from 'lucide-react';
 import { VIEW_PATHS } from '../../routes';
 import { getTutorial, type TutorialId } from './tutorialRegistry';
+import { getTutorialNarration } from './tutorialNarration';
 import { useTutorials } from './TutorialProvider';
 import './tutorials-page.css';
 
@@ -11,7 +12,8 @@ type TutorialVideo = {
   category: string;
   title: string;
   description: string;
-  duration: string;
+  // Sem duração = só tour guiado (sem vídeo gravado): mostra o passo a passo no lugar do player.
+  duration?: string;
   // Tour guiado do mesmo fluxo; também define quem vê o vídeo (mesma regra de perfil do tour).
   tourId: TutorialId | null;
   folder?: string;
@@ -27,6 +29,9 @@ const TUTORIAL_VIDEOS: TutorialVideo[] = [
   { slug: 'gestao-faturamento', category: 'Faturamento', title: 'Gestão de faturamento', description: 'Consulte filtros, indicadores e registros financeiros.', duration: '1:06', tourId: 'billing-management' },
   { slug: 'relatorios', category: 'Faturamento', title: 'Relatórios — consulta analítica', description: 'Combine filtros e confira os resultados detalhados.', duration: '1:46', tourId: 'reports-analytics', folder: 'reports', file: 'tutorial-relatorios-narrado' },
   { slug: 'exportacao-relatorios', category: 'Faturamento', title: 'Exportação em PDF e planilha', description: 'Prepare a consulta e escolha o formato de exportação.', duration: '0:52', tourId: 'report-export' },
+  { slug: 'a-receber', category: 'Faturamento', title: 'A receber', description: 'Veja quanto falta receber, há quanto tempo e quando deve entrar.', tourId: 'receivables' },
+  { slug: 'pago-x-combinado', category: 'Faturamento', title: 'Pago x combinado', description: 'Confira se o convênio pagou o valor combinado.', tourId: 'agreed-values' },
+  { slug: 'convenios-regras-precos', category: 'Faturamento', title: 'Convênios: regras e preços', description: 'Defina cálculo, percentual, prazo de glosa e preços em Opções.', tourId: 'insurer-rules' },
   { slug: 'agenda-notificacoes', category: 'Agenda', title: 'Agenda e notificações', description: 'Cadastre eventos e configure os avisos.', duration: '0:58', tourId: 'agenda-notifications' },
   { slug: 'cadastro-clinica', category: 'Plataforma', title: 'Cadastro de uma clínica', description: 'Configure identidade, plano e administrador inicial.', duration: '0:53', tourId: 'clinic-registration' },
   { slug: 'equipe-identificacao', category: 'Plataforma', title: 'Equipe e tipos de identificação', description: 'Entenda o acesso coletivo e os modos de identificação.', duration: '0:51', tourId: 'team-identification' },
@@ -92,7 +97,9 @@ export function TutorialsPage() {
       </header>
 
       <article className="tutorial-player" ref={playerRef} aria-labelledby="tutorial-player-title">
-        <div className="tutorial-player-frame">
+        {tour && !selected.duration ? <ol className="tutorial-guide" aria-label={`Passo a passo: ${selected.title}`}>
+          {tour.steps.map((step) => <li key={step.id}><strong>{step.title}</strong><span>{getTutorialNarration(step).text}</span></li>)}
+        </ol> : <div className="tutorial-player-frame">
           {/* Legendas abertas: gravadas no próprio vídeo (ffmpeg subtitles=, scripts/tutorials); não há faixa <track>. */}
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <video key={selected.slug} ref={videoRef} controls preload="metadata" playsInline poster={posterOf(selected)}
@@ -102,18 +109,19 @@ export function TutorialsPage() {
             <source src={sourceOf(selected)} type="video/mp4" />
             Seu navegador não oferece suporte à reprodução deste tutorial.
           </video>
-        </div>
+        </div>}
         <div className="tutorial-player-info">
           <span className="eyebrow">{selected.category}</span>
           <h3 id="tutorial-player-title">{selected.title}</h3>
           <p>{selected.description}</p>
-          <span className="tutorial-duration"><Clock3 aria-hidden="true" size={15} />{selected.duration}</span>
-          <label className="tutorial-playback-rate">
+          <span className="tutorial-duration">{selected.duration ? <><Clock3 aria-hidden="true" size={15} />{selected.duration}</>
+            : <><Route aria-hidden="true" size={15} />Guiado na tela, com narração</>}</span>
+          {selected.duration && <label className="tutorial-playback-rate">
             <span>Velocidade do vídeo e da narração</span>
             <select value={rate} onChange={(event) => setRate(event.currentTarget.value)}>
               {RATES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
-          </label>
+          </label>}
           {practicePath && (
             <button type="button" className="primary-action tutorial-practice" onClick={practice}
               aria-label={`Praticar no sistema: ${selected.title}`}>
@@ -135,8 +143,9 @@ export function TutorialsPage() {
             <button type="button" className="tutorial-gallery-card" aria-current={video.slug === selected.slug ? 'true' : undefined}
               onClick={() => choose(video.slug)}>
               <span className="tutorial-gallery-thumb">
-                <img src={posterOf(video)} alt="" loading="lazy" width={640} height={360} />
-                <span className="tutorial-gallery-duration">{video.duration}</span>
+                {video.duration ? <img src={posterOf(video)} alt="" loading="lazy" width={640} height={360} />
+                  : <span className="tutorial-gallery-guide"><Route aria-hidden="true" size={38} /></span>}
+                <span className="tutorial-gallery-duration">{video.duration ?? 'Guiado'}</span>
               </span>
               <span className="eyebrow">{video.category}</span>
               <strong>{video.title}</strong>

@@ -49,11 +49,13 @@ function buildWorksheetXml(rows: ReportExportRow[], headers: readonly string[], 
   const lastColumn = getExcelColumnName(Math.max(0, headers.length - 1));
   const tableHeaderRow = identity ? 6 : 1;
   const dataStartRow = tableHeaderRow + 1;
-  const textStartColumn = identity?.logo && headers.length >= 3 ? 2 : 0;
+  // O texto começa ao lado da logo; em abas estreitas a coluna A alarga para a logo caber inteira.
+  const textStartColumn = !identity?.logo || headers.length < 2 ? 0 : headers.length > 3 ? 2 : 1;
+  const firstColumnMinWidth = [12, 29, 17][textStartColumn];
   const textStart = getExcelColumnName(textStartColumn);
   const columnsXml = headers.map((header, index) => {
     const longest = Math.max(header.length, ...rows.map((row) => normalizeReportValue(row[header]).length));
-    const width = Math.min(48, Math.max(12, longest + 2));
+    const width = Math.min(48, Math.max(index ? 12 : firstColumnMinWidth, longest + 2));
     return `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`;
   }).join('');
   const metaRows = identity ? [
@@ -70,7 +72,7 @@ function buildWorksheetXml(rows: ReportExportRow[], headers: readonly string[], 
     const cells = headers.map((header, index) => buildCellXml(`${getExcelColumnName(index)}${rowNumber}`, row[header], style, header)).join('');
     return `<row r="${rowNumber}">${cells}</row>`;
   }).join('');
-  const mergeCells = identity
+  const mergeCells = identity && textStart !== lastColumn
     ? `<mergeCells count="4">${[1, 2, 3, 4].map((row) => `<mergeCell ref="${textStart}${row}:${lastColumn}${row}"/>`).join('')}</mergeCells>`
     : '';
   const drawing = identity?.logo ? '<drawing r:id="rId1"/>' : '';
@@ -152,16 +154,18 @@ function createZipBlob(files: Array<{ name: string; content: string | Uint8Array
   return new Blob([concatBytes([...zipParts, centralDirectory, new Uint8Array(end)])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
-function buildDrawingFiles(identity?: ReportIdentity) {
+function buildDrawingFiles(sheetCount: number, identity?: ReportIdentity) {
   if (!identity?.logo) return [];
   const extension = identity.logo.extension === 'jpeg' ? 'jpeg' : 'png';
   const ratio = identity.logo.width / identity.logo.height;
   const widthEmu = Math.round(Math.min(1_800_000, 900_000 * ratio));
   const heightEmu = Math.round(widthEmu / ratio);
-  return [
-    { name: 'xl/worksheets/_rels/sheet1.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>' },
-    { name: 'xl/drawings/drawing1.xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>90000</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>60000</xdr:rowOff></xdr:from><xdr:ext cx="${widthEmu}" cy="${heightEmu}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo da clínica"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${widthEmu}" cy="${heightEmu}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>` },
-    { name: 'xl/drawings/_rels/drawing1.xml.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.${extension}"/></Relationships>` },
+  // Uma imagem só, com um desenho por aba: toda aba mostra a logo da clínica.
+  return [...Array.from({ length: sheetCount }, (_, index) => index + 1).flatMap((sheet) => [
+    { name: `xl/worksheets/_rels/sheet${sheet}.xml.rels`, content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${sheet}.xml"/></Relationships>` },
+    { name: `xl/drawings/drawing${sheet}.xml`, content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>90000</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>60000</xdr:rowOff></xdr:from><xdr:ext cx="${widthEmu}" cy="${heightEmu}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo da clínica"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${widthEmu}" cy="${heightEmu}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>` },
+    { name: `xl/drawings/_rels/drawing${sheet}.xml.rels`, content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.${extension}"/></Relationships>` },
+  ]),
     { name: `xl/media/logo.${extension}`, content: identity.logo.bytes },
   ];
 }
@@ -171,7 +175,7 @@ export function createReportXlsxBlob(rows: ReportExportRow[], headers: readonly 
   const sheetNames = sheets.map((sheet) => escapeXml(sheet.sheetName.slice(0, 31) || 'Dados'));
   const logoExtension = options.identity?.logo?.extension;
   const imageDefault = logoExtension ? `<Default Extension="${logoExtension}" ContentType="image/${logoExtension}"/>` : '';
-  const drawingOverride = logoExtension ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '';
+  const drawingOverride = logoExtension ? sheets.map((_, index) => `<Override PartName="/xl/drawings/drawing${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`).join('') : '';
   const tableHeaderRow = options.identity ? 6 : 1;
   const worksheets = sheets.map((_, index) => `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('');
   const sheetEntries = sheetNames.map((name, index) => `<sheet name="${name}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join('');
@@ -188,7 +192,7 @@ export function createReportXlsxBlob(rows: ReportExportRow[], headers: readonly 
     { name: 'xl/workbook.xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheetEntries}</sheets><definedNames>${definedNames}</definedNames></workbook>` },
     { name: 'xl/_rels/workbook.xml.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relationships}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
     { name: 'xl/styles.xml', content: buildWorkbookStylesXml(options.identity) },
-    ...sheets.map((sheet, index) => ({ name: `xl/worksheets/sheet${index + 1}.xml`, content: buildWorksheetXml(sheet.rows, sheet.headers, index === 0 ? options.identity : options.identity && { ...options.identity, logo: null }, sheet.emptyMessage) })),
-    ...buildDrawingFiles(options.identity),
+    ...sheets.map((sheet, index) => ({ name: `xl/worksheets/sheet${index + 1}.xml`, content: buildWorksheetXml(sheet.rows, sheet.headers, options.identity, sheet.emptyMessage) })),
+    ...buildDrawingFiles(sheets.length, options.identity),
   ]);
 }

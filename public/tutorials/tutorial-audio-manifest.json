@@ -374,6 +374,90 @@
           "characters": 160
         }
       }
+    },
+    "receivables": {
+      "steps": {
+        "tab": {
+          "hash": "751388343dfd44e4808a86e4683d2100a3299610ee2d5c0faabf531c90ec186b",
+          "file": "/tutorials/audio/a-receber/tab.mp3",
+          "generatedAt": "2026-12-15T18:12:24.089Z",
+          "characters": 81
+        },
+        "panel": {
+          "hash": "03900f19defb8b13d29bb155f433015cd09a07bf3f012e3de7d7db59cd39ce5c",
+          "file": "/tutorials/audio/a-receber/panel.mp3",
+          "generatedAt": "2026-12-15T18:12:26.549Z",
+          "characters": 257
+        },
+        "overview": {
+          "hash": "e3379329bf947454de826fd3801a7171af01c2516b21b1a40d717d8afb9ebdb3",
+          "file": "/tutorials/audio/a-receber/overview.mp3",
+          "generatedAt": "2026-12-15T18:12:27.971Z",
+          "characters": 95
+        }
+      }
+    },
+    "agreed-values": {
+      "steps": {
+        "tab": {
+          "hash": "c329a2ae03457738513ac11b07f940a283918cda450d1448383e19a75fd76d1a",
+          "file": "/tutorials/audio/pago-x-combinado/tab.mp3",
+          "generatedAt": "2026-12-15T18:12:27.272Z",
+          "characters": 90
+        },
+        "model": {
+          "hash": "97cde668b05bf671f821811c3ec97ac185895497a1678ee1f703dec2156cf964",
+          "file": "/tutorials/audio/pago-x-combinado/model.mp3",
+          "generatedAt": "2026-12-15T18:12:28.072Z",
+          "characters": 107
+        },
+        "filters": {
+          "hash": "31dfaed95a31de214d8e86f192603189e9905d3b64a6e26a89469265452096dd",
+          "file": "/tutorials/audio/pago-x-combinado/filters.mp3",
+          "generatedAt": "2026-12-15T18:12:28.821Z",
+          "characters": 139
+        },
+        "results": {
+          "hash": "120c55f2a17714639b3cc94b2e6d42df82d6708a34905a6bf854b8040851d356",
+          "file": "/tutorials/audio/pago-x-combinado/results.mp3",
+          "generatedAt": "2026-12-15T18:12:29.092Z",
+          "characters": 312
+        }
+      }
+    },
+    "insurer-rules": {
+      "steps": {
+        "tab": {
+          "hash": "ef31b6f8b88535acc00e9e972b382adf55fccccb5ecd18864f3b482d391c407f",
+          "file": "/tutorials/audio/regras-convenios/tab.mp3",
+          "generatedAt": "2026-12-15T18:12:29.258Z",
+          "characters": 98
+        },
+        "model": {
+          "hash": "806d7a1904970e81c98b295da303a2ff6eaf20ab870b443129244f056310ac12",
+          "file": "/tutorials/audio/regras-convenios/model.mp3",
+          "generatedAt": "2026-12-15T18:12:29.463Z",
+          "characters": 270
+        },
+        "list": {
+          "hash": "29e88fa7cf26ac7b20adcff7d3557317901336d8f3e47be8ab36b68288fd7e72",
+          "file": "/tutorials/audio/regras-convenios/list.mp3",
+          "generatedAt": "2026-12-15T18:12:29.541Z",
+          "characters": 95
+        },
+        "rules": {
+          "hash": "e8c357d6a4f71385210a2ae20b9a4d5048ac011a27b313eb9aea358322f46ce5",
+          "file": "/tutorials/audio/regras-convenios/rules.mp3",
+          "generatedAt": "2026-12-15T18:12:29.777Z",
+          "characters": 185
+        },
+        "prices": {
+          "hash": "04bf58e07c45c2d9f10d9d9362b093592c56bd3af76a75fec677582b91fbd16c",
+          "file": "/tutorials/audio/regras-convenios/prices.mp3",
+          "generatedAt": "2026-12-15T18:12:30.134Z",
+          "characters": 216
+        }
+      }
     }
   }
 }

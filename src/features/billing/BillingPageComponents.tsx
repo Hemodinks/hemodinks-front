@@ -5,6 +5,8 @@ import { Modal } from '../../shared/components/Modal';
 import { IconButton } from '../../shared/components/ui';
 import { formatCurrency } from '../../shared/utils/formatters';
 import { UserAvatar } from '../users/UserAvatar';
+import { AgreedValueSection } from './AgreedValueParts';
+import type { AgreedValues } from './useAgreedValues';
 import type { BillingBreakdownItem, BillingChecklistItem, BillingRecord } from './billingUtils';
 
 type BillingSummaryCardProps = {
@@ -178,11 +180,12 @@ export function BillingProcedureList({ procedures }: { procedures: BillingRecord
 
 type BillingSummaryModalProps = {
   record: BillingRecord;
+  agreedValues?: AgreedValues;
   authToken: string;
   onClose: () => void;
 };
 
-export function BillingSummaryModal({ record, authToken, onClose }: BillingSummaryModalProps) {
+export function BillingSummaryModal({ record, agreedValues, authToken, onClose }: BillingSummaryModalProps) {
   return (
     <Modal titleId="billing-summary-title" className="billing-summary-modal" onClose={onClose}>
       <div className="panel-title billing-summary-titlebar">
@@ -244,6 +247,8 @@ export function BillingSummaryModal({ record, authToken, onClose }: BillingSumma
             <strong>{record.paymentDateLabel}</strong>
           </article>
         </section>
+
+        {agreedValues && <AgreedValueSection values={agreedValues} patientId={record.id} />}
 
         <section className="billing-detail-section billing-summary-main">
           <div className="billing-section-heading">

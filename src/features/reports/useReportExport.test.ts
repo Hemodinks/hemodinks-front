@@ -5,7 +5,7 @@ import { buildBillingRecords } from '../billing/billingUtils';
 import { downloadBlob } from '../../shared/utils/downloadFile';
 import { resolveReportIdentity } from '../../shared/export/reportIdentity';
 import { emptyReportFilters } from './reportFilters';
-import { useReportExport } from './useReportExport';
+import { describeAgreedRecord, describeAgreedValues, useReportExport } from './useReportExport';
 
 vi.mock('../../shared/utils/downloadFile', () => ({ downloadBlob: vi.fn() }));
 vi.mock('../../shared/export/reportIdentity', async (importOriginal) => ({
@@ -71,5 +71,25 @@ describe('exportação mantém o escopo da consulta', () => {
     const { result } = renderHook(() => useReportExport(records, 'Clínica A', 'token-a', emptyReportFilters, true));
     await act(async () => { await result.current.handleExport('xlsx'); await result.current.handleIndividualExport(records[0]); });
     expect(resolveReportIdentity).not.toHaveBeenCalled();
+  });
+});
+
+// #541: todo arquivo diz o modelo usado; quem não vê valores negociados não recebe nada.
+describe('modelo de cálculo nas exportações', () => {
+  const agreed = { pacienteId: 10, paciente: 'Paciente', dataAtendimento: '2026-11-10', convenioId: 7, convenio: 'Unimed', situacao: 'abaixo' as const, combinado: 12000, pago: 10000, glosa: 1500,
+    diferenca: 2000, explicadaPorGlosa: 1500, semExplicacao: 500, procedimentos: [{ codigo: '1', procedimento: 'Angiografia', preco: 4000, percentual: 50, valor: 2000 }] };
+  const row = { ...records[0], agreed };
+  const report = { modelo: 'soma-integral' as const, modeloPadrao: 'percentual-por-convenio' as const, percentualPadrao: 50, total: {} as never, convenios: [], itens: [agreed] };
+
+  it('descreve modelo, origem e somas', () => {
+    expect(describeAgreedValues([row], { allowed: true, report })[0]).toBe('Modelo de cálculo do combinado: Somar tudo a 100% (escolhido nesta consulta)');
+    expect(describeAgreedValues([row], { allowed: true, report: { ...report, modelo: 'percentual-por-convenio' } })[0]).toContain('(padrão da clínica)');
+    expect(describeAgreedRecord(row, { allowed: true, report }).join(' ').replace(/\s+/g, ' ')).toContain('1 - Angiografia: R$ 4.000,00 × 50% = R$ 2.000,00');
+  });
+
+  it('omite sem permissão e avisa quando não calculou', () => {
+    expect(describeAgreedValues([row], { allowed: false, report })).toEqual([]);
+    expect(describeAgreedRecord(row, { allowed: false, report })).toEqual([]);
+    expect(describeAgreedValues([row], { allowed: true, report: null })).toEqual(['Pago x combinado: não calculado nesta exportação']);
   });
 });

@@ -61,6 +61,8 @@ export async function createPatientFormPdf(
   formData: PacienteFormData,
   identity: ReportIdentity,
   observations: PacienteObservacao[],
+  /** #541: pago x combinado, só na ficha de faturamento. */
+  agreedValueLines: string[] = [],
 ) {
   const [{ jsPDF }, autoTableModule] = await Promise.all([
     import('jspdf'),
@@ -218,6 +220,21 @@ export async function createPatientFormPdf(
   document.setFont('helvetica', 'normal');
   document.text(normalizeReportValue(toDisplayDate(formData.dataPagamento)), rightColX + 110, y);
   y += 18;
+
+  if (agreedValueLines.length) {
+    y = drawPdfSectionTitle(document, identity, 'Pago x combinado', y);
+    autoTableModule.default(document, {
+      body: agreedValueLines.map((line) => [line]),
+      startY: y,
+      ...getPdfReportTableStyles(identity),
+      styles: { ...getPdfReportTableStyles(identity).styles, fontSize: 9, cellPadding: 5 },
+      willDrawPage: ({ pageNumber }) => {
+        if (pageNumber > 1) drawPdfReportHeader(document, identity);
+      },
+      showHead: 'never',
+    });
+    y = (document as typeof document & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 18;
+  }
 
   const observation = buildObservationText(formData, observations);
   y = drawPdfSectionTitle(document, identity, `Observações${observation.meta ? ` • ${observation.meta}` : ''}`, y);

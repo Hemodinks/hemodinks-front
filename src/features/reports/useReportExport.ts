@@ -3,6 +3,9 @@ import { SURGERY_STATUS_OPTIONS } from '../../shared/surgeryStatus';
 import { useRef, useState } from 'react';
 import { useExportScope } from '../../shared/hooks/useExportScope';
 import { getErrorMessage } from '../../shared/utils/formatters';
+import type { AgreedValues } from '../billing/useAgreedValues';
+import { describeAgreedDifference, getAgreedSituation, getCalculationModel, summarizeAgreedValues } from '../billing/agreedValue';
+import { formatCurrency } from '../../shared/utils/formatters';
 import type { ReportExportDetailLevel, ReportExportFormat, ReportRecord } from './reportTypes';
 import type { ReportFilters } from './reportTypes';
 import { exportReport } from './export/reportExporter';
@@ -29,10 +32,33 @@ function describeFilters(filters: ReportFilters) {
   if (filters.status !== 'all') lines.push(`Status: ${statusLabels[filters.status]}`);
   if (filters.regime !== 'all') lines.push(`Regime: ${regimeLabels[filters.regime]}`);
   if (filters.onlyPendingItems) lines.push('Somente atendimentos com checklist incompleto');
+  if (filters.situacaoCombinado) lines.push(`Pago x combinado: ${getAgreedSituation(filters.situacaoCombinado).label}`);
   return lines.length ? lines : ['Todos os registros'];
 }
 
-export function useReportExport(records: ReportRecord[], companyName: string, sessionToken: string, filters: ReportFilters, blocked = false) {
+// #541: todo arquivo diz com qual modelo o combinado foi calculado.
+export function describeAgreedValues(records: ReportRecord[], values?: Pick<AgreedValues, 'allowed' | 'report'>) {
+  if (!values?.allowed) return [];
+  if (!values.report) return ['Pago x combinado: não calculado nesta exportação'];
+  const summary = summarizeAgreedValues(records.flatMap((record) => record.agreed ?? []));
+  return [
+    `Modelo de cálculo do combinado: ${getCalculationModel(values.report.modelo).label}${values.report.modelo === values.report.modeloPadrao ? ' (padrão da clínica)' : ' (escolhido nesta consulta)'}`,
+    `Cirurgias comparadas: ${summary.comparadas} • Combinado: ${formatCurrency(summary.combinado)} • Pago: ${formatCurrency(summary.pago)} • A menos por glosa: ${formatCurrency(summary.explicadoPorGlosa)} • A menos sem explicação: ${formatCurrency(summary.semExplicacao)}`,
+  ];
+}
+
+export function describeAgreedRecord(record: ReportRecord, values?: Pick<AgreedValues, 'allowed' | 'report'>) {
+  if (!values?.allowed || !values.report || !record.agreed) return [];
+  const { agreed } = record;
+  return [
+    `Modelo de cálculo do combinado: ${getCalculationModel(values.report.modelo).label}`,
+    `Situação: ${getAgreedSituation(agreed.situacao).label}${agreed.diferenca ? ` • ${describeAgreedDifference(agreed)}` : ''}`,
+    ...agreed.procedimentos.map((item) => `${item.codigo ? `${item.codigo} - ` : ''}${item.procedimento}: ${item.valor == null || item.preco == null ? 'sem preço cadastrado' : `${formatCurrency(item.preco)} × ${item.percentual?.toLocaleString('pt-BR')}% = ${formatCurrency(item.valor)}`}`),
+    `Combinado: ${formatCurrency(agreed.combinado)} • Pago: ${formatCurrency(agreed.pago)} • Glosa registrada: ${formatCurrency(agreed.glosa)}`,
+  ];
+}
+
+export function useReportExport(records: ReportRecord[], companyName: string, sessionToken: string, filters: ReportFilters, blocked = false, agreedValues?: Pick<AgreedValues, 'allowed' | 'report'>) {
   const [exportLoading, setExportLoading] = useState(false);
   const [individualExportLoadingId, setIndividualExportLoadingId] = useState<number | null>(null);
   const [exportError, setExportError] = useState('');
@@ -51,7 +77,8 @@ export function useReportExport(records: ReportRecord[], companyName: string, se
     setExportError('');
     const shouldContinue = scope.capture();
     try {
-      await exportReport({ format, detailLevel: exportDetailLevel, records, companyName, sessionToken, contextLines: describeFilters(filters), shouldContinue });
+      await exportReport({ format, detailLevel: exportDetailLevel, records, companyName, sessionToken, contextLines: [...describeAgreedValues(records, agreedValues), ...describeFilters(filters)],
+        includeAgreedValues: Boolean(agreedValues?.allowed && agreedValues.report), shouldContinue });
     } catch (error) {
       if (shouldContinue()) setExportError(getErrorMessage(error));
     } finally {
@@ -67,7 +94,7 @@ export function useReportExport(records: ReportRecord[], companyName: string, se
     setExportError('');
     const shouldContinue = scope.capture();
     try {
-      await exportIndividualBillingPdf(record, companyName, sessionToken, shouldContinue);
+      await exportIndividualBillingPdf(record, companyName, sessionToken, shouldContinue, describeAgreedRecord(record, agreedValues));
     } catch (error) {
       if (shouldContinue()) setExportError(getErrorMessage(error));
     } finally {

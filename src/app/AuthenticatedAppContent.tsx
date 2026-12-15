@@ -12,6 +12,7 @@ import type { MedicalGroupsDomainState } from '../features/medicalGroups/useMedi
 import { AppShell } from '../layout/AppShell';
 import { API_ASSET_BASE_URL, formatProfileName } from '../shared/utils/formatters';
 import { getAllowedTutorialIds } from '../features/tutorials/tutorialAccess';
+import { canManageAgreedValues, canViewAgreedValues } from '../features/billing/agreedValue';
 import { TutorialProvider } from '../features/tutorials/TutorialProvider';
 import { useAppAccess } from './AppAccessContext';
 import { AppMainContent } from './AppMainContent';
@@ -91,6 +92,8 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
   const allowedTutorialIds = getAllowedTutorialIds({
     canAccessAgenda: access.canAccessAgenda, canAccessBilling: access.canAccessBilling, canAccessClinics: access.canAccessClinics,
     canAccessPatients: access.canAccessPatients, canAccessReports: access.canAccessReports, canAccessUsers: access.canAccessUsers,
+    canManageAgreedValues: canManageAgreedValues(session.user.perfilId),
+    canViewAgreedValues: access.canAccessBilling && canViewAgreedValues(session.user.perfilId),
   });
 
   return (

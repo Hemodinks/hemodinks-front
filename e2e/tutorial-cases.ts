@@ -233,6 +233,41 @@ export function registerTutorialCases() {
     await expect(page.locator('[data-tour="start-reports-tutorial"]')).toHaveCount(0);
   });
 
+  // Tutoriais guiados das telas novas: todas as etapas existem no computador e no celular.
+  for (const [id, path] of [['insurer-rules', '/opcoes'], ['receivables', '/historico-faturamento'], ['agreed-values', '/historico-faturamento']] as const) {
+    for (const width of [1440, 390]) {
+      test(`tutorial guiado ${id} conclui em ${width}px`, async ({ page }, testInfo) => {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+        await mockApi(page);
+        await page.route('**/api/convenios/', route => route.fulfill({ json: [{ idConvenio: 7, descricaoConvenio: 'Unimed', prazoRecursoGlosaDias: 30 }] }));
+        await page.route('**/pago-x-combinado/configuracao', route => route.fulfill({ json: { modelo: 'percentual-por-convenio', percentualPadrao: 50, convenios: [{ convenioId: 7, convenio: 'Unimed', percentualDemais: 70 }] } }));
+        await page.route('**/api/convenios-procedimentos-precos/**', route => route.fulfill({ json: [] }));
+        await page.route(/\/api\/faturamentos-medicos\/pago-x-combinado(\?.*)?$/, route => route.fulfill({ json: {
+          modelo: 'percentual-por-convenio', modeloPadrao: 'percentual-por-convenio', percentualPadrao: 50, convenios: [], itens: [],
+          total: { comparadas: 0, abaixoDoCombinado: 0, semPreco: 0, semValorPago: 0, emAberto: 0, combinado: 0, pago: 0, explicadoPorGlosa: 0, semExplicacao: 0, pagoAMais: 0 },
+        } }));
+        await page.route('**/api/faturamentos-medicos/a-receber**', route => route.fulfill({ json: {
+          total: { quantidade: 0, valor: 0, ate30: 0, de31a60: 0, de61a90: 0, acima90: 0 }, convenios: [], minimoPagamentos: 3, prazoMedioClinicaDias: null, amostraClinica: 0,
+          previsao: { atrasado: 0, proximos30: 0, de31a60: 0, de61a90: 0, depois90: 0, semPrevisao: 0 },
+        } }));
+        const tutorial = TUTORIALS[id];
+        await loginViaUi(page, path);
+        await page.getByRole('complementary', { name: 'Ajuda contextual' }).getByRole('button', { name: /abrir ajuda/i }).click();
+        await page.locator(`[data-tour="start-${id}-tutorial"]`).click();
+        const mission = page.locator('.tutorial-mission-popover');
+        for (const [index, step] of tutorial.steps.entries()) {
+          await expect(mission).toContainText(`Etapa ${index + 1} de ${tutorial.steps.length}`);
+          await expect(page.locator(step.target)).toBeVisible();
+          await page.screenshot({ path: testInfo.outputPath(`${id}-${width}-${index + 1}.png`) });
+          if (step.id === 'list') await page.locator(step.target).getByRole('button').first().click();
+          else if (step.action === 'click') await page.locator(step.target).click();
+          else await mission.getByRole('button', { name: index === tutorial.steps.length - 1 ? 'Concluir tutorial' : 'Continuar tutorial' }).click();
+        }
+        await expect(page.locator('.tutorial-notice[role="status"]')).toContainText('Missão concluída');
+      });
+    }
+  }
+
   test('grava tutorial local de relatórios com dados sanitizados', async ({ page }) => {
     test.skip(process.env.TUTORIAL_LOCAL_RECORDING !== '1', 'Executado somente pelo script de gravação local.');
     const timelineOutput = resolve('artifacts/tutorials/reports/timeline.json');

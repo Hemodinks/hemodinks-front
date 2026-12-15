@@ -143,13 +143,13 @@ export function registerCoreNavigationCases() {
     await page.getByLabel('Menu da clínica').getByRole('button', { name: 'Tutoriais interativos' }).click();
     await expect(page).toHaveURL(/\/tutoriais-interativos$/);
     await expect(page.getByRole('heading', { name: 'Tutoriais interativos', level: 2 })).toBeVisible();
-    await expect(page.getByText('12', { exact: true })).toBeVisible();
-    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(12);
+    await expect(page.getByText('15', { exact: true })).toBeVisible();
+    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(15);
     // Um único player na página; a galeria só troca o vídeo em destaque.
     await expect(page.locator('video')).toHaveCount(1);
 
     await page.getByRole('group', { name: 'Filtrar tutoriais por categoria' }).getByRole('button', { name: 'Faturamento' }).click();
-    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(3);
+    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(6);
     await page.getByRole('button', { name: /Relatórios — consulta analítica/ }).click();
     await expect(page).toHaveURL(/\/tutoriais-interativos\?tutorial=relatorios$/);
     await expect(page.getByRole('heading', { name: 'Relatórios — consulta analítica', level: 3 })).toBeVisible();
@@ -186,14 +186,14 @@ export function registerCoreNavigationCases() {
   test('todos os tutoriais registrados possuem configuração e alvos estáveis', async ({ page }) => {
     test.slow();
     await mockApi(page, superAdminSession);
-    expect(Object.keys(TUTORIALS)).toHaveLength(12);
+    expect(Object.keys(TUTORIALS)).toHaveLength(15);
     for (const tutorial of Object.values(TUTORIALS)) {
       expect(tutorial.steps.length).toBeGreaterThanOrEqual(3);
       expect(tutorial.steps.every((step) => step.target.startsWith('[data-tour="'))).toBe(true);
       if (tutorial.view === 'login') {
         await page.goto('/');
       } else {
-        const route = Object.entries({ dashboard: '/dashboard', users: '/usuarios', patients: '/pacientes', billing: '/faturamento-medico', reports: '/relatorios', clinics: '/clinicas', agenda: '/agenda' })
+        const route = Object.entries({ dashboard: '/dashboard', users: '/usuarios', patients: '/pacientes', billing: '/faturamento-medico', billingHistory: '/historico-faturamento', settings: '/opcoes', reports: '/relatorios', clinics: '/clinicas', agenda: '/agenda' })
           .find(([view]) => view === tutorial.view)?.[1];
         expect(route).toBeTruthy();
         await loginViaUi(page, route!, superAdminSession);

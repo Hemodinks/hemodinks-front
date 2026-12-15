@@ -24,6 +24,7 @@ export async function exportIndividualBillingPdf(
   companyName: string,
   sessionToken: string,
   shouldContinue?: () => boolean,
+  agreedValueLines: string[] = [],
 ) {
   const record = structuredClone(sourceRecord);
   const epoch = sessionEpoch();
@@ -47,6 +48,6 @@ export async function exportIndividualBillingPdf(
     // A indisponibilidade das conversas não deve impedir a exportação da ficha.
   }
   if (!isCurrent()) return;
-  const document = await createPatientFormPdf(formData, identity, observations);
+  const document = await createPatientFormPdf(formData, identity, observations, agreedValueLines);
   if (isCurrent()) document.save(getIndividualBillingPdfFileName(record));
 }

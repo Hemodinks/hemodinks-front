@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlarmClock, Bell, CalendarClock, ClipboardCheck, CalendarDays, CheckCircle2, ChevronRight, LifeBuoy, MessageSquareText, ReceiptText, X } from 'lucide-react';
+import { AlarmClock, Bell, CalendarClock, ClipboardCheck, CalendarDays, FileWarning, CheckCircle2, ChevronRight, LifeBuoy, MessageSquareText, ReceiptText, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { formatAllDayDates } from '../../shared/utils/dateFormatters';
 import type { DashboardNotification } from '../../types';
@@ -37,6 +37,7 @@ const TYPES: Record<string, TypeInfo> = {
   PagamentoPendente: { kind: 'pending', icon: ReceiptText, tone: 'payment' },
   EventoAgenda: { kind: 'pending', icon: CalendarClock, tone: 'event' },
   PrazoRecursoGlosa: { kind: 'pending', icon: AlarmClock, tone: 'payment' },
+  ImportacaoPacientes: { kind: 'pending', icon: FileWarning, tone: 'payment' },
   PendenciaCirurgia: { kind: 'pending', icon: ClipboardCheck, tone: 'event' },
 };
 const FALLBACK: TypeInfo = { kind: 'message', icon: Bell, tone: 'default' };

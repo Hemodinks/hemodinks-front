@@ -98,6 +98,8 @@ export function areBillingFiltersEqual(left: BillingFilters, right: BillingFilte
     && left.paymentEndDate === right.paymentEndDate
     && (left.tipoCirurgia || '') === (right.tipoCirurgia || '')
     && (left.statusCirurgia || '') === (right.statusCirurgia || '')
+    && (left.modeloCalculo || '') === (right.modeloCalculo || '')
+    && (left.situacaoCombinado || '') === (right.situacaoCombinado || '')
     && left.status === right.status
     && left.regime === right.regime
     && left.onlyPendingItems === right.onlyPendingItems;

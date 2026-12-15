@@ -326,6 +326,8 @@ export function createEmptyBillingFilters(defaultDoctor = '', defaultCompetencia
     search: '',
     tipoCirurgia: '',
     statusCirurgia: '',
+    modeloCalculo: '',
+    situacaoCombinado: '',
     medico: defaultDoctor,
     convenio: '',
     hospital: '',

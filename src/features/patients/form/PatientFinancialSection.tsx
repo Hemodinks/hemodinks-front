@@ -1,14 +1,15 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Info, ShieldAlert, Wallet } from 'lucide-react';
+import { FileText, Info, ShieldAlert, Wallet } from 'lucide-react';
 import type { PacienteFormData } from '../../../types';
 import { getMotivosGlosa } from '../../../services';
 import { queryKeys } from '../../../shared/queryKeys';
 import { DateInput } from '../../../shared/components/DateInput';
-import { AlertMessage, CheckboxField, ComboboxField, TextField } from '../../../shared/components/ui';
+import { AlertMessage, Button, CheckboxField, ComboboxField, TextField } from '../../../shared/components/ui';
 import { formatCurrency, formatCurrencyInput, MAX_NAME_LENGTH } from '../../../shared/utils/formatters';
 import { getCurrencyInputValue } from '../patientUtils';
 import '../styles/patient-finance.css';
+import '../appeal/appeal-letter.css';
 import { LOOKUP_CACHE_TIME_MS } from '../patientDomainHelpers';
 
 type Props = {
@@ -16,6 +17,8 @@ type Props = {
   setFormData: Dispatch<SetStateAction<PacienteFormData>>;
   estimatedValue: number;
   sessionToken?: string;
+  /** #542: abre a carta de recurso (só paciente já salvo e com permissão de editar). */
+  onOpenAppealLetter?: () => void;
 };
 
 // #517: mesmo limite da API (GlosaMotivo.DescricaoMaxLength).
@@ -29,7 +32,7 @@ const MAX_PRAZO_RECURSO = '2100-12-31';
 // #515: o recurso de glosa (data da glosa, prazo e envio) fica em grupo próprio; prazo em branco é calculado pela API
 // com os dias do convênio, e trocar a data da glosa limpa o prazo para ele ser recalculado.
 // #517: motivo da glosa vem da lista da clínica; um texto novo é cadastrado pela API ao salvar e entra na lista.
-export function PatientFinancialSection({ formData, setFormData, estimatedValue, sessionToken = '' }: Props) {
+export function PatientFinancialSection({ formData, setFormData, estimatedValue, sessionToken = '', onOpenAppealLetter }: Props) {
   const motivosQuery = useQuery({
     queryKey: queryKeys.motivosGlosa(sessionToken),
     queryFn: () => getMotivosGlosa(sessionToken),
@@ -96,6 +99,10 @@ export function PatientFinancialSection({ formData, setFormData, estimatedValue,
             {motivosQuery.error && <AlertMessage type="error">Não foi possível carregar os motivos de glosa.</AlertMessage>}
           </div>
         </div>
+        {onOpenAppealLetter && <div className="patient-appeal-action">
+          <Button onClick={onOpenAppealLetter}><FileText size={17} aria-hidden="true" />Carta de recurso</Button>
+          <span>Gera o PDF do recurso com os dados salvos desta ficha.</span>
+        </div>}
         <p className="patient-finance-note"><Info size={15} aria-hidden="true" />
           <span>Prazo em branco é calculado pela data da glosa e pelos dias do convênio. Com o envio informado, o aviso do painel some.
             Campos em branco não impedem salvar: com glosa, entram como pendência no checklist do faturamento.</span></p>

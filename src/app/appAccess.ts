@@ -96,6 +96,8 @@ export function getAppAccess(session: AuthSession | null) {
     canAccessMedicalGroups,
     canAccessSettings,
     canCreatePatients: canManagePatients,
+    // #544: importar planilha é só da administração da clínica (a API também exige).
+    canImportPatients: (isAdmin || isController) && hasClinicModule(CLINIC_MODULES.patients),
     canCreateUsers: canAccessUsers && isAdmin,
     canEditPatients: canManagePatients,
     canDeletePatients: isAdmin && hasClinicModule(CLINIC_MODULES.patients),

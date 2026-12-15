@@ -50,6 +50,8 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     description: 'Consulte a visão financeira consolidada dos atendimentos.',
     flows: [
       { id: 'billing-query', title: 'Consultar faturamento', steps: ['Busque pelo paciente ou selecione “Filtros” e informe o período e os critérios.', 'Selecione “Consultar”; os filtros aplicados aparecem como etiquetas.', 'Confira os indicadores e a lista de cirurgias.', 'Use as ações da linha para ver o resumo ou o faturamento completo.'] },
+      { id: 'billing-agreed', title: 'Comparar com o valor combinado', steps: ['Confira a faixa “Pago x combinado” acima da lista: ela soma só as cirurgias desta consulta (a Equipe não vê valores negociados).', 'Na coluna “Pago x combinado”, veja a diferença de cada cirurgia.', 'Em “Filtros”, escolha a situação (por exemplo, “Abaixo do combinado”) ou outro modelo de cálculo.', 'Os preços e percentuais ficam em Opções → Convênios.'] },
+      { id: 'billing-reconcile', title: 'Importar demonstrativo do convênio', steps: ['Selecione “Importar demonstrativo” (aparece se o seu perfil permitir).', 'Escolha o XML TISS ou a planilha CSV; se precisar, baixe o modelo.', 'Confira a situação de cada linha na prévia; nada é alterado ainda.', 'Confirme a baixa para registrar os pagamentos e as glosas.'] },
     ],
   },
   reports: {
@@ -57,6 +59,7 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
     description: 'Monte consultas analíticas e gere arquivos para conferência.',
     flows: [
       { id: 'reports-export', title: 'Consultar e exportar relatório', steps: ['Selecione “Filtros” e informe período, equipe, locais ou situação.', 'Selecione “Consultar” e confira a quantidade de cirurgias encontrada.', 'Use “Detalhes” na linha para ver valores, procedimentos e checklist.', 'Selecione “Exportar”, escolha o formato e depois PDF ou Planilha.'] },
+      { id: 'reports-agreed', title: 'Incluir pago x combinado', steps: ['Em “Filtros”, escolha a situação ou o modelo de cálculo do pago x combinado.', 'Selecione “Consultar” e confira a faixa com a soma das cirurgias comparadas.', 'Ao exportar, o PDF e a Planilha trazem a comparação e o modelo de cálculo usado.'] },
     ],
   },
   tutorials: {
@@ -82,6 +85,8 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
       { id: 'billing-history-highlights', title: 'Interpretar os destaques trimestrais', steps: ['Consulte os quatro cartões de trimestre na parte superior da tela.', 'O mês em verde claro representa o maior faturamento do trimestre.', 'O mês em vermelho claro representa o menor faturamento do trimestre.', 'Localize as mesmas cores nos accordions dos meses dentro de cada ano.', 'Ao abrir outro mês, o accordion anterior será fechado automaticamente.'] },
       { id: 'billing-history-charts', title: 'Consultar os gráficos', steps: ['Selecione a aba “Gráficos”.', 'Escolha o ano que deseja analisar.', 'No gráfico de barras, compare o total faturado em cada mês.', 'No gráfico circular, confira a participação de cada trimestre no total anual.', 'Passe o cursor ou use o teclado sobre as barras e os setores do gráfico para consultar ano, trimestre, mês, valor e percentual.'] },
       { id: 'billing-history-files', title: 'Gerenciar arquivos mensais', steps: ['Na aba “Histórico”, abra o ano e o mês desejados.', 'Consulte os documentos vinculados ao mês.', 'Se o seu perfil permitir, selecione “Anexar arquivos” para enviar novos documentos.', 'Use as ações do arquivo para baixar ou excluir o documento.'] },
+      { id: 'billing-history-receivables', title: 'Ver o que há para receber', steps: ['Selecione a aba “A receber”.', 'Nos primeiros cartões, veja há quanto tempo cada valor está em aberto.', 'Em “Previsão de entrada”, veja quando ele deve ser pago, pelo prazo médio de cada convênio.', 'Na tabela, compare os convênios.'] },
+      { id: 'billing-history-agreed', title: 'Conferir pago x combinado', steps: ['Selecione a aba “Pago x combinado” (a Equipe não vê valores negociados).', 'Comece por “A menos, sem explicação”: é o que faltou e nenhuma glosa justifica.', 'Na lista, use “Ver conta” para entender o cálculo da cirurgia.', 'Se aparecer “Preços que faltam cadastrar”, um administrador cadastra em Opções → Convênios.'] },
     ],
   },
   medicalGroups: {
@@ -102,10 +107,12 @@ export const CONTEXTUAL_FLOWS: Record<AppView, ViewFlows> = {
   },
   settings: {
     title: 'Opções',
-    description: 'Ajuste a aparência, as credenciais de acesso e acompanhe os registros técnicos da clínica.',
+    description: 'Ajuste a aparência, as credenciais de acesso e as regras dos convênios, e acompanhe os registros técnicos da clínica.',
     flows: [
       { id: 'settings-theme', title: 'Alterar tema', steps: ['Encontre a seção “Tema”.', 'Selecione “Claro” ou “Escuro”.', 'A preferência é aplicada imediatamente.'] },
       { id: 'settings-password', title: 'Alterar senha', steps: ['Informe a senha atual.', 'Digite e confirme a nova senha.', 'Envie o formulário e aguarde a confirmação.'] },
+      { id: 'settings-insurers', title: 'Definir regras de um convênio', steps: ['Selecione a aba “Convênios” (só administradores).', 'No passo 1, escolha como somar cirurgias com mais de um procedimento; vale para todos os convênios.', 'No passo 2, escolha o convênio na lista.', 'Informe o percentual dos demais procedimentos e os dias para recorrer de glosa, e selecione “Salvar regras”.'] },
+      { id: 'settings-insurer-prices', title: 'Cadastrar preço combinado', steps: ['Na aba “Convênios”, escolha o convênio e selecione “Novo preço”.', 'Digite o nome ou o código do procedimento, ou use “Ver lista” para procurar.', 'Informe o valor e a data em que ele começa a valer, e selecione “Salvar preço”.', 'Em caso de reajuste, encerre o preço atual na véspera e cadastre outro.'] },
       { id: 'settings-monitoring', title: 'Consultar o monitoramento', steps: ['Selecione a aba “Monitoramento” no topo de Opções.', 'Confira os erros registrados e a data e hora de cada ocorrência.', 'Analise módulo, método, linha, usuário, operação e identificação da requisição.', 'Consulte a sequência do fluxo de classes para acompanhar a origem do erro.', 'Quando disponível, abra “Query” para visualizar o comando relacionado.', 'Use “Atualizar” para buscar os registros mais recentes e navegue pelas páginas quando houver mais resultados.'] },
       { id: 'settings-monitoring-clear', title: 'Limpar os logs de erro', steps: ['Acesse a aba “Monitoramento”.', 'Selecione “Limpar logs”.', 'Leia o aviso e confirme em “Limpar logs”.', 'Os registros atuais serão removidos, mas novos erros continuarão sendo registrados automaticamente.'] },
     ],

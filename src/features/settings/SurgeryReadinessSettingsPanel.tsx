@@ -12,7 +12,8 @@ const MIN_DIAS = 1;
 const MAX_DIAS = 30;
 
 // Opções → Configurações → Clínica (#519, Administrador/SuperAdministrador): o que conta como pendência antes da
-// cirurgia no painel. A guia de autorização é sempre exigida; OPME e documento anexado são opcionais.
+// cirurgia no painel. A guia de autorização é sempre exigida; OPME e documento anexado são opcionais e, quando ligados,
+// a API também recusa salvar o paciente sem eles.
 export function SurgeryReadinessSettingsPanel({ session }: { session: AuthSession }) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<{ dias: string; exigirOpme: boolean; exigirDocumento: boolean } | null>(null);
@@ -66,6 +67,7 @@ export function SurgeryReadinessSettingsPanel({ session }: { session: AuthSessio
             onChange={(event) => change({ exigirDocumento: event.target.checked })} />
           <span>Exigir ao menos um documento anexado</span>
         </label>
+        <p className="helper-text">Com a exigência ligada, o paciente só é salvo, no cadastro ou na edição, com esse dado preenchido. A importação por planilha não é bloqueada: o que faltar aparece no painel.</p>
         <div>
           <Button type="submit" variant="primary" disabled={busy || diasInvalido || !draft}>Salvar regras</Button>
         </div>

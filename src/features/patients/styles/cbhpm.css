@@ -76,6 +76,8 @@
   width: 262px;
 }
 
+/* Cor do tema: o cinza fixo da tabela padrão ficava sem contraste no escuro. */
+.cbhpm-table th { color: var(--muted); }
 .cbhpm-table tbody tr:hover { background: var(--row-hover, var(--soft)); }
 .cbhpm-table td { padding-top: 8px; padding-bottom: 8px; }
 .cbhpm-table th:nth-child(4), .cbhpm-value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -291,7 +293,8 @@
   .cbhpm-pagination {
     margin-top: 10px;
     border-top: 1px solid var(--line);
-    padding-top: 10px;
+    /* Espaço para os botões flutuantes (ajuda e calculadora) não cobrirem "Próxima página". */
+    padding: 10px 0 56px;
   }
 
   .cbhpm-pagination > span {

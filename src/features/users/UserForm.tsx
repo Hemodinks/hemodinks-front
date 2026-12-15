@@ -148,7 +148,6 @@ export function UserForm({
               maxLength={MAX_PHONE_LENGTH}
               placeholder="+55 (81) 99999-9999"
               disabled={isFormBusy}
-              required={formData.perfilId !== TEAM_PROFILE_ID}
             />
           </div>
         </fieldset>
@@ -187,13 +186,13 @@ export function UserForm({
                 label="Email"
                 type="email"
                 readOnly={editingId !== null}
-                aria-describedby={editingId !== null ? 'user-email-change-hint' : undefined}
+                aria-describedby={editingId !== null ? 'user-email-change-hint' : 'user-email-optional-hint'}
                 value={formData.email}
                 onValueChange={(value) => setFormData((current) => ({ ...current, email: value.slice(0, MAX_EMAIL_LENGTH) }))}
                 maxLength={MAX_EMAIL_LENGTH}
                 disabled={isFormBusy || (!canAccessUsers && formData.perfilId === PATIENT_PROFILE_ID)}
-                required
               />
+              {editingId === null && <small id="user-email-optional-hint" className="user-form-hint">Opcional. Sem email não há convite nem recuperação de senha: para a pessoa entrar, gere uma senha temporária na lista de usuários.</small>}
               {editingId !== null && <small id="user-email-change-hint" className="user-form-hint">O email de autenticação só pode ser alterado pelo titular, com confirmação do novo endereço.</small>}
             </div>
           </div>
