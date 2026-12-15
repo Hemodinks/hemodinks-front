@@ -64,7 +64,7 @@ function AppealLetterForm({ token, pacienteId, letter, onSent, onReload }: FormP
   const generate = useMutation({
     mutationFn: async () => {
       const epoch = sessionEpoch();
-      const identity = await resolveReportIdentity({ clinicName: letter.clinica, title: 'Recurso de glosa', sessionToken: token, defaultLogo: false });
+      const identity = await resolveReportIdentity({ clinicName: letter.clinica, title: 'Recurso de glosa', sessionToken: token });
       const pdf = (await createAppealLetterPdf(letter, amount, text, identity)).output('blob');
       if (epoch !== sessionEpoch()) return;
       // Sem registro na trilha não há download.

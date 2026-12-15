@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -58,6 +59,7 @@ export function registerAppealLetterCases<TSession extends Session>({ setup, log
     const file = await download;
     expect(file.suggestedFilename()).toMatch(/^recurso-de-glosa-\d{4}-\d{2}-\d{2}\.pdf$/);
     await file.saveAs(testInfo.outputPath('carta.pdf'));
+    expect((await readFile(testInfo.outputPath('carta.pdf'))).includes('/Subtype /Image'), 'logo da clínica no PDF').toBe(true);
     await expect(dialog.getByText('PDF gerado.', { exact: false })).toBeVisible();
 
     await dialog.getByLabel('Enviado em', { exact: true }).fill('01/12/2026');

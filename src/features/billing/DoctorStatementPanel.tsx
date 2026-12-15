@@ -46,7 +46,7 @@ export function DoctorStatementPanel({ session, isMedical, medicalUsers, company
     mutationFn: async (epoch: number) => {
       if (!data) return;
       const identity = await resolveReportIdentity({
-        clinicName: companyName, title: 'Extrato do médico', sessionToken: token, defaultLogo: false,
+        clinicName: companyName, title: 'Extrato do médico', sessionToken: token,
         contextLines: [formatPersonName(data.medico), getPeriodLabel({ year: data.ano, month: data.mes })],
       });
       const pdf = (await createDoctorStatementPdf(data, identity)).output('blob');

@@ -54,11 +54,11 @@ describe('PDF da carta', () => {
     expect(document.output()).toContain('Linha 79');
   });
 
-  it('sem logo da clínica não usa a marca do sistema', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
-    const result = await resolveReportIdentity({ clinicName: 'C', title: 'T', defaultLogo: false });
-    expect(result.logo).toBeNull();
-    expect(fetchSpy).not.toHaveBeenCalled();
+  it('sem foto cadastrada usa a mesma marca padrão dos outros relatórios', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('sem rede'));
+    const result = await resolveReportIdentity({ clinicName: 'C', title: 'T', logoLoader: () => Promise.reject(new Error('404')) });
+    expect(fetchSpy).toHaveBeenCalledOnce();
+    expect(result.logo).toBeNull(); // falha de imagem nunca impede o documento
     fetchSpy.mockRestore();
   });
 });

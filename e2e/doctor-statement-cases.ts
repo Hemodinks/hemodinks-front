@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -48,6 +49,7 @@ export function registerDoctorStatementCases<TSession extends Session>({ setup, 
     const [file] = await Promise.all([page.waitForEvent('download'), panel.getByRole('button', { name: 'Baixar PDF' }).click()]);
     expect(file.suggestedFilename()).toBe('extrato-dra-fernanda-albuquerque-de-vasconcelos-2026-11.pdf');
     await file.saveAs(testInfo.outputPath('extrato.pdf'));
+    expect((await readFile(testInfo.outputPath('extrato.pdf'))).includes('/Subtype /Image'), 'logo da clínica no PDF').toBe(true);
 
     for (const width of [1440, 820, 412, 360, 320]) {
       await page.setViewportSize({ width, height: 900 });
