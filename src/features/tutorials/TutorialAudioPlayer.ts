@@ -30,8 +30,10 @@ export class TutorialAudioPlayer implements TutorialAudioPlayerContract {
     this.onState('loading');
     try {
       await audio.play();
-      this.onState('playing');
+      if (this.audio === audio) this.onState('playing');
     } catch (error) {
+      // Interrompido por stop() ou por outra etapa: não é falha do MP3, então não aciona a voz do navegador.
+      if (this.audio !== audio) return;
       this.onState('error');
       throw error;
     }
@@ -45,8 +47,15 @@ export class TutorialAudioPlayer implements TutorialAudioPlayerContract {
 
   async resume() {
     if (!this.audio || !this.currentSrc) return;
-    try { await this.audio.play(); this.onState('playing'); }
-    catch (error) { this.onState('error'); throw error; }
+    const audio = this.audio;
+    try {
+      await audio.play();
+      if (this.audio === audio) this.onState('playing');
+    } catch (error) {
+      if (this.audio !== audio) return;
+      this.onState('error');
+      throw error;
+    }
   }
 
   async replay() {

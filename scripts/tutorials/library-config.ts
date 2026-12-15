@@ -15,6 +15,6 @@ export const TUTORIAL_MEDIA = {
   'agenda-notifications': { slug: 'agenda-notificacoes', category: 'Agenda', title: 'Agenda e notificações' },
 } satisfies Partial<Record<TutorialId, { slug: string; category: string; title: string }>>;
 
-// Tutoriais sem vídeo (só guiados, com a voz do navegador) ficam fora da gravação.
+// Tutoriais sem vídeo (só guiados) ficam fora da gravação.
 export const TUTORIAL_IDS = Object.keys(TUTORIAL_MEDIA) as Array<keyof typeof TUTORIAL_MEDIA>;
 export const PENDING_TUTORIAL_IDS = TUTORIAL_IDS.filter((id) => id !== 'reports-analytics');

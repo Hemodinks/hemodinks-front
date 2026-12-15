@@ -233,7 +233,7 @@ export function registerTutorialCases() {
     await expect(page.locator('[data-tour="start-reports-tutorial"]')).toHaveCount(0);
   });
 
-  // Tutoriais guiados das telas novas: todas as etapas existem no computador e no celular, com a voz do navegador.
+  // Tutoriais guiados das telas novas: todas as etapas existem no computador e no celular.
   for (const [id, path] of [['insurer-rules', '/opcoes'], ['receivables', '/historico-faturamento'], ['agreed-values', '/historico-faturamento']] as const) {
     for (const width of [1440, 390]) {
       test(`tutorial guiado ${id} conclui em ${width}px`, async ({ page }, testInfo) => {

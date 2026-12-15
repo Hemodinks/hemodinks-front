@@ -1,7 +1,8 @@
 import type { TutorialConfig } from '../tutorialTypes';
+import { defineStaticAudioTutorial } from '../tutorialNarration';
 
-// Sem `audio`: a narração usa a voz do próprio navegador (sem custo de Azure Speech).
-export const insurerRulesTutorial = {
+// Sem vídeo: só guiado, com a mesma voz gravada dos demais tutoriais.
+export const insurerRulesTutorial = defineStaticAudioTutorial({
   id: 'insurer-rules', view: 'settings', title: 'Missão: regras e preços dos convênios',
   description: 'Defina o cálculo, o percentual, o prazo de glosa e os preços combinados.',
   steps: [
@@ -11,4 +12,4 @@ export const insurerRulesTutorial = {
     { id: 'rules', target: '[data-tour="options-convenios-rules"]', title: 'Regras do convênio', objective: 'Veja o percentual e o prazo de glosa.', narration: 'Aqui ficam o percentual dos demais procedimentos e o prazo, em dias, para recorrer de uma glosa. Altere o que precisar e use Salvar regras. Em branco, o sistema usa o percentual padrão.', action: 'continue' },
     { id: 'prices', target: '[data-tour="options-convenios-prices"]', title: 'Preços combinados', objective: 'Saiba onde cadastrar cada preço.', narration: 'Em Novo preço, digite o nome ou o código do procedimento. Se não lembrar, abra a lista de procedimentos e escolha. Informe o valor e a data em que ele começa a valer. Cada cirurgia usa o preço que valia na data dela.', action: 'continue' },
   ],
-} satisfies TutorialConfig;
+} satisfies TutorialConfig, 'regras-convenios');
