@@ -108,6 +108,7 @@ export function AppMainContent({
     canAccessAgenda,
     canAccessSettings,
     canCreatePatients,
+    canImportPatients,
     canEditPatients,
     canDeletePatients,
     canManagePatientObservacoes,
@@ -239,6 +240,7 @@ export function AppMainContent({
           canSendWhatsapp={canSendPatientWhatsapp}
           moduleMode={moduleMode}
           canCreatePatients={canCreatePatients}
+          canImportPatients={canImportPatients}
           canEditPatients={canEditPatients}
           canDeletePatients={canDeletePatients}
           canManageObservacoes={canManagePatientObservacoes}

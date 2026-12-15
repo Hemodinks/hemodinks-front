@@ -35,6 +35,31 @@ export function getPaciente(id: number, token: string) {
   return get<Paciente>(`/api/pacientes/${id}`, token);
 }
 
+// #544: importação por planilha. A resposta nunca traz CPF; o arquivo é reenviado na confirmação.
+export type ImportacaoPacientesSituacao =
+  'valido' | 'importado' | 'ja-cadastrado' | 'possivel-duplicado' | 'repetido-no-arquivo' | 'invalido';
+
+export type ImportacaoPacientes = {
+  confirmada: boolean;
+  importados: number;
+  resumo: { linhas: number; validas: number; duplicadas: number; invalidas: number };
+  itens: { linha: number; nome: string; situacao: ImportacaoPacientesSituacao; mensagem: string | null }[];
+};
+
+function importacaoBody(file: File) {
+  const body = new FormData();
+  body.append('arquivo', file);
+  return body;
+}
+
+export function previewImportacaoPacientes(token: string, file: File) {
+  return upload<ImportacaoPacientes>('/api/pacientes/importacao/previa', importacaoBody(file), token);
+}
+
+export function confirmImportacaoPacientes(token: string, file: File) {
+  return upload<ImportacaoPacientes>('/api/pacientes/importacao/confirmar', importacaoBody(file), token);
+}
+
 export function createPaciente(payload: PacientePayload, token: string) {
   return post<Paciente>('/api/pacientes/', payload, token);
 }

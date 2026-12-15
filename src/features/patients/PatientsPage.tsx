@@ -8,6 +8,7 @@ import './patients.css';
 type PatientsPageProps = {
   moduleMode: ModuleMode;
   canCreatePatients: boolean;
+  canImportPatients?: boolean;
   canEditPatients: boolean;
   canDeletePatients: boolean;
   canManageObservacoes: boolean;
@@ -79,6 +80,7 @@ type PatientsPageProps = {
 export function PatientsPage({
   moduleMode,
   canCreatePatients,
+  canImportPatients,
   canEditPatients,
   canDeletePatients,
   canManageObservacoes,
@@ -204,6 +206,7 @@ export function PatientsPage({
           sessionToken={sessionToken}
           savedFiltersScope={savedFiltersScope}
           canCreatePatients={canCreatePatients}
+          canImportPatients={canImportPatients}
           canEditPatients={canEditPatients}
           canDeletePatients={canDeletePatients}
           canManageObservacoes={canManageObservacoes}

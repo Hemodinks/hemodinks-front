@@ -21,6 +21,7 @@ export type PatientListProps = {
   /** Clínica e usuário ("clinicaId:userId") dos filtros salvos; ausente, a lista não oferece filtros salvos. */
   savedFiltersScope?: string;
   canCreatePatients: boolean;
+  canImportPatients?: boolean;
   canEditPatients: boolean;
   canDeletePatients: boolean;
   canManageObservacoes: boolean;

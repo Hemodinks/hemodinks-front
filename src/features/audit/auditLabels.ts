@@ -4,6 +4,7 @@ const ACTION_LABELS: Record<string, string> = {
   'paciente.listar': 'Consultou a lista de pacientes',
   'paciente.ler': 'Visualizou o cadastro',
   'paciente.criar': 'Cadastrou o paciente',
+  'paciente.importar': 'Importou pacientes por planilha',
   'paciente.editar': 'Editou o cadastro',
   'paciente.inativar': 'Inativou o paciente',
   'paciente.reativar': 'Reativou o paciente',
@@ -23,7 +24,7 @@ const ACTION_LABELS: Record<string, string> = {
 
 // Ações oferecidas no filtro da tela geral (alterações primeiro).
 export const AUDIT_ACTION_OPTIONS = [
-  'paciente.inativar', 'paciente.reativar', 'paciente.editar', 'paciente.criar',
+  'paciente.inativar', 'paciente.reativar', 'paciente.editar', 'paciente.criar', 'paciente.importar',
   'atendimento.criar', 'atendimento.editar', 'atendimento.cancelar',
   'arquivo.enviar', 'arquivo.excluir', 'observacao.criar', 'paciente.recurso-glosa-envio', 'paciente.carta-recurso-glosa',
   'paciente.ler', 'arquivo.baixar', 'observacao.listar', 'paciente.resumo-financeiro',

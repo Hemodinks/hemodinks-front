@@ -1,11 +1,13 @@
-import { ChevronDown, Download, FileText, Plus, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Download, FileText, FileUp, Plus, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import type { PacienteExportScope } from '../../appTypes';
 import { Button, IconButton, SearchField, SelectField } from '../../shared/components/ui';
 import { PopoverMenu } from '../../shared/components/PopoverMenu';
+import { PatientImportDialog } from './PatientImportDialog';
 import type { PatientListProps } from './patientListTypes';
 
 type PatientListToolbarProps = Pick<PatientListProps,
-  | 'pacientesTotalItems' | 'canCreatePatients' | 'pacienteSearchTerm' | 'pacienteExportScope'
+  | 'pacientesTotalItems' | 'canCreatePatients' | 'canImportPatients' | 'sessionToken' | 'pacienteSearchTerm' | 'pacienteExportScope'
   | 'pacienteExportLoading' | 'pacientesLoading' | 'isAdmin' | 'isTeam' | 'onOpenNewPacienteForm' | 'onSearchChange'
   | 'onRefresh' | 'onExportScopeChange' | 'onExportPacientes'
 > & {
@@ -18,14 +20,21 @@ type PatientListToolbarProps = Pick<PatientListProps,
 // Uma linha só: novo paciente, busca, filtros, exportação e atualizar. Os filtros abrem abaixo e a exportação
 // (escopo, PDF e planilha) abre num painel, liberando a faixa acima da tabela.
 export function PatientListToolbar(props: PatientListToolbarProps) {
+  const [importOpen, setImportOpen] = useState(false);
   const exporting = props.pacienteExportLoading !== null;
   const hasCriteria = props.activeFilterCount > 0 || props.pacienteSearchTerm.trim().length > 0;
   return (
     <div className="data-header">
-      <div>
-        <span className="eyebrow">Cadastro de pacientes</span>
-        <h2>{props.pacientesTotalItems} {hasCriteria ? (props.pacientesTotalItems === 1 ? 'encontrado' : 'encontrados') : (props.pacientesTotalItems === 1 ? 'cadastrado' : 'cadastrados')}</h2>
-        {hasCriteria && <p className="patient-list-scope">Resultado da busca e dos filtros aplicados.</p>}
+      <div className="patient-list-heading">
+        <div>
+          <span className="eyebrow">Cadastro de pacientes</span>
+          <h2>{props.pacientesTotalItems} {hasCriteria ? (props.pacientesTotalItems === 1 ? 'encontrado' : 'encontrados') : (props.pacientesTotalItems === 1 ? 'cadastrado' : 'cadastrados')}</h2>
+          {hasCriteria && <p className="patient-list-scope">Resultado da busca e dos filtros aplicados.</p>}
+        </div>
+        {props.canImportPatients && (
+          <Button className="patient-import-trigger" onClick={() => setImportOpen(true)}><FileUp size={17} aria-hidden="true" />Importar planilha</Button>
+        )}
+        {importOpen && <PatientImportDialog token={props.sessionToken} onImported={props.onRefresh} onClose={() => setImportOpen(false)} />}
       </div>
       <div className="table-tools">
         {props.canCreatePatients && (

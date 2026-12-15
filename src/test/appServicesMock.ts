@@ -91,6 +91,8 @@ export function createServicesMock() {
     markPacienteObservacoesAsRead: vi.fn(),
     createUser: vi.fn(),
     createPaciente: vi.fn(),
+    previewImportacaoPacientes: vi.fn(),
+    confirmImportacaoPacientes: vi.fn(),
     updatePaciente: vi.fn(),
     deletePaciente: vi.fn(),
     uploadPacienteArquivo: vi.fn(),
