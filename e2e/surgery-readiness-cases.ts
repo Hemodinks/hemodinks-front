@@ -53,4 +53,37 @@ export function registerSurgeryReadinessCases<TSession extends Session>({ setup,
     expect(state.pendenciasCirurgiaPayload).toEqual({ dias: 10, exigirOpme: false, exigirDocumento: true });
     await expectAccessibleWithoutOverflow(page, '.options-workspace');
   });
+
+  for (const width of [320, 390, 820, 1440]) {
+    test(`antes da cirurgia: exigências da clínica impedem salvar o paciente em ${width}px`, async ({ page }, info) => {
+      await setup(page, session);
+      const message = 'Anexe ao menos um documento: a clínica exige um arquivo para salvar o paciente.';
+      const pendentes: unknown[] = [];
+      let uploads = 0;
+      await page.route(`**/api/pacientes/${paciente.id}`, route => {
+        if (route.request().method() !== 'PUT') return route.fallback();
+        const { arquivosPendentes } = route.request().postDataJSON() as { arquivosPendentes: number };
+        pendentes.push(arquivosPendentes);
+        return arquivosPendentes > 0 ? route.fallback() : route.fulfill({ status: 400, json: { message } });
+      });
+      await page.route(`**/api/pacientes/${paciente.id}/arquivos`, route => {
+        uploads += 1;
+        return route.fulfill({ status: 201, json: { id: 1, nomeOriginal: 'guia.pdf', contentType: 'application/pdf', tamanhoBytes: 4, url: 'guia.pdf', dataUpload: '2026-12-15T00:00:00' } });
+      });
+      await login(page, `/pacientes/${paciente.id}`, session);
+      await page.setViewportSize({ width, height: 900 });
+      const save = page.getByRole('button', { name: 'Salvar alterações', exact: true });
+      await save.click();
+      await expect(page.getByText(message, { exact: true })).toBeInViewport();
+      expect(uploads).toBe(0);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.screenshot({ path: info.outputPath(`exigencia-${width}.png`) });
+
+      await page.locator('.patient-form-panel input[type="file"]').setInputFiles({ name: 'guia.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') });
+      await save.click();
+      await expect(page.getByText('Paciente atualizado.', { exact: true })).toBeVisible();
+      expect(pendentes).toEqual([0, 1]);
+      expect(uploads).toBe(1);
+    });
+  }
 }

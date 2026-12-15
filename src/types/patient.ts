@@ -160,7 +160,9 @@ export type PacienteFormData = {
 type PacienteDateField = 'dataPagamento' | 'dataGlosa' | 'prazoRecursoGlosa' | 'dataEnvioRecursoGlosa';
 
 export type PacientePayload = Omit<PacienteFormData, 'novaObservacao' | 'motivoGlosa' | PacienteDateField>
-  & Record<PacienteDateField, string | null> & { motivoGlosa: string | null };
+  & Record<PacienteDateField, string | null> & { motivoGlosa: string | null;
+    /** Arquivos que serão anexados logo após salvar: a API recusa antes de gravar se a clínica exige documento. */
+    arquivosPendentes?: number };
 
 export type PacienteObservacao = {
   id: number;

@@ -16,6 +16,7 @@ import { PatientAdditionalInfoSection } from './form/PatientAdditionalInfoSectio
 import { PatientFormSection } from './form/PatientFormSection';
 import { PatientAuditSection } from './form/PatientAuditSection';
 import { PatientFilesSection } from './form/PatientFilesSection';
+import { PatientFormError } from './form/PatientFormError';
 import { PatientFormSectionNav } from './form/PatientFormSectionNav';
 import { PATIENT_FORM_SECTIONS } from './form/patientFormSections';
 import { AppealLetterDialog } from './appeal/AppealLetterDialog';
@@ -245,7 +246,7 @@ export function PatientForm({
         </fieldset>
         {pacienteFormError && (isConsolidationClearForbiddenMessage(pacienteFormError)
           ? <ToastMessage key={submitAttempt} type="error" icon={<CalendarX2 size={17} aria-hidden="true" />}>{pacienteFormError}</ToastMessage>
-          : <AlertMessage type="error">{pacienteFormError}</AlertMessage>)}
+          : <PatientFormError message={pacienteFormError} />)}
         <div className="patient-form-actions">
           <Button onClick={onClose} disabled={pacienteFormLoading}>{formReadOnly ? 'Voltar à listagem' : 'Cancelar'}</Button>
           {canSubmitForm && <Button variant="primary" type="submit" disabled={pacienteFormLoading} data-tour="patients-save">{editingPacienteId ? <Save size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}{pacienteFormLoading ? 'Salvando...' : editingPacienteId ? 'Salvar alterações' : 'Cadastrar paciente'}</Button>}
