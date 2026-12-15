@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { getSurgeryTypeLabel } from '../../shared/surgeryType';
 import { getSurgeryStatus, getSurgeryStatusLabel } from '../../shared/surgeryStatus';
-import { Eye, FileText, MessageSquareText, MoreHorizontal, Pencil, RotateCcw, UserX } from 'lucide-react';
+import { Eye, FileText, MessageSquareText, MoreHorizontal, Pencil, Repeat2, RotateCcw, UserX } from 'lucide-react';
 import { IconButton } from '../../shared/components/ui';
 import { PopoverMenu } from '../../shared/components/PopoverMenu';
 import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
@@ -11,7 +11,7 @@ import type { PatientListProps } from './patientListTypes';
 type PatientTableProps = Pick<PatientListProps,
   | 'pacientes' | 'pacientesLoading' | 'sortBy' | 'sortDirection' | 'sessionToken' | 'canEditPatients'
   | 'canDeletePatients' | 'canManageObservacoes' | 'patientReadOnly' | 'onSortChange' | 'onEditPaciente'
-  | 'onDeletePaciente' | 'onReativarPaciente' | 'onOpenPacienteFiles' | 'onOpenPacienteObservacoes' | 'onSelectPatientInfo'
+  | 'onRepetirCirurgia' | 'onDeletePaciente' | 'onReativarPaciente' | 'onOpenPacienteFiles' | 'onOpenPacienteObservacoes' | 'onSelectPatientInfo'
 >;
 
 const COLUMN_COUNT = 9;
@@ -22,7 +22,7 @@ const COLUMN_COUNT = 9;
 export function PatientTable(props: PatientTableProps) {
   const patientActionLabel = props.patientReadOnly || !props.canEditPatients ? 'Visualizar' : 'Editar';
   const canOpenObservations = props.canManageObservacoes && !props.patientReadOnly;
-  const hasRowMenu = props.canDeletePatients || canOpenObservations;
+  const hasRowMenu = props.canDeletePatients || canOpenObservations || Boolean(props.onRepetirCirurgia);
   const infoHintId = useId();
   const sortHeader = (field: string, label: string) => <SortableTableHeader field={field} label={label} activeField={props.sortBy}
     direction={props.sortDirection} onSortChange={props.onSortChange} />;
@@ -76,6 +76,8 @@ export function PatientTable(props: PatientTableProps) {
                     onClick={() => void props.onOpenPacienteObservacoes(paciente)}>
                     <MessageSquareText size={17} aria-hidden="true" />Observações
                     {unreadObservations > 0 && <span className="popover-menu-count">{unreadObservations}</span>}</button>}
+                  {props.onRepetirCirurgia && <button type="button" className="popover-menu-item" aria-label={`Repetir cirurgia de ${patientDisplayName}`}
+                    onClick={() => props.onRepetirCirurgia?.(paciente)}><Repeat2 size={17} aria-hidden="true" />Repetir cirurgia</button>}
                   {props.canDeletePatients && (paciente.inativado
                     ? <button type="button" className="popover-menu-item" aria-label={`Reativar ${patientDisplayName}`}
                       onClick={() => void props.onReativarPaciente(paciente)}><RotateCcw size={17} aria-hidden="true" />Reativar</button>

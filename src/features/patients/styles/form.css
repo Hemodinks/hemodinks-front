@@ -133,7 +133,13 @@
 .patient-form-header .eyebrow { color: var(--teal); }
 .patient-form-header h2 { margin: 6px 0 0; font-size: clamp(1.25rem, 2vw, 1.65rem); }
 .patient-form-patient-name { margin: 8px 0 0; color: var(--muted); overflow-wrap: anywhere; line-height: 1.5; }
-.patient-form-header .panel-title-actions { align-items: flex-start; margin-left: auto; max-width: 100%; }
+/* Ações da ficha: mesma altura, quebram de linha inteiras; o "X" fica sempre no canto do título. */
+.patient-form-header { position: relative; }
+.patient-form-header > div:first-child { padding-right: 56px; }
+.patient-form-header .panel-title-actions { flex-wrap: wrap; align-items: flex-start; gap: 8px; width: 100%; margin-left: 0; max-width: 100%; }
+.patient-form-header .panel-title-actions > .icon-button { position: absolute; top: 0; right: 0; }
+.patient-form-header .panel-title-actions > .ghost-button { min-height: 44px; padding: 8px 12px; font-size: .86rem; white-space: nowrap; }
+.patient-form-schedule-suffix { margin-left: -3px; }
 .patient-form-exports { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .patient-form-exports .ghost-button { min-width: 0; min-height: 44px; padding: 8px 12px; font-size: .78rem; white-space: normal; background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
 .patient-form-exports svg { flex-shrink: 0; }
@@ -179,7 +185,6 @@
 
 @container (max-width: 600px) {
   .patient-form-section-fields { grid-template-columns: minmax(0, 1fr); }
-  .patient-form-header .panel-title-actions { width: 100%; margin-left: 0; justify-content: space-between; }
   .patient-form-exports { flex: 1; }
   .patient-form-exports .ghost-button { width: 100%; }
   .patient-form-actions { display: grid; }
@@ -261,6 +266,8 @@
 /* Aviso de rascunho restaurado do "Novo paciente" (#371). */
 .patient-draft-notice { margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .patient-draft-notice > span { flex: 1 1 260px; min-width: 0; }
+/* O aviso tem fundo claro em todos os temas: o botão acompanha a cor do texto dele. */
+.patient-draft-notice .ghost-button, .patient-draft-notice .ghost-button:hover:not(:disabled) { min-height: 44px; color: inherit; border: 1px solid currentColor; background: transparent; box-shadow: none; }
 .patient-form-subheading { margin: 4px 0 -8px; color: var(--muted); font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .patient-form-subheading:first-child { margin-top: 0; }
 .patient-form-section-fields > .toggle-row.patient-active-field { grid-column: auto; align-self: center; }

@@ -288,6 +288,8 @@ export function AppMainContent({
           closePacienteForm={patientsDomain.closePacienteForm}
           patientDraftRestored={patientsDomain.patientDraftRestored}
           discardPatientDraft={patientsDomain.discardPatientDraft}
+          repeatNotCopied={patientsDomain.repeatNotCopied}
+          handleRepetirCirurgia={canCreatePatients ? patientsDomain.handleRepetirCirurgia : undefined}
           openNewPacienteForm={patientsDomain.openNewPacienteForm}
           handleSubmitPaciente={patientsDomain.handleSubmitPaciente}
           handleOpenCbhpmModal={patientsDomain.handleOpenCbhpmModal}

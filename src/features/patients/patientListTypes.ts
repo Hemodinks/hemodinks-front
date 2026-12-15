@@ -40,6 +40,7 @@ export type PatientListProps = {
   onOpenNewPacienteForm: () => void;
   onExportPacientes: (format: PacienteExportFormat) => void | Promise<void>;
   onEditPaciente: (paciente: Paciente) => void | Promise<void>;
+  onRepetirCirurgia?: (paciente: Paciente) => void;
   onDeletePaciente: (paciente: Paciente) => void | Promise<void>;
   onReativarPaciente: (paciente: Paciente) => void | Promise<void>;
   onOpenPacienteFiles: (paciente: Paciente) => void | Promise<void>;

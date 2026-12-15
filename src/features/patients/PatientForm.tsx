@@ -1,5 +1,5 @@
 import { type ChangeEvent, type Dispatch, type FormEvent, type SetStateAction, useEffect, useState, type CSSProperties } from 'react';
-import { CalendarPlus, CalendarX2, ChevronDown, ClipboardList, FileDown, History, MessageCircle, Plus, Save, X } from 'lucide-react';
+import { CalendarPlus, CalendarX2, ChevronDown, ClipboardList, FileDown, History, MessageCircle, Plus, Repeat2, Save, X } from 'lucide-react';
 import { PopoverMenu } from '../../shared/components/PopoverMenu';
 import type { Convenio, Hospital, MedicalUserOption, OpmeFornecedor, Paciente, PacienteFormData } from '../../types';
 import { AlertMessage, Button, FormPanel, IconButton, ToastMessage } from '../../shared/components/ui';
@@ -57,6 +57,9 @@ type PatientFormProps = {
   /** #417: mensagem pronta no WhatsApp (perfis que operam pacientes; o perfil Paciente não). */
   canSendWhatsapp?: boolean;
   draftRestored?: boolean;
+  /** #460: cadastro iniciado por "Repetir cirurgia"; itens da origem que não puderam ser copiados. */
+  repeatNotCopied?: string[] | null;
+  onRepeatSurgery?: () => void;
   onDiscardDraft?: () => void;
 };
 
@@ -98,6 +101,8 @@ export function PatientForm({
   onScheduleInAgenda,
   canSendWhatsapp = false,
   draftRestored = false,
+  repeatNotCopied,
+  onRepeatSurgery,
   onDiscardDraft,
 }: PatientFormProps) {
   // Remonta o toast a cada tentativa de salvar, mesmo com a mesma mensagem.
@@ -144,7 +149,11 @@ export function PatientForm({
         </div>
         <div className="panel-title-actions">
           {editingPaciente && onScheduleInAgenda && <Button variant="ghost" className="patient-form-schedule" onClick={onScheduleInAgenda} disabled={pacienteFormLoading} aria-label="Agendar na agenda">
-            <CalendarPlus size={16} aria-hidden="true" />Agendar<span className="patient-form-schedule-suffix">&nbsp;na agenda</span>
+            <CalendarPlus size={16} aria-hidden="true" />Agendar<span className="patient-form-schedule-suffix">na agenda</span>
+          </Button>}
+          {editingPaciente && onRepeatSurgery && <Button variant="ghost" className="patient-form-repeat" onClick={onRepeatSurgery} disabled={pacienteFormLoading} aria-label="Repetir cirurgia"
+            title="Abre um cadastro novo com a equipe, o hospital, o convênio, o OPME e os procedimentos desta cirurgia">
+            <Repeat2 size={16} aria-hidden="true" />Repetir<span className="patient-form-schedule-suffix">cirurgia</span>
           </Button>}
           {editingPaciente && canSendWhatsapp && <Button variant="ghost" className="patient-form-whatsapp" onClick={() => setWhatsappOpen(true)} disabled={pacienteFormLoading}>
             <MessageCircle size={16} aria-hidden="true" />WhatsApp
@@ -168,6 +177,13 @@ export function PatientForm({
         </div>
       </div>
       {exportError && <AlertMessage type="error">{exportError}</AlertMessage>}
+      {repeatNotCopied && !editingPacienteId && (
+        <div className="alert warning patient-draft-notice" role="status">
+          <span>Equipe, hospital, convênio, OPME e procedimentos copiados da cirurgia anterior. Preencha o paciente e as datas; nada é gravado até você salvar.
+            {repeatNotCopied.length > 0 && <> <strong>Não copiado, por não estar mais disponível: {repeatNotCopied.join(', ')}.</strong></>}</span>
+          {onDiscardDraft && <Button variant="ghost" onClick={onDiscardDraft} disabled={pacienteFormLoading}>Começar em branco</Button>}
+        </div>
+      )}
       {draftRestored && !editingPacienteId && (
         <div className="alert warning patient-draft-notice" role="status">
           <span>Rascunho restaurado: o que você tinha digitado voltou. Fotos e anexos precisam ser selecionados de novo.</span>
