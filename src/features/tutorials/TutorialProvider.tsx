@@ -23,6 +23,13 @@ type TutorialContextValue = {
 };
 
 const QUEUED_TUTORIAL_TIMEOUT_MS = 8000;
+// Tela ainda carregando quando o tutorial é pedido: espera a área aparecer antes de encerrar a missão.
+const MISSING_TARGET_TIMEOUT_MS = 4000;
+
+function findMissingStep(tutorial: TutorialConfig) {
+  return (tutorial.preflightAllTargets ? tutorial.steps : tutorial.steps.slice(0, 1))
+    .find((step) => !document.querySelector(step.target));
+}
 
 const TutorialContext = createContext<TutorialContextValue | null>(null);
 
@@ -114,6 +121,9 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
   }, []);
 
   useEffect(() => () => stop(), [stop]);
+
+  // Saiu da tela enquanto o tutorial ainda esperava a área aparecer: desiste em silêncio.
+  useEffect(() => () => { startAttemptRef.current += 1; }, [activeView]);
 
   useEffect(() => {
     if (activeTutorialId && registry?.getTutorial(activeTutorialId)?.view !== activeView) stop();
@@ -219,8 +229,7 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
       setNotice('Este tutorial não está disponível para o perfil ou para a tela atual.');
       return;
     }
-    const missingStep = (tutorial.preflightAllTargets ? tutorial.steps : tutorial.steps.slice(0, 1))
-      .find((step) => !document.querySelector(step.target));
+    const missingStep = findMissingStep(tutorial);
     if (missingStep || tutorial.steps.length === 0) {
       setNotice(`Não encontramos a área “${missingStep?.title ?? 'inicial'}” nesta tela. A missão foi encerrada com segurança.`);
       return;
@@ -352,10 +361,20 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
   const startTutorial = useCallback((id: string) => {
     const attempt = ++startAttemptRef.current;
     Promise.all([loadDriver(), loadRegistry()]).then(
-      ([driver, tutorials]) => { if (attempt === startAttemptRef.current) runTutorial(driver, tutorials, id); },
+      ([driver, tutorials]) => {
+        const startedAt = Date.now();
+        const runWhenReady = () => {
+          if (attempt !== startAttemptRef.current) return;
+          const tutorial = tutorials.getTutorial(id);
+          const loading = tutorial?.view === activeView && findMissingStep(tutorial) != null;
+          if (loading && Date.now() - startedAt < MISSING_TARGET_TIMEOUT_MS) window.setTimeout(runWhenReady, 100);
+          else runTutorial(driver, tutorials, id);
+        };
+        runWhenReady();
+      },
       () => { if (attempt === startAttemptRef.current) setNotice('Não foi possível carregar o tutorial. Verifique a conexão e tente novamente.'); },
     );
-  }, [runTutorial]);
+  }, [activeView, runTutorial]);
 
   useEffect(() => {
     const tutorial = queuedTutorialId ? registry?.getTutorial(queuedTutorialId) ?? null : null;
