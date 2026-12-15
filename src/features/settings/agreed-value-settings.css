@@ -1,0 +1,117 @@
+/* Opções → Convênios (#541): modelo do valor combinado, percentuais e preços negociados. */
+.options-convenios { display: grid; gap: 14px; min-width: 0; }
+.agreed-model-form { display: grid; gap: 12px; }
+.agreed-model-options { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
+.agreed-model-options legend { margin-bottom: 8px; padding: 0; font-weight: 800; }
+.agreed-model-options > label { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); cursor: pointer; }
+.agreed-model-options > label:hover { border-color: color-mix(in srgb, var(--teal) 55%, var(--line)); }
+.agreed-model-options > label.is-selected { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 7%, var(--panel)); box-shadow: inset 0 0 0 1px var(--teal); }
+.agreed-model-options > label:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+:root[data-color-style="neutral"] .agreed-model-options > label.is-selected { background: var(--soft); }
+.agreed-model-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); }
+.agreed-model-title input { flex: 0 0 auto; width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--teal); }
+.agreed-current { padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: .74rem; font-weight: 800; }
+.agreed-model-description { color: var(--muted); font-size: .88rem; font-weight: 500; line-height: 1.45; }
+.agreed-example { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.agreed-example > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.agreed-example > span > :last-child { margin-left: auto; }
+.agreed-example .agreed-example-total { margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--line); font-size: .9rem; }
+.agreed-model-form .helper-text { margin: 0; }
+.agreed-model-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+.agreed-model-save .helper-text { flex: 1 1 280px; }
+
+/* Passo 2: lista de convênios e, ao lado, tudo do convênio escolhido. */
+.convenio-rules-layout { min-width: 0; display: grid; grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); align-items: start; gap: 20px; }
+.convenio-rules-list { min-width: 0; display: grid; gap: 10px; }
+.convenio-rules-list ul { display: grid; gap: 6px; max-height: 620px; margin: 0; padding: 2px; overflow-y: auto; list-style: none; }
+.convenio-rules-list li button { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; }
+.convenio-rules-list li button:hover { border-color: color-mix(in srgb, var(--teal) 55%, var(--line)); }
+.convenio-rules-list li button:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.convenio-rules-list li button[aria-current] { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 8%, var(--panel)); }
+:root[data-color-style="neutral"] .convenio-rules-list li button[aria-current] { background: var(--soft); }
+.convenio-rules-list li svg { flex: none; color: var(--muted); }
+.convenio-rules-item { min-width: 0; flex: 1 1 auto; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.convenio-rules-item small { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.convenio-rules-unsaved { flex: none; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); font-size: .72rem; font-weight: 800; }
+.convenio-rules-detail { min-width: 0; display: grid; gap: 16px; padding-left: 20px; border-left: 1px solid var(--line); }
+.convenio-rules-detail :is(h5, h6) { margin: 0; color: var(--ink); font-weight: 800; }
+.convenio-rules-detail h5 { font-size: 1.2rem; overflow-wrap: anywhere; }
+.convenio-rules-detail h6 { font-size: 1rem; }
+.options-workspace .convenio-rules-back { display: none; }
+.convenio-rules-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.convenio-rules-form > button { grid-column: 1 / -1; }
+.convenio-rules-field { min-width: 0; display: grid; align-content: start; gap: 6px; }
+.convenio-rules-field label { font-size: .9rem; font-weight: 800; }
+.convenio-rules-field small { color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.convenio-rules-field small.is-error { color: var(--danger); font-weight: 700; }
+.convenio-rules-input { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.convenio-rules-input input { width: 116px; min-width: 0; color: var(--ink); }
+
+.convenio-prices { min-width: 0; display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.convenio-prices-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.convenio-prices-head > div { display: grid; gap: 2px; }
+.options-table-wrap .convenio-prices-table { min-width: 0; }
+.convenio-prices-table .row-actions { justify-content: flex-end; flex-wrap: nowrap; }
+.convenio-prices-table th { color: var(--muted); }
+.convenio-prices-term { display: grid; justify-items: start; gap: 4px; font-size: .85rem; }
+.convenio-prices-table td { font-variant-numeric: tabular-nums; }
+.convenio-prices-table .status-pill { width: fit-content; white-space: nowrap; }
+.convenio-prices-name { display: grid; gap: 2px; }
+.convenio-prices-name > span { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+.modal-panel.convenio-price-modal { width: min(600px, 100%); background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+.convenio-price-form { display: grid; gap: 18px; }
+.convenio-price-form > div { min-width: 0; }
+.convenio-price-form .combobox-field > label { display: block; margin-bottom: 7px; font-size: .9rem; font-weight: 800; }
+.convenio-price-form .helper-text { margin: 0; }
+/* Sugestões por cima do formulário só enquanto se digita: campo vazio não abre nada e deixa "Ver lista" à vista. */
+.convenio-price-form .combobox-toggle { display: none; }
+.convenio-price-form .combobox-input { padding-right: 12px; }
+.convenio-price-form .combobox-control:has(input:placeholder-shown) .combobox-listbox { display: none; }
+.convenio-price-form .combobox-option { min-height: 44px; padding-block: 8px; line-height: 1.35; overflow-wrap: anywhere; }
+.convenio-price-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+.convenio-price-search > button { width: auto; }
+.convenio-price-chosen { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 1px solid var(--teal); border-radius: 10px; background: color-mix(in srgb, var(--teal) 7%, var(--panel)); }
+.convenio-price-chosen > span { min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.convenio-price-chosen strong { color: var(--ink); line-height: 1.4; }
+.convenio-price-chosen small { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.convenio-price-chosen button { flex: none; width: auto; }
+:root[data-color-style="neutral"] .convenio-price-chosen { background: var(--soft); }
+.convenio-price-tip { padding: 10px 12px; border-radius: 8px; background: var(--soft); line-height: 1.5; }
+.convenio-price-tip strong { color: var(--ink); }
+.convenio-price-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.convenio-price-error { display: block; margin-top: 4px; color: var(--danger); font-weight: 600; line-height: 1.5; }
+.convenio-price-error:empty { display: none; }
+.convenio-price-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.convenio-price-actions button { width: auto; }
+
+/* Um de cada vez: a lista e, ao tocar num convênio, as regras dele com "Todos os convênios" para voltar. */
+@media (max-width: 1100px) {
+  .convenio-rules-layout { grid-template-columns: minmax(0, 1fr); }
+  .convenio-rules-layout:not(.is-open) .convenio-rules-detail, .convenio-rules-layout.is-open .convenio-rules-list { display: none; }
+  .convenio-rules-list ul { max-height: none; }
+  .convenio-rules-list li button[aria-current] { border-color: var(--line); background: var(--panel); }
+  .convenio-rules-detail { padding-left: 0; border-left: 0; }
+  .options-workspace .convenio-rules-back { display: inline-flex; align-items: center; justify-self: start; gap: 4px; width: auto; min-height: 44px; scroll-margin-top: 90px; }
+}
+@media (max-width: 760px) {
+  .agreed-model-options { grid-template-columns: minmax(0, 1fr); }
+  .convenio-prices-head button, .convenio-price-search > button { width: 100%; }
+  .convenio-price-search { grid-template-columns: minmax(0, 1fr); }
+  .agreed-model-options > label:not(.is-selected) .agreed-example { display: none; }
+  /* Cartão compacto: nome em cima; valor e vigência lado a lado; ações ao lado da vigência. */
+  .options-table-wrap .convenio-prices-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 12px; }
+  .options-table-wrap .convenio-prices-table tbody td { display: block; padding: 0; border: 0; }
+  .convenio-prices-table tbody td::before { display: none; }
+  .convenio-prices-table tbody td:nth-child(1) { grid-column: 1 / -1; }
+  .convenio-prices-table tbody td:nth-child(2) { grid-column: 1; font-size: 1.1rem; }
+  .convenio-prices-table tbody td:nth-child(3) { grid-column: 1; }
+  .convenio-prices-table tbody td:nth-child(4) { grid-column: 2; grid-row: 2 / span 2; align-self: end; }
+}
+@media (max-width: 560px) {
+  .convenio-rules-form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .convenio-price-dates { grid-template-columns: minmax(0, 1fr); }
+  .convenio-price-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .convenio-price-modal .convenio-price-form .convenio-price-actions button { width: 100%; min-width: 0; padding-inline: 8px; }
+}

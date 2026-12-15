@@ -5,11 +5,14 @@ import { ChevronDown, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { Button, DataPanel, IconButton } from '../../shared/components/ui';
 import { formatCurrency } from '../../shared/utils/formatters';
 import { BillingChecklist, BillingProcedureList } from '../billing/BillingPageComponents';
+import { AgreedValueCell, AgreedValueSection } from '../billing/AgreedValueParts';
+import type { AgreedValues } from '../billing/useAgreedValues';
 import type { ReportRecord } from './reportTypes';
 import { CHECKLIST_COUNT_DESCRIPTION } from '../billing/BillingPendingItemsModal';
 
 type Props = {
   records: ReportRecord[];
+  agreedValues?: AgreedValues;
   isPending: boolean;
   currentPage: number;
   totalPages: number;
@@ -23,8 +26,6 @@ type Props = {
   onOpenChecklist: (record: ReportRecord) => void;
 };
 
-const COLUMN_COUNT = 7;
-
 function tags(values: string[], fallback: string) {
   return values.length ? values.join(', ') : fallback;
 }
@@ -36,6 +37,8 @@ function statusTone(record: ReportRecord) {
 // Tabela com linha expansível (antes um card por cirurgia com dois acordeões: ~5 por tela). Os dados, valores,
 // procedimentos e checklist continuam todos disponíveis ao expandir "Detalhes".
 export function ReportsList(props: Props) {
+  const agreedValues = props.agreedValues?.allowed ? props.agreedValues : null;
+  const COLUMN_COUNT = agreedValues ? 8 : 7;
   const [expandedId, setExpandedId] = useState<number | null>(null);
   return (
     <DataPanel className="reports-results-panel" data-tour="reports-results">
@@ -45,9 +48,9 @@ export function ReportsList(props: Props) {
       </div>
 
       <div className="table-wrap reports-table-wrap">
-        <table className="reports-table" aria-label="Cirurgias e faturamento">
+        <table className={`reports-table ${agreedValues ? 'has-agreed-values' : ''}`.trim()} aria-label="Cirurgias e faturamento">
           <thead>
-            <tr><th>Data</th><th>Paciente</th><th>Cirurgião</th><th>Convênio</th><th className="reports-amount-col">Faturado</th><th>Status</th><th className="reports-actions-col">Ações</th></tr>
+            <tr><th>Data</th><th>Paciente</th><th>Cirurgião</th><th>Convênio</th><th className="reports-amount-col">Faturado</th>{agreedValues && <th>Pago x combinado</th>}<th>Status</th><th className="reports-actions-col">Ações</th></tr>
           </thead>
           <tbody>
             {props.isPending ? (
@@ -62,6 +65,7 @@ export function ReportsList(props: Props) {
                   <td data-label="Cirurgião">{record.doctorName}</td>
                   <td data-label="Convênio">{record.convenioName}</td>
                   <td data-label="Faturado" className="reports-amount-col">{record.paymentHasNumericValue ? formatCurrency(record.paymentAmount) : record.paymentRaw || '-'}</td>
+                  {agreedValues && <td data-label="Pago x combinado"><AgreedValueCell values={agreedValues} patientId={record.id} /></td>}
                   <td data-label="Status"><span className={`status-pill ${statusTone(record)}`}>{record.statusLabel}</span></td>
                   <td data-label="Ações">
                     <div className="row-actions reports-row-actions">
@@ -97,6 +101,7 @@ export function ReportsList(props: Props) {
                           <div><span>Glosa</span><strong>{record.glosaHasNumericValue ? formatCurrency(record.glosaAmount) : record.glosaRaw || '-'}</strong></div>
                           <div><span>Líquido</span><strong>{formatCurrency(record.netAmount)}</strong></div>
                         </section>
+                        {agreedValues && <AgreedValueSection values={agreedValues} patientId={record.id} />}
                         <div className="report-record-details-content">
                           <section>
                             <h4>Procedimentos</h4>

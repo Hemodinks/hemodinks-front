@@ -9,7 +9,8 @@ import { SystemSettingsPage } from './SystemSettingsPage';
 import { SecurityMonitoringPanel } from './SecurityMonitoringPanel';
 import { ActiveSessionsPanel } from './ActiveSessionsPanel';
 import { SettingsAuditPanel } from './SettingsAuditPanel';
-import { ConvenioGlosaDeadlinePanel } from './ConvenioGlosaDeadlinePanel';
+import { AgreedValueSettingsPanel } from './AgreedValueSettingsPanel';
+import { ConvenioRulesPanel } from './ConvenioRulesPanel';
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID } from '../../shared/utils/formatterConstants';
 import './settings.css';
 import './options-layout.css';
@@ -27,7 +28,7 @@ type OptionsSection = 'configuracoes' | 'convenios' | 'auditoria' | 'monitoramen
 // ou voltar sem perder o lugar. Monitoramento e Eventos de segurança só aparecem para Administrador e
 // SuperAdministrador (a API já recusa os demais; antes a aba aparecia e mostrava só um erro). Configurações é de todos
 // os perfis com acesso a Opções (todos, menos Paciente); a auditoria de configurações é só de Administrador/SuperAdmin.
-// Convênios (#515: dias para recurso de glosa) também é só de Administrador/SuperAdmin, como o PUT da API.
+// Convênios (#541: valor combinado e preços; #515: dias para recurso de glosa) também é só de Administrador/SuperAdmin, como o PUT da API.
 export function OptionsPage(props: OptionsPageProps) {
   const isSuperAdmin = props.session.user.perfilId === SUPER_ADMIN_PROFILE_ID;
   const isAdministrative = props.session.user.perfilId === ADMIN_PROFILE_ID || isSuperAdmin;
@@ -53,7 +54,7 @@ export function OptionsPage(props: OptionsPageProps) {
     <section className="workspace options-workspace">
       {visibleTabs.length > 1 && <nav className="options-navigation" aria-label="Seções de opções">
         {visibleTabs.map((tab) => (
-          <button key={tab.id} type="button" className={section === tab.id ? 'active' : ''}
+          <button key={tab.id} type="button" data-tour={`options-tab-${tab.id}`} className={section === tab.id ? 'active' : ''}
             aria-current={section === tab.id ? 'page' : undefined} style={{ '--tab-tint': tab.tint } as CSSProperties} onClick={() => select(tab.id)}>
             {tab.icon}{tab.label}
           </button>
@@ -61,7 +62,10 @@ export function OptionsPage(props: OptionsPageProps) {
       </nav>}
 
       {section === 'sessoes' ? <ActiveSessionsPanel session={props.session} />
-        : section === 'convenios' ? <ConvenioGlosaDeadlinePanel session={props.session} />
+        : section === 'convenios' ? <div className="options-convenios">
+            <AgreedValueSettingsPanel session={props.session} />
+            <ConvenioRulesPanel session={props.session} />
+          </div>
         : section === 'auditoria' ? <SettingsAuditPanel session={props.session} />
         : section === 'seguranca' ? <SecurityMonitoringPanel session={props.session} />
         : section === 'monitoramento' ? <MonitoringPage session={props.session} />

@@ -297,6 +297,12 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
           panelToggle.click();
           window.setTimeout(() => options.driver.refresh(), 60);
         }
+        // Áreas que se alternam no celular (lista e detalhe): abre a que está escondida pelo botão dela.
+        const tourName = element.getAttribute('data-tour');
+        if (tourName && element.getClientRects().length === 0) {
+          document.querySelector<HTMLElement>(`[data-tour-opens="${tourName}"]`)?.click();
+          window.setTimeout(() => options.driver.refresh(), 60);
+        }
         if (step.action === 'click') element.classList.add('tutorial-target-action');
         playStepNarration(step, tutorial);
       },

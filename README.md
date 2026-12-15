@@ -146,12 +146,12 @@ O Vite sobe em `http://localhost:5173` com `--host 0.0.0.0`.
 | `/meu-cadastro` | autoatendimento do medico ou paciente |
 | `/pacientes` | pacientes/cirurgias: listagem, cadastro (`/pacientes/novo`, `/pacientes/<id>`), observacoes, filtros (tipo e status da cirurgia) e exportacoes |
 | `/faturamento-medico` | leitura financeira consolidada a partir dos pacientes |
-| `/historico-faturamento` | histórico mensal, destaques trimestrais, gráficos, arquivos e aba "A receber" (#516) |
+| `/historico-faturamento` | histórico mensal, destaques trimestrais, gráficos, arquivos, aba "A receber" (#516) e aba "Pago x combinado" (#541 da API) |
 | `/relatorios` | relatorios analiticos com filtros e exportacao PDF/XLSX |
 | `/tutoriais-interativos` | biblioteca de videos e missoes guiadas |
 | `/grupos-medicos` | grupos de medicos usados em notificacoes da agenda (`/grupos-medicos/novo`, `/grupos-medicos/<id>`) |
 | `/agenda` | agenda e notificacoes internas |
-| `/opcoes` (alias `/configuracoes`) | configurações da conta e monitoramento técnico de erros; `?aba=convenios` (Administrador/SuperAdministrador) define os dias para recurso de glosa por convênio; o grupo Clínica de Configurações define as regras de pendências antes da cirurgia |
+| `/opcoes` (alias `/configuracoes`) | configurações da conta e monitoramento técnico de erros; `?aba=convenios` (Administrador/SuperAdministrador) define como calcular o valor combinado, o percentual e os preços negociados por convênio (#541 da API) e os dias para recurso de glosa; o grupo Clínica de Configurações define as regras de pendências antes da cirurgia |
 | `/clinicas` | SuperAdministrador: CRUD, identidade visual, troca de clinica e painel de usuarios online (sessoes ativas de todas as clinicas); Administrador: a propria clinica e suas equipes |
 
 ## Perfis e acesso
@@ -184,6 +184,7 @@ O front e apenas UX: a autorizacao e da API (matriz completa em `hemodinks-api/d
 - faturamento medico derivado dos dados de pacientes e procedimentos
 - histórico de faturamento por data de atendimento, com dashboard trimestral, gráfico de barras mensal e barra de participação por trimestre (o trimestre em andamento aparece como parcial)
 - aba "A receber" no histórico (#516): valor consolidado e não pago por faixa de dias desde a consolidação, por convênio, e previsão de entrada pelo prazo médio de pagamento de cada convênio nos últimos 12 meses
+- pago x combinado (#541 da API): compara o valor pago com o preço negociado com o convênio em Faturamento, Histórico e Relatórios (tela, PDF e XLSX), sempre com o modelo de cálculo usado; filtros por situação e por modelo; a Equipe não vê valores negociados
 - destaques verde/vermelho para maior e menor faturamento de cada trimestre e composição financeira no accordion mensal
 - tooltips acessíveis nos gráficos e arquivos vinculados por ano/mês
 - grupos medicos usados como destinatarios de notificacao
@@ -303,7 +304,8 @@ Producao: Azure Static Web Apps (deploy pelo CI na `main`). Homologacao: Vercel 
 
 ## Tutoriais interativos
 
-Existem 12 missoes em `src/features/tutorials/configs/` (login e clinica, cadastro de clinica, equipe e identificacao,
+Existem 15 missoes em `src/features/tutorials/configs/` (login e clinica, cadastro de clinica, equipe e identificacao,
 cadastro de paciente, cirurgia, gestao de faturamento, relatorios, exportacao, pesquisa Full-Text, usuarios e perfis,
-troca de clinica, agenda e notificacoes), acessiveis em `/tutoriais-interativos` e pela ajuda contextual. Autoria,
+troca de clinica, agenda e notificacoes; e, so guiadas, sem video: a receber, pago x combinado e regras e precos dos
+convenios), acessiveis em `/tutoriais-interativos` e pela ajuda contextual. Autoria,
 narracao (Azure Speech/Piper), gravacao e publicacao dos videos estao em [TUTORIALS.md](./TUTORIALS.md).

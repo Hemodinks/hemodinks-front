@@ -300,7 +300,7 @@ Responsabilidades:
 
 ### Tutoriais, ajuda e calculadora
 
-- `src/features/tutorials/*`: 12 missoes Driver.js e biblioteca em `/tutoriais-interativos` (ver `TUTORIALS.md`)
+- `src/features/tutorials/*`: 15 missoes Driver.js (12 com video, 3 so guiadas) e biblioteca em `/tutoriais-interativos` (ver `TUTORIALS.md`)
 - `src/layout/ContextualTools.tsx` e `contextualFlows.ts`: ajuda "Como usar" e calculadora
 
 ### LGPD
@@ -342,7 +342,7 @@ Arquivos principais:
 - `src/features/settings/SystemSettingsPage.tsx`
 - `src/features/settings/MonitoringPage.tsx`
 - `src/features/settings/ActiveSessionsPanel.tsx`
-- `src/features/settings/ConvenioGlosaDeadlinePanel.tsx`
+- `src/features/settings/ConvenioRulesPanel.tsx` (regras, dias de recurso e precos do convenio escolhido)
 - `src/features/settings/SurgeryReadinessSettingsPanel.tsx`
 - `src/shared/hooks/useThemePreference.ts`
 - `src/services/monitoringService.ts`
@@ -364,6 +364,7 @@ Responsabilidades:
 - aba `Convenios` (`?aba=convenios`), so Administrador e SuperAdministrador (#515): dias para recurso de glosa por convenio (1 a 365 ou vazio), salvos com `PUT /api/convenios/{id}/prazo-recurso-glosa`. O cadastro do paciente tem o grupo `Recurso de glosa` (data da glosa, prazo e envio; prazo vazio e calculado pela API com os dias do convenio, e trocar a data da glosa limpa o prazo). O painel mostra `Prazos de recurso de glosa` (vencidos e vencendo em ate 7 dias, campos `glosasPrazo*` do resumo) e a central de avisos trata `tipo = PrazoRecursoGlosa` como pendencia que abre o paciente
 - grupo `Clinica` de `Configuracoes` (so Administrador e SuperAdministrador, #519): `Pendencias antes da cirurgia` define a janela (1 a 30 dias, padrao 7) e se OPME e ao menos um documento anexado sao exigidos (a guia e sempre exigida). O painel mostra `Antes da cirurgia` (campos `pendenciasCirurgia*` do resumo; cirurgias da agenda vinculadas a paciente, abre a ficha) e a central de avisos trata `tipo = PendenciaCirurgia` como pendencia agregada que leva ao painel
 - aba `A receber` do `/historico-faturamento` (#516): `GET /api/faturamentos-medicos/a-receber` (mesmos perfis do faturamento; recorte de clinica, medico ou equipe pela API). Mostra faixas 0-30/31-60/61-90/90+ dias desde a consolidacao, previsao de entrada (prazo medio de pagamento do convenio em 12 meses; com menos de `minimoPagamentos` usa a media da clinica, sem historico fica `Sem previsao`) e tabela por convenio; o texto da regra aparece na tela. Os filtros do historico nao se aplicam a esta aba
+- pago x combinado (#541 da API): `GET /api/faturamentos-medicos/pago-x-combinado?modelo=` (hook `useAgreedValues`, uma consulta por modelo, cruzada por `pacienteId` com os registros da tela; perfis Administrador, Medico, Controle e SuperAdministrador, a Equipe nao consulta). Modelos: `percentual-por-convenio` (maior preco a 100%, demais com o percentual do convenio) e `soma-integral`. Textos, situacoes e somas em `features/billing/agreedValue.ts`; o selo `Calculo: ...` mostra o modelo e se ele e o padrao da clinica. O filtro `Modelo de calculo` vale so na consulta; o padrao muda em `Opcoes -> Convenios` (`PUT .../configuracao`, `PUT .../convenios/{id}/percentual`, precos em `/api/convenios-procedimentos-precos`). Trocar modelo, percentual ou preco recalcula tambem as cirurgias antigas. No XLSX sao colunas; no PDF, tabela propria
 - conciliacao pelo demonstrativo do convenio (#518): botao `Importar demonstrativo` nos resultados do `/faturamento-medico` (Administrador, SuperAdministrador e Controle; prop `canReconcile`). Envia o XML TISS ou CSV (modelo para baixar no dialogo) para `POST /api/faturamentos-medicos/conciliacao/previa` (nao grava) e, apos confirmar, para `/confirmar` com o mesmo arquivo; mostra resumo e situacao por linha (pago, pago com glosa, glosa total, ja conciliado, sem correspondencia, ambiguo, duplicado, invalido) e invalida `billingRecords`
 - painel `Indicadores` (#517): a resposta de `/api/faturamentos-medicos/indicadores` traz `convenios` (cirurgias, faturado, glosado, taxa de glosa e dias medios ate receber por convenio; soma igual ao total). A tabela `Por convenio` ordena por qualquer coluna (vazios sempre no fim) e marca com o rotulo `Maior glosa` os 3 convenios de maior taxa
 - motivos de glosa (#517, fase 2): o grupo `Recurso de glosa` do paciente tem `Motivo da glosa` (lista de `GET /api/motivos-glosa/`, query `motivosGlosa`; texto novo segue sem id e a API cadastra na clinica ao salvar; a lista e invalidada apos salvar). O payload envia `motivoGlosaId` e `motivoGlosa` (vazio limpa). O painel `Indicadores` mostra `Glosa por motivo` (campo `motivosGlosa`)
@@ -572,6 +573,10 @@ Endpoints consumidos (extraidos de `src/services` e `src/features`):
 | Catalogos (lookups) | `GET` | `/api/cbhpm` |
 | Catalogos (lookups) | `GET` | `/api/convenios` |
 | Opcoes · Convenios | `PUT` | `/api/convenios/{id}/prazo-recurso-glosa` |
+| Pago x combinado | `GET` | `/api/faturamentos-medicos/pago-x-combinado` |
+| Opcoes · Convenios | `GET`, `PUT` | `/api/faturamentos-medicos/pago-x-combinado/configuracao` |
+| Opcoes · Convenios | `PUT` | `/api/faturamentos-medicos/pago-x-combinado/convenios/{id}/percentual` |
+| Opcoes · Convenios | `GET`, `POST`, `PUT`, `DELETE` | `/api/convenios-procedimentos-precos` |
 | Opcoes · Configuracoes | `GET` | `/api/pendencias-cirurgia/configuracao` |
 | Opcoes · Configuracoes | `PUT` | `/api/pendencias-cirurgia/configuracao` |
 | Catalogos (lookups) | `GET` | `/api/hospitais` |

@@ -82,7 +82,7 @@ export function BillingReceivables({ token }: Props) {
     ? 'A clínica ainda não tem pagamentos registrados nos últimos 12 meses.'
     : `Média da clínica: ${days(data.prazoMedioClinicaDias)} (${pluralize(data.amostraClinica, 'pagamento', 'pagamentos')}).`;
 
-  return <section className="billing-receivables" aria-labelledby="billing-receivables-title">
+  return <section className="billing-receivables" data-tour="receivables-panel" aria-labelledby="billing-receivables-title">
     <DataPanel>
       <div className="billing-receivables-head">
         <h3 id="billing-receivables-title"><Wallet size={21} aria-hidden="true" />A receber</h3>

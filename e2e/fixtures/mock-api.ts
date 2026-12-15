@@ -354,6 +354,17 @@ export async function mockApi(page: Page, loginSession = session, options: {
       }] });
     }
 
+    // #541: sem preços cadastrados, nenhuma cirurgia é comparada.
+    if (path === '/api/convenios-procedimentos-precos/') return route.fulfill({ json: [] });
+
+    if (path === '/api/faturamentos-medicos/pago-x-combinado') {
+      return route.fulfill({ json: { modelo: 'percentual-por-convenio', modeloPadrao: 'percentual-por-convenio', percentualPadrao: 50, convenios: [], itens: [],
+        total: { comparadas: 0, abaixoDoCombinado: 0, semPreco: 0, semValorPago: 0, emAberto: 0, combinado: 0, pago: 0, explicadoPorGlosa: 0, semExplicacao: 0, pagoAMais: 0 } } });
+    }
+    if (path === '/api/faturamentos-medicos/pago-x-combinado/configuracao') {
+      return route.fulfill({ json: { modelo: 'percentual-por-convenio', percentualPadrao: 50, convenios: [] } });
+    }
+
     if (path === '/api/grupos-medicos/medicos') {
       return route.fulfill({ json: [{ id: user.id, nome: user.nome, email: user.email }] });
     }

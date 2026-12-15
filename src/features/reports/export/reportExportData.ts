@@ -2,6 +2,7 @@ import { getSurgeryTypeLabel, SURGERY_TYPE_OPTIONS } from '../../../shared/surge
 import { getSurgeryStatus, getSurgeryStatusLabel } from '../../../shared/surgeryStatus';
 import { summarizeBillingRecords } from '../../billing/billingAnalytics';
 import { formatCurrency } from '../../../shared/utils/formatters';
+import { describeAgreedDifference, getAgreedSituation } from '../../billing/agreedValue';
 import type { ReportRecord } from '../reportTypes';
 
 export type ReportColumn = {
@@ -39,6 +40,27 @@ export const reportColumns: readonly ReportColumn[] = [
   { header: 'Status da cirurgia', getValue: (record) => getSurgeryStatusLabel(getSurgeryStatus(record.paciente)) },
 ];
 
+// #541: só entram no arquivo de quem vê valores negociados.
+const agreedValueColumns: readonly ReportColumn[] = [
+  { header: 'Valor combinado', getValue: (record) => formatCurrency(record.agreed?.combinado) },
+  { header: 'Pago x combinado', getValue: (record) => (record.agreed && describeAgreedDifference(record.agreed)) || '-' },
+  { header: 'Situação do combinado', getValue: (record) => record.agreed ? getAgreedSituation(record.agreed.situacao).label : 'Cirurgia não consolidada' },
+];
+
+// No PDF os valores vão em tabela própria: três colunas a mais deixariam a principal ilegível no A4.
+export const agreedValuePdfColumns: readonly ReportColumn[] = [
+  { header: 'Data da cirurgia', getValue: (record) => record.surgeryDateLabel },
+  { header: 'Paciente', getValue: (record) => record.patientName },
+  { header: 'Convênio', getValue: (record) => record.convenioName },
+  { header: 'Valor combinado', getValue: (record) => formatCurrency(record.agreed?.combinado) },
+  { header: 'Pago', getValue: (record) => formatCurrency(record.agreed?.pago) },
+  { header: 'Glosa', getValue: (record) => formatCurrency(record.agreed?.glosa) },
+  ...agreedValueColumns.slice(1),
+];
+
+export const getReportColumns = (includeAgreedValues = false): readonly ReportColumn[] =>
+  includeAgreedValues ? [...reportColumns, ...agreedValueColumns] : reportColumns;
+
 export const reportPendingHeaders = ['Atendimento', 'Data da cirurgia', 'Situação do pagamento', 'Natureza', 'Item', 'Status', 'Descrição / valor', 'Motivo / orientação'] as const;
 
 export function getReportPendingRows(records: ReportRecord[]) {
@@ -56,9 +78,9 @@ export function getReportPendingRows(records: ReportRecord[]) {
     })));
 }
 
-export function getReportExportRows(records: ReportRecord[]) {
+export function getReportExportRows(records: ReportRecord[], columns = reportColumns) {
   return records.map((record) => Object.fromEntries(
-    reportColumns.map((column) => [column.header, column.getValue(record)]),
+    columns.map((column) => [column.header, column.getValue(record)]),
   ));
 }
 

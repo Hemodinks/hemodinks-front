@@ -43,6 +43,17 @@ export function createServicesMock() {
     getDashboardSummary: vi.fn(),
     // Indicadores do painel (#462): sem o mock, o import faltava e o ErrorBoundary remontava o painel nos testes.
     getIndicadoresClinica: vi.fn(async () => null),
+    // #541: Faturamento, Histórico, Relatórios e Opções consultam o valor combinado ao abrir.
+    getPagoXCombinado: vi.fn(async () => ({
+      modelo: 'percentual-por-convenio', modeloPadrao: 'percentual-por-convenio', percentualPadrao: 50, convenios: [], itens: [],
+      total: { comparadas: 0, abaixoDoCombinado: 0, semPreco: 0, semValorPago: 0, emAberto: 0, combinado: 0, pago: 0, explicadoPorGlosa: 0, semExplicacao: 0, pagoAMais: 0 },
+    })),
+    getValorCombinadoConfiguracao: vi.fn(async () => ({ modelo: 'percentual-por-convenio', percentualPadrao: 50, convenios: [] })),
+    updateModeloValorCombinado: vi.fn(),
+    updateConvenioPercentual: vi.fn(),
+    getConvenioPrecos: vi.fn(async () => []),
+    saveConvenioPreco: vi.fn(),
+    deleteConvenioPreco: vi.fn(),
     getCurrentLicenca: vi.fn(),
     getSystemSettings: vi.fn(),
     getSystemSettingsCompanyPhoto: vi.fn(),

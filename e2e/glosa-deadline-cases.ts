@@ -63,9 +63,9 @@ export function registerGlosaDeadlineCases<TSession extends Session>({ setup, lo
 
     await page.getByRole('button', { name: 'Convênios', exact: true }).click();
     await expect(page).toHaveURL(/aba=convenios/);
-    await page.getByLabel('Particular', { exact: true }).fill('30');
-    await page.getByRole('button', { name: 'Salvar prazo de Particular' }).click();
-    await expect(page.getByText('Prazo de 30 dias salvo para Particular.')).toBeVisible();
+    await page.getByLabel('Prazo para recorrer de glosa').fill('30');
+    await page.getByRole('button', { name: 'Salvar regras' }).click();
+    await expect(page.getByText('Regras de Particular salvas.')).toBeVisible();
     expect(puts).toEqual([{ prazoRecursoGlosaDias: 30 }]);
     await expectAccessibleWithoutOverflow(page, '.options-workspace');
   });
@@ -75,6 +75,6 @@ export function registerGlosaDeadlineCases<TSession extends Session>({ setup, lo
     await setup(page, medico);
     await login(page, '/opcoes?aba=convenios', medico);
     await expect(page.getByRole('button', { name: 'Convênios', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Prazo de recurso de glosa' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Regras e preços de cada convênio' })).toHaveCount(0);
   });
 }

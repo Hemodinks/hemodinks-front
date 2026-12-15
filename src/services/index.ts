@@ -1,3 +1,4 @@
+export * from "./agreedValueService";
 export * from "./api";
 export * from "./auditService";
 export * from "./authService";

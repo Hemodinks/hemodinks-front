@@ -2,7 +2,9 @@
 
 ## Fluxo
 
-`TutorialConfig` é a fonte única para Driver.js, gerador de voz, auditoria, Playwright, legendas e composição. Todos os 12 tutoriais possuem texto e caminho MP3 derivados ou declarados na própria definição. O navegador baixa somente o áudio da etapa atual e faz preload da próxima; nunca chama o Azure.
+`TutorialConfig` é a fonte única para Driver.js, gerador de voz, auditoria, Playwright, legendas e composição. Os 12 tutoriais com vídeo possuem texto e caminho MP3 derivados ou declarados na própria definição. O navegador baixa somente o áudio da etapa atual e faz preload da próxima; nunca chama o Azure.
+
+Três tutoriais são só guiados (`receivables`, `agreed-values`, `insurer-rules`): não têm `audio` nem vídeo, usam a voz do navegador (sem custo) e a biblioteca mostra o passo a passo escrito. Para dar vídeo a um deles, declare `audio`, inclua em `TUTORIAL_MEDIA` e informe `duration` em `TutorialsPage`. Áreas que se alternam no celular usam `data-tour-opens="<alvo>"` no botão que as abre.
 
 ```text
 TutorialConfig -> Driver.js -> TutorialAudioPlayer -> MP3 estático
