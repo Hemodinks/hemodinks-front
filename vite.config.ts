@@ -65,7 +65,15 @@ export default defineConfig(({ mode }) => ({
     // too close to the observed runtime under parallel CI load and made
     // unrelated cases fail nondeterministically without assertion failures.
     testTimeout: 10_000,
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    // #457: competing with ~200 jsdom files, each App.* flow (login → painel → tela)
+    // passed 10 s locally. They run as a second group, after the rest finishes,
+    // so they get the machine to themselves. Measured alone, the slowest flows take
+    // 4–7 s and 1.5–2× that with coverage (CI), so this group allows 20 s per test.
+    // `include` lives only in the projects: with `extends: true` it would be concatenated.
+    projects: [
+      { extends: true, test: { name: 'unit', include: ['src/**/*.{test,spec}.{ts,tsx}'], exclude: ['src/App.*.test.tsx'], sequence: { groupOrder: 0 } } },
+      { extends: true, test: { name: 'app-flows', include: ['src/App.*.test.tsx'], testTimeout: 20_000, sequence: { groupOrder: 1 } } },
+    ],
     // Only `npm run test:coverage` (CI) enables this; `npm test` stays fast (#265).
     coverage: {
       provider: 'v8',

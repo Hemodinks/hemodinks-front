@@ -8,12 +8,12 @@ import { apiClient, AUTH_EXPIRED_EVENT } from './services/api';
 import { restoreSession } from './services/sessionService';
 import { mockSession, toLoginResponse } from './test/appTestData';
 import { renderAuthenticatedApp } from './test/appTestUi';
-import { resetAppTestState } from './test/appTestSetup';
+import { APP_FLOW_WAIT_MS, resetAppTestState } from './test/appTestSetup';
 import { clearIdentityNotice } from './shared/identityChange';
 import { endSessionHandover } from './services/sessionHandover';
 
 // Sob a suíte completa (CI) a renovação de sessão e a troca de tela passam de 1 s; o padrão do testing-library.
-const SLOW = { timeout: 5000 };
+const SLOW = { timeout: APP_FLOW_WAIT_MS };
 const requestId = '12345678-1234-1234-1234-123456789012';
 const ok = (data: unknown) => ({ data, status: 200, headers: {}, config: { headers: {} }, statusText: '' }) as AxiosResponse;
 
