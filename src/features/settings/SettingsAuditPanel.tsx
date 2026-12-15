@@ -19,6 +19,7 @@ const filtros = [
   { value: 'conta.email.alterar', label: 'Email de acesso' },
   { value: 'conta.mfa.ativar', label: 'Verificação em duas etapas ativada' },
   { value: 'conta.mfa.desativar', label: 'Verificação em duas etapas desativada' },
+  { value: 'motivo-glosa.justificativa', label: 'Textos da carta de recurso' },
 ];
 const chaves: Record<string, string> = {
   tema: 'Tema', cores: 'Cores do Hemodinks', calculadora: 'Calculadora flutuante', clima: 'Clima no Painel inicial',
@@ -35,6 +36,7 @@ const contas: Record<string, [string, string]> = {
   'conta.email.alterar': ['Email de acesso', 'Email alterado'],
   'conta.mfa.ativar': ['Verificação em duas etapas', 'Ativada'],
   'conta.mfa.desativar': ['Verificação em duas etapas', 'Desativada'],
+  'motivo-glosa.justificativa': ['Textos da carta de recurso', 'Texto alterado'],
 };
 
 const valor = (raw: unknown) => {

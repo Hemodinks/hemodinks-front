@@ -29,6 +29,8 @@ export type ReportIdentityOptions = {
   primaryColor?: string | null;
   contextLines?: Array<string | null | undefined>;
   logoLoader?: () => Promise<Blob>;
+  /** false: documento da clínica para terceiros; sem logo própria fica sem logo, nunca com a marca do sistema. */
+  defaultLogo?: boolean;
 };
 
 function readPngSize(bytes: Uint8Array) {
@@ -108,13 +110,13 @@ function withLogoTimeout<T>(task: Promise<T>) {
   });
 }
 
-async function loadClinicReportLogo(sessionToken?: string, logoLoader?: () => Promise<Blob>) {
+async function loadClinicReportLogo(sessionToken?: string, logoLoader?: () => Promise<Blob>, defaultLogo = true) {
   const loaders = [
     logoLoader ?? (() => getSystemSettingsCompanyPhoto(sessionToken)),
-    () => fetch(defaultCompanyLogo).then((response) => {
+    ...(defaultLogo ? [() => fetch(defaultCompanyLogo).then((response) => {
       if (!response.ok) throw new Error('Não foi possível carregar a marca padrão.');
       return response.blob();
-    }),
+    })] : []),
   ];
 
   for (const load of loaders) {
@@ -161,7 +163,7 @@ export async function resolveReportIdentity(options: ReportIdentityOptions): Pro
     generatedAt: options.generatedAt ?? new Date(),
     primaryColor: normalizeReportColor(options.primaryColor),
     contextLines: (options.contextLines ?? []).map(normalizeReportValue).filter((line) => line !== EMPTY_REPORT_VALUE),
-    logo: await loadClinicReportLogo(options.sessionToken, options.logoLoader),
+    logo: await loadClinicReportLogo(options.sessionToken, options.logoLoader, options.defaultLogo),
   };
 }
 

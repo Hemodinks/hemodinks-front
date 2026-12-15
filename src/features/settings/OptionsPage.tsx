@@ -10,6 +10,7 @@ import { SecurityMonitoringPanel } from './SecurityMonitoringPanel';
 import { ActiveSessionsPanel } from './ActiveSessionsPanel';
 import { SettingsAuditPanel } from './SettingsAuditPanel';
 import { AgreedValueSettingsPanel } from './AgreedValueSettingsPanel';
+import { AppealTextsPanel } from './AppealTextsPanel';
 import { ConvenioRulesPanel } from './ConvenioRulesPanel';
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID } from '../../shared/utils/formatterConstants';
 import './settings.css';
@@ -65,6 +66,7 @@ export function OptionsPage(props: OptionsPageProps) {
         : section === 'convenios' ? <div className="options-convenios">
             <AgreedValueSettingsPanel session={props.session} />
             <ConvenioRulesPanel session={props.session} />
+            <AppealTextsPanel session={props.session} />
           </div>
         : section === 'auditoria' ? <SettingsAuditPanel session={props.session} />
         : section === 'seguranca' ? <SecurityMonitoringPanel session={props.session} />

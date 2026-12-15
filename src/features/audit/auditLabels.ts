@@ -8,6 +8,8 @@ const ACTION_LABELS: Record<string, string> = {
   'paciente.inativar': 'Inativou o paciente',
   'paciente.reativar': 'Reativou o paciente',
   'paciente.resumo-financeiro': 'Consultou o resumo financeiro',
+  'paciente.carta-recurso-glosa': 'Gerou carta de recurso de glosa',
+  'paciente.recurso-glosa-envio': 'Marcou o envio do recurso de glosa',
   'arquivo.enviar': 'Enviou arquivo',
   'arquivo.baixar': 'Baixou arquivo',
   'arquivo.excluir': 'Excluiu arquivo',
@@ -23,7 +25,7 @@ const ACTION_LABELS: Record<string, string> = {
 export const AUDIT_ACTION_OPTIONS = [
   'paciente.inativar', 'paciente.reativar', 'paciente.editar', 'paciente.criar',
   'atendimento.criar', 'atendimento.editar', 'atendimento.cancelar',
-  'arquivo.enviar', 'arquivo.excluir', 'observacao.criar',
+  'arquivo.enviar', 'arquivo.excluir', 'observacao.criar', 'paciente.recurso-glosa-envio', 'paciente.carta-recurso-glosa',
   'paciente.ler', 'arquivo.baixar', 'observacao.listar', 'paciente.resumo-financeiro',
 ].map((value) => ({ value, label: ACTION_LABELS[value] ?? value }));
 

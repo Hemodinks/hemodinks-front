@@ -84,6 +84,14 @@
 .convenio-price-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .convenio-price-actions button { width: auto; }
 
+.appeal-texts-form { display: grid; gap: 12px; }
+.appeal-texts-form > label { min-width: 0; display: grid; gap: 7px; font-size: .9rem; font-weight: 800; }
+.appeal-texts-form select { width: min(420px, 100%); min-height: 44px; }
+.appeal-texts-form textarea { width: 100%; min-width: 0; resize: vertical; font-weight: 500; line-height: 1.55; }
+.appeal-texts-form .helper-text { margin: 0; }
+.appeal-texts-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.appeal-texts-actions button { width: auto; min-height: 44px; }
+
 /* Um de cada vez: a lista e, ao tocar num convênio, as regras dele com "Todos os convênios" para voltar. */
 @media (max-width: 1100px) {
   .convenio-rules-layout { grid-template-columns: minmax(0, 1fr); }
@@ -108,6 +116,8 @@
   .convenio-prices-table tbody td:nth-child(4) { grid-column: 2; grid-row: 2 / span 2; align-self: end; }
 }
 @media (max-width: 560px) {
+  .appeal-texts-actions button { flex: 1 1 100%; }
+  .appeal-texts-form select { width: 100%; }
   .convenio-rules-form { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 420px) {

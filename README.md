@@ -185,6 +185,7 @@ O front e apenas UX: a autorizacao e da API (matriz completa em `hemodinks-api/d
 - histórico de faturamento por data de atendimento, com dashboard trimestral, gráfico de barras mensal e barra de participação por trimestre (o trimestre em andamento aparece como parcial)
 - aba "A receber" no histórico (#516): valor consolidado e não pago por faixa de dias desde a consolidação, por convênio, e previsão de entrada pelo prazo médio de pagamento de cada convênio nos últimos 12 meses
 - pago x combinado (#541 da API): compara o valor pago com o preço negociado com o convênio em Faturamento, Histórico e Relatórios (tela, PDF e XLSX), sempre com o modelo de cálculo usado; filtros por situação e por modelo; a Equipe não vê valores negociados
+- carta de recurso de glosa (#542 da API): na ficha do paciente, gera o PDF com os dados da cirurgia e a justificativa do motivo (textos da clínica em Opções → Convênios), montado no navegador e sem cópia guardada; marcar como enviado preenche a data de envio do recurso
 - destaques verde/vermelho para maior e menor faturamento de cada trimestre e composição financeira no accordion mensal
 - tooltips acessíveis nos gráficos e arquivos vinculados por ano/mês
 - grupos medicos usados como destinatarios de notificacao

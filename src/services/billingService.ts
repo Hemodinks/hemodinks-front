@@ -66,7 +66,8 @@ export type IndicadorConvenio = {
 };
 
 // #517: motivos de glosa da clínica (lista inicial + cadastrados ao salvar um paciente com motivo novo).
-export type MotivoGlosa = { id: number; descricao: string };
+// #542: justificativaRecurso é o texto em uso na carta de recurso (da clínica ou o padrão do sistema).
+export type MotivoGlosa = { id: number; descricao: string; justificativaRecurso?: string; justificativaPersonalizada?: boolean };
 
 export function getMotivosGlosa(token: string) {
   return get<MotivoGlosa[]>('/api/motivos-glosa/', token);

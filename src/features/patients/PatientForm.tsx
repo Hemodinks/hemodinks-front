@@ -18,6 +18,7 @@ import { PatientAuditSection } from './form/PatientAuditSection';
 import { PatientFilesSection } from './form/PatientFilesSection';
 import { PatientFormSectionNav } from './form/PatientFormSectionNav';
 import { PATIENT_FORM_SECTIONS } from './form/patientFormSections';
+import { AppealLetterDialog } from './appeal/AppealLetterDialog';
 import { PatientWhatsappDialog } from './whatsapp/PatientWhatsappDialog';
 
 type PatientFormProps = {
@@ -101,6 +102,7 @@ export function PatientForm({
   // Remonta o toast a cada tentativa de salvar, mesmo com a mesma mensagem.
   const [submitAttempt, setSubmitAttempt] = useState(0);
   const [whatsappOpen, setWhatsappOpen] = useState(false);
+  const [appealOpen, setAppealOpen] = useState(false);
   // Abas da ficha: a trilha de auditoria só existe para paciente salvo e para Administrador/SuperAdministrador.
   const [activeTab, setActiveTab] = useState<'dados' | 'auditoria'>('dados');
   const showAuditTab = canViewAudit && Boolean(editingPaciente);
@@ -147,6 +149,8 @@ export function PatientForm({
             <MessageCircle size={16} aria-hidden="true" />WhatsApp
           </Button>}
           {whatsappOpen && editingPaciente && <PatientWhatsappDialog token={sessionToken} paciente={editingPaciente} onClose={() => setWhatsappOpen(false)} />}
+          {appealOpen && editingPaciente && <AppealLetterDialog token={sessionToken} pacienteId={editingPaciente.id} onClose={() => setAppealOpen(false)}
+            onSent={(dataEnvioRecursoGlosa) => setPacienteFormData((current) => ({ ...current, dataEnvioRecursoGlosa }))} />}
           {/* Em "Novo paciente" a exportação só aparece quando já há dados para a ficha. */}
           {canExportForm && <div className="patient-form-exports" role="group" aria-label="Exportar ficha individual">
             <Button variant="ghost" className="export-pdf-btn" disabled={exportLoading != null} onClick={() => void handleExport('pdf')}><FileDown size={16} aria-hidden="true" />{exportLoading === 'pdf' ? 'Gerando PDF...' : 'Exportar ficha PDF'}</Button>
@@ -220,7 +224,7 @@ export function PatientForm({
           </PatientFormSection>
           <PatientFormSection id={PATIENT_FORM_SECTIONS.financeiro.id} title="Financeiro">
             <PatientFinancialSection formData={pacienteFormData} setFormData={setPacienteFormData} estimatedValue={estimatedValue}
-              sessionToken={sessionToken} />
+              sessionToken={sessionToken} onOpenAppealLetter={editingPaciente && !formReadOnly ? () => setAppealOpen(true) : undefined} />
           </PatientFormSection>
           <PatientFormSection id={PATIENT_FORM_SECTIONS.complementares.id} title="Informações complementares">
             <PatientAdditionalInfoSection editingPacienteId={editingPacienteId} formData={pacienteFormData} setFormData={setPacienteFormData} onOpen={onOpenPacienteObservacoes} />

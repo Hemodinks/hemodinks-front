@@ -33,6 +33,7 @@ export const queryKeys = {
   hospitais: (token: string) => ['hospitais', token] as const,
   convenios: (token: string) => ['convenios', token] as const,
   opmeFornecedores: (token: string) => ['opmeFornecedores', token] as const,
+  cartaRecursoGlosa: (token: string, pacienteId: number) => ['cartaRecursoGlosa', token, pacienteId] as const,
   motivosGlosa: (token: string) => ['motivosGlosa', token] as const,
   mensagensWhatsapp: (token: string) => ['mensagensWhatsapp', token] as const,
   cbhpm: (
