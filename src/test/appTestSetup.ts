@@ -51,11 +51,15 @@ export function createJwtToken(payload: Record<string, unknown>) {
   return `${encodedHeader}.${encodedPayload}.signature`;
 }
 
+// #457: one wait for every App-level step (findBy*/waitFor). With coverage on, a cold
+// lazy route took 5–7 s to appear; local 5 s overrides made the same flows flaky.
+export const APP_FLOW_WAIT_MS = 10_000;
+
 // Shared reset for App-level suites. Callers must mock './services' with
 // createServicesMock() and './services/sessionService' (restoreSession) first.
 export function resetAppTestState() {
   // Lazy route modules can take several seconds to load on cold CI workers.
-  configure({ asyncUtilTimeout: 5_000 });
+  configure({ asyncUtilTimeout: APP_FLOW_WAIT_MS });
   localStorage.clear();
   saveConsent({ preferences: true, analytics: false });
   sessionStorage.clear();

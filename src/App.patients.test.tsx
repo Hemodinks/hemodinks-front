@@ -65,7 +65,7 @@ describe('App — pacientes e CBHPM', () => {
 
     await openPatientsModule(user);
 
-    const patientRow = await screen.findByText('Paciente Hemodinks', {}, { timeout: 5_000 });
+    const patientRow = await screen.findByText('Paciente Hemodinks');
     // Observações não lidas aparecem como selo junto ao nome (antes numa coluna própria).
     const observationButton = within(patientRow.closest('tr')!).getByRole('button', { name: /observações não lidas de paciente hemodinks/i });
     expect(within(observationButton).getByText('3')).toBeInTheDocument();
