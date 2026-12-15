@@ -68,6 +68,7 @@ export function createServicesMock() {
     getScopedMedicalUsers: vi.fn(),
     getOpmeFornecedores: vi.fn(),
     getMotivosGlosa: vi.fn(),
+    getExtratoMedico: vi.fn(),
     getCartaRecursoGlosa: vi.fn(),
     registrarCartaRecursoGlosa: vi.fn(),
     marcarEnvioRecursoGlosa: vi.fn(),

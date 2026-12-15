@@ -21,6 +21,7 @@ import { registerGlosaDeadlineCases } from './glosa-deadline-cases';
 import { registerSurgeryReadinessCases } from './surgery-readiness-cases';
 import { registerReceivablesCases } from './receivables-cases';
 import { registerAgreedValueCases } from './agreed-value-cases';
+import { registerDoctorStatementCases } from './doctor-statement-cases';
 import { registerReconciliationCases } from './reconciliation-cases';
 import { registerInsurerIndicatorsCases } from './insurer-indicators-cases';
 import { registerSensitiveIdentityCases } from './sensitive-identity-cases';
@@ -103,6 +104,7 @@ registerGlosaDeadlineCases({ setup: mockApi, login: loginViaUi, session, pacient
 registerSurgeryReadinessCases({ setup: mockApi, login: loginViaUi, session, paciente });
 registerReceivablesCases({ setup: mockApi, login: loginViaUi, session });
 registerAgreedValueCases({ setup: mockApi, login: loginViaUi, session, paciente });
+registerDoctorStatementCases({ setup: mockApi, login: loginViaUi, session, paciente });
 registerReconciliationCases({ setup: mockApi, login: loginViaUi, session });
 registerInsurerIndicatorsCases({ setup: mockApi, login: loginViaUi, session });
 registerSensitiveIdentityCases({ setup: mockApi, login: loginViaUi, session });

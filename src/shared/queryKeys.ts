@@ -30,6 +30,7 @@ export const queryKeys = {
   cbhpmDescricao: (token: string, codigo: string) => ['cbhpm', token, 'descricao', codigo] as const,
   pagoXCombinado: (token: string, query: object = {}) => ['pagoXCombinado', token, query] as const,
   pagoXCombinadoRoot: (token: string) => ['pagoXCombinado', token] as const,
+  extratoMedico: (token: string, medicoUserId: number | null, ano: number, mes: number) => ['extratoMedico', token, medicoUserId, ano, mes] as const,
   hospitais: (token: string) => ['hospitais', token] as const,
   convenios: (token: string) => ['convenios', token] as const,
   opmeFornecedores: (token: string) => ['opmeFornecedores', token] as const,

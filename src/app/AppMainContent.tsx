@@ -325,6 +325,7 @@ export function AppMainContent({
           isAdmin={isAdmin}
           isMedical={isMedical}
           canManageFiles={isAdmin || isController}
+          companyName={companyName}
         />
       ) : activeView === 'reports' && canAccessReports ? (
         <ReportsPage session={session} companyName={companyName} isMedical={isMedical} />

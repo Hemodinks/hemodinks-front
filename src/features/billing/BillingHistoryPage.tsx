@@ -5,7 +5,7 @@ import { getSurgeryTypeLabel, type TipoCirurgia } from '../../shared/surgeryType
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { sessionEpoch } from '../../services/sessionEpoch';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, CalendarClock, ChevronDown, Download, FileText, History, ReceiptText, Scale, Trash2, TriangleAlert, Upload, Wallet } from 'lucide-react';
+import { BarChart3, CalendarClock, ChevronDown, Download, FileText, History, ReceiptText, Scale, ScrollText, Trash2, TriangleAlert, Upload, Wallet } from 'lucide-react';
 import { AlertMessage, Button, DataPanel, IconButton, ToastMessage } from '../../shared/components/ui';
 import { deleteBillingHistoryFile, downloadBillingHistoryFile, getBillingHistoryFiles, uploadBillingHistoryFile } from '../../services';
 import { downloadBlob } from '../../shared/utils/downloadFile';
@@ -14,19 +14,21 @@ import { BillingSummaryModal } from './BillingPageComponents';
 import { BillingHistoryCharts, BillingHistoryMonthSummary, QuarterlyDashboard } from './BillingHistoryInsights';
 import { BillingReceivables } from './BillingReceivables';
 import { AgreedValuePanel } from './AgreedValuePanel';
+import { DoctorStatementPanel } from './DoctorStatementPanel';
 import { AgreedValueCell, AgreedValueFilterFields, AgreedValueStrip } from './AgreedValueParts';
 import { matchesAgreedSituation, type AgreedValueFilters } from './agreedValue';
 import { useAgreedValues } from './useAgreedValues';
 import { buildBillingHistory, getBillingHistoryMonthTone, getBillingQuarterHighlights } from './billingHistory';
 import { pluralize } from '../../shared/utils/pluralize';
-import { loadBillingPatients, sortBillingRecords, type BillingDateSortField } from './billingPageUtils';
+import { billingHistoryQuery } from './billingHistoryQuery';
+import { sortBillingRecords, type BillingDateSortField } from './billingPageUtils';
 import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
 import type { BillingPageProps } from './billingPageTypes';
 import { buildBillingRecords, createEmptyBillingFilters, filterBillingRecords, type BillingRecord } from './billingUtils';
 import { useConfirmationDialog } from '../../shared/components/ConfirmationDialog';
 import './billing.css';
 
-type BillingHistoryPageProps = BillingPageProps & { canManageFiles: boolean };
+type BillingHistoryPageProps = BillingPageProps & { canManageFiles: boolean; companyName?: string };
 
 function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -34,7 +36,7 @@ function formatFileSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function BillingHistoryPage({ session, isMedical, canManageFiles }: BillingHistoryPageProps) {
+export function BillingHistoryPage({ session, isMedical, medicalUsers, canManageFiles, companyName = '' }: BillingHistoryPageProps) {
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const [tableSorts, setTableSorts] = useState<Record<string, { sortBy: BillingDateSortField; sortDirection: 'asc' | 'desc' }>>({});
@@ -58,26 +60,13 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
   const [openMonth, setOpenMonth] = useState<string | null>(null);
   // Celular: meses sem cirurgias e sem arquivos ficam recolhidos atrás de um botão (no desktop continuam visíveis).
   const [showEmptyMonths, setShowEmptyMonths] = useState(false);
-  const [activeTab, setActiveTab] = useState<'history' | 'charts' | 'receivables' | 'agreed'>('history');
+  const [activeTab, setActiveTab] = useState<'history' | 'charts' | 'receivables' | 'agreed' | 'statement'>('history');
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [summaryRecordId, setSummaryRecordId] = useState<number | null>(null);
   const [showInvalidRecords, setShowInvalidRecords] = useState(false);
   const [busyFileKey, setBusyFileKey] = useState<string | null>(null);
   const [fileMessage, setFileMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const billingQuery = useQuery({
-    queryKey: ['billingRecords', session.token, '', '', '', '', '', '', tipoCirurgia, statusCirurgia, isMedical ? session.user.id : 'all'],
-    queryFn: () => loadBillingPatients(session.token, {
-      tipoCirurgia,
-      statusCirurgia,
-      search: '',
-      medico: '',
-      convenio: '',
-      procedimento: '',
-      competenciaInicio: '',
-      competenciaFinal: '',
-    }),
-    staleTime: 30 * 1000,
-  });
+  const billingQuery = useQuery(billingHistoryQuery(session, isMedical, tipoCirurgia, statusCirurgia));
   const filesQuery = useQuery({
     queryKey: ['billingHistoryFiles', session.token],
     queryFn: () => getBillingHistoryFiles(session.token),
@@ -213,10 +202,14 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
           {agreedValues.allowed && <button type="button" role="tab" data-tour="history-tab-agreed" aria-selected={activeTab === 'agreed'} className={activeTab === 'agreed' ? 'is-active' : ''} style={{ '--tab-tint': 'var(--hue-violet)' } as CSSProperties} onClick={() => setActiveTab('agreed')}>
             <Scale size={18} />Pago x combinado
           </button>}
+          <button type="button" role="tab" data-tour="history-tab-statement" aria-selected={activeTab === 'statement'} className={activeTab === 'statement' ? 'is-active' : ''} style={{ '--tab-tint': 'var(--teal)' } as CSSProperties} onClick={() => setActiveTab('statement')}>
+            <ScrollText size={18} />Extrato
+          </button>
         </div>
       </DataPanel>
 
-      {activeTab === 'receivables' ? <BillingReceivables token={session.token} /> : activeTab === 'agreed' ? <AgreedValuePanel session={session} /> : <>
+      {activeTab === 'receivables' ? <BillingReceivables token={session.token} /> : activeTab === 'agreed' ? <AgreedValuePanel session={session} />
+        : activeTab === 'statement' ? <DoctorStatementPanel session={session} isMedical={isMedical} medicalUsers={medicalUsers} companyName={companyName} /> : <>
       <DataPanel><div className="billing-filter-grid" role="group" aria-label="Filtros do histórico">
         <SurgeryTypeFilter className="filter-field" value={tipoCirurgia} onChange={setTipoCirurgia} />
         <SurgeryStatusFilter className="filter-field" value={statusCirurgia} onChange={setStatusCirurgia} />

@@ -8,6 +8,7 @@ export * from "./cbhpmService";
 export * from "./clinicsService";
 export * from "./conveniosService";
 export * from "./dashboardService";
+export * from "./doctorStatementService";
 export * from "./eventsService";
 export * from "./hospitalsService";
 export * from "./licencaService";
