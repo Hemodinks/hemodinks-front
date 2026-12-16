@@ -22,8 +22,11 @@ Sistema de saúde multi-clínica: o front é UX; segurança e autorização são
 ```bash
 npx vitest run <caminho/do/arquivo.test.tsx>   # teste focado
 npx tsc -b                                      # typecheck rápido (o build roda o mesmo)
-npm run verify                                  # arquitetura + testes + build
-npm run test:e2e -- <spec>                      # E2E focado
+npm run lint                                    # ESLint em src/ (--max-warnings 0)
+npm run verify                                  # audit:architecture + security-headers + lint + test + build
+npm run test:coverage                           # CI: cobertura v8; piso só em src/services/** e src/features/auth/** (vite.config.ts)
+npm run test:e2e -- <spec>                      # E2E focado (dev server)
+npm run test:e2e:csp                            # E2E como CI: build prod + CSP real
 npm run test:e2e:responsive                     # 390 / 820 / 1440 px
 npm run build && npm run budget                 # orçamento de bundle
 ```
@@ -71,7 +74,7 @@ Não presuma componente, hook, rota ou endpoint sem localizar no código.
 ## Pronto quando
 
 Teste focado passa; `npm run verify` passa se mexeu em mais de um módulo; mobile validado se mudou visual.
-O CI também roda `test:release-gate`, `test:performance`, `budget` e E2E desktop + responsivo: rode o que a mudança afeta.
+O CI também roda `test:release-gate`, `test:performance`, `budget` e E2E (build prod + CSP, 3 shards) + responsivo: rode o que a mudança afeta.
 Resposta final, só isto: o que mudou · arquivos principais · testes executados e resultado · riscos reais.
 
 ## Prioridade
