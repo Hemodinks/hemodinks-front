@@ -71,7 +71,8 @@ export function PatientImportDialog({ token, onImported, onClose }: { token: str
   const resumo = preview?.resumo;
   const done = preview?.confirmada ?? false;
   const refused = resumo ? resumo.duplicadas + resumo.invalidas : 0;
-  const rows = preview?.itens.filter((item) => !onlyProblems || (item.situacao !== 'valido' && item.situacao !== 'importado')) ?? [];
+  const rows = preview?.itens.filter((item) => !onlyProblems || item.mensagem) ?? [];
+  const withMessage = preview?.itens.filter((item) => item.mensagem).length ?? 0;
 
   return createPortal(
     <Modal titleId="patient-import-title" descriptionId="patient-import-description" className="patient-import-modal" backdropClassName="patient-import-backdrop" onClose={onClose}>
@@ -98,6 +99,7 @@ export function PatientImportDialog({ token, onImported, onClose }: { token: str
         {!preview && !busy && !error && (
           <ul className="patient-import-rules" data-tour="patient-import-rules">
             <li>Convênio, hospital e médico precisam já estar cadastrados na clínica, com o mesmo nome.</li>
+            <li>Data de nascimento, telefone e e-mail são opcionais. Se o valor estiver errado, o paciente entra com o campo em branco.</li>
             <li>CPF já cadastrado não é importado de novo.</li>
             <li>Sem CPF, um nome igual ao de um paciente existente também não é importado.</li>
           </ul>
@@ -122,10 +124,10 @@ export function PatientImportDialog({ token, onImported, onClose }: { token: str
               <div data-tone={resumo.duplicadas ? 'warning' : undefined}><dt>Duplicados</dt><dd>{resumo.duplicadas}</dd></div>
               <div data-tone={resumo.invalidas ? 'warning' : undefined}><dt>Com erro</dt><dd>{resumo.invalidas}</dd></div>
             </dl>
-            {refused > 0 && refused < resumo.linhas && (
+            {withMessage > 0 && withMessage < resumo.linhas && (
               <label className="patient-import-only">
                 <input type="checkbox" checked={onlyProblems} onChange={(event) => setOnlyProblems(event.target.checked)} />
-                Mostrar só as linhas que ficam de fora
+                Mostrar só as linhas com aviso ou que ficam de fora
               </label>
             )}
             {/* Área com rolagem precisa receber foco pelo teclado (axe: scrollable-region-focusable). */}

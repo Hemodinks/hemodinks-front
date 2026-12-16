@@ -9,7 +9,7 @@ import type { PatientListProps } from './patientListTypes';
 type PatientListToolbarProps = Pick<PatientListProps,
   | 'pacientesTotalItems' | 'canCreatePatients' | 'canImportPatients' | 'sessionToken' | 'pacienteSearchTerm' | 'pacienteExportScope'
   | 'pacienteExportLoading' | 'pacientesLoading' | 'isAdmin' | 'isTeam' | 'onOpenNewPacienteForm' | 'onSearchChange'
-  | 'onRefresh' | 'onExportScopeChange' | 'onExportPacientes'
+  | 'onRefresh' | 'onImported' | 'onExportScopeChange' | 'onExportPacientes'
 > & {
   filtersOpen: boolean;
   filtersPanelId: string;
@@ -34,7 +34,7 @@ export function PatientListToolbar(props: PatientListToolbarProps) {
         {props.canImportPatients && (
           <Button className="patient-import-trigger" data-tour="patients-import" onClick={() => setImportOpen(true)}><FileUp size={17} aria-hidden="true" />Importar planilha</Button>
         )}
-        {importOpen && <PatientImportDialog token={props.sessionToken} onImported={props.onRefresh} onClose={() => setImportOpen(false)} />}
+        {importOpen && <PatientImportDialog token={props.sessionToken} onImported={props.onImported} onClose={() => setImportOpen(false)} />}
       </div>
       <div className="table-tools">
         {props.canCreatePatients && (

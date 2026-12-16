@@ -77,6 +77,7 @@ type PatientsPageProps = {
   setSelectedPatientInfo: (paciente: Paciente) => void;
   clearPacienteFilters: () => void;
   refreshPacientes: () => void;
+  showImportedPacientes: () => void;
 };
 
 export function PatientsPage({
@@ -151,6 +152,7 @@ export function PatientsPage({
   setSelectedPatientInfo,
   clearPacienteFilters,
   refreshPacientes,
+  showImportedPacientes,
 }: PatientsPageProps) {
   return (
     <section className="workspace patients-workspace" data-tour="patients-overview">
@@ -228,6 +230,7 @@ export function PatientsPage({
           onPageChange={setPacienteCurrentPage}
           onSortChange={onSortChange}
           onRefresh={refreshPacientes}
+          onImported={showImportedPacientes}
           onOpenNewPacienteForm={openNewPacienteForm}
           onExportPacientes={handleExportPacientes}
           onEditPaciente={handleEditPaciente}

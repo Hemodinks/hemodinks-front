@@ -307,6 +307,7 @@ export function AppMainContent({
           setSelectedPatientInfo={patientsDomain.setSelectedPatientInfo}
           clearPacienteFilters={patientsDomain.clearPacienteFilters}
           refreshPacientes={patientsDomain.refreshPacientes}
+          showImportedPacientes={patientsDomain.showImportedPacientes}
         />
       ) : activeView === 'clinics' && canAccessClinics ? (
         <ClinicsPage session={session} onClinicSelected={onClinicSelected} />

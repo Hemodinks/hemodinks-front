@@ -45,7 +45,7 @@ describe('PatientImportDialog (#544)', () => {
     expect(screen.getAllByRole('row')[2]).toHaveTextContent('Possível duplicadoJá existe paciente com este nome.');
     expect(confirmImportacaoPacientes).not.toHaveBeenCalled();
 
-    await userEvent.click(screen.getByLabelText('Mostrar só as linhas que ficam de fora'));
+    await userEvent.click(screen.getByLabelText('Mostrar só as linhas com aviso ou que ficam de fora'));
     expect(screen.queryByText('Ana Souza')).not.toBeInTheDocument();
     expect(screen.getByText('Nome não informado.')).toBeInTheDocument();
 
@@ -55,6 +55,23 @@ describe('PatientImportDialog (#544)', () => {
     expect(confirmImportacaoPacientes).toHaveBeenCalledWith('t', file);
     expect(onImported).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: /^Importar \d/ })).not.toBeInTheDocument();
+  });
+
+  it('destaca no filtro a linha que entra com campo opcional em branco', async () => {
+    vi.mocked(previewImportacaoPacientes).mockResolvedValue(previa({
+      resumo: { linhas: 2, validas: 2, duplicadas: 0, invalidas: 0 },
+      itens: [
+        { linha: 2, nome: 'Ana Souza', situacao: 'valido', mensagem: null },
+        { linha: 3, nome: 'Rui Idoso', situacao: 'valido', mensagem: 'Valor inválido no arquivo, fica em branco: telefone.' },
+      ],
+    }));
+    setup();
+    await userEvent.upload(input(), file);
+
+    await userEvent.click(await screen.findByLabelText('Mostrar só as linhas com aviso ou que ficam de fora'));
+    expect(screen.queryByText('Ana Souza')).not.toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /Rui Idoso/ })).toHaveTextContent('Pronto para importarValor inválido no arquivo, fica em branco: telefone.');
+    expect(screen.getByRole('button', { name: 'Importar 2 pacientes' })).toBeEnabled();
   });
 
   it('não deixa confirmar sem linhas prontas e mostra o erro da API no arquivo seguinte', async () => {
