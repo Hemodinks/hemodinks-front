@@ -60,6 +60,7 @@ describe('guia contextual de fluxos', () => {
       'Gerenciar arquivos mensais',
       'Ver o que há para receber',
       'Conferir pago x combinado',
+      'Emitir o extrato do médico',
     ]);
     expect(CONTEXTUAL_FLOWS.settings.flows.map((flow) => flow.title)).toContain('Consultar o monitoramento');
     expect(CONTEXTUAL_FLOWS.settings.flows.map((flow) => flow.title)).toContain('Limpar os logs de erro');

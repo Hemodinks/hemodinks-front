@@ -75,7 +75,7 @@ export function PatientImportDialog({ token, onImported, onClose }: { token: str
 
   return createPortal(
     <Modal titleId="patient-import-title" descriptionId="patient-import-description" className="patient-import-modal" backdropClassName="patient-import-backdrop" onClose={onClose}>
-      <div className="patient-import-header">
+      <div className="patient-import-header" data-tour="patient-import-intro">
         <div className="panel-title">
           <h2 id="patient-import-title">Importar pacientes</h2>
           <IconButton label="Fechar importação de pacientes" title="Fechar" onClick={onClose}><X size={18} /></IconButton>
@@ -86,7 +86,7 @@ export function PatientImportDialog({ token, onImported, onClose }: { token: str
         </p>
       </div>
       <div className="patient-import-body">
-        <div className="patient-import-picker">
+        <div className="patient-import-picker" data-tour="patient-import-picker">
           <label className="patient-import-file">
             <FileUp size={18} aria-hidden="true" />
             <span>{file ? file.name : 'Escolher planilha (.xlsx ou .csv)'}</span>
@@ -96,7 +96,7 @@ export function PatientImportDialog({ token, onImported, onClose }: { token: str
           <Button onClick={downloadTemplate}><Download size={16} aria-hidden="true" /> Baixar modelo</Button>
         </div>
         {!preview && !busy && !error && (
-          <ul className="patient-import-rules">
+          <ul className="patient-import-rules" data-tour="patient-import-rules">
             <li>Convênio, hospital e médico precisam já estar cadastrados na clínica, com o mesmo nome.</li>
             <li>CPF já cadastrado não é importado de novo.</li>
             <li>Sem CPF, um nome igual ao de um paciente existente também não é importado.</li>

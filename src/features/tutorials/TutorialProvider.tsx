@@ -263,6 +263,11 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
       }
     };
     document.addEventListener('keydown', handleTutorialKeyDown);
+    // O driver.js só acompanha a rolagem da página; dentro de janelas e painéis o destaque ficaria na posição antiga.
+    const handleInnerScroll = (event: Event) => {
+      if (event.target !== document && driverRef.current?.isActive()) driverRef.current.refresh();
+    };
+    document.addEventListener('scroll', handleInnerScroll, true);
     const tutorialDriver = driver({
       animate: false,
       smoothScroll: !reducedMotion,
@@ -315,6 +320,8 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
         if (step.action === 'click') element.classList.add('tutorial-target-action');
         playStepNarration(step, tutorial);
       },
+      // O selo "Clique aqui" alarga o botão depois da primeira medição: reposiciona o balão.
+      onHighlighted: (_element, _step, options) => options.driver.refresh(),
       onPopoverRender: (popover) => renderExtraControls(popover, tutorial),
       onDoneClick: (_element, _step, options) => {
         completingRef.current = true;
@@ -322,6 +329,7 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
       },
       onDestroyed: () => {
         document.removeEventListener('keydown', handleTutorialKeyDown);
+        document.removeEventListener('scroll', handleInnerScroll, true);
         stopTutorialNarration();
         audioPlayerRef.current?.stop();
         setActiveStepId('');
@@ -343,7 +351,7 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
         element: step.target,
         advanceOnClick: step.action === 'click',
         disableActiveInteraction: false,
-        waitForElement: 1500,
+        waitForElement: step.waitMs ?? 1500,
         data: { tutorialStep: step },
         popover: {
           title: step.title,

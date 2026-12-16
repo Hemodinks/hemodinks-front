@@ -4,7 +4,7 @@
 
 `TutorialConfig` é a fonte única para Driver.js, gerador de voz, auditoria, Playwright, legendas e composição. Os 12 tutoriais com vídeo possuem texto e caminho MP3 derivados ou declarados na própria definição. O navegador baixa somente o áudio da etapa atual e faz preload da próxima; nunca chama o Azure.
 
-Três tutoriais são só guiados (`receivables`, `agreed-values`, `insurer-rules`): têm a mesma voz gravada dos demais, mas não têm vídeo, e a biblioteca mostra o passo a passo escrito. Todo tutorial novo deve ter MP3 (`defineStaticAudioTutorial`); a voz do navegador é só reserva em caso de falha. Para dar vídeo a um deles, inclua em `TUTORIAL_MEDIA` e informe `duration` em `TutorialsPage`. Áreas que se alternam no celular usam `data-tour-opens="<alvo>"` no botão que as abre.
+Dez tutoriais são só guiados (`receivables`, `agreed-values`, `insurer-rules`, `doctor-statement`, `insurer-reconciliation`, `patient-import`, `repeat-surgery`, `glosa-appeal`, `clinic-rules`, `dashboard-overview`): têm a mesma voz gravada dos demais, mas não têm vídeo, e a biblioteca mostra o passo a passo escrito. Todo tutorial novo deve ter MP3 (`defineStaticAudioTutorial`); a voz do navegador é só reserva em caso de falha. Para dar vídeo a um deles, inclua em `TUTORIAL_MEDIA` e informe `duration` em `TutorialsPage`. Áreas que se alternam no celular usam `data-tour-opens="<alvo>"` no botão que as abre. Quando a etapa depende de dados carregados pela anterior (ex.: abrir uma ficha), informe `waitMs`; o padrão é 1,5 s.
 
 ```text
 TutorialConfig -> Driver.js -> TutorialAudioPlayer -> MP3 estático

@@ -65,16 +65,16 @@ export function DoctorStatementPanel({ session, isMedical, medicalUsers, company
     { label: 'A receber', value: data.resumo.aReceber, hint: 'Cirurgias não pagas, já sem a glosa', tone: data.resumo.aReceber > 0 ? 'average' : 'neutral' },
   ] : [];
 
-  return <section className="billing-receivables statement-panel" aria-labelledby="statement-title">
+  return <section className="billing-receivables statement-panel" data-tour="statement-panel" aria-labelledby="statement-title">
     <DataPanel>
       <div className="statement-head">
         <h3 id="statement-title"><ScrollText size={21} aria-hidden="true" />Extrato do médico</h3>
-        <Button className="statement-download" disabled={!data || query.isFetching || download.isPending} onClick={() => download.mutate(sessionEpoch())}>
+        <Button className="statement-download" data-tour="statement-download" disabled={!data || query.isFetching || download.isPending} onClick={() => download.mutate(sessionEpoch())}>
           <FileDown size={17} aria-hidden="true" />{download.isPending ? 'Gerando PDF...' : 'Baixar PDF'}
         </Button>
       </div>
       <p className="billing-receivables-rule">{isMedical ? 'Suas cirurgias consolidadas no mês, com o que foi pago e o que falta receber.' : 'Cirurgias consolidadas do médico no mês, com o que foi pago e o que falta receber.'}</p>
-      <div className="billing-filter-grid statement-filters" role="group" aria-label="Filtros do extrato">
+      <div className="billing-filter-grid statement-filters" data-tour="statement-filters" role="group" aria-label="Filtros do extrato">
         {!isMedical && <SelectField className="filter-field statement-doctor" label="Médico" value={doctorId ?? ''}
           onChange={(event) => change(() => setChosenDoctor(Number(event.target.value) || null))}>
           <option value="">Escolha o médico</option>

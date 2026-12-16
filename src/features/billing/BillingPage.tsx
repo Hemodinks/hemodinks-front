@@ -397,7 +397,7 @@ export function BillingPage({
           </div>
           <span className="billing-inline-note">Totais calculados a partir dos campos de pagamento e glosa do cadastro.</span>
           {canReconcile && (
-            <Button className="billing-reconcile-trigger" onClick={() => setReconcileOpen(true)}>
+            <Button className="billing-reconcile-trigger" data-tour="billing-reconcile" onClick={() => setReconcileOpen(true)}>
               <FileUp size={16} aria-hidden="true" /> Importar demonstrativo
             </Button>
           )}

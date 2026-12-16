@@ -87,7 +87,7 @@ function AppealLetterForm({ token, pacienteId, letter, onSent, onReload }: FormP
   const sentAt = letter.dataEnvioRecursoGlosa ? toDisplayDate(letter.dataEnvioRecursoGlosa) : '';
 
   return <div className="appeal-letter-body">
-    <section className="appeal-letter-section" aria-label="Dados da carta">
+    <section className="appeal-letter-section" aria-label="Dados da carta" data-tour="appeal-letter-data">
       <dl className="appeal-letter-data">
         {getAppealLetterRows(letter).map(([label, content]) => <div key={label}><dt>{label}</dt><dd>{content}</dd></div>)}
       </dl>
@@ -95,7 +95,7 @@ function AppealLetterForm({ token, pacienteId, letter, onSent, onReload }: FormP
       {missing.length > 0 && <AlertMessage type="warning">Falta na ficha: {missing.join(', ')}. A carta sai sem essa informação.</AlertMessage>}
     </section>
 
-    <section className="appeal-letter-section" aria-label="Valor e justificativa">
+    <section className="appeal-letter-section" aria-label="Valor e justificativa" data-tour="appeal-letter-text">
       <div className="appeal-letter-value">
         <TextField label="Valor glosado" value={value} inputMode="numeric" placeholder="R$ 0,00" maxLength={24} aria-describedby={`${fieldId}-value`}
           onValueChange={(next) => setValue(formatCurrencyInput(next))} />
@@ -113,7 +113,7 @@ function AppealLetterForm({ token, pacienteId, letter, onSent, onReload }: FormP
       {generate.isSuccess && <p className="appeal-letter-done" role="status"><CheckCircle2 size={17} aria-hidden="true" />PDF gerado. Confira, assine e envie ao convênio.</p>}
     </section>
 
-    <section className="appeal-letter-section appeal-letter-sent" aria-labelledby={`${fieldId}-sent`}>
+    <section className="appeal-letter-section appeal-letter-sent" data-tour="appeal-letter-sent" aria-labelledby={`${fieldId}-sent`}>
       <h3 id={`${fieldId}-sent`}>Já enviou ao convênio?</h3>
       <p className="appeal-letter-note" role="status">{sentAt ? `Recurso marcado como enviado em ${sentAt}.` : 'Marque a data: o aviso de prazo do painel some.'}</p>
       <div className="appeal-letter-sent-row">

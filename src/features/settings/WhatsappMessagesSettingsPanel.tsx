@@ -32,7 +32,7 @@ export function WhatsappMessagesSettingsPanel({ session }: { session: AuthSessio
   const invalid = current ? WHATSAPP_MODELOS.find(item => UNKNOWN_VARIABLE.test(current[item.value])) : undefined;
 
   return (
-    <DataPanel className="system-settings-panel">
+    <DataPanel className="system-settings-panel" data-tour="options-whatsapp">
       <SettingsCardHeading icon={<MessageCircle size={19} />} eyebrow="Pacientes" title="Mensagens do WhatsApp"
         description="Textos prontos que abrem no WhatsApp de quem envia. Use só {primeiroNome}, {data}, {hora} e {hospital}; nada de diagnóstico ou procedimento." />
       {current && <form className="whatsapp-settings-form" onSubmit={(event) => {

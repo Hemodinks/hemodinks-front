@@ -92,6 +92,8 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
   const allowedTutorialIds = getAllowedTutorialIds({
     canAccessAgenda: access.canAccessAgenda, canAccessBilling: access.canAccessBilling, canAccessClinics: access.canAccessClinics,
     canAccessPatients: access.canAccessPatients, canAccessReports: access.canAccessReports, canAccessUsers: access.canAccessUsers,
+    canAccessDashboard: access.canAccessDashboard, canEditPatients: access.canEditPatients, canImportPatients: access.canImportPatients,
+    canManageClinicRules: access.isAdmin, canReconcileBilling: access.canAccessBilling && (access.isAdmin || access.isController),
     canManageAgreedValues: canManageAgreedValues(session.user.perfilId),
     canViewAgreedValues: access.canAccessBilling && canViewAgreedValues(session.user.perfilId),
   });
