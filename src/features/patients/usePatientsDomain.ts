@@ -330,6 +330,14 @@ export function usePatientsDomain({
     }
   };
 
+  // Importado não tem data de solicitação e cairia no fim da lista: mostra primeiro os últimos cadastrados.
+  const showImportedPacientes = () => {
+    setSortBy('cadastro');
+    setSortDirection('desc');
+    setPacienteCurrentPage(1);
+    refreshPacientes();
+  };
+
   const refreshCbhpm = () => {
     applyCbhpmFiltersNow();
 
@@ -389,6 +397,7 @@ export function usePatientsDomain({
     clearPacienteFilters,
     openPatientsWithConsolidationPending,
     refreshPacientes,
+    showImportedPacientes,
     refreshCbhpm,
     closePatientFilesModal,
   };

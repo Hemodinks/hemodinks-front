@@ -8,7 +8,7 @@ const resposta = (confirmada: boolean) => ({
   resumo: { linhas: 5, validas: 2, duplicadas: 2, invalidas: 1 },
   itens: [
     { linha: 2, nome: 'Ana Souza', situacao: confirmada ? 'importado' : 'valido', mensagem: null },
-    { linha: 3, nome: 'Maria Aparecida dos Santos de Oliveira Cavalcanti', situacao: confirmada ? 'importado' : 'valido', mensagem: null },
+    { linha: 3, nome: 'Maria Aparecida dos Santos de Oliveira Cavalcanti', situacao: confirmada ? 'importado' : 'valido', mensagem: 'Valor inválido no arquivo, fica em branco: data de nascimento, telefone, e-mail.' },
     { linha: 4, nome: 'Bruno Lima', situacao: 'possivel-duplicado', mensagem: 'Já existe paciente com este nome. Se for outra pessoa, informe o CPF ou a data de nascimento nos dois cadastros.' },
     { linha: 5, nome: 'Ana Souza', situacao: 'repetido-no-arquivo', mensagem: 'Repetido no arquivo.' },
     { linha: 6, nome: 'Davi Rocha', situacao: 'invalido', mensagem: 'Convênio "Plano Inexistente" não está cadastrado na clínica.' },
@@ -65,7 +65,11 @@ export function registerPatientImportCases<TSession extends Session>({ setup, lo
       expect(audit.violations, `${width}px`).toEqual([]);
     }
 
+    // Depois de importar, a lista busca a página 1 pela ordem de cadastro.
+    const lista = page.waitForRequest((request) => /\/api\/pacientes\/?\?/.test(request.url()) && request.url().includes('sortBy=cadastro'));
     await dialog.getByRole('button', { name: 'Importar 2 pacientes' }).click();
+    const query = new URL((await lista).url()).searchParams;
+    expect([query.get('sortDirection'), query.get('page')]).toEqual(['desc', '1']);
     await expect(dialog).toContainText('2 pacientes importados com sucesso. 3 linhas ficaram de fora');
     expect(calls).toEqual(['previa', 'confirmar']);
     await dialog.getByRole('button', { name: 'Fechar', exact: true }).click();

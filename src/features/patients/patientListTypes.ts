@@ -37,6 +37,8 @@ export type PatientListProps = {
   onPageChange: (page: number | ((current: number) => number)) => void;
   onSortChange: (field: string) => void;
   onRefresh: () => void;
+  /** Pacientes importados: volta à página 1, com os cadastrados por último no topo. */
+  onImported: () => void;
   onOpenNewPacienteForm: () => void;
   onExportPacientes: (format: PacienteExportFormat) => void | Promise<void>;
   onEditPaciente: (paciente: Paciente) => void | Promise<void>;

@@ -15,7 +15,7 @@ function props(overrides: Partial<PatientListProps> = {}): PatientListProps {
     canCreatePatients: true, canEditPatients: true, canDeletePatients: true, canManageObservacoes: true,
     patientReadOnly: false, isAdmin: true, isTeam: false, medicalUsers: [], convenios: [],
     onSearchChange: vi.fn(), onFiltersChange: vi.fn(), onClearFilters: vi.fn(), onExportScopeChange: vi.fn(),
-    onPageChange: vi.fn(), onSortChange: vi.fn(), onRefresh: vi.fn(), onOpenNewPacienteForm: vi.fn(),
+    onPageChange: vi.fn(), onSortChange: vi.fn(), onRefresh: vi.fn(), onImported: vi.fn(), onOpenNewPacienteForm: vi.fn(),
     onExportPacientes: vi.fn(), onEditPaciente: vi.fn(), onDeletePaciente: vi.fn(), onReativarPaciente: vi.fn(), onOpenPacienteFiles: vi.fn(),
     onOpenPacienteObservacoes: vi.fn(), onSelectPatientInfo: vi.fn(), ...overrides,
   };
