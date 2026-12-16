@@ -145,6 +145,7 @@ O Vite sobe em `http://localhost:5173` com `--host 0.0.0.0`.
 | `/usuarios` | listagem e cadastro de usuarios (`/usuarios/novo`, `/usuarios/<id>`) |
 | `/meu-cadastro` | autoatendimento do medico ou paciente |
 | `/pacientes` | pacientes/cirurgias: listagem, cadastro (`/pacientes/novo`, `/pacientes/<id>`), observacoes, filtros (tipo e status da cirurgia) e exportacoes |
+| `/auditoria-pacientes` | auditoria de pacientes (Administrador e SuperAdministrador) |
 | `/faturamento-medico` | leitura financeira consolidada a partir dos pacientes |
 | `/historico-faturamento` | histórico mensal, destaques trimestrais, gráficos, arquivos, aba "A receber" (#516) aba "Pago x combinado" (#541 da API) e aba "Extrato" (#543 da API) |
 | `/relatorios` | relatorios analiticos com filtros e exportacao PDF/XLSX |
