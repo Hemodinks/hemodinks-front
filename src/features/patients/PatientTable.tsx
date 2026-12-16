@@ -37,7 +37,7 @@ export function PatientTable(props: PatientTableProps) {
       </tr></thead>
       <tbody>{props.pacientesLoading
         ? <tr><td colSpan={COLUMN_COUNT} className="empty-row"><span role="status">Carregando pacientes...</span></td></tr>
-        : props.pacientes.length ? props.pacientes.map((paciente) => {
+        : props.pacientes.length ? props.pacientes.map((paciente, index) => {
           const unreadObservations = paciente.observacoesNaoLidasCount ?? 0;
           const patientDisplayName = formatPersonName(paciente.nomePaciente);
           const fileCount = paciente.arquivosCount ?? paciente.arquivos.length;
@@ -48,7 +48,8 @@ export function PatientTable(props: PatientTableProps) {
               {paciente.inativado && <span className="status-pill inactive-soft">Inativo</span>}
             </div></td>
             <td data-label="Ações"><div className="row-actions">
-              <IconButton label={`${patientActionLabel} ${patientDisplayName}`} tone="muted" onClick={() => void props.onEditPaciente(paciente)} title={patientActionLabel}>
+              <IconButton label={`${patientActionLabel} ${patientDisplayName}`} tone="muted" onClick={() => void props.onEditPaciente(paciente)} title={patientActionLabel}
+                data-tour={index === 0 ? 'patients-open-first' : undefined}>
                 {props.patientReadOnly || !props.canEditPatients ? <Eye size={17} /> : <Pencil size={17} />}</IconButton>
               {(fileCount > 0 || unreadObservations > 0) && <span className="patient-row-badges">
                 {fileCount > 0 && <button type="button" className="patient-row-badge" onClick={() => void props.onOpenPacienteFiles(paciente)}

@@ -27,6 +27,8 @@ export type TutorialStep = {
   interaction?: TutorialInteraction;
   side?: Side;
   align?: Alignment;
+  // Área que só aparece depois de carregar dados (ex.: ficha aberta na etapa anterior). Padrão: 1,5 s.
+  waitMs?: number;
 };
 
 export type TutorialConfig = {

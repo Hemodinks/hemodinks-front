@@ -13,6 +13,13 @@ import { reportsTutorial } from './configs/reportsTutorial';
 import { surgeryRegistrationTutorial } from './configs/surgeryRegistrationTutorial';
 import { teamIdentificationTutorial } from './configs/teamIdentificationTutorial';
 import { userAccessTutorial } from './configs/userAccessTutorial';
+import { clinicRulesTutorial } from './configs/clinicRulesTutorial';
+import { dashboardTutorial } from './configs/dashboardTutorial';
+import { doctorStatementTutorial } from './configs/doctorStatementTutorial';
+import { glosaAppealTutorial } from './configs/glosaAppealTutorial';
+import { insurerReconciliationTutorial } from './configs/insurerReconciliationTutorial';
+import { patientImportTutorial } from './configs/patientImportTutorial';
+import { repeatSurgeryTutorial } from './configs/repeatSurgeryTutorial';
 import type { TutorialConfig } from './tutorialTypes';
 
 export const TUTORIALS = {
@@ -31,6 +38,13 @@ export const TUTORIALS = {
   receivables: receivablesTutorial,
   'agreed-values': agreedValuesTutorial,
   'insurer-rules': insurerRulesTutorial,
+  'clinic-rules': clinicRulesTutorial,
+  'dashboard-overview': dashboardTutorial,
+  'doctor-statement': doctorStatementTutorial,
+  'glosa-appeal': glosaAppealTutorial,
+  'insurer-reconciliation': insurerReconciliationTutorial,
+  'patient-import': patientImportTutorial,
+  'repeat-surgery': repeatSurgeryTutorial,
 } satisfies Record<string, TutorialConfig>;
 
 export type TutorialId = Extract<keyof typeof TUTORIALS, string>;

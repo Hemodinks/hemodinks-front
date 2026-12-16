@@ -80,7 +80,7 @@ export function BillingReconciliationDialog({ token, onClose }: { token: string;
 
   return createPortal(
     <Modal titleId="billing-reconciliation-title" descriptionId="billing-reconciliation-description" className="billing-reconciliation-modal" onClose={onClose}>
-      <div className="billing-reconciliation-header">
+      <div className="billing-reconciliation-header" data-tour="reconciliation-intro">
         <div className="panel-title">
           <h2 id="billing-reconciliation-title">Importar demonstrativo do convênio</h2>
           <IconButton label="Fechar importação do demonstrativo" title="Fechar" onClick={onClose}><X size={18} /></IconButton>
@@ -90,7 +90,7 @@ export function BillingReconciliationDialog({ token, onClose }: { token: string;
         </p>
       </div>
       <div className="billing-reconciliation-body">
-        <div className="billing-reconciliation-picker">
+        <div className="billing-reconciliation-picker" data-tour="reconciliation-picker">
           <label className="billing-reconciliation-file">
             <FileUp size={18} aria-hidden="true" />
             <span>{file ? file.name : 'Escolher arquivo (.xml ou .csv)'}</span>

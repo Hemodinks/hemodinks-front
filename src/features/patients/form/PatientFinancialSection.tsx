@@ -71,7 +71,7 @@ export function PatientFinancialSection({ formData, setFormData, estimatedValue,
           <DateInput id="patient-payment-date" label="Data do Pagamento" value={formData.dataPagamento} onChange={(dataPagamento) => setFormData((current) => ({ ...current, dataPagamento }))} disabled={!formData.statusPago} />
         </div>
       </fieldset>
-      <fieldset className="patient-payment-group">
+      <fieldset className="patient-payment-group" data-tour="patient-glosa">
         <legend><ShieldAlert size={16} aria-hidden="true" />Recurso de glosa</legend>
         <div className="patient-form-row">
           <DateInput id="patient-glosa-date" label="Data da glosa" value={formData.dataGlosa}
@@ -100,7 +100,7 @@ export function PatientFinancialSection({ formData, setFormData, estimatedValue,
           </div>
         </div>
         {onOpenAppealLetter && <div className="patient-appeal-action">
-          <Button onClick={onOpenAppealLetter}><FileText size={17} aria-hidden="true" />Carta de recurso</Button>
+          <Button onClick={onOpenAppealLetter} data-tour="patient-appeal-letter"><FileText size={17} aria-hidden="true" />Carta de recurso</Button>
           <span>Gera o PDF do recurso com os dados salvos desta ficha.</span>
         </div>}
         <p className="patient-finance-note"><Info size={15} aria-hidden="true" />

@@ -43,7 +43,7 @@ export function SurgeryReadinessSettingsPanel({ session }: { session: AuthSessio
   };
 
   return (
-    <DataPanel className="system-settings-panel">
+    <DataPanel className="system-settings-panel" data-tour="options-surgery-rules">
       <SettingsCardHeading icon={<ClipboardCheck size={19} />} eyebrow="Painel" title="Pendências antes da cirurgia"
         description="Cirurgias da agenda vinculadas a paciente. A guia de autorização é sempre exigida." />
       {current && <form className="surgery-readiness-form" onSubmit={(event) => {

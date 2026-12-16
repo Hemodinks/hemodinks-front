@@ -440,10 +440,10 @@
           "characters": 270
         },
         "list": {
-          "hash": "29e88fa7cf26ac7b20adcff7d3557317901336d8f3e47be8ab36b68288fd7e72",
+          "hash": "d0ceaa30c24fb4fb517cb2a2c003c7c694b976011fef9c74916d7fcb17d9f8e1",
           "file": "/tutorials/audio/regras-convenios/list.mp3",
-          "generatedAt": "2026-12-15T18:12:29.541Z",
-          "characters": 95
+          "generatedAt": "2026-12-16T14:13:50.303Z",
+          "characters": 194
         },
         "rules": {
           "hash": "e8c357d6a4f71385210a2ae20b9a4d5048ac011a27b313eb9aea358322f46ce5",
@@ -456,6 +456,196 @@
           "file": "/tutorials/audio/regras-convenios/prices.mp3",
           "generatedAt": "2026-12-15T18:12:30.134Z",
           "characters": 216
+        },
+        "letter": {
+          "hash": "23fa2e7747fbbec0ed85aa953001c0366340b5551c9398e84157b8c2bc6f908f",
+          "file": "/tutorials/audio/regras-convenios/letter.mp3",
+          "generatedAt": "2026-12-16T14:13:50.268Z",
+          "characters": 151
+        }
+      }
+    },
+    "patient-import": {
+      "steps": {
+        "open": {
+          "hash": "d0c90806bfbaa2f22c3aee1fe77b31fd0e57e9cd0ea2c2955840e7130421198d",
+          "file": "/tutorials/audio/importar-pacientes/open.mp3",
+          "generatedAt": "2026-12-16T14:13:24.627Z",
+          "characters": 112
+        },
+        "picker": {
+          "hash": "b253684a887b04c6029d315e382597c3b92717f614b3038194f144fb34953957",
+          "file": "/tutorials/audio/importar-pacientes/picker.mp3",
+          "generatedAt": "2026-12-16T14:13:24.640Z",
+          "characters": 200
+        },
+        "rules": {
+          "hash": "aeb2b8897cc8758fd495155faa1ad4fa1d09fe673bef6c55c89ff7257bd1b4bf",
+          "file": "/tutorials/audio/importar-pacientes/rules.mp3",
+          "generatedAt": "2026-12-16T14:13:25.334Z",
+          "characters": 202
+        },
+        "review": {
+          "hash": "31fe3ef9bc74db6f4a6b762830f851e1d9007a2eca494f0d103c67e3ba92de48",
+          "file": "/tutorials/audio/importar-pacientes/review.mp3",
+          "generatedAt": "2026-12-16T14:13:25.375Z",
+          "characters": 259
+        }
+      }
+    },
+    "repeat-surgery": {
+      "steps": {
+        "open": {
+          "hash": "84c95e5e5be6443961b0049fe382a6c82e3e9b5a6e24f145931c247ff496c09c",
+          "file": "/tutorials/audio/repetir-cirurgia/open.mp3",
+          "generatedAt": "2026-12-16T14:13:28.093Z",
+          "characters": 174
+        },
+        "repeat": {
+          "hash": "22fd1b59d6fd3b2c82574a96408194a61cbcc9d64f13e95995125c0746bcc6cd",
+          "file": "/tutorials/audio/repetir-cirurgia/repeat.mp3",
+          "generatedAt": "2026-12-16T14:13:28.430Z",
+          "characters": 232
+        },
+        "shortcuts": {
+          "hash": "8c37dba846d78e8cf383d3f26b48667e72fef261b87b374df19bb8f738332f72",
+          "file": "/tutorials/audio/repetir-cirurgia/shortcuts.mp3",
+          "generatedAt": "2026-12-16T14:13:28.652Z",
+          "characters": 266
+        }
+      }
+    },
+    "glosa-appeal": {
+      "steps": {
+        "register": {
+          "hash": "accb8bac63ed24ab7586cf1e2f42bfa66bb94a238adad77621562d4a4df0b69b",
+          "file": "/tutorials/audio/recurso-glosa/register.mp3",
+          "generatedAt": "2026-12-16T14:13:31.508Z",
+          "characters": 187
+        },
+        "open": {
+          "hash": "96321942e0cf572d1155919d3953879cacbf0ef26789aaa475896581f1808330",
+          "file": "/tutorials/audio/recurso-glosa/open.mp3",
+          "generatedAt": "2026-12-16T14:13:31.808Z",
+          "characters": 157
+        },
+        "letter": {
+          "hash": "b970da2f975ca463c8370c953cbf98732114728c56a305543704dcf4dfa6e7f6",
+          "file": "/tutorials/audio/recurso-glosa/letter.mp3",
+          "generatedAt": "2026-12-16T14:13:32.108Z",
+          "characters": 59
+        },
+        "data": {
+          "hash": "491fd999e94771fa9912fb991e2899bf78342954cf425b75d5d91ef55fd1925b",
+          "file": "/tutorials/audio/recurso-glosa/data.mp3",
+          "generatedAt": "2026-12-16T14:13:32.459Z",
+          "characters": 155
+        },
+        "sent": {
+          "hash": "9940c22ea7e31748eb4a7c889c8ee7ab48d3f1bb778e4695f5ba4e869e3c88de",
+          "file": "/tutorials/audio/recurso-glosa/sent.mp3",
+          "generatedAt": "2026-12-16T14:13:32.919Z",
+          "characters": 163
+        },
+        "text": {
+          "hash": "2b544f845edab30f94ab05346448e15a0a5b6bd179d1a62811107aedaa459bc2",
+          "file": "/tutorials/audio/recurso-glosa/text.mp3",
+          "generatedAt": "2026-12-16T14:13:33.083Z",
+          "characters": 218
+        }
+      }
+    },
+    "doctor-statement": {
+      "steps": {
+        "tab": {
+          "hash": "3c99042598cbd5c45b236df3a627ccdb77e8c29c433d01f1fcacaeb1f23c0adf",
+          "file": "/tutorials/audio/extrato-medico/tab.mp3",
+          "generatedAt": "2026-12-16T14:13:35.560Z",
+          "characters": 80
+        },
+        "filters": {
+          "hash": "d16a0f19ae877cccba6626a8a115e97d1f0fad552dc974f4d0cedf712967ef92",
+          "file": "/tutorials/audio/extrato-medico/filters.mp3",
+          "generatedAt": "2026-12-16T14:13:35.697Z",
+          "characters": 139
+        },
+        "panel": {
+          "hash": "41e24a0fe94f14b802e78422c2aa27e210028109a3deadd1720d1f4914f02ee4",
+          "file": "/tutorials/audio/extrato-medico/panel.mp3",
+          "generatedAt": "2026-12-16T14:13:36.012Z",
+          "characters": 266
+        },
+        "download": {
+          "hash": "bc993eef193c1975e8ae67d55d5188fb1a68cca988969caa141c5742c1450f29",
+          "file": "/tutorials/audio/extrato-medico/download.mp3",
+          "generatedAt": "2026-12-16T14:13:36.356Z",
+          "characters": 106
+        }
+      }
+    },
+    "insurer-reconciliation": {
+      "steps": {
+        "open": {
+          "hash": "ec74a7aba3bc99c35435d5cec7258275e7ecf97f092afadc91b57f42e8788cf4",
+          "file": "/tutorials/audio/demonstrativo-convenio/open.mp3",
+          "generatedAt": "2026-12-16T14:13:38.713Z",
+          "characters": 135
+        },
+        "picker": {
+          "hash": "1703fbf7bca5f92d88b80b88746bd67eb63123e0fdf19140fc07bdc4375ea502",
+          "file": "/tutorials/audio/demonstrativo-convenio/picker.mp3",
+          "generatedAt": "2026-12-16T14:13:38.729Z",
+          "characters": 140
+        },
+        "review": {
+          "hash": "b21ccafd50b1d00b603ff4ed84b50d77c937e2aedeb4468dac5fc507cf4ff6be",
+          "file": "/tutorials/audio/demonstrativo-convenio/review.mp3",
+          "generatedAt": "2026-12-16T14:13:40.888Z",
+          "characters": 194
+        }
+      }
+    },
+    "clinic-rules": {
+      "steps": {
+        "tab": {
+          "hash": "087d566a105b9dd674defe8957b77bec37188274c68adf019700668759d2839c",
+          "file": "/tutorials/audio/regras-clinica/tab.mp3",
+          "generatedAt": "2026-12-16T14:13:43.621Z",
+          "characters": 103
+        },
+        "requirements": {
+          "hash": "600d44927add8b4c33dcf2ede08c113ffd331b11579ec767123cc7b377d93bc5",
+          "file": "/tutorials/audio/regras-clinica/requirements.mp3",
+          "generatedAt": "2026-12-16T14:13:44.154Z",
+          "characters": 309
+        },
+        "messages": {
+          "hash": "49b4dbe0f2450b1bce09272396006a4f2dd4fee0db841d820feddbc5e356fde3",
+          "file": "/tutorials/audio/regras-clinica/messages.mp3",
+          "generatedAt": "2026-12-16T14:13:44.274Z",
+          "characters": 240
+        }
+      }
+    },
+    "dashboard-overview": {
+      "steps": {
+        "pending": {
+          "hash": "c351de07a953c5c8bc63084bebea291e99a2275c505d579e24363ab1b29737a3",
+          "file": "/tutorials/audio/painel-inicial/pending.mp3",
+          "generatedAt": "2026-12-16T14:13:46.733Z",
+          "characters": 200
+        },
+        "stats": {
+          "hash": "78b2ac9f2a26409c31c8de8bf6da4fe766be41759da0fdedfdaeae50cfb4d6c8",
+          "file": "/tutorials/audio/painel-inicial/stats.mp3",
+          "generatedAt": "2026-12-16T14:13:46.743Z",
+          "characters": 137
+        },
+        "indicators": {
+          "hash": "0fbb9a50b7ed538a41ea966e8136b4960a3aaccbe5acc6d579fdf1a69f344ff6",
+          "file": "/tutorials/audio/painel-inicial/indicators.mp3",
+          "generatedAt": "2026-12-16T14:13:47.133Z",
+          "characters": 260
         }
       }
     }

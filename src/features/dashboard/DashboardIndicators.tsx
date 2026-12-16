@@ -52,7 +52,7 @@ export function DashboardIndicators({ token, onOpenBilling }: Props) {
       tone: data.cirurgiasConsolidadas === 0 ? 'bad' : 'neutral' },
   ] : [];
 
-  return <section className="dashboard-section dashboard-indicators" aria-labelledby="dashboard-indicators-title" aria-busy={state.loading}>
+  return <section className="dashboard-section dashboard-indicators" data-tour="dashboard-indicators" aria-labelledby="dashboard-indicators-title" aria-busy={state.loading}>
     <div className="dashboard-indicators-head">
       <h3 id="dashboard-indicators-title"><Gauge size={21} aria-hidden="true" />Indicadores<small>pela data da consolidação</small></h3>
       <div className="dashboard-indicators-periods" role="group" aria-label="Período dos indicadores">

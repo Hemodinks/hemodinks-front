@@ -32,7 +32,7 @@ export function PatientListToolbar(props: PatientListToolbarProps) {
           {hasCriteria && <p className="patient-list-scope">Resultado da busca e dos filtros aplicados.</p>}
         </div>
         {props.canImportPatients && (
-          <Button className="patient-import-trigger" onClick={() => setImportOpen(true)}><FileUp size={17} aria-hidden="true" />Importar planilha</Button>
+          <Button className="patient-import-trigger" data-tour="patients-import" onClick={() => setImportOpen(true)}><FileUp size={17} aria-hidden="true" />Importar planilha</Button>
         )}
         {importOpen && <PatientImportDialog token={props.sessionToken} onImported={props.onRefresh} onClose={() => setImportOpen(false)} />}
       </div>

@@ -39,7 +39,7 @@ export function AppealTextsPanel({ session }: { session: AuthSession }) {
     return item.justificativaPersonalizada ? ' (texto da clínica)' : '';
   };
 
-  return <DataPanel className="system-settings-panel appeal-texts">
+  return <DataPanel className="system-settings-panel appeal-texts" data-tour="options-appeal-texts">
     <SettingsCardHeading icon={<FileText size={19} />} eyebrow="Passo 3" title="Textos da carta de recurso"
       description="Justificativa que já vem escrita na carta, conforme o motivo da glosa. Quem gera a carta ainda pode ajustar o texto." />
     {query.isPending && <p className="helper-text" role="status">Carregando motivos…</p>}

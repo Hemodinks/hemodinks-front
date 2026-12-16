@@ -143,13 +143,13 @@ export function registerCoreNavigationCases() {
     await page.getByLabel('Menu da clínica').getByRole('button', { name: 'Tutoriais interativos' }).click();
     await expect(page).toHaveURL(/\/tutoriais-interativos$/);
     await expect(page.getByRole('heading', { name: 'Tutoriais interativos', level: 2 })).toBeVisible();
-    await expect(page.getByText('15', { exact: true })).toBeVisible();
-    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(15);
+    await expect(page.getByText('22', { exact: true })).toBeVisible();
+    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(22);
     // Um único player na página; a galeria só troca o vídeo em destaque.
     await expect(page.locator('video')).toHaveCount(1);
 
     await page.getByRole('group', { name: 'Filtrar tutoriais por categoria' }).getByRole('button', { name: 'Faturamento' }).click();
-    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(6);
+    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(8);
     await page.getByRole('button', { name: /Relatórios — consulta analítica/ }).click();
     await expect(page).toHaveURL(/\/tutoriais-interativos\?tutorial=relatorios$/);
     await expect(page.getByRole('heading', { name: 'Relatórios — consulta analítica', level: 3 })).toBeVisible();
@@ -186,7 +186,7 @@ export function registerCoreNavigationCases() {
   test('todos os tutoriais registrados possuem configuração e alvos estáveis', async ({ page }) => {
     test.slow();
     await mockApi(page, superAdminSession);
-    expect(Object.keys(TUTORIALS)).toHaveLength(15);
+    expect(Object.keys(TUTORIALS)).toHaveLength(22);
     for (const tutorial of Object.values(TUTORIALS)) {
       expect(tutorial.steps.length).toBeGreaterThanOrEqual(3);
       expect(tutorial.steps.every((step) => step.target.startsWith('[data-tour="'))).toBe(true);

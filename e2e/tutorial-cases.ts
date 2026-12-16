@@ -234,7 +234,9 @@ export function registerTutorialCases() {
   });
 
   // Tutoriais guiados das telas novas: todas as etapas existem no computador e no celular.
-  for (const [id, path] of [['insurer-rules', '/opcoes'], ['receivables', '/historico-faturamento'], ['agreed-values', '/historico-faturamento']] as const) {
+  for (const [id, path] of [['insurer-rules', '/opcoes'], ['receivables', '/historico-faturamento'], ['agreed-values', '/historico-faturamento'],
+    ['doctor-statement', '/historico-faturamento'], ['insurer-reconciliation', '/faturamento-medico'], ['clinic-rules', '/opcoes'], ['dashboard-overview', '/dashboard'],
+    ['patient-import', '/pacientes'], ['repeat-surgery', '/pacientes'], ['glosa-appeal', '/pacientes']] as const) {
     for (const width of [1440, 390]) {
       test(`tutorial guiado ${id} conclui em ${width}px`, async ({ page }, testInfo) => {
         await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
@@ -250,6 +252,15 @@ export function registerTutorialCases() {
           total: { quantidade: 0, valor: 0, ate30: 0, de31a60: 0, de61a90: 0, acima90: 0 }, convenios: [], minimoPagamentos: 3, prazoMedioClinicaDias: null, amostraClinica: 0,
           previsao: { atrasado: 0, proximos30: 0, de31a60: 0, de61a90: 0, depois90: 0, semPrevisao: 0 },
         } }));
+        await page.route('**/api/motivos-glosa/', route => route.fulfill({ json: [{ id: 1, descricao: 'Documentação incompleta', justificativaRecurso: 'Segue a documentação.', justificativaPersonalizada: false }] }));
+        await page.route('**/api/faturamentos-medicos/extrato-medico?**', route => route.fulfill({ json: {
+          medicoUserId: 7, medico: 'Dra. Teste', ano: 2026, mes: 11, resumo: { cirurgias: 0, faturado: 0, pago: 0, glosado: 0, aReceber: 0, pagasSemValor: 0 }, cirurgias: [], participacoesAuxiliar: [],
+        } }));
+        await page.route('**/api/pacientes/*/carta-recurso-glosa', route => route.fulfill({ json: {
+          clinica: 'Clínica Teste', clinicaCnpj: null, paciente: 'Paciente Fictício', convenio: 'Unimed', medico: 'Dra. Teste', hospital: 'Hospital Central', dataAtendimento: '2026-11-03T00:00:00',
+          guiaAutorizacao: 'G-1', guiaInternacaoOuSadt: null, procedimentos: [{ codigo: '30906011', descricao: 'Procedimento fictício' }], valorGlosa: 100, pagamentoRegistrado: true,
+          motivoGlosa: 'Documentação incompleta', justificativa: 'Segue a documentação.', dataGlosa: '2026-11-20', prazoRecursoGlosa: '2026-12-20', dataEnvioRecursoGlosa: null,
+        } }));
         const tutorial = TUTORIALS[id];
         await loginViaUi(page, path);
         await page.getByRole('complementary', { name: 'Ajuda contextual' }).getByRole('button', { name: /abrir ajuda/i }).click();
@@ -258,6 +269,19 @@ export function registerTutorialCases() {
         for (const [index, step] of tutorial.steps.entries()) {
           await expect(mission).toContainText(`Etapa ${index + 1} de ${tutorial.steps.length}`);
           await expect(page.locator(step.target)).toBeVisible();
+          // Espera a rolagem suave terminar: a posição final precisa mostrar o balão inteiro e a área destacada.
+          await page.evaluate(() => new Promise<void>((resolve) => {
+            let last = ''; let stable = 0;
+            const check = () => {
+              const box = document.querySelector('.driver-active-element')?.getBoundingClientRect();
+              const now = `${box?.top}|${document.querySelector('.tutorial-mission-popover')?.getBoundingClientRect().top}`;
+              stable = now === last ? stable + 1 : 0; last = now;
+              if (stable > 15) resolve(); else requestAnimationFrame(check);
+            };
+            check();
+          }));
+          await expect(page.locator(step.target)).toBeInViewport();
+          await expect(mission).toBeInViewport({ ratio: 1 });
           await page.screenshot({ path: testInfo.outputPath(`${id}-${width}-${index + 1}.png`) });
           if (step.id === 'list') await page.locator(step.target).getByRole('button').first().click();
           else if (step.action === 'click') await page.locator(step.target).click();

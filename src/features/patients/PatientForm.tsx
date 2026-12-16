@@ -147,11 +147,11 @@ export function PatientForm({
           <h2>{editingPacienteId ? formReadOnly ? 'Visualizar paciente' : 'Editar paciente' : 'Novo paciente'}</h2>
           {editingPaciente && <p className="patient-form-patient-name">{formatPersonName(editingPaciente.nomePaciente)}</p>}
         </div>
-        <div className="panel-title-actions">
+        <div className="panel-title-actions" data-tour="patients-file-actions">
           {editingPaciente && onScheduleInAgenda && <Button variant="ghost" className="patient-form-schedule" onClick={onScheduleInAgenda} disabled={pacienteFormLoading} aria-label="Agendar na agenda">
             <CalendarPlus size={16} aria-hidden="true" />Agendar<span className="patient-form-schedule-suffix">na agenda</span>
           </Button>}
-          {editingPaciente && onRepeatSurgery && <Button variant="ghost" className="patient-form-repeat" onClick={onRepeatSurgery} disabled={pacienteFormLoading} aria-label="Repetir cirurgia"
+          {editingPaciente && onRepeatSurgery && <Button variant="ghost" className="patient-form-repeat" data-tour="patients-repeat" onClick={onRepeatSurgery} disabled={pacienteFormLoading} aria-label="Repetir cirurgia"
             title="Abre um cadastro novo com a equipe, o hospital, o convênio, o OPME e os procedimentos desta cirurgia">
             <Repeat2 size={16} aria-hidden="true" />Repetir<span className="patient-form-schedule-suffix">cirurgia</span>
           </Button>}
