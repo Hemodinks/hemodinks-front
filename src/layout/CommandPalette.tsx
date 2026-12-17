@@ -6,6 +6,7 @@ import type { Paciente } from '../types';
 import { Modal } from '../shared/components/Modal';
 import { formatPersonName } from '../shared/utils/formatters';
 import './styles/command-palette.css';
+import { trackUsage } from '../features/usage/usageTracker';
 
 export type CommandPaletteModule = { id: string; label: string; icon: LucideIcon; onOpen: () => void };
 type Props = {
@@ -27,6 +28,8 @@ const formatDay = (value?: string | null) => value && /^\d{4}-\d{2}-\d{2}/.test(
 // na mesma API da lista (mesmo escopo e permissões). Padrão combobox + listbox: setas, Enter e Esc (#372).
 export function CommandPalette({ token, modules, onOpenPatient, onClose }: Props) {
   const ids = useId();
+  // Uso do sistema: a paleta monta ao abrir.
+  useEffect(() => { trackUsage('acao:paleta-comandos'); }, []);
   const [term, setTerm] = useState('');
   const [active, setActive] = useState(0);
   const [patients, setPatients] = useState<PatientState>({ term: '', items: [], failed: false });

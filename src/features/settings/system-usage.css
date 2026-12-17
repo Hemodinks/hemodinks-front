@@ -1,0 +1,96 @@
+/* Opções → Uso do sistema (SuperAdmin). Acento pelo token do Visual do sistema (--teal); sem cor fixa. */
+.system-usage { display: grid; gap: 16px; min-width: 0; }
+.system-usage-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.system-usage-heading { display: grid; gap: 4px; min-width: 0; }
+.system-usage-heading h2 { margin: 0; }
+.system-usage-hint { margin: 0; color: var(--muted); font-size: .85rem; }
+.system-usage-actions { display: flex; flex-shrink: 0; gap: 8px; }
+
+.system-usage-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.system-usage-periods { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+.system-usage-periods button { min-height: 36px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-weight: 700; }
+.system-usage-periods button.active { border-color: var(--line); background: var(--panel-strong); color: var(--ink); box-shadow: inset 0 -2px 0 var(--teal); }
+.system-usage-field { display: grid; gap: 4px; min-width: 180px; color: var(--muted); font-size: .78rem; font-weight: 700; }
+.system-usage-field select { min-height: 40px; }
+.system-usage-check { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--ink); font-size: .88rem; font-weight: 700; }
+.system-usage-check input { width: 18px; height: 18px; accent-color: var(--teal); }
+
+.system-usage-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.system-usage-kpis li { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.system-usage-kpis li:has(.system-usage-kpi-action) { padding: 0; }
+.system-usage-kpi-action { display: grid; gap: 4px; width: 100%; height: 100%; padding: 12px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+.system-usage-kpi-action:hover { background: color-mix(in srgb, var(--teal) 8%, transparent); }
+.system-usage-kpi-action.is-active { background: color-mix(in srgb, var(--teal) 14%, transparent); box-shadow: inset 0 0 0 2px var(--teal); }
+.system-usage-kpi-action:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.system-usage-kpi-action small { color: var(--muted); font-size: .74rem; font-weight: 700; }
+.system-usage-kpis span { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.system-usage-kpis strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.system-usage-kpis .system-usage-kpi-compare { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--muted); font-size: .74rem; font-weight: 700; }
+
+/* Variação contra o período anterior: texto e sinal carregam o sentido; a cor só reforça. */
+.system-usage-delta { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; font-size: .76rem; font-weight: 800;
+  font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--soft); color: var(--muted); }
+.system-usage-delta.is-up, .system-usage-delta.is-new { background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--teal) 45%, transparent); }
+.system-usage-delta.is-down { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent); }
+.system-usage-muted { color: var(--muted); font-size: .82rem; }
+.system-usage-clinics summary { width: fit-content; min-height: 28px; display: flex; align-items: center; color: var(--teal); font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.system-usage-clinics ul { display: grid; gap: 4px; min-width: 180px; margin: 6px 0 0; padding: 0; list-style: none; font-size: .8rem; }
+.system-usage-clinics li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.system-usage-clinics li strong { font-variant-numeric: tabular-nums; }
+
+.system-usage-chart-section { display: grid; gap: 8px; }
+.system-usage-chart-section h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; }
+.system-usage-chart-section h3 svg { flex-shrink: 0; color: var(--teal); }
+.system-usage-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 14px 14px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.system-usage-axis { display: flex; flex-direction: column; justify-content: space-between; height: 150px; color: var(--muted); font-size: .68rem; text-align: right; font-variant-numeric: tabular-nums; }
+.system-usage-plot { position: relative; display: grid; align-items: end; height: 150px; border-bottom: 1px solid var(--line);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px) 0 0 / 100% 50%; }
+.system-usage-bar-slot { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; height: 100%; padding: 0 1px; border: 0; border-radius: 4px; background: transparent; cursor: default; }
+.system-usage-bar-slot.is-active, .system-usage-bar-slot:hover { background: color-mix(in srgb, var(--soft) 70%, transparent); }
+.system-usage-bar-slot:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.system-usage-bar { width: min(14px, 100%); border-radius: 4px 4px 0 0; background: var(--teal); }
+.system-usage-tooltip { position: absolute; top: 4px; z-index: 2; display: grid; gap: 2px; min-width: 150px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel-strong); box-shadow: var(--shadow); color: var(--ink); font-size: .75rem; pointer-events: none; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.system-usage-tooltip span { color: var(--muted); }
+.system-usage-data summary { width: fit-content; min-height: 32px; display: flex; align-items: center; color: var(--teal); font-size: .8rem; cursor: pointer; }
+.system-usage-data table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.system-usage-data th, .system-usage-data td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+
+.system-usage-table-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.system-usage-table-tools .search-box { flex: 0 1 360px; min-width: 220px; }
+.system-usage-mobile-sort { display: none; }
+.system-usage-table { min-width: 0; }
+.system-usage-table th:nth-child(2), .system-usage-table td:nth-child(2) { width: 90px; }
+.system-usage-table th:nth-child(4), .system-usage-table td:nth-child(4) { width: 110px; }
+.system-usage-table th:nth-child(5), .system-usage-table td:nth-child(5) { width: 140px; }
+.system-usage-table th:nth-child(6), .system-usage-table td:nth-child(6) { width: 200px; }
+.system-usage-table td { vertical-align: middle; }
+.system-usage-table tr.is-stale td:first-child strong { color: var(--muted); }
+.system-usage-amount { display: grid; grid-template-columns: minmax(60px, 1fr) 64px; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+.system-usage-amount-value { display: grid; justify-items: end; gap: 2px; line-height: 1.2; }
+.system-usage-amount-value small { color: var(--muted); font-size: .74rem; font-weight: 700; }
+.system-usage-amount-track { height: 8px; overflow: hidden; border-radius: 999px; background: var(--soft); }
+.system-usage-amount-track span { display: block; height: 100%; border-radius: 999px; background: var(--teal); }
+/* Rótulo e data empilhados com respiro (antes a data encostava no "Hoje"). */
+.system-usage-last { display: grid; gap: 3px; line-height: 1.25; white-space: nowrap; }
+.system-usage-last strong { font-weight: 700; }
+.system-usage-last small { color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
+.system-usage-empty { color: var(--muted); text-align: center; }
+
+@media (max-width: 900px) {
+  .system-usage-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .system-usage-table-tools { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .system-usage-table-tools .search-box { min-width: 0; }
+  .system-usage-mobile-sort { display: grid; }
+  .system-usage-table th:nth-child(n), .system-usage-table td:nth-child(n) { width: auto; }
+  .system-usage-last { justify-items: start; }
+  .system-usage-filters { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .system-usage-periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .system-usage-field { min-width: 0; }
+  .system-usage-chart { padding: 10px 8px 8px; }
+  .system-usage-bar-slot { padding: 0; }
+  .system-usage-kpis strong { font-size: 1.15rem; }
+  .system-usage-clinics ul { min-width: 0; }
+}

@@ -7,6 +7,7 @@ import { summarizeBillingRecords } from '../../billing/billingAnalytics';
 import { formatCurrency } from '../../../shared/utils/formatters';
 import type { ReportExportDetailLevel, ReportExportFormat, ReportRecord } from '../reportTypes';
 import { agreedValuePdfColumns, getReportSurgeryTypeRows, reportSurgeryTypeHeaders, getReportColumns, getReportExportRows, getReportFileName, getReportPendingRows, reportColumns, reportPendingHeaders } from './reportExportData';
+import { trackUsage } from '../../usage/usageTracker';
 
 type Options = {
   format: ReportExportFormat;
@@ -107,6 +108,7 @@ async function createReportPdf(records: ReportRecord[], identity: ReportIdentity
 }
 
 export async function exportReport({ format, records: sourceRecords, companyName, sessionToken, contextLines, detailLevel = 'complete', includeAgreedValues = false, shouldContinue }: Options) {
+  trackUsage('acao:exportar-relatorio');
   const records = structuredClone(sourceRecords);
   const epoch = sessionEpoch();
   const isCurrent = () => epoch === sessionEpoch() && (shouldContinue?.() ?? true);

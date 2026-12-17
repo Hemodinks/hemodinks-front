@@ -26,4 +26,5 @@ export * from "./systemSettingsService";
 export * from "./teamsService";
 export * from "./usersService";
 export * from "./supportService";
+export * from "./usageService";
 export * from "./whatsappService";

@@ -4,10 +4,12 @@ import type { ReportIdentity } from '../../shared/export/reportIdentity';
 import { formatCurrency, toDisplayDate } from '../../shared/utils/formatters';
 import { pluralize } from '../../shared/utils/pluralize';
 import { getStatementStatus, STATEMENT_NOTE } from './doctorStatement';
+import { trackUsage } from '../usage/usageTracker';
 
 const MONEY = { halign: 'right' } as const;
 
 export async function createDoctorStatementPdf(data: ExtratoMedico, identity: ReportIdentity) {
+  trackUsage('acao:extrato-medico');
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const document = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
   const drawnPages = new Set<number>();

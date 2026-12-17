@@ -21,6 +21,7 @@ import { AppModals } from './AppModals';
 import { buildBreadcrumbItems, getAppTitle } from './appViewMeta';
 import { ClinicCnpjWarning } from '../features/clinics/ClinicCnpjWarning';
 import { ConsolidationDatePendingWarning } from '../features/patients/ConsolidationDatePendingWarning';
+import { useUsageTracking } from '../features/usage/useUsageTracking';
 
 type Navigation = {
   openDashboard: () => void; openUsersList: () => void; openMyProfile: () => void;
@@ -58,6 +59,7 @@ type Props = {
 
 export function AuthenticatedAppContent({ session, activeView, moduleMode, isBusy, theme, appChrome, usersDomain, patientsDomain, medicalGroupsDomain, navigation, sortHandlers, confirmationDialog, onThemeToggle, onThemeChange, onLogout, onClinicSelected }: Props) {
   const access = useAppAccess();
+  useUsageTracking(session, activeView, moduleMode);
   const activeUsersCount = appChrome.dashboardSummary?.activeUsersCount ?? 0;
   const activePatientsCount = appChrome.dashboardSummary?.activePatientsCount ?? patientsDomain.pacientesTotalItems;
   const pendingPaymentsCount = appChrome.dashboardSummary?.pendingPaymentsCount ?? 0;

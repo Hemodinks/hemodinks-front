@@ -1,6 +1,7 @@
 import type { AgendaEvent } from '../../types';
 import { downloadBlob } from '../../shared/utils/downloadFile';
 import { eventEndDate, eventStartDate } from './agendaUtils';
+import { trackUsage } from '../usage/usageTracker';
 
 // #416: "Adicionar à minha agenda". O evento sai do sistema e fica no calendário pessoal, então leva só o mínimo:
 // "Cirurgia — iniciais", data, hora e hospital. Nunca o título/descrição livres do evento (podem ter nome completo,
@@ -81,6 +82,7 @@ export function googleCalendarUrl(event: CalendarExportEvent) {
 }
 
 export function downloadIcs(event: CalendarExportEvent) {
+  trackUsage('acao:exportar-evento-calendario');
   const day = event.start.slice(0, 8);
   downloadBlob(new Blob([buildIcs(event)], { type: 'text/calendar;charset=utf-8' }), `cirurgia-${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}.ics`);
 }

@@ -38,6 +38,9 @@ export function createServicesMock() {
     updateAgendaEvent: vi.fn(),
     getDashboardNotifications: vi.fn(),
     getPlatformNotifications: vi.fn(),
+    // Uso do sistema: o rastreador envia em segundo plano; sem mock, uma chamada real poderia falhar no meio dos testes.
+    sendUsageEvents: vi.fn(async () => undefined),
+    getPlatformUsage: vi.fn(),
     markPlatformNotificationsAsRead: vi.fn(),
     sendSupportMessage: vi.fn(),
     getDashboardSummary: vi.fn(),
