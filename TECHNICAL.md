@@ -100,13 +100,14 @@ Rotas internas (`src/routes.ts`; acesso calculado em `src/app/appAccess.ts` e di
 | `/usuarios` | `users` | Administrador, SuperAdministrador e Equipe, com modulo `usuarios` |
 | `/meu-cadastro` | `profile` | Medico e Paciente |
 | `/pacientes` | `patients` | licenca `Pacientes.Visualizar` (medico sempre) e modulo `pacientes`; Paciente e equipe sem operador em leitura |
+| `/auditoria-pacientes` | `patientAudit` | Administrador e SuperAdministrador, com acesso a `/pacientes` |
 | `/faturamento-medico` | `billing` | Administrador, SuperAdministrador, Medico, Controller e Equipe com modulo `faturamento` |
 | `/historico-faturamento` | `billingHistory` | mesmas regras do faturamento |
 | `/relatorios` | `reports` | mesmas regras do faturamento |
 | `/tutoriais-interativos` | `tutorials` | qualquer sessao |
 | `/grupos-medicos` | `medicalGroups` | Administrador, SuperAdministrador e Controller, com modulo `grupos-medicos` |
 | `/agenda` | `agenda` | todos os perfis com modulo `agenda` |
-| `/opcoes` | `settings` | Administrador e SuperAdministrador; `/configuracoes` permanece como alias legado |
+| `/opcoes` | `settings` | todos os perfis, exceto Paciente; abas administrativas so para Administrador e SuperAdministrador (Sessoes ativas: so SuperAdministrador); `/configuracoes` permanece como alias legado |
 | `/clinicas` | `clinics` | Administrador (propria clinica) e SuperAdministrador |
 
 O SuperAdministrador ignora o plano `Parcial` na interface; os demais perfis so veem modulos contratados.
