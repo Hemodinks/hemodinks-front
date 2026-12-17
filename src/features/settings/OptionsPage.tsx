@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { IdentityChangedHandler } from '../../shared/identityChange';
-import { Activity, Handshake, History, Shield, SlidersHorizontal, Users } from 'lucide-react';
+import { Activity, BarChart3, Handshake, History, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import type { Theme } from '../../appTypes';
 import type { AuthSession } from '../../types';
 import { MonitoringPage } from './MonitoringPage';
@@ -12,6 +12,9 @@ import { SettingsAuditPanel } from './SettingsAuditPanel';
 import { AgreedValueSettingsPanel } from './AgreedValueSettingsPanel';
 import { AppealTextsPanel } from './AppealTextsPanel';
 import { ConvenioRulesPanel } from './ConvenioRulesPanel';
+import { SystemUsagePanel } from './SystemUsagePanel';
+import { trackScreen } from '../usage/usageTracker';
+import type { UsageKey } from '../../services';
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID } from '../../shared/utils/formatterConstants';
 import './settings.css';
 import './options-layout.css';
@@ -21,9 +24,17 @@ type OptionsPageProps = {
   theme: Theme;
   onThemeChange: (theme: Theme) => void;
   onPasswordChanged: IdentityChangedHandler;
+  // Nome da clínica no cabeçalho da planilha de uso do sistema.
+  companyName?: string;
 };
 
-type OptionsSection = 'configuracoes' | 'convenios' | 'auditoria' | 'monitoramento' | 'seguranca' | 'sessoes';
+type OptionsSection = 'configuracoes' | 'convenios' | 'auditoria' | 'monitoramento' | 'seguranca' | 'sessoes' | 'uso';
+
+// Uso do sistema: cada aba de Opções conta como uma tela.
+const SECTION_USAGE: Record<OptionsSection, UsageKey> = {
+  configuracoes: 'tela:opcoes-configuracoes', convenios: 'tela:opcoes-convenios', auditoria: 'tela:opcoes-auditoria',
+  monitoramento: 'tela:opcoes-monitoramento', seguranca: 'tela:opcoes-seguranca', sessoes: 'tela:opcoes-sessoes', uso: 'tela:opcoes-uso-sistema',
+};
 
 // Abas num seletor segmentado único (antes quatro botões coloridos). A aba fica no endereço (?aba=) para recarregar
 // ou voltar sem perder o lugar. Monitoramento e Eventos de segurança só aparecem para Administrador e
@@ -41,6 +52,7 @@ export function OptionsPage(props: OptionsPageProps) {
     { id: 'monitoramento', label: 'Monitoramento', icon: <Activity size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-blue)' },
     { id: 'seguranca', label: 'Eventos de segurança', icon: <Shield size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--blood)' },
     { id: 'sessoes', label: 'Sessões ativas', icon: <Users size={17} aria-hidden="true" />, visible: isSuperAdmin, tint: 'var(--hue-sky)' },
+    { id: 'uso', label: 'Uso do sistema', icon: <BarChart3 size={17} aria-hidden="true" />, visible: isSuperAdmin, tint: 'var(--teal)' },
   ];
   const visibleTabs = tabs.filter((tab) => tab.visible);
   const location = useLocation();
@@ -50,6 +62,7 @@ export function OptionsPage(props: OptionsPageProps) {
   // Caminho explícito: o AppContent fica numa rota "*", e um destino só com "?aba=" seria resolvido a partir de "/".
   const select = (id: OptionsSection) => navigate(
     { pathname: location.pathname, search: id === 'configuracoes' ? '' : `?aba=${id}` }, { replace: true });
+  useEffect(() => { trackScreen(SECTION_USAGE[section]); }, [section]);
 
   return (
     <section className="workspace options-workspace">
@@ -63,6 +76,7 @@ export function OptionsPage(props: OptionsPageProps) {
       </nav>}
 
       {section === 'sessoes' ? <ActiveSessionsPanel session={props.session} />
+        : section === 'uso' ? <SystemUsagePanel session={props.session} companyName={props.companyName} />
         : section === 'convenios' ? <div className="options-convenios">
             <AgreedValueSettingsPanel session={props.session} />
             <ConvenioRulesPanel session={props.session} />

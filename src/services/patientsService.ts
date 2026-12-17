@@ -9,6 +9,7 @@ import type {
 } from '../types';
 import { del, get, getBlob, post, put, upload } from './api';
 import { buildListQueryParams } from './queryParams';
+import { withUsageSignal } from './usageSignal';
 
 export function getPacientes(token: string, query?: PacienteListQuery) {
   return get<PagedResult<Paciente>>('/api/pacientes/', token, {
@@ -61,11 +62,11 @@ export function confirmImportacaoPacientes(token: string, file: File) {
 }
 
 export function createPaciente(payload: PacientePayload, token: string) {
-  return post<Paciente>('/api/pacientes/', payload, token);
+  return withUsageSignal(post<Paciente>('/api/pacientes/', payload, token), 'acao:salvar-paciente');
 }
 
 export function updatePaciente(id: number, payload: PacientePayload, token: string) {
-  return put<Paciente>(`/api/pacientes/${id}`, payload, token);
+  return withUsageSignal(put<Paciente>(`/api/pacientes/${id}`, payload, token), 'acao:salvar-paciente');
 }
 
 // A API inativa o paciente (prontuario e arquivos preservados); so Administrador. Motivo obrigatorio (ate 500).

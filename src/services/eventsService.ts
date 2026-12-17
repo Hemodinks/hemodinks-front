@@ -5,6 +5,7 @@ import type {
   AgendaNotificationRecipientOptions,
 } from '../types';
 import { del, get, post, put } from './api';
+import { withUsageSignal } from './usageSignal';
 
 export type AgendaEventFilters = { search?: string; userId?: number; isCompleted?: boolean };
 
@@ -31,11 +32,11 @@ export function getAgendaEvents(token: string, from?: string, to?: string, filte
 }
 
 export function createAgendaEvent(payload: AgendaEventPayload, token: string) {
-  return post<AgendaEvent>('/api/events/', payload, token);
+  return withUsageSignal(post<AgendaEvent>('/api/events/', payload, token), 'acao:salvar-evento-agenda');
 }
 
 export function updateAgendaEvent(id: number, payload: AgendaEventPayload, token: string) {
-  return put<AgendaEvent>(`/api/events/${id}`, payload, token);
+  return withUsageSignal(put<AgendaEvent>(`/api/events/${id}`, payload, token), 'acao:salvar-evento-agenda');
 }
 
 export function completeAgendaEvent(id: number, token: string) {

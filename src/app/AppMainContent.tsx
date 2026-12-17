@@ -375,6 +375,7 @@ export function AppMainContent({
           theme={theme}
           onThemeChange={onThemeChange}
           onPasswordChanged={onPasswordChanged}
+          companyName={companyName}
         />
       ) : (
         <AgendaPage

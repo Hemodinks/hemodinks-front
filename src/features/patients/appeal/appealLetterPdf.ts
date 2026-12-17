@@ -3,6 +3,7 @@ import type { CartaRecursoGlosa } from '../../../services';
 import { addPdfReportFooters, drawPdfReportHeader, drawPdfSectionTitle, PDF_REPORT_BODY_START, PDF_REPORT_MARGIN } from '../../../shared/export/pdfReport';
 import type { ReportIdentity } from '../../../shared/export/reportIdentity';
 import { formatCurrency, toDisplayDate } from '../../../shared/utils/formatters';
+import { trackUsage } from '../../usage/usageTracker';
 
 const LINE = 15;
 const LABEL_WIDTH = 150;
@@ -29,6 +30,7 @@ export function getAppealLetterRows(letter: CartaRecursoGlosa): [string, string]
 }
 
 export async function createAppealLetterPdf(letter: CartaRecursoGlosa, value: number, justification: string, identity: ReportIdentity): Promise<jsPDF> {
+  trackUsage('acao:carta-recurso-glosa');
   const { jsPDF } = await import('jspdf');
   const document = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
   const width = document.internal.pageSize.getWidth() - PDF_REPORT_MARGIN * 2;

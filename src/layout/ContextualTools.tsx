@@ -7,6 +7,7 @@ import { CONTEXTUAL_FLOWS } from './contextualFlows';
 import { ContextualFlowDrawer } from './ContextualFlowDrawer';
 import { ContextualToolTrigger } from './ContextualToolTrigger';
 import './styles/contextual-tools.css';
+import { trackUsage } from '../features/usage/usageTracker';
 
 export function ContextualTools({ activeView }: { activeView: AppView }) {
   const { visible } = useCalculatorPreference();
@@ -38,11 +39,11 @@ export function ContextualTools({ activeView }: { activeView: AppView }) {
       <ContextualToolTrigger ref={helpTrigger} expanded={active === 'help'} panelId={helpId} className="contextual-tool-help"
         aria-label={active === 'help' ? 'Como usar: fechar ajuda da tela' : `Como usar: abrir ajuda de ${CONTEXTUAL_FLOWS[activeView].title}`}
         data-tour="help-menu" icon={active === 'help' ? <X size={21} /> : <CircleHelp size={21} />}
-        onClick={() => setOpen(current => current === 'help' ? null : 'help')}>Como usar</ContextualToolTrigger>
+        onClick={() => { if (open !== 'help') trackUsage('acao:como-usar'); setOpen(current => current === 'help' ? null : 'help'); }}>Como usar</ContextualToolTrigger>
       {visible && <ContextualToolTrigger ref={calculatorTrigger} expanded={active === 'calculator'} panelId={calculatorId}
         aria-label={active === 'calculator' ? 'Fechar calculadora' : 'Abrir calculadora'}
         icon={active === 'calculator' ? <X size={21} /> : <CalculatorIcon size={21} />}
-        onClick={() => setOpen(current => current === 'calculator' ? null : 'calculator')}>Calculadora</ContextualToolTrigger>}
+        onClick={() => { if (open !== 'calculator') trackUsage('acao:calculadora'); setOpen(current => current === 'calculator' ? null : 'calculator'); }}>Calculadora</ContextualToolTrigger>}
     </div>
     <div className="contextual-tool-panels">
       <div id={helpId} hidden={active !== 'help'}>

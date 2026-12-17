@@ -8,6 +8,7 @@ import { TutorialAudioPlayer, type TutorialAudioState } from './TutorialAudioPla
 import { getTutorialNarration } from './tutorialNarration';
 import type { TutorialConfig, TutorialStep } from './tutorialTypes';
 import './tutorials.css';
+import { trackUsage } from '../usage/usageTracker';
 
 type TutorialContextValue = {
   activeTutorialId: string | null;
@@ -367,6 +368,7 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
   }, [activeView, allowedTutorialIds, playStepNarration, renderExtraControls, stop]);
 
   const startTutorial = useCallback((id: string) => {
+    trackUsage('acao:tutorial-iniciado');
     const attempt = ++startAttemptRef.current;
     Promise.all([loadDriver(), loadRegistry()]).then(
       ([driver, tutorials]) => {

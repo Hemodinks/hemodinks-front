@@ -13,6 +13,7 @@ import {
   getPatientFormExportFileName,
   pacienteFormExportColumns,
 } from './patientExportData';
+import { trackUsage } from '../../usage/usageTracker';
 
 type ExportPatientFormOptions = {
   format: PacienteExportFormat;
@@ -261,6 +262,7 @@ export async function exportPatientForm({
   sessionToken,
   observations = [],
 }: ExportPatientFormOptions) {
+  trackUsage('acao:exportar-ficha-paciente');
   const epoch = sessionEpoch();
   const fileName = getPatientFormExportFileName(format, formData.nomePaciente);
   const identity = await resolveReportIdentity({

@@ -13,6 +13,7 @@ import {
   type ImportacaoPacientesSituacao,
 } from '../../services';
 import './styles/patient-import.css';
+import { trackUsage } from '../usage/usageTracker';
 
 // #544: rótulo e tom de cada situação devolvida pela API; tom segue os selos de status do sistema.
 const SITUACOES: Record<ImportacaoPacientesSituacao, { label: string; tone: 'ok' | 'warning' | 'inactive' | 'active' }> = {
@@ -50,7 +51,10 @@ export function PatientImportDialog({ token, onImported, onClose }: { token: str
     mutationFn: (selected: File) => confirmImportacaoPacientes(token, selected),
     onSuccess: (data) => {
       setPreview(data);
-      if (data.importados > 0) onImported();
+      if (data.importados > 0) {
+        trackUsage('acao:importar-pacientes');
+        onImported();
+      }
     },
   });
 
