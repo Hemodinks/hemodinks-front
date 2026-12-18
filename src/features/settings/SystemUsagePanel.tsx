@@ -137,7 +137,7 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
   return (
     <DataPanel>
       <section className="system-usage" aria-labelledby="system-usage-title">
-        <div className="system-usage-header">
+        <div className="system-usage-header" data-tour="system-usage-overview">
           <div className="system-usage-heading">
             <span className="eyebrow">Uso do sistema</span>
             <h2 id="system-usage-title">Telas e funcionalidades mais usadas</h2>
@@ -146,7 +146,7 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
               Guardado por {data?.retencaoMeses ?? 13} meses, a partir da ativação da contagem.
             </p>
           </div>
-          <div className="system-usage-actions">
+          <div className="system-usage-actions" data-tour="system-usage-actions">
             <IconButton label={exporting ? 'Gerando planilha…' : 'Exportar planilha'} onClick={() => void handleExport()} disabled={!data || exporting}>
               <Download size={18} />
             </IconButton>
@@ -156,7 +156,7 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
           </div>
         </div>
 
-        <div className="system-usage-filters">
+        <div className="system-usage-filters" data-tour="system-usage-filters">
           <div className="system-usage-periods" role="group" aria-label="Período">
             {USAGE_PERIODS.map((value) => (
               <button key={value} type="button" className={period === value ? 'active' : ''} aria-pressed={period === value} onClick={() => { setPeriod(value); resetPages(); }}>

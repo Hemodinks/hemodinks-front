@@ -42,6 +42,18 @@ const TUTORIAL_VIDEOS: TutorialVideo[] = [
   { slug: 'agenda-notificacoes', category: 'Agenda', title: 'Agenda e notificações', description: 'Cadastre eventos e configure os avisos.', duration: '0:58', tourId: 'agenda-notifications' },
   { slug: 'cadastro-clinica', category: 'Plataforma', title: 'Cadastro de uma clínica', description: 'Configure identidade, plano e administrador inicial.', duration: '0:53', tourId: 'clinic-registration' },
   { slug: 'equipe-identificacao', category: 'Plataforma', title: 'Equipe e tipos de identificação', description: 'Entenda o acesso coletivo e os modos de identificação.', duration: '0:51', tourId: 'team-identification' },
+  { slug: 'ajuda-atalhos', category: 'Acesso', title: 'Ajuda, busca rápida e suporte', description: 'Como usar, Ctrl+K, calculadora e falar com o suporte.', tourId: 'everyday-tools' },
+  { slug: 'minha-conta', category: 'Acesso', title: 'Minha conta e preferências', description: 'Tema, cores, Painel e a segurança da sua conta.', tourId: 'my-account' },
+  { slug: 'meu-cadastro', category: 'Acesso', title: 'Meu cadastro', description: 'Atualize a sua foto e os seus dados.', tourId: 'my-profile' },
+  { slug: 'exportar-pacientes', category: 'Pacientes', title: 'Exportar pacientes', description: 'Lista ou ficha individual, em PDF ou planilha.', tourId: 'patient-export' },
+  { slug: 'auditoria-pacientes', category: 'Pacientes', title: 'Auditoria de pacientes', description: 'Quem incluiu, alterou, inativou ou reativou.', tourId: 'patient-audit' },
+  { slug: 'grupos-medicos', category: 'Clínica', title: 'Grupos médicos', description: 'Reúna médicos para avisá-los de uma vez pela agenda.', tourId: 'medical-groups' },
+  { slug: 'agenda-calendario', category: 'Agenda', title: 'Eventos na sua agenda', description: 'Leve eventos ao Google Agenda ou ao celular.', tourId: 'agenda-calendar' },
+  { slug: 'auditoria-configuracoes', category: 'Administração', title: 'Auditoria de configurações', description: 'Quem mudou tema, senha, e-mail ou duas etapas.', tourId: 'settings-audit' },
+  { slug: 'monitoramento', category: 'Administração', title: 'Monitoramento de erros', description: 'Consulte e limpe os erros técnicos registrados.', tourId: 'monitoring' },
+  { slug: 'eventos-seguranca', category: 'Administração', title: 'Eventos de segurança', description: 'Acompanhe tentativas de acesso recusadas.', tourId: 'security-events' },
+  { slug: 'sessoes-ativas', category: 'Plataforma', title: 'Sessões ativas', description: 'Veja quem está online em cada clínica.', tourId: 'active-sessions' },
+  { slug: 'uso-sistema', category: 'Plataforma', title: 'Uso do sistema', description: 'Telas e funcionalidades mais e menos usadas.', tourId: 'system-usage' },
   { slug: 'troca-clinica', category: 'Plataforma', title: 'Troca de clínica', description: 'Alterne o contexto da sessão com segurança.', duration: '0:38', tourId: 'clinic-switch' },
 ];
 
@@ -89,7 +101,7 @@ export function TutorialsPage() {
   };
 
   return (
-    <section className="workspace tutorials-library" aria-labelledby="tutorials-title">
+    <section className="workspace tutorials-library" data-tour="tutorials-library" aria-labelledby="tutorials-title">
       <header className="tutorials-library-header">
         <div>
           <span className="eyebrow">Central de aprendizagem</span>

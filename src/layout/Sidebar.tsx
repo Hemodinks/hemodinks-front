@@ -364,6 +364,7 @@ export function Sidebar({
           </button>
           <SupportMenu
             triggerClassName="side-nav-support"
+            dataTour="support-menu"
             placement="side"
             sideBoundary=".sidebar-card"
             triggerStyle={{ '--side-nav-color': APP_MODULES.tutorials.color } as CSSProperties}

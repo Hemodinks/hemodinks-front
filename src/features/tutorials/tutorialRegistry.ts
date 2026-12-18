@@ -20,6 +20,18 @@ import { glosaAppealTutorial } from './configs/glosaAppealTutorial';
 import { insurerReconciliationTutorial } from './configs/insurerReconciliationTutorial';
 import { patientImportTutorial } from './configs/patientImportTutorial';
 import { repeatSurgeryTutorial } from './configs/repeatSurgeryTutorial';
+import { myAccountTutorial } from './configs/myAccountTutorial';
+import { myProfileTutorial } from './configs/myProfileTutorial';
+import { medicalGroupsTutorial } from './configs/medicalGroupsTutorial';
+import { patientAuditTutorial } from './configs/patientAuditTutorial';
+import { settingsAuditTutorial } from './configs/settingsAuditTutorial';
+import { monitoringTutorial } from './configs/monitoringTutorial';
+import { securityEventsTutorial } from './configs/securityEventsTutorial';
+import { activeSessionsTutorial } from './configs/activeSessionsTutorial';
+import { systemUsageTutorial } from './configs/systemUsageTutorial';
+import { patientExportTutorial } from './configs/patientExportTutorial';
+import { agendaCalendarTutorial } from './configs/agendaCalendarTutorial';
+import { everydayToolsTutorial } from './configs/everydayToolsTutorial';
 import type { TutorialConfig } from './tutorialTypes';
 
 export const TUTORIALS = {
@@ -45,6 +57,18 @@ export const TUTORIALS = {
   'insurer-reconciliation': insurerReconciliationTutorial,
   'patient-import': patientImportTutorial,
   'repeat-surgery': repeatSurgeryTutorial,
+  'my-account': myAccountTutorial,
+  'my-profile': myProfileTutorial,
+  'medical-groups': medicalGroupsTutorial,
+  'patient-audit': patientAuditTutorial,
+  'settings-audit': settingsAuditTutorial,
+  'monitoring': monitoringTutorial,
+  'security-events': securityEventsTutorial,
+  'active-sessions': activeSessionsTutorial,
+  'system-usage': systemUsageTutorial,
+  'patient-export': patientExportTutorial,
+  'agenda-calendar': agendaCalendarTutorial,
+  'everyday-tools': everydayToolsTutorial,
 } satisfies Record<string, TutorialConfig>;
 
 export type TutorialId = Extract<keyof typeof TUTORIALS, string>;

@@ -197,14 +197,14 @@ export function LoginScreen({
                 {sessionRestoring ? <LoaderCircle className="login-session-spinner" size={18} aria-hidden="true" /> : <LogIn size={18} aria-hidden="true" />}
                 {sessionRestoring ? 'Verificando sessão…' : loginLoading ? 'Entrando...' : 'Entrar'}
               </button>
-              <button type="button" className="ghost-button login-help-link" onClick={onOpenRecovery} disabled={sessionRestoring || loginLoading} aria-describedby={waitDescribedBy}>
+              <button type="button" className="ghost-button login-help-link" data-tour="login-forgot" onClick={onOpenRecovery} disabled={sessionRestoring || loginLoading} aria-describedby={waitDescribedBy}>
                 Esqueci minha senha
               </button>
             </div>
           )}
         </form>
         {/* Ajuda: tutorial do primeiro acesso e suporte, sem o quadro separado. */}
-        <p className="login-help">
+        <p className="login-help" data-tour="login-help">
           <button type="button" className="ghost-button login-help-link" onClick={onStartTutorial}>
             <span className="login-support-label"><PlayCircle size={16} aria-hidden="true" />Tutorial de acesso</span>
           </button>

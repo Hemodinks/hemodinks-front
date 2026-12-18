@@ -85,10 +85,10 @@ export function SettingsAuditPanel({ session }: { session: AuthSession }) {
   const totalPages = Math.max(1, data?.totalPages ?? 1);
 
   return <DataPanel className="system-settings-panel settings-audit-panel">
-    <div className="settings-audit-header">
+    <div className="settings-audit-header" data-tour="settings-audit-overview">
       <SettingsCardHeading icon={<History size={19} />} eyebrow="Auditoria" title="Alterações de configurações"
         description="Quem mudou tema, cores, Painel inicial, senha, email ou verificação em duas etapas nesta clínica. Senhas, códigos e emails nunca são registrados." />
-      <div className="settings-audit-tools">
+      <div className="settings-audit-tools" data-tour="settings-audit-filter">
         <SelectField label="Mostrar" value={acao} onChange={event => { setAcao(event.target.value); setPage(1); }}>
           {filtros.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
         </SelectField>
@@ -98,7 +98,7 @@ export function SettingsAuditPanel({ session }: { session: AuthSession }) {
 
     {state?.error && <AlertMessage type="error">{state.error}</AlertMessage>}
     {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-    <div className="settings-audit-table-wrap" role="region" aria-label="Lista de alterações de configurações" tabIndex={0} aria-busy={loading}>
+    <div className="settings-audit-table-wrap" data-tour="settings-audit-list" role="region" aria-label="Lista de alterações de configurações" tabIndex={0} aria-busy={loading}>
       <table className="settings-audit-table">
         <thead><tr><th scope="col">Data e hora</th><th scope="col">Usuário</th><th scope="col">Configuração</th><th scope="col">Alteração</th><th scope="col">Resultado</th></tr></thead>
         <tbody>

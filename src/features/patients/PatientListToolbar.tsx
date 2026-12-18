@@ -49,10 +49,10 @@ export function PatientListToolbar(props: PatientListToolbarProps) {
           {props.activeFilterCount > 0 && <span className="patient-filters-count" aria-hidden="true">{props.activeFilterCount}</span>}
           <ChevronDown size={16} aria-hidden="true" className={`patient-toolbar-chevron ${props.filtersOpen ? 'is-open' : ''}`} />
         </button>
-        <PopoverMenu label="Exportar" triggerClassName="ghost-button patient-export-trigger" disabled={props.pacientesLoading}
+        <PopoverMenu label="Exportar" triggerClassName="ghost-button patient-export-trigger" disabled={props.pacientesLoading} dataTour="patients-export"
           trigger={<><Download size={17} aria-hidden="true" />Exportar<ChevronDown size={16} aria-hidden="true" /></>}
           panelLabel="Exportações da listagem" panelClassName="patient-export-panel">
-          <div className="patient-export-actions">
+          <div className="patient-export-actions" data-tour="patients-export-options">
             <SelectField
               className="export-scope-field"
               label="Escopo da exportação"
