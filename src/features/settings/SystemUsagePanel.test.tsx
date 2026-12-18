@@ -80,17 +80,21 @@ it('ordena pelos cabeçalhos, busca por nome, mostra a participação e filtra p
 
   expect(names()).toEqual(['Pacientes', 'Abrir a calculadora', 'Agenda e notificações']);
   expect(within(table).getAllByRole('row')[1]).toHaveTextContent('89%');
-  expect(within(table).getByRole('columnheader', { name: /Acessos no período/ })).toHaveAttribute('aria-sort', 'descending');
+  // Padrão: uso mais recente primeiro.
+  expect(within(table).getByRole('columnheader', { name: /Último uso/ })).toHaveAttribute('aria-sort', 'descending');
+  expect(screen.getByLabelText('Ordenar por')).toHaveValue('ultimoUso:desc');
 
   await user.click(within(table).getByRole('button', { name: /Tela ou funcionalidade/ }));
   expect(names()).toEqual(['Abrir a calculadora', 'Agenda e notificações', 'Pacientes']);
   await user.click(within(table).getByRole('button', { name: /Tela ou funcionalidade/ }));
   expect(names()).toEqual(['Pacientes', 'Agenda e notificações', 'Abrir a calculadora']);
-  // Último uso: mais recente primeiro; "Sem registro" sempre no fim.
+  // Último uso: primeiro clique mais recente; o segundo inverte. "Sem registro" sempre no fim.
   await user.click(within(table).getByRole('button', { name: /Último uso/ }));
   expect(names()).toEqual(['Pacientes', 'Abrir a calculadora', 'Agenda e notificações']);
   await user.click(within(table).getByRole('button', { name: /Último uso/ }));
   expect(names()).toEqual(['Abrir a calculadora', 'Pacientes', 'Agenda e notificações']);
+  await user.click(within(table).getByRole('button', { name: /Acessos no período/ }));
+  expect(names()).toEqual(['Pacientes', 'Abrir a calculadora', 'Agenda e notificações']);
 
   await user.type(screen.getByRole('searchbox', { name: 'Buscar tela ou funcionalidade' }), 'calcula');
   expect(names()).toEqual(['Abrir a calculadora']);
@@ -189,4 +193,68 @@ it('avisa quando a planilha não pode ser gerada', async () => {
   await screen.findByRole('table', { name: 'Uso por tela e funcionalidade' });
   await user.click(screen.getByRole('button', { name: 'Exportar planilha' }));
   expect(await screen.findByText('Não foi possível gerar a planilha. Tente novamente.')).toBeInTheDocument();
+});
+
+const manyItems = Array.from({ length: 45 }, (_, index) => ({
+  chave: `tela:item-${index}`, tipo: 'tela' as const, nome: `Item ${String(index).padStart(2, '0')}`, total: 45 - index, totalAnterior: 0,
+  ultimoUso: '2026-12-17', diasSemUso: index, porDia: [], porClinica: [],
+}));
+const longSummary: PlatformUsageSummary = {
+  ...summary, inicio: '2026-11-18', total: 30, itens: manyItems,
+  porDia: [{ dia: '2026-11-18', total: 4 }, { dia: '2026-12-01', total: 9 }, { dia: '2026-12-17', total: 2 }],
+};
+
+it('pagina a listagem com 20, 50 ou 100 por página e volta para a primeira página ao buscar', async () => {
+  const user = userEvent.setup();
+  vi.mocked(getPlatformUsage).mockResolvedValue(longSummary);
+  render(<SystemUsagePanel session={superAdmin} />, { wrapper });
+  const table = await screen.findByRole('table', { name: 'Uso por tela e funcionalidade' });
+  const names = () => within(table).getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent);
+  const pager = screen.getByRole('group', { name: 'Paginação: telas e funcionalidades' });
+
+  expect(names()).toHaveLength(20);
+  expect(names()[0]).toBe('Item 00');
+  expect(pager).toHaveTextContent('1-20 de 45');
+  expect(within(pager).getAllByRole('option').map((option) => option.textContent)).toEqual(['20', '50', '100']);
+
+  await user.click(within(pager).getByRole('button', { name: 'Próxima página' }));
+  expect(names()[0]).toBe('Item 20');
+  await user.click(within(pager).getByRole('button', { name: 'Última página' }));
+  expect(names()).toHaveLength(5);
+  expect(pager).toHaveTextContent('41-45 de 45');
+
+  await user.type(screen.getByRole('searchbox', { name: 'Buscar tela ou funcionalidade' }), 'Item 4');
+  expect(names()).toEqual(['Item 40', 'Item 41', 'Item 42', 'Item 43', 'Item 44']);
+  expect(pager).toHaveTextContent('1-5 de 5');
+  await user.clear(screen.getByRole('searchbox', { name: 'Buscar tela ou funcionalidade' }));
+
+  await user.selectOptions(within(pager).getByLabelText('Por página'), '50');
+  expect(names()).toHaveLength(45);
+  expect(within(pager).getByText('Página 1 de 1')).toBeInTheDocument();
+});
+
+it('mostra a tabela de dados do período mais recente para o mais antigo, ordenável e paginada', async () => {
+  const user = userEvent.setup();
+  vi.mocked(getPlatformUsage).mockResolvedValue(longSummary);
+  render(<SystemUsagePanel session={superAdmin} />, { wrapper });
+  const data = await screen.findByRole('table', { name: 'Acessos por período' });
+  const days = () => within(data).getAllByRole('row').slice(1).map((row) => within(row).getByRole('rowheader').textContent);
+  const pager = screen.getByRole('group', { name: 'Paginação: acessos por período' });
+
+  expect(within(data).getByRole('columnheader', { name: /Período/ })).toHaveAttribute('aria-sort', 'descending');
+  expect(days()).toHaveLength(20);
+  expect(days()[0]).toBe('17/12/2026');
+  expect(pager).toHaveTextContent('1-20 de 30');
+  await user.click(within(pager).getByRole('button', { name: 'Próxima página' }));
+  expect(days().at(-1)).toBe('18/11/2026');
+
+  await user.click(within(data).getByRole('button', { name: /Período/ }));
+  expect(days()[0]).toBe('18/11/2026');
+  expect(pager).toHaveTextContent('1-20 de 30');
+
+  await user.click(within(data).getByRole('button', { name: /Acessos/ }));
+  expect(days().slice(0, 3)).toEqual(['01/12/2026', '18/11/2026', '17/12/2026']);
+
+  await user.selectOptions(within(pager).getByLabelText('Por página'), '100');
+  expect(days()).toHaveLength(30);
 });

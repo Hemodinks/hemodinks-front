@@ -5,13 +5,14 @@ import type { AuthSession } from '../../types';
 import { getPlatformUsage } from '../../services';
 import { AlertMessage, DataPanel, IconButton, SearchField } from '../../shared/components/ui';
 import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
+import { AuditPagination } from '../audit/AuditPagination';
 import { queryKeys } from '../../shared/queryKeys';
 import { flushUsage } from '../usage/usageTracker';
 import { SUPER_ADMIN_PROFILE_ID } from '../../shared/utils/formatters';
 import {
-  MIN_HISTORY_DAYS, STALE_DAYS, USAGE_PERIODS, bucketLabel, buildBuckets, clinicBreakdown, defaultUsageDirection, filterItems, formatDay,
+  MIN_HISTORY_DAYS, STALE_DAYS, USAGE_PAGE_SIZES, USAGE_PERIODS, bucketLabel, paginate, sortBuckets, buildBuckets, clinicBreakdown, defaultUsageDirection, filterItems, formatDay,
   hasShortHistory, historyDays, isStale, lastUseLabel, matchesSearch, periodStart, shareLabel, sortUsageItems, usageDelta,
-  type UsageDelta, type UsagePeriod, type UsageSortDirection, type UsageSortField, type UsageTypeFilter,
+  type BucketSortField, type UsageDelta, type UsagePeriod, type UsageSortDirection, type UsageSortField, type UsageTypeFilter,
 } from './systemUsageModel';
 import { exportSystemUsage } from './systemUsageExport';
 import './system-usage.css';
@@ -26,6 +27,10 @@ const COLUMNS: Array<{ field: UsageSortField; label: string }> = [
   { field: 'total', label: 'Acessos no período' },
   { field: 'variacao', label: 'Variação' },
   { field: 'ultimoUso', label: 'Último uso' },
+];
+const BUCKET_COLUMNS: Array<{ field: BucketSortField; label: string }> = [
+  { field: 'periodo', label: 'Período' },
+  { field: 'acessos', label: 'Acessos' },
 ];
 const TYPE_FILTER_LABEL: Record<UsageTypeFilter, string> = { todos: 'Telas e ações', tela: 'Só telas', acao: 'Só ações' };
 
@@ -43,8 +48,15 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
   const [onlyStale, setOnlyStale] = useState(false);
   const [active, setActive] = useState<number | null>(null);
   const [search, setSearch] = useState('');
-  const [sortBy, setSortBy] = useState<UsageSortField>('total');
+  // Padrão nas duas tabelas: do período mais recente para o mais antigo.
+  const [sortBy, setSortBy] = useState<UsageSortField>('ultimoUso');
   const [sortDirection, setSortDirection] = useState<UsageSortDirection>('desc');
+  const [listPage, setListPage] = useState(1);
+  const [listPageSize, setListPageSize] = useState<number>(USAGE_PAGE_SIZES[0]);
+  const [bucketSortBy, setBucketSortBy] = useState<BucketSortField>('periodo');
+  const [bucketSortDirection, setBucketSortDirection] = useState<UsageSortDirection>('desc');
+  const [bucketPage, setBucketPage] = useState(1);
+  const [bucketPageSize, setBucketPageSize] = useState<number>(USAGE_PAGE_SIZES[0]);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
   const inicio = periodStart(period);
@@ -75,6 +87,19 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
   const actions = items.filter((item) => item.tipo === 'acao');
   const staleCount = items.filter(isStale).length;
   const activeBucket = active == null ? null : buckets[active];
+  const listView = paginate(visible, listPage, listPageSize);
+  const bucketView = paginate(sortBuckets(buckets, bucketSortBy, bucketSortDirection), bucketPage, bucketPageSize);
+  const changeBucketSort = (field: BucketSortField) => {
+    setBucketPage(1);
+    if (field === bucketSortBy) {
+      setBucketSortDirection((current) => (current === 'asc' ? 'desc' : 'asc'));
+      return;
+    }
+    setBucketSortBy(field);
+    setBucketSortDirection('desc');
+  };
+  // Filtro, busca ou período novo voltam para a primeira página.
+  const resetPages = () => { setListPage(1); setBucketPage(1); };
   const hasComparison = Boolean(data?.inicioAnterior);
   const showClinics = data?.clinicaId == null;
   const columnCount = COLUMNS.length + (showClinics ? 1 : 0);
@@ -100,6 +125,7 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
     }
   };
   const changeSort = (field: UsageSortField) => {
+    setListPage(1);
     if (field === sortBy) {
       setSortDirection((current) => (current === 'asc' ? 'desc' : 'asc'));
       return;
@@ -133,28 +159,28 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
         <div className="system-usage-filters">
           <div className="system-usage-periods" role="group" aria-label="Período">
             {USAGE_PERIODS.map((value) => (
-              <button key={value} type="button" className={period === value ? 'active' : ''} aria-pressed={period === value} onClick={() => setPeriod(value)}>
+              <button key={value} type="button" className={period === value ? 'active' : ''} aria-pressed={period === value} onClick={() => { setPeriod(value); resetPages(); }}>
                 {PERIOD_LABEL[value]}
               </button>
             ))}
           </div>
           <label className="system-usage-field">
             <span>Clínica</span>
-            <select value={clinicaId ?? ''} onChange={(event) => setClinicaId(event.target.value ? Number(event.target.value) : null)}>
+            <select value={clinicaId ?? ''} onChange={(event) => { setClinicaId(event.target.value ? Number(event.target.value) : null); resetPages(); }}>
               <option value="">Todas as clínicas</option>
               {(data?.clinicas ?? []).map((clinic) => <option key={clinic.id} value={clinic.id}>{clinic.nome}</option>)}
             </select>
           </label>
           <label className="system-usage-field">
             <span>Tipo</span>
-            <select value={type} onChange={(event) => setType(event.target.value as UsageTypeFilter)}>
+            <select value={type} onChange={(event) => { setType(event.target.value as UsageTypeFilter); setListPage(1); }}>
               <option value="todos">Telas e ações</option>
               <option value="tela">Só telas</option>
               <option value="acao">Só ações</option>
             </select>
           </label>
           <label className="system-usage-check">
-            <input type="checkbox" checked={onlyStale} onChange={(event) => setOnlyStale(event.target.checked)} />
+            <input type="checkbox" checked={onlyStale} onChange={(event) => { setOnlyStale(event.target.checked); setListPage(1); }} />
             Só sem uso há {STALE_DAYS} dias ou mais
           </label>
         </div>
@@ -184,7 +210,7 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
             <li><span>Ações usadas</span><strong>{actions.filter((item) => item.total > 0).length} de {actions.length}</strong></li>
             <li>
               <button type="button" className={`system-usage-kpi-action${onlyStale ? ' is-active' : ''}`} aria-pressed={onlyStale}
-                onClick={() => setOnlyStale((current) => !current)}>
+                onClick={() => { setOnlyStale((current) => !current); setListPage(1); }}>
                 <span>Sem uso há {STALE_DAYS} dias ou mais</span><strong>{staleCount}</strong>
                 <small>{onlyStale ? 'Mostrando só estes · clique para ver todos' : 'Clique para listar só estes'}</small>
               </button>
@@ -215,29 +241,48 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
             </div>
             <details className="system-usage-data">
               <summary>Ver dados em tabela</summary>
-              <table>
-                <caption className="sr-only">Acessos por período</caption>
-                <thead><tr><th scope="col">Período</th><th scope="col">Acessos</th></tr></thead>
-                <tbody>{buckets.map((bucket) => <tr key={bucket.inicio}><th scope="row">{bucketLabel(bucket)}</th><td>{number(bucket.total)}</td></tr>)}</tbody>
-              </table>
+              <div className="table-wrap">
+                <table className="system-usage-data-table" aria-label="Acessos por período">
+                  <thead>
+                    <tr>
+                      {BUCKET_COLUMNS.map((column) => (
+                        <SortableTableHeader key={column.field} field={column.field} label={column.label}
+                          activeField={bucketSortBy} direction={bucketSortDirection} onSortChange={changeBucketSort} />
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bucketView.rows.map((bucket) => (
+                      <tr key={bucket.inicio} className={bucket.total ? undefined : 'is-empty'}>
+                        <th scope="row" data-label="Período">{bucketLabel(bucket)}</th>
+                        <td data-label="Acessos">{number(bucket.total)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <AuditPagination label="acessos por período" className="system-usage-pagination" page={bucketView.page} pageSize={bucketPageSize}
+                totalItems={buckets.length} busy={false} pageSizes={USAGE_PAGE_SIZES} onPageChange={setBucketPage}
+                onPageSizeChange={(size) => { setBucketPageSize(size); setBucketPage(1); }} />
             </details>
           </section>
 
           <div className="system-usage-table-tools">
-            <SearchField label="Buscar tela ou funcionalidade" placeholder="Buscar tela ou funcionalidade" value={search} onValueChange={setSearch} />
+            <SearchField label="Buscar tela ou funcionalidade" placeholder="Buscar tela ou funcionalidade" value={search} onValueChange={(value) => { setSearch(value); setListPage(1); }} />
             <label className="system-usage-field system-usage-mobile-sort">
               <span>Ordenar por</span>
               <select value={`${sortBy}:${sortDirection}`} onChange={(event) => {
                 const [field, direction] = event.target.value.split(':') as [UsageSortField, UsageSortDirection];
                 setSortBy(field);
                 setSortDirection(direction);
+                setListPage(1);
               }}>
+                <option value="ultimoUso:desc">Usados mais recentemente</option>
                 <option value="total:desc">Mais acessados</option>
                 <option value="total:asc">Menos acessados</option>
                 <option value="variacao:desc">Mais cresceram</option>
                 <option value="variacao:asc">Mais caíram</option>
                 <option value="ultimoUso:asc">Há mais tempo sem uso</option>
-                <option value="ultimoUso:desc">Usados mais recentemente</option>
                 <option value="nome:asc">Nome (A a Z)</option>
                 <option value="tipo:asc">Tipo</option>
               </select>
@@ -246,7 +291,7 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
           </div>
 
           <div className="table-wrap">
-            <table className="users-table system-usage-table" aria-label="Uso por tela e funcionalidade">
+            <table className="system-usage-table" aria-label="Uso por tela e funcionalidade">
               <thead>
                 <tr>
                   {COLUMNS.map((column) => (
@@ -258,7 +303,7 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
               </thead>
               <tbody>
                 {visible.length === 0 && <tr><td colSpan={columnCount} className="system-usage-empty">Nada para mostrar com estes filtros.</td></tr>}
-                {visible.map((item) => (
+                {listView.rows.map((item) => (
                   <tr key={item.chave} className={isStale(item) ? 'is-stale' : undefined}>
                     <td data-label="Tela ou funcionalidade"><strong>{item.nome}</strong></td>
                     <td data-label="Tipo">{TYPE_LABEL[item.tipo]}</td>
@@ -303,6 +348,11 @@ export function SystemUsagePanel({ session, companyName = 'HemoDinks' }: Props) 
               </tbody>
             </table>
           </div>
+          {visible.length > 0 && (
+            <AuditPagination label="telas e funcionalidades" className="system-usage-pagination" page={listView.page} pageSize={listPageSize}
+              totalItems={visible.length} busy={false} pageSizes={USAGE_PAGE_SIZES} onPageChange={setListPage}
+              onPageSizeChange={(size) => { setListPageSize(size); setListPage(1); }} />
+          )}
         </>}
       </section>
     </DataPanel>
