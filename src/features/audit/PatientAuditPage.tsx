@@ -60,7 +60,7 @@ export function PatientAuditPage({ session, medicalUsers, convenios }: PatientAu
   return (
     <section className="audit-page" aria-labelledby="patient-audit-title">
       <DataPanel>
-        <div className="panel-title">
+        <div className="panel-title" data-tour="patient-audit-overview">
           <div>
             <span className="eyebrow"><ShieldCheck size={14} aria-hidden="true" /> Pacientes - Cirurgias</span>
             <h2 id="patient-audit-title">Auditoria</h2>
@@ -69,7 +69,7 @@ export function PatientAuditPage({ session, medicalUsers, convenios }: PatientAu
         </div>
       </DataPanel>
 
-      <DataPanel>
+      <DataPanel data-tour="patient-audit-filters">
         <PatientFilters pacienteFilters={patientFilters} medicalUsers={medicalUsers} convenios={convenios}
           isAdmin isTeam={false} showSituacao={false} onFiltersChange={changePatientFilters} onClearFilters={clearFilters}
           leading={<>
@@ -91,7 +91,7 @@ export function PatientAuditPage({ session, medicalUsers, convenios }: PatientAu
         </PatientFilters>
       </DataPanel>
 
-      <DataPanel>
+      <DataPanel data-tour="patient-audit-results">
         {auditQuery.isError && <AlertMessage type="error">{getErrorMessage(auditQuery.error)}</AlertMessage>}
         {invalidResponse && <AlertMessage type="error">Não foi possível carregar a auditoria. Atualize a página para tentar novamente.</AlertMessage>}
         {auditQuery.isPending && <p role="status">Carregando auditoria...</p>}

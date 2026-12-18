@@ -98,6 +98,9 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
     canManageClinicRules: access.isAdmin, canReconcileBilling: access.canAccessBilling && (access.isAdmin || access.isController),
     canManageAgreedValues: canManageAgreedValues(session.user.perfilId),
     canViewAgreedValues: access.canAccessBilling && canViewAgreedValues(session.user.perfilId),
+    canAccessMedicalGroups: access.canAccessMedicalGroups, canAccessPatientAudit: access.canAccessPatientAudit,
+    canManageOwnAccount: access.canAccessSettings && !access.isTeam, canEditOwnUser: access.canEditOwnUser,
+    isAdmin: access.isAdmin, isSuperAdmin: access.isSuperAdmin,
   });
 
   return (

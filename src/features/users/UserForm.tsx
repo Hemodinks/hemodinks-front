@@ -88,7 +88,7 @@ export function UserForm({
       <form className="stack user-form" onSubmit={onSubmit} onInvalid={focusFirstInvalidFormField} aria-busy={formLoading}>
         <fieldset className="user-form-section">
           <legend>Dados pessoais</legend>
-          <div className="user-photo-row">
+          <div className="user-photo-row" data-tour="users-photo">
             <UserAvatar userId={editingId ?? undefined} name={formData.nome || 'Usuário'} photo={formData.fotoPerfil} authToken={sessionToken} size="lg" />
             <div className="user-photo-copy">
               <span className="field-label">Foto do perfil</span>
