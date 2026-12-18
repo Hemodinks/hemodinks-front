@@ -10,12 +10,15 @@ type AuditPaginationProps = {
   pageSize: number;
   totalItems: number;
   busy: boolean;
+  // Opções de "Por página"; padrão da trilha de auditoria. Outras telas passam as suas (ex.: 20, 50, 100).
+  pageSizes?: readonly number[];
+  className?: string;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
 };
 
 // Paginação da trilha (ficha do paciente e tela geral): faixa exibida, primeira/anterior/próxima/última e tamanho.
-export function AuditPagination({ label, page, pageSize, totalItems, busy, onPageChange, onPageSizeChange }: AuditPaginationProps) {
+export function AuditPagination({ label, page, pageSize, totalItems, busy, pageSizes = AUDIT_PAGE_SIZES, className = 'audit-pagination', onPageChange, onPageSizeChange }: AuditPaginationProps) {
   const sizeId = useId();
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const start = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -23,12 +26,12 @@ export function AuditPagination({ label, page, pageSize, totalItems, busy, onPag
   const goTo = (next: number) => onPageChange(Math.min(totalPages, Math.max(1, next)));
 
   return (
-    <div className="pagination-bar audit-pagination" role="group" aria-label={`Paginação: ${label}`}>
+    <div className={`pagination-bar ${className}`} role="group" aria-label={`Paginação: ${label}`}>
       <span role="status">{start}-{end} de {totalItems}</span>
       <label className="audit-page-size" htmlFor={sizeId}>
         Por página
         <select id={sizeId} value={pageSize} disabled={busy} onChange={(event) => onPageSizeChange(Number(event.target.value))}>
-          {AUDIT_PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
+          {pageSizes.map((size) => <option key={size} value={size}>{size}</option>)}
         </select>
       </label>
       <div className="pagination-actions">

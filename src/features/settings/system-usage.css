@@ -53,8 +53,24 @@
   background: var(--panel-strong); box-shadow: var(--shadow); color: var(--ink); font-size: .75rem; pointer-events: none; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
 .system-usage-tooltip span { color: var(--muted); }
 .system-usage-data summary { width: fit-content; min-height: 32px; display: flex; align-items: center; color: var(--teal); font-size: .8rem; cursor: pointer; }
-.system-usage-data table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
-.system-usage-data th, .system-usage-data td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.system-usage-data > .table-wrap { margin-top: 8px; }
+/* Tabela de dados do gráfico: período com a data inteira e acessos alinhados à direita (antes a coluna de acessos ficava solta no meio). */
+.system-usage-data-table { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.system-usage-data-table th, .system-usage-data-table td { padding: 9px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.system-usage-data-table thead th { background: var(--soft); color: var(--muted); font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.system-usage-data-table thead th .sort-header-button { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0; border: 0; background: transparent;
+  color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.system-usage-data-table thead th .sort-header-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.system-usage-data-table th:last-child, .system-usage-data-table td:last-child { width: 160px; text-align: right; }
+.system-usage-data-table tbody th { background: transparent; color: var(--ink); font-size: inherit; font-weight: 700; letter-spacing: normal; text-transform: none; white-space: nowrap; }
+.system-usage-data-table tbody tr:hover { background: color-mix(in srgb, var(--teal) 6%, transparent); }
+.system-usage-data-table td { font-weight: 700; }
+.system-usage-data-table tr.is-empty td { color: var(--muted); font-weight: 400; }
+
+/* Paginação (20, 50, 100 por página) no padrão da trilha de auditoria. */
+.system-usage-pagination { margin-top: 10px; flex-wrap: wrap; gap: 12px; }
+.system-usage-pagination .audit-page-size { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--muted); }
+.system-usage-pagination .audit-page-size select { min-height: 36px; width: auto; }
 
 .system-usage-table-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .system-usage-table-tools .search-box { flex: 0 1 360px; min-width: 220px; }
@@ -85,7 +101,20 @@
   .system-usage-table-tools .search-box { min-width: 0; }
   .system-usage-mobile-sort { display: grid; }
   .system-usage-table th:nth-child(n), .system-usage-table td:nth-child(n) { width: auto; }
-  .system-usage-last { justify-items: start; }
+  /* Cartão compacto (o tables.css empilhava um campo por linha): nome e tipo; barra de acessos; variação e último uso; clínicas. */
+  .system-usage-table tbody tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name type" "amount amount" "delta last" "clinics clinics";
+    align-items: center; gap: 8px 12px; padding: 12px; }
+  .system-usage-table tbody td { display: block; padding: 0; border: 0; }
+  .system-usage-table tbody td::before { display: none; }
+  .system-usage-table tbody td[data-label="Tela ou funcionalidade"] { grid-area: name; min-width: 0; }
+  .system-usage-table tbody td[data-label="Tipo"] { grid-area: type; padding: 2px 9px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: .76rem; font-weight: 700; }
+  .system-usage-table tbody td[data-label="Acessos no período"] { grid-area: amount; }
+  .system-usage-table tbody td[data-label="Variação"] { grid-area: delta; display: flex; align-items: center; gap: 6px; }
+  .system-usage-table tbody td[data-label="Variação"]::before { display: inline; content: "Variação"; color: var(--muted); font-size: .72rem; font-weight: 700; text-transform: none; }
+  .system-usage-table tbody td[data-label="Último uso"] { grid-area: last; justify-self: end; text-align: right; }
+  .system-usage-table tbody td[data-label="Clínicas"] { grid-area: clinics; padding-top: 6px; border-top: 1px solid var(--line); }
+  .system-usage-table tbody td.system-usage-empty { grid-column: 1 / -1; }
+  .system-usage-last { justify-items: end; }
   .system-usage-filters { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .system-usage-periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .system-usage-field { min-width: 0; }
@@ -93,4 +122,14 @@
   .system-usage-bar-slot { padding: 0; }
   .system-usage-kpis strong { font-size: 1.15rem; }
   .system-usage-clinics ul { min-width: 0; }
+  /* Tabela de dados: mantém as duas colunas lado a lado (sem virar cartão) e paginação em duas linhas. */
+  /* Tabela de dados continua tabela (duas colunas lado a lado), sem virar um cartão por dia. */
+  .system-usage-data-table thead { display: table-header-group; }
+  .system-usage-data-table tbody { display: table-row-group; }
+  .system-usage-data-table tbody tr { display: table-row; overflow: visible; border: 0; border-radius: 0; background: transparent; }
+  .system-usage-data-table th, .system-usage-data-table td { display: table-cell; padding: 8px 10px; font-size: .84rem; }
+  .system-usage-data-table td::before { content: none; }
+  .system-usage-data-table th:last-child, .system-usage-data-table td:last-child { width: 96px; }
+  .system-usage-pagination { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: space-between; }
+  .system-usage-pagination .pagination-actions { grid-column: 1 / -1; justify-content: space-between; width: 100%; }
 }

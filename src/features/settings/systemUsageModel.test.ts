@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlatformUsageItem } from '../../services';
 import {
   bucketLabel, buildBuckets, clinicBreakdown, filterItems, hasShortHistory, historyDays, lastUseLabel, matchesSearch, periodStart, shareLabel,
-  usageDelta,
+  paginate, sortBuckets, usageDelta,
 } from './systemUsageModel';
 
 const item = (chave: string, tipo: 'tela' | 'acao', diasSemUso: number | null): PlatformUsageItem => ({
@@ -69,5 +69,26 @@ describe('system usage model', () => {
     expect(shareLabel(3, 0)).toBe('0%');
     expect(matchesSearch({ ...item('x', 'acao', 1), nome: 'Agenda e notificações' }, 'NOTIFICACOES')).toBe(true);
     expect(matchesSearch({ ...item('x', 'acao', 1), nome: 'Pacientes' }, 'agenda')).toBe(false);
+  });
+});
+
+describe('paginação e ordenação da tabela de dados', () => {
+  it('limita a página ao total', () => {
+    const items = Array.from({ length: 45 }, (_, index) => index);
+    expect(paginate(items, 3, 20)).toEqual({ page: 3, totalPages: 3, rows: [40, 41, 42, 43, 44] });
+    expect(paginate(items, 9, 20).page).toBe(3);
+    expect(paginate([], 2, 20)).toEqual({ page: 1, totalPages: 1, rows: [] });
+  });
+
+  it('ordena por período ou por acessos, com empate pelo mais recente', () => {
+    const buckets = [
+      { inicio: '2026-12-01', fim: '2026-12-01', total: 2 },
+      { inicio: '2026-12-03', fim: '2026-12-03', total: 2 },
+      { inicio: '2026-12-02', fim: '2026-12-02', total: 5 },
+    ];
+    expect(sortBuckets(buckets, 'periodo', 'desc').map((item) => item.inicio)).toEqual(['2026-12-03', '2026-12-02', '2026-12-01']);
+    expect(sortBuckets(buckets, 'periodo', 'asc').map((item) => item.inicio)).toEqual(['2026-12-01', '2026-12-02', '2026-12-03']);
+    expect(sortBuckets(buckets, 'acessos', 'desc').map((item) => item.inicio)).toEqual(['2026-12-02', '2026-12-03', '2026-12-01']);
+    expect(sortBuckets(buckets, 'acessos', 'asc').map((item) => item.inicio)).toEqual(['2026-12-03', '2026-12-01', '2026-12-02']);
   });
 });

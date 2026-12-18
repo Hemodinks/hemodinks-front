@@ -149,3 +149,24 @@ export function clinicBreakdown(item: PlatformUsageItem, clinicas: Array<{ id: n
     .map((entry) => ({ clinicaId: entry.clinicaId, nome: names.get(entry.clinicaId) ?? `Clínica ${entry.clinicaId}`, total: entry.total }))
     .sort((a, b) => b.total - a.total || collator.compare(a.nome, b.nome));
 }
+
+export const USAGE_PAGE_SIZES = [20, 50, 100] as const;
+
+// Fatia da página pedida; a página é limitada ao total (filtro que reduz a lista não deixa a tela vazia).
+export function paginate<T>(items: T[], page: number, pageSize: number) {
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+  const current = Math.min(Math.max(1, page), totalPages);
+  return { page: current, totalPages, rows: items.slice((current - 1) * pageSize, current * pageSize) };
+}
+
+export type BucketSortField = 'periodo' | 'acessos';
+
+// Tabela de dados do gráfico: padrão do período mais recente para o mais antigo; empate em acessos segue pelo mais recente.
+export function sortBuckets(buckets: UsageBucket[], field: BucketSortField, direction: UsageSortDirection) {
+  const factor = direction === 'asc' ? 1 : -1;
+  return [...buckets].sort((a, b) => {
+    const byDate = a.inicio.localeCompare(b.inicio);
+    if (field === 'periodo') return byDate * factor;
+    return (a.total - b.total) * factor || -byDate;
+  });
+}
