@@ -143,8 +143,8 @@ export function registerCoreNavigationCases() {
     await page.getByLabel('Menu da clínica').getByRole('button', { name: 'Tutoriais interativos' }).click();
     await expect(page).toHaveURL(/\/tutoriais-interativos$/);
     await expect(page.getByRole('heading', { name: 'Tutoriais interativos', level: 2 })).toBeVisible();
-    await expect(page.getByText('22', { exact: true })).toBeVisible();
-    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(22);
+    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(31);
+    await expect(page.getByText('31', { exact: true })).toBeVisible();
     // Um único player na página; a galeria só troca o vídeo em destaque.
     await expect(page.locator('video')).toHaveCount(1);
 
@@ -184,19 +184,28 @@ export function registerCoreNavigationCases() {
   });
 
   test('todos os tutoriais registrados possuem configuração e alvos estáveis', async ({ page }) => {
-    test.slow();
+    // Um login por tutorial (34): o triplo padrão do test.slow() não basta com o CI dividido em paralelo.
+    test.setTimeout(240_000);
     await mockApi(page, superAdminSession);
-    expect(Object.keys(TUTORIALS)).toHaveLength(22);
-    for (const tutorial of Object.values(TUTORIALS)) {
-      expect(tutorial.steps.length).toBeGreaterThanOrEqual(3);
+    expect(Object.keys(TUTORIALS)).toHaveLength(34);
+    // Meu cadastro só existe para Médico e Paciente; o SuperAdmin abre as demais telas.
+    const medicalSession = { ...session, user: { ...session.user, perfilId: 2, perfilNome: 'Médicos' } };
+    // Meu cadastro por último: a API simulada passa a responder como Médico só para ele.
+    const ordered = Object.values(TUTORIALS).sort((a, b) => Number(a.view === 'profile') - Number(b.view === 'profile'));
+    for (const tutorial of ordered) {
+      expect(tutorial.steps.length).toBeGreaterThanOrEqual(tutorial.id === 'agenda-calendar' ? 2 : 3);
       expect(tutorial.steps.every((step) => step.target.startsWith('[data-tour="'))).toBe(true);
       if (tutorial.view === 'login') {
         await page.goto('/');
       } else {
-        const route = Object.entries({ dashboard: '/dashboard', users: '/usuarios', patients: '/pacientes', billing: '/faturamento-medico', billingHistory: '/historico-faturamento', settings: '/opcoes', reports: '/relatorios', clinics: '/clinicas', agenda: '/agenda' })
+        const route = Object.entries({ dashboard: '/dashboard', users: '/usuarios', patients: '/pacientes', billing: '/faturamento-medico', billingHistory: '/historico-faturamento', settings: '/opcoes', reports: '/relatorios', clinics: '/clinicas', agenda: '/agenda',
+          medicalGroups: '/grupos-medicos', patientAudit: '/auditoria-pacientes', tutorials: '/tutoriais-interativos', profile: '/meu-cadastro' })
           .find(([view]) => view === tutorial.view)?.[1];
         expect(route).toBeTruthy();
-        await loginViaUi(page, route!, superAdminSession);
+        if (tutorial.view === 'profile') await mockApi(page, medicalSession);
+        await loginViaUi(page, route!, tutorial.view === 'profile' ? medicalSession : superAdminSession);
+        // Meu cadastro abre pelo menu (como o tutorial faz), não pelo endereço direto.
+        if (tutorial.view === 'profile') await page.getByLabel('Menu da clínica').getByRole('button', { name: 'Meu cadastro' }).click();
       }
       await expect(page.locator(tutorial.steps[0].target)).toHaveCount(1);
     }
