@@ -20,7 +20,7 @@ function priceStatus(price: ConvenioPreco, today: string) {
 }
 
 // Opções → Convênios (#541): preço negociado de cada procedimento, com vigência, no convênio escolhido.
-export function ConvenioPricesPanel({ session, convenio }: { session: AuthSession; convenio: { id: number; name: string } }) {
+export function ConvenioPricesPanel({ session, convenio, companyName }: { session: AuthSession; convenio: { id: number; name: string }; companyName?: string }) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -98,7 +98,7 @@ export function ConvenioPricesPanel({ session, convenio }: { session: AuthSessio
     </>}
     {success && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{success}</ToastMessage>}
     {error && <AlertMessage type="error">{getErrorMessage(error)}</AlertMessage>}
-    {editing && <ConvenioPriceModal session={session} convenio={convenio} price={editing === 'new' ? null : editing}
+    {editing && <ConvenioPriceModal session={session} companyName={companyName} convenio={convenio} price={editing === 'new' ? null : editing}
       procedureName={editing === 'new' ? '' : nameOf(editing.cbhpmCodigo)} onClose={() => setEditing(null)}
       onSaved={(saved) => { setEditing(null); setSuccess(`Preço de ${saved.cbhpmCodigo} salvo: ${formatCurrency(saved.valorNegociado)}.`); refresh(); }} />}
     {confirmationDialog}

@@ -1,5 +1,5 @@
 import { type Dispatch, type SetStateAction, memo, useCallback, useMemo, useState } from 'react';
-import { CheckCircle2, ChevronLeft, ChevronRight, Minus, Plus, RefreshCw, X } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, FileSpreadsheet, FileText, Minus, Plus, RefreshCw, X } from 'lucide-react';
 import type { CbhpmGeral } from '../../types';
 import type { CbhpmFilters } from '../../appTypes';
 import { Modal } from '../../shared/components/Modal';
@@ -7,6 +7,8 @@ import { SortableTableHeader } from '../../shared/components/SortableTableHeader
 import { AlertMessage, Button, IconButton, TextField } from '../../shared/components/ui';
 import { formatCurrency } from '../../shared/utils/formatters';
 import { normalizeCbhpmCodigo } from './patientUtils';
+import { buildCbhpmQueryFilters } from './cbhpmLookupUtils';
+import { CbhpmExportError, exportCbhpm, type CbhpmExportFormat } from './export/cbhpmExporter';
 import './patients.css';
 
 type CbhpmLookupModalProps = {
@@ -33,6 +35,8 @@ type CbhpmLookupModalProps = {
   onSelect: (procedimento: CbhpmGeral, quantidade?: number) => void;
   // Escolher um só (Opções → Convênios): sem quantidade e sem cadastro manual.
   singleChoice?: boolean;
+  // Com sessão, mostra "Exportar PDF/planilha" de tudo o que bate com os filtros e a ordenação.
+  exportContext?: { sessionToken: string; companyName: string };
   onClose: () => void;
 };
 
@@ -58,7 +62,34 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
   onSelect,
   onClose,
   singleChoice = false,
+  exportContext,
 }: CbhpmLookupModalProps) {
+  const [exporting, setExporting] = useState<CbhpmExportFormat | null>(null);
+  const [exportError, setExportError] = useState('');
+  const canExport = Boolean(exportContext) && canConsult && canSearch && !loading && totalItems > 0;
+
+  const handleExport = async (format: CbhpmExportFormat) => {
+    if (!exportContext || exporting) return;
+    setExporting(format);
+    setExportError('');
+    const query = buildCbhpmQueryFilters(filters);
+    const filterLines = [
+      query.codigo ? `Código: ${query.codigo}` : null,
+      query.procedimento ? `Procedimento: ${query.procedimento}` : null,
+      query.porte ? `Porte: ${query.porte}` : null,
+    ].filter((line): line is string => line !== null);
+    try {
+      await exportCbhpm({
+        format, query: { ...query, sortBy, sortDirection },
+        filterLines: filterLines.length ? filterLines : ['Sem filtros: tabela completa'],
+        companyName: exportContext.companyName, sessionToken: exportContext.sessionToken,
+      });
+    } catch (exportFailure) {
+      setExportError(exportFailure instanceof CbhpmExportError ? exportFailure.message : 'Não foi possível gerar o arquivo. Tente novamente.');
+    } finally {
+      setExporting(null);
+    }
+  };
   const [manualValidationError, setManualValidationError] = useState('');
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const quantityOf = (key: string) => quantities[key] ?? 1;
@@ -172,6 +203,17 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
         {manualValidationError && <AlertMessage type="error">{manualValidationError}</AlertMessage>}
         {shouldShowFilterHint && <AlertMessage type="warning">{filterHint}</AlertMessage>}
         {error && <AlertMessage type="error">{error}</AlertMessage>}
+        {exportError && <AlertMessage type="error">{exportError}</AlertMessage>}
+
+        {exportContext && canConsult && <div className="cbhpm-export-row">
+          <span className="cbhpm-export-hint">Exporta todos os procedimentos da consulta, com os filtros e a ordem atuais.</span>
+          <Button className="export-pdf-btn" onClick={() => void handleExport('pdf')} disabled={!canExport || exporting !== null}>
+            <FileText size={17} aria-hidden="true" />{exporting === 'pdf' ? 'Gerando...' : 'Exportar PDF'}
+          </Button>
+          <Button className="export-xlsx-btn" onClick={() => void handleExport('xlsx')} disabled={!canExport || exporting !== null}>
+            <FileSpreadsheet size={17} aria-hidden="true" />{exporting === 'xlsx' ? 'Gerando...' : 'Exportar planilha'}
+          </Button>
+        </div>}
 
         <div className="table-wrap cbhpm-table-wrap">
           <table className="cbhpm-table">

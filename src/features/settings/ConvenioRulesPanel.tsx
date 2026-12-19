@@ -23,7 +23,7 @@ const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, 
 
 // Opções → Convênios (Administrador/SuperAdministrador): percentual (#541), dias de recurso de glosa (#515) e preços
 // (#541) do convênio escolhido, num lugar só. Tela larga: lista e detalhe lado a lado; celular: um de cada vez.
-export function ConvenioRulesPanel({ session }: { session: AuthSession }) {
+export function ConvenioRulesPanel({ session, companyName }: { session: AuthSession; companyName?: string }) {
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<number, Draft>>({});
@@ -147,7 +147,7 @@ export function ConvenioRulesPanel({ session }: { session: AuthSession }) {
         </form>
         {success && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{success}</ToastMessage>}
         {mutation.isError && <AlertMessage type="error">{getErrorMessage(mutation.error)}</AlertMessage>}
-        {config && <ConvenioPricesPanel key={current.idConvenio} session={session} convenio={{ id: current.idConvenio, name: current.descricaoConvenio }} />}
+        {config && <ConvenioPricesPanel key={current.idConvenio} session={session} companyName={companyName} convenio={{ id: current.idConvenio, name: current.descricaoConvenio }} />}
       </section>
     </div>}
   </DataPanel>;

@@ -14,6 +14,7 @@ import {
 
 type AppModalsProps = {
   session: AuthSession;
+  companyName: string;
   usersDomain: UsersDomainState;
   patientsDomain: PatientsDomainState;
   isAdmin: boolean;
@@ -35,6 +36,7 @@ type AppModalsProps = {
 
 export function AppModals({
   session,
+  companyName,
   usersDomain,
   patientsDomain,
   isAdmin,
@@ -100,6 +102,7 @@ export function AppModals({
           onSortChange={onCbhpmSortChange}
           onRefresh={patientsDomain.refreshCbhpm}
           onSelect={patientsDomain.handleSelectCbhpm}
+          exportContext={{ sessionToken: session.token, companyName }}
           onClose={() => patientsDomain.setCbhpmModalOpen(false)}
         />
       )}

@@ -163,6 +163,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
         onOpenPatient={(id) => patientsDomain.handleEditPaciente({ id } as Paciente)}
         modals={<AppModals
           session={session}
+          companyName={appChrome.companyName}
           usersDomain={usersDomain}
           patientsDomain={patientsDomain}
           isAdmin={access.isAdmin}
