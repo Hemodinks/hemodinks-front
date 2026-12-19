@@ -24,10 +24,19 @@ function longPatients() {
   }));
 }
 
-function longEvents() {
-  const today = new Date();
+// "Hoje" no fuso do navegador (a matriz responsiva usa America/Sao_Paulo), não no do Node: no CI o Node roda em UTC e,
+// das 21h à meia-noite de Brasília, a data UTC já é o dia seguinte e os eventos sumiriam do dia selecionado.
+function todayAt(hour: number, timeZone: string) {
+  const now = new Date();
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  const offset = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+    .formatToParts(now).find(part => part.type === 'timeZoneName')?.value.replace('GMT', '') || '+00:00';
+  return new Date(`${day}T${String(hour).padStart(2, '0')}:00:00${offset}`);
+}
+
+function longEvents(timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
   return Array.from({ length: 4 }, (_, index) => {
-    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 8 + index * 2, 0, 0);
+    const start = todayAt(8 + index * 2, timeZone);
     return {
       ...agendaEvent,
       id: 200 + index,
@@ -92,9 +101,9 @@ export function registerScreenOverflowCases() {
     await expectNoHorizontalScroll(page, 'formulário de paciente');
   });
 
-  test('responsive #163: agenda em mês, semana e lista sem rolagem horizontal com eventos longos', async ({ page }) => {
+  test('responsive #163: agenda em mês, semana e lista sem rolagem horizontal com eventos longos', async ({ page }, testInfo) => {
     const state = await mockApi(page);
-    state.events = longEvents();
+    state.events = longEvents(testInfo.project.use.timezoneId);
     await loginViaUi(page, '/agenda');
     const modes = page.getByRole('group', { name: 'Visualização da agenda' });
     await expect(page.getByRole('region', { name: 'Eventos da data selecionada' })).toContainText('Cirurgia cardíaca');
@@ -109,9 +118,9 @@ export function registerScreenOverflowCases() {
     await expectNoHorizontalScroll(page, 'agenda (lista)');
   });
 
-  test('responsive #163: lista da agenda separa o rótulo "Hoje" do contorno do dia (#450)', async ({ page }) => {
+  test('responsive #163: lista da agenda separa o rótulo "Hoje" do contorno do dia (#450)', async ({ page }, testInfo) => {
     const state = await mockApi(page);
-    state.events = longEvents();
+    state.events = longEvents(testInfo.project.use.timezoneId);
     await loginViaUi(page, '/agenda');
     await page.getByRole('group', { name: 'Visualização da agenda' }).getByRole('button', { name: 'Lista', exact: true }).click();
     const list = page.getByRole('region', { name: 'Agenda em lista' });
