@@ -152,7 +152,7 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
           <small>{min != null ? `mín ${min}°` : ''}</small>
         </div>
         <div className="dashboard-weather-text">
-          <span className="dashboard-weather-place"><MapPin size={13} aria-hidden="true" />{place}</span>
+          <span className="dashboard-weather-place" title={place}><MapPin size={14} aria-hidden="true" /><span>{place}</span></span>
           <p title={resumo}>{resumo}</p>
           <span className="dashboard-weather-meta">
             {period && <span>{periodLabels[period.periodo]}</span>}
