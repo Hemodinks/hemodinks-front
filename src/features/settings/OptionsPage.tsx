@@ -79,7 +79,7 @@ export function OptionsPage(props: OptionsPageProps) {
         : section === 'uso' ? <SystemUsagePanel session={props.session} companyName={props.companyName} />
         : section === 'convenios' ? <div className="options-convenios">
             <AgreedValueSettingsPanel session={props.session} />
-            <ConvenioRulesPanel session={props.session} />
+            <ConvenioRulesPanel session={props.session} companyName={props.companyName} />
             <AppealTextsPanel session={props.session} />
           </div>
         : section === 'auditoria' ? <SettingsAuditPanel session={props.session} />

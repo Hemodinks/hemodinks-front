@@ -11,6 +11,7 @@ import type { AuthSession } from '../../types';
 
 type Props = {
   session: AuthSession;
+  companyName?: string;
   convenio: { id: number; name: string };
   price: ConvenioPreco | null;
   procedureName: string;
@@ -27,7 +28,7 @@ const onlyDigits = (value: string) => value.replace(/\D/g, '');
 const toOption = (code: string, name: string) => `${onlyDigits(code)} - ${name}`;
 const parseMoney = (value: string) => Number(value.replace(/\D/g, '')) / 100;
 
-export function ConvenioPriceModal({ session, convenio, price, procedureName, onClose, onSaved }: Props) {
+export function ConvenioPriceModal({ session, companyName, convenio, price, procedureName, onClose, onSaved }: Props) {
   // Escolhido vira um quadro com o nome inteiro; enquanto não há escolha, vale o que foi digitado.
   const [chosen, setChosen] = useState<Chosen | null>(price ? { code: price.cbhpmCodigo, name: procedureName } : null);
   const [procedure, setProcedure] = useState('');
@@ -137,6 +138,6 @@ export function ConvenioPriceModal({ session, convenio, price, procedureName, on
       </div>
     </form>
   </Modal>
-    {picking && <Suspense fallback={null}><ProcedurePickerModal session={session} onSelect={choose} onClose={() => setPicking(false)} /></Suspense>}
+    {picking && <Suspense fallback={null}><ProcedurePickerModal session={session} companyName={companyName} onSelect={choose} onClose={() => setPicking(false)} /></Suspense>}
   </>;
 }

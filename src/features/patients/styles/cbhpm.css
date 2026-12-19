@@ -34,6 +34,11 @@
 
 .manual-procedure-hint { margin-right: auto; color: var(--muted); font-size: .82rem; }
 
+/* Exportar o resultado da consulta: faixa discreta acima da tabela, botões no padrão das demais exportações. */
+.cbhpm-export-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px; margin-bottom: 10px; }
+.cbhpm-export-hint { margin-right: auto; color: var(--muted); font-size: .8rem; }
+.cbhpm-export-row button { min-height: 36px; }
+
 .manual-procedure-action {
   min-height: 36px;
   background: color-mix(in srgb, var(--action-warning) var(--control-color-opacity), transparent);
@@ -197,6 +202,10 @@
   .manual-procedure-row {
     margin-bottom: 10px;
   }
+
+  .cbhpm-export-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .cbhpm-export-hint { grid-column: 1 / -1; }
+  .cbhpm-export-row button { width: 100%; min-height: 38px; justify-content: center; }
 
   .manual-procedure-action {
     width: 100%;

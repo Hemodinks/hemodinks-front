@@ -9,12 +9,12 @@ import { CbhpmLookupModal } from '../patients/CbhpmLookupModal';
 import { areCbhpmFiltersSearchable, buildCbhpmQueryFilters, getCbhpmFilterValidationMessage } from '../patients/cbhpmLookupUtils';
 import type { AuthSession, CbhpmGeral } from '../../types';
 
-type Props = { session: AuthSession; onSelect: (procedure: CbhpmGeral) => void; onClose: () => void };
+type Props = { session: AuthSession; companyName?: string; onSelect: (procedure: CbhpmGeral) => void; onClose: () => void };
 
 const EMPTY: CbhpmFilters = { codigo: '', procedimento: '', porte: '' };
 
 // Mesma janela de "Selecionar procedimento" de Pacientes, só para escolher um: sem quantidade nem cadastro manual.
-export function ProcedurePickerModal({ session, onSelect, onClose }: Props) {
+export function ProcedurePickerModal({ session, companyName, onSelect, onClose }: Props) {
   const [filters, setFilters] = useState(EMPTY);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<{ by: string; direction: 'asc' | 'desc' }>({ by: 'procedimento', direction: 'asc' });
@@ -39,5 +39,6 @@ export function ProcedurePickerModal({ session, onSelect, onClose }: Props) {
     onFiltersChange={(next) => { setFilters(next); setPage(1); }} onPageChange={setPage}
     onSortChange={(by) => { setSort((current) => ({ by, direction: current.by === by && current.direction === 'asc' ? 'desc' : 'asc' })); setPage(1); }}
     onRefresh={() => { applyNow(filters); void query.refetch(); }}
-    onSelect={(procedure) => onSelect(procedure)} onClose={onClose} />;
+    onSelect={(procedure) => onSelect(procedure)} onClose={onClose}
+    exportContext={companyName ? { sessionToken: session.token, companyName } : undefined} />;
 }
