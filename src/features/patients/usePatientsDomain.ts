@@ -16,6 +16,8 @@ import { usePatientProcedureActions } from './usePatientProcedureActions';
 import { usePatientPaginationGuards } from './usePatientPaginationGuards';
 import { usePatientCrudActions } from './usePatientCrudActions';
 import { useFormRouteSync, useRecordLoadError } from '../../shared/hooks/useFormRouteSync';
+import { hasUnsavedPatientChanges } from './repeatSurgery';
+import { useRepeatSurgery } from './useRepeatSurgery';
 import { clearPatientDraft, loadPatientDraft, savePatientDraft } from './patientDraft';
 
 export function usePatientsDomain({
@@ -197,6 +199,17 @@ export function usePatientsDomain({
     },
   });
 
+  const repeatSurgery = useRepeatSurgery({
+    session,
+    canCreatePatients,
+    draftScope,
+    confirmAction,
+    hasUnsavedChanges: () => moduleMode === 'form' && canEditPatients && Boolean(patientForm.editingPacienteDetails
+      && hasUnsavedPatientChanges(patientForm.editingPacienteDetails, pacienteFormData)),
+    openNewForm: () => navigateToForm('patients', null),
+    onError: (message) => (moduleMode === 'form' ? setPacienteFormError(message) : setPacientesError(message)),
+  });
+
   const resetPatientsState = () => {
     resetPatientListState();
     resetPatientLookups();
@@ -239,6 +252,7 @@ export function usePatientsDomain({
   const discardPatientDraft = () => {
     if (draftScope) clearPatientDraft(draftScope);
     setPatientDraftRestored(false);
+    repeatSurgery.clearRepeatNotice();
     resetPacienteForm();
     applyNewPacienteDefaults();
   };
@@ -252,8 +266,10 @@ export function usePatientsDomain({
 
     resetPacienteForm();
     applyNewPacienteDefaults();
-    const draft = draftScope ? loadPatientDraft(draftScope) : null;
-    if (draft) setPacienteFormData(draft);
+    // "Repetir cirurgia" (#460) substitui o rascunho, já confirmado pela pessoa.
+    const repeated = repeatSurgery.takePreparedSurgery();
+    const draft = !repeated && draftScope ? loadPatientDraft(draftScope) : null;
+    if (repeated ?? draft) setPacienteFormData((repeated ?? draft)!);
     setPatientDraftRestored(Boolean(draft));
     setPatientDraftActive(true);
     setPacienteSuccessMessage('');
@@ -314,6 +330,14 @@ export function usePatientsDomain({
     }
   };
 
+  // Importado não tem data de solicitação e cairia no fim da lista: mostra primeiro os últimos cadastrados.
+  const showImportedPacientes = () => {
+    setSortBy('cadastro');
+    setSortDirection('desc');
+    setPacienteCurrentPage(1);
+    refreshPacientes();
+  };
+
   const refreshCbhpm = () => {
     applyCbhpmFiltersNow();
 
@@ -368,9 +392,12 @@ export function usePatientsDomain({
     closePacienteForm,
     patientDraftRestored,
     discardPatientDraft,
+    handleRepetirCirurgia: repeatSurgery.handleRepetirCirurgia,
+    repeatNotCopied: repeatSurgery.repeatNotCopied,
     clearPacienteFilters,
     openPatientsWithConsolidationPending,
     refreshPacientes,
+    showImportedPacientes,
     refreshCbhpm,
     closePatientFilesModal,
   };

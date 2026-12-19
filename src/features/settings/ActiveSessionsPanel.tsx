@@ -93,7 +93,7 @@ export function ActiveSessionsPanel({ session }: Props) {
   return (
     <DataPanel>
       <section className="active-sessions" aria-labelledby="active-sessions-title">
-        <div className="active-sessions-header">
+        <div className="active-sessions-header" data-tour="active-sessions-overview">
           <div className="active-sessions-heading">
             <span className="eyebrow">Sessões ativas</span>
             <h2 id="active-sessions-title">
@@ -135,7 +135,7 @@ export function ActiveSessionsPanel({ session }: Props) {
           <small className="active-sessions-hint">Exibindo as {items.length} sessões mais recentes de {data.totalSessoes}.</small>
         )}
 
-        <div className="table-wrap">
+        <div className="table-wrap" data-tour="active-sessions-list">
           <table className="users-table active-sessions-table" aria-label="Sessões ativas">
             <thead>
               <tr>

@@ -260,6 +260,7 @@ describe('services api client', () => {
       cpf: '52998224725',
       email: 'paciente@hemodinks.com',
       telefone: '+5581999999999',
+      emailContato: '',
       fotoPerfil: null,
       dataNascimento: '1990-01-01',
       hospitalId: 1,
@@ -290,6 +291,11 @@ describe('services api client', () => {
       repasseGlosa: '',
       statusPago: true,
       dataPagamento: '2026-06-20',
+      dataGlosa: null,
+      prazoRecursoGlosa: null,
+      dataEnvioRecursoGlosa: null,
+      motivoGlosaId: null,
+      motivoGlosa: null,
       ativo: true,
     };
 

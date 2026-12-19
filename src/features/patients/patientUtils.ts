@@ -8,6 +8,8 @@ import {
   formatPhoneInput,
   getLocalBrazilPhoneDigits,
   isValidBirthDate,
+  isValidBrazilMobilePhone,
+  isValidEmail,
   isValidDate,
   normalizeCpfForPayload,
   normalizePhoneForPayload,
@@ -26,6 +28,7 @@ export const emptyPacienteForm: PacienteFormData = {
   cpf: '',
   email: '',
   telefone: '',
+  emailContato: '',
   fotoPerfil: null,
   dataNascimento: '',
   hospitalId: null,
@@ -49,6 +52,11 @@ export const emptyPacienteForm: PacienteFormData = {
   repasseGlosa: '',
   statusPago: false,
   dataPagamento: '',
+  dataGlosa: '',
+  prazoRecursoGlosa: '',
+  dataEnvioRecursoGlosa: '',
+  motivoGlosaId: null,
+  motivoGlosa: '',
   ativo: true,
   novaObservacao: '',
 };
@@ -91,6 +99,9 @@ function toApiDate(value: string) {
   const { day, month, year } = parseDisplayDate(value);
   return `${year}-${month}-${day}`;
 }
+
+// Datas que podem estar no futuro (prazo do recurso): basta ser válida.
+const toOptionalApiDate = (value: string) => (value && isValidDate(value) ? toApiDate(value) : null);
 
 export function normalizePacienteProcedimentos(procedimentos: PacienteProcedimento[]) {
   return procedimentos
@@ -171,6 +182,7 @@ export function getPacienteFormData(paciente: Paciente): PacienteFormData {
     cpf: formatCpfInput(paciente.cpf || ''),
     email: paciente.email,
     telefone: formatPhoneInput(paciente.telefone),
+    emailContato: paciente.emailContato ?? '',
     fotoPerfil: paciente.fotoPerfil ?? null,
     dataNascimento: toDisplayDate(paciente.dataNascimento),
     hospitalId: paciente.hospitalId ?? null,
@@ -194,6 +206,11 @@ export function getPacienteFormData(paciente: Paciente): PacienteFormData {
     repasseGlosa: formatCurrencyInput(paciente.repasseGlosa || ''),
     statusPago: paciente.statusPago,
     dataPagamento: paciente.statusPago ? toDisplayDate(paciente.faturamento?.dataPagamento || '') : '',
+    dataGlosa: toDisplayDate(paciente.faturamento?.dataGlosa),
+    prazoRecursoGlosa: toDisplayDate(paciente.faturamento?.prazoRecursoGlosa),
+    dataEnvioRecursoGlosa: toDisplayDate(paciente.faturamento?.dataEnvioRecursoGlosa),
+    motivoGlosaId: paciente.faturamento?.motivoGlosaId ?? null,
+    motivoGlosa: paciente.faturamento?.motivoGlosa ?? '',
     ativo: paciente.ativo,
     novaObservacao: '',
   });
@@ -216,6 +233,15 @@ export function validatePacienteForm(data: PacienteFormData) {
   if (consolidationYearError) return consolidationYearError;
   if (!data.nomePaciente.trim()) {
     return 'Informe o nome do paciente.';
+  }
+
+  // Telefone é opcional; preenchido, precisa ser celular com DDD (é o número usado no WhatsApp).
+  if (getLocalBrazilPhoneDigits(data.telefone) && !isValidBrazilMobilePhone(data.telefone)) {
+    return 'Informe um celular brasileiro válido com DDD para o paciente.';
+  }
+
+  if (data.emailContato.trim() && !isValidEmail(data.emailContato.trim())) {
+    return 'Informe um e-mail válido para o paciente.';
   }
 
   if (!data.hospitalId && !data.hospital.trim()) {
@@ -292,6 +318,7 @@ export function toPacientePayload(data: PacienteFormData): PacientePayload {
     cpf,
     email: data.email.trim(),
     telefone,
+    emailContato: data.emailContato.trim(),
     fotoPerfil: data.fotoPerfil || null,
     dataNascimento: isValidBirthDate(data.dataNascimento) ? toApiDate(data.dataNascimento) : DEFAULT_PATIENT_BIRTH_DATE,
     hospitalId: data.hospitalId,
@@ -317,6 +344,13 @@ export function toPacientePayload(data: PacienteFormData): PacientePayload {
     dataPagamento: data.statusPago && data.dataPagamento && isValidBirthDate(data.dataPagamento)
       ? toApiDate(data.dataPagamento)
       : null,
+    // #515: sempre enviadas — a API substitui as três no update.
+    dataGlosa: toOptionalApiDate(data.dataGlosa),
+    prazoRecursoGlosa: toOptionalApiDate(data.prazoRecursoGlosa),
+    dataEnvioRecursoGlosa: toOptionalApiDate(data.dataEnvioRecursoGlosa),
+    // #517: id da lista ou texto novo (cadastrado pela API); vazio limpa o motivo.
+    motivoGlosaId: data.motivoGlosa.trim() ? data.motivoGlosaId : null,
+    motivoGlosa: data.motivoGlosa.trim() || null,
     ativo: data.ativo,
   };
 }

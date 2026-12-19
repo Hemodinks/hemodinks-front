@@ -23,3 +23,6 @@ export type AuditoriaAlteracao = { campo: string; de?: string | null; para?: str
 export type AuditoriaDetalhe = { motivo?: string; alteracoes?: AuditoriaAlteracao[] };
 
 export type AuditoriaConfiguracao = { auditarAtendimentos: boolean };
+
+/** #519: o que conta como pendência antes da cirurgia na clínica ativa (a guia é sempre exigida). */
+export type PendenciasCirurgiaConfiguracao = { dias: number; exigirOpme: boolean; exigirDocumento: boolean };

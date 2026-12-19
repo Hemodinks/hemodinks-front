@@ -67,6 +67,19 @@ describe('exportação sintética e completa da consulta', () => {
     expect(pdf).not.toContain('Eletiva');
   });
 
+  it.each([true, false])('pago x combinado só entra no arquivo quando permitido (%s)', async (includeAgreedValues) => {
+    const agreed = { pacienteId: 42, situacao: 'abaixo', combinado: 12000, pago: 10000, glosa: 1500, diferenca: 2000, explicadaPorGlosa: 1500, semExplicacao: 500, procedimentos: [] };
+    const records = [{ ...record(), agreed } as unknown as ReportRecord];
+    await exportReport({ format: 'xlsx', records, companyName: 'Clínica', includeAgreedValues });
+    const xlsx = new TextDecoder().decode(await (vi.mocked(downloadBlob).mock.calls[0][0] as Blob).arrayBuffer());
+    await exportReport({ format: 'pdf', records, companyName: 'Clínica', includeAgreedValues });
+    const pdf = new TextDecoder('windows-1252').decode(captured.documents[0].output('arraybuffer'));
+    for (const content of [xlsx, pdf]) {
+      expect(content.includes('Abaixo do combinado')).toBe(includeAgreedValues);
+      expect(content.includes('Valor combinado')).toBe(includeAgreedValues);
+    }
+  });
+
   it('Completo é padrão e informa atendimento sem itens sem linha fictícia de pendência', async () => {
     await exportReport({ format: 'xlsx', records: [{ ...record(), billingChecklist: [], pendingChecklistItems: 0 }], companyName: 'Clínica' });
     const blob = vi.mocked(downloadBlob).mock.calls[0][0] as Blob;

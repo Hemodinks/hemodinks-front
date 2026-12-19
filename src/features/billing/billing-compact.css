@@ -25,6 +25,10 @@
 .billing-summary-card:hover { transform: translateY(-2px); }
 .billing-summary-icon { width: 30px; height: 30px; border-radius: 8px; }
 .billing-summary-card strong { font-size: 1.22rem; }
+/* #448: valores na casa do milhão passavam da borda do cartão (faturamento e relatórios). Só o valor que não cabe
+   encolhe: cada caractere ocupa ~0,6em, então o limite é a largura do cartão dividida pelo número de caracteres. */
+.billing-summary-card { container-type: inline-size; }
+.billing-summary-card strong { font-size: min(1.22rem, calc(100cqi / (var(--value-chars, 1) * .6))); white-space: nowrap; }
 .billing-summary-caption { font-size: .76rem; line-height: 1.4; }
 .billing-summary-action { color: var(--action-primary); font-size: .78rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 

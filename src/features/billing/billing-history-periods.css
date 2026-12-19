@@ -130,6 +130,11 @@
   gap: 9px;
 }
 
+/* #446: em notebooks (1121–1439 px) seis colunas cortavam valores na casa do milhão; três colunas, em duas linhas. */
+@media (min-width: 1121px) and (max-width: 1439px) {
+  .billing-history-month-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 .billing-history-month-summary-grid article {
   min-width: 0;
   display: flex;

@@ -100,13 +100,14 @@ Rotas internas (`src/routes.ts`; acesso calculado em `src/app/appAccess.ts` e di
 | `/usuarios` | `users` | Administrador, SuperAdministrador e Equipe, com modulo `usuarios` |
 | `/meu-cadastro` | `profile` | Medico e Paciente |
 | `/pacientes` | `patients` | licenca `Pacientes.Visualizar` (medico sempre) e modulo `pacientes`; Paciente e equipe sem operador em leitura |
+| `/auditoria-pacientes` | `patientAudit` | Administrador e SuperAdministrador, com acesso a `/pacientes` |
 | `/faturamento-medico` | `billing` | Administrador, SuperAdministrador, Medico, Controller e Equipe com modulo `faturamento` |
 | `/historico-faturamento` | `billingHistory` | mesmas regras do faturamento |
 | `/relatorios` | `reports` | mesmas regras do faturamento |
 | `/tutoriais-interativos` | `tutorials` | qualquer sessao |
 | `/grupos-medicos` | `medicalGroups` | Administrador, SuperAdministrador e Controller, com modulo `grupos-medicos` |
 | `/agenda` | `agenda` | todos os perfis com modulo `agenda` |
-| `/opcoes` | `settings` | Administrador e SuperAdministrador; `/configuracoes` permanece como alias legado |
+| `/opcoes` | `settings` | todos os perfis, exceto Paciente; abas administrativas so para Administrador e SuperAdministrador (Sessoes ativas: so SuperAdministrador); `/configuracoes` permanece como alias legado |
 | `/clinicas` | `clinics` | Administrador (propria clinica) e SuperAdministrador |
 
 O SuperAdministrador ignora o plano `Parcial` na interface; os demais perfis so veem modulos contratados.
@@ -300,7 +301,7 @@ Responsabilidades:
 
 ### Tutoriais, ajuda e calculadora
 
-- `src/features/tutorials/*`: 12 missoes Driver.js e biblioteca em `/tutoriais-interativos` (ver `TUTORIALS.md`)
+- `src/features/tutorials/*`: 15 missoes Driver.js (12 com video, 3 so guiadas) e biblioteca em `/tutoriais-interativos` (ver `TUTORIALS.md`)
 - `src/layout/ContextualTools.tsx` e `contextualFlows.ts`: ajuda "Como usar" e calculadora
 
 ### LGPD
@@ -342,6 +343,8 @@ Arquivos principais:
 - `src/features/settings/SystemSettingsPage.tsx`
 - `src/features/settings/MonitoringPage.tsx`
 - `src/features/settings/ActiveSessionsPanel.tsx`
+- `src/features/settings/ConvenioRulesPanel.tsx` (regras, dias de recurso e precos do convenio escolhido)
+- `src/features/settings/SurgeryReadinessSettingsPanel.tsx`
 - `src/shared/hooks/useThemePreference.ts`
 - `src/services/monitoringService.ts`
 
@@ -359,6 +362,17 @@ Responsabilidades:
   pedido depois de "Ja guardei os codigos". Desativar exige senha e codigo
 - consulta paginada dos erros tecnicos da clinica, com 25 registros por pagina
 - eventos de seguranca (`/api/monitoramento/seguranca`)
+- aba `Convenios` (`?aba=convenios`), so Administrador e SuperAdministrador (#515): dias para recurso de glosa por convenio (1 a 365 ou vazio), salvos com `PUT /api/convenios/{id}/prazo-recurso-glosa`. O cadastro do paciente tem o grupo `Recurso de glosa` (data da glosa, prazo e envio; prazo vazio e calculado pela API com os dias do convenio, e trocar a data da glosa limpa o prazo). O painel mostra `Prazos de recurso de glosa` (vencidos e vencendo em ate 7 dias, campos `glosasPrazo*` do resumo) e a central de avisos trata `tipo = PrazoRecursoGlosa` como pendencia que abre o paciente
+- grupo `Clinica` de `Configuracoes` (so Administrador e SuperAdministrador, #519): `Pendencias antes da cirurgia` define a janela (1 a 30 dias, padrao 7) e se OPME e ao menos um documento anexado sao exigidos (a guia e sempre exigida). O painel mostra `Antes da cirurgia` (campos `pendenciasCirurgia*` do resumo; cirurgias da agenda vinculadas a paciente, abre a ficha) e a central de avisos trata `tipo = PendenciaCirurgia` como pendencia agregada que leva ao painel
+- aba `A receber` do `/historico-faturamento` (#516): `GET /api/faturamentos-medicos/a-receber` (mesmos perfis do faturamento; recorte de clinica, medico ou equipe pela API). Mostra faixas 0-30/31-60/61-90/90+ dias desde a consolidacao, previsao de entrada (prazo medio de pagamento do convenio em 12 meses; com menos de `minimoPagamentos` usa a media da clinica, sem historico fica `Sem previsao`) e tabela por convenio; o texto da regra aparece na tela. Os filtros do historico nao se aplicam a esta aba
+- pago x combinado (#541 da API): `GET /api/faturamentos-medicos/pago-x-combinado?modelo=` (hook `useAgreedValues`, uma consulta por modelo, cruzada por `pacienteId` com os registros da tela; perfis Administrador, Medico, Controle e SuperAdministrador, a Equipe nao consulta). Modelos: `percentual-por-convenio` (maior preco a 100%, demais com o percentual do convenio) e `soma-integral`. Textos, situacoes e somas em `features/billing/agreedValue.ts`; o selo `Calculo: ...` mostra o modelo e se ele e o padrao da clinica. O filtro `Modelo de calculo` vale so na consulta; o padrao muda em `Opcoes -> Convenios` (`PUT .../configuracao`, `PUT .../convenios/{id}/percentual`, precos em `/api/convenios-procedimentos-precos`). Trocar modelo, percentual ou preco recalcula tambem as cirurgias antigas. No XLSX sao colunas; no PDF, tabela propria
+- conciliacao pelo demonstrativo do convenio (#518): botao `Importar demonstrativo` nos resultados do `/faturamento-medico` (Administrador, SuperAdministrador e Controle; prop `canReconcile`). Envia o XML TISS ou CSV (modelo para baixar no dialogo) para `POST /api/faturamentos-medicos/conciliacao/previa` (nao grava) e, apos confirmar, para `/confirmar` com o mesmo arquivo; mostra resumo e situacao por linha (pago, pago com glosa, glosa total, ja conciliado, sem correspondencia, ambiguo, duplicado, invalido) e invalida `billingRecords`
+- painel `Indicadores` (#517): a resposta de `/api/faturamentos-medicos/indicadores` traz `convenios` (cirurgias, faturado, glosado, taxa de glosa e dias medios ate receber por convenio; soma igual ao total). A tabela `Por convenio` ordena por qualquer coluna (vazios sempre no fim) e marca com o rotulo `Maior glosa` os 3 convenios de maior taxa
+- motivos de glosa (#517, fase 2): o grupo `Recurso de glosa` do paciente tem `Motivo da glosa` (lista de `GET /api/motivos-glosa/`, query `motivosGlosa`; texto novo segue sem id e a API cadastra na clinica ao salvar; a lista e invalidada apos salvar). O payload envia `motivoGlosaId` e `motivoGlosa` (vazio limpa). O painel `Indicadores` mostra `Glosa por motivo` (campo `motivosGlosa`)
+- cores dos indicadores (`shared/components/indicatorTone`): tom com rotulo em texto (`Otimo`, `Na media`, `Atencao`, `Critico`), tokens `--tone-good` (verde), `--tone-average` (amarelo), `--tone-warning` (laranja) e `--tone-bad` (vermelho) em `styles/base.css`, com variantes do tema escuro; no estilo neutro o cartao fica neutro e a cor fica no filete, icone e ponto. Painel: dias ate 30 verde, 31-60 amarelo, acima vermelho; glosa ate 3% verde, ate 7% amarelo, acima vermelho; cirurgias so vermelho se zero. A receber: faixas e previsao por periodo (30/60/90 dias; acima de 90 ou previsao vencida em vermelho) e selo no prazo medio por convenio
+- adicionar a minha agenda (#416): evento da agenda vinculado a paciente (e nao concluido) tem `Adicionar a minha agenda` com `.ics` (gerado no navegador, `calendarExport.ts`) e link do Google Agenda preenchido. Conteudo minimo: `Cirurgia — iniciais`, data/hora (UTC; dia inteiro com fim exclusivo) e hospital; nunca titulo, descricao, nome, CPF ou diagnostico. Iniciais e hospital vem de `GET /api/pacientes/{id}` ao abrir as opcoes, so para quem acessa Pacientes; sem acesso ou com falha sai so `Cirurgia`. Sem feed `.ics` assinado (custo zero; alteracoes nao sincronizam)
+- mensagem no WhatsApp (#417): `WhatsApp` na ficha (paciente salvo) e `WhatsApp do paciente` no evento da agenda vinculado abrem `PatientWhatsappDialog`, que monta `https://wa.me/55<telefone>?text=<encodeURIComponent>` no aparelho de quem envia (sem WhatsApp Business API; custo zero). Contrato: `GET /api/mensagens-whatsapp` -> `{ preOperatorio, posOperatorio, lembreteConsulta }` (Adm, Med, Ctrl, SA, Eq; query `mensagensWhatsapp`); `PUT` com os tres (Adm/SA, `Opcoes -> Configuracoes -> Clinica`; vazio volta ao padrao); `POST /api/pacientes/{id}/whatsapp` (204/404) so registra `paciente.whatsapp-link` na trilha, sem texto, ao clicar em `Abrir no WhatsApp`. Variaveis: `{primeiroNome}`, `{data}`, `{hora}`, `{hospital}` (vazia vira `a definir`); nunca diagnostico, procedimento, CPF ou nome completo. Telefone invalido (ou com DDI diferente de 55) desabilita o envio. Perfil Paciente nao ve o botao (`canSendPatientWhatsapp`)
+- abas (`shared/components/styles/tab-tints.css`): padrao unico sublinhado para Historico, Opcoes e ficha do paciente; cada aba define `--tab-tint` com token (`--teal`, `--amber`, `--blood`, `--hue-blue`, `--hue-violet`, `--hue-sky`); no estilo neutro a cor fica so no icone e no filete da aba ativa. Checklist do faturamento: com glosa, `Dados da glosa` lista como pendencia cada campo em branco (data, prazo, envio do recurso, motivo); em branco nunca impede salvar a ficha
 - aba `Sessoes ativas`, so para SuperAdministrador (`ActiveSessionsPanel`, `GET /api/platform/sessoes-ativas`, atualiza a cada 60 s): status verde para quem esta online e laranja para quem esteve online nas ultimas `janelaRecenteHoras` (8 h, campo `recentes`); sem `recentes` (API anterior ao #331), mostra so os online
 - exibicao de modulo, descricao, timestamp, metodo, linha, usuario, operacao de banco, request ID e fluxo de classes
 - exibicao opcional da query relacionada dentro de `details`
@@ -559,6 +573,13 @@ Endpoints consumidos (extraidos de `src/services` e `src/features`):
 | Agenda | `POST` | `/api/events/{id}/email-notification` |
 | Catalogos (lookups) | `GET` | `/api/cbhpm` |
 | Catalogos (lookups) | `GET` | `/api/convenios` |
+| Opcoes · Convenios | `PUT` | `/api/convenios/{id}/prazo-recurso-glosa` |
+| Pago x combinado | `GET` | `/api/faturamentos-medicos/pago-x-combinado` |
+| Opcoes · Convenios | `GET`, `PUT` | `/api/faturamentos-medicos/pago-x-combinado/configuracao` |
+| Opcoes · Convenios | `PUT` | `/api/faturamentos-medicos/pago-x-combinado/convenios/{id}/percentual` |
+| Opcoes · Convenios | `GET`, `POST`, `PUT`, `DELETE` | `/api/convenios-procedimentos-precos` |
+| Opcoes · Configuracoes | `GET` | `/api/pendencias-cirurgia/configuracao` |
+| Opcoes · Configuracoes | `PUT` | `/api/pendencias-cirurgia/configuracao` |
 | Catalogos (lookups) | `GET` | `/api/hospitais` |
 | Catalogos (lookups) | `GET` | `/api/opme` |
 | Opcoes e monitoramento | `GET` | `/api/monitoramento/erros` |

@@ -1,7 +1,9 @@
 import type { BillingRecord, BillingRegimeFilter, BillingStatusFilter, BillingSummary } from '../billing/billingTypes';
 import type { MedicalGroup, Team } from '../../types';
+import type { PagoXCombinadoItem } from '../../services';
+import type { AgreedValueFilters } from '../billing/agreedValue';
 
-export type ReportFilters = {
+export type ReportFilters = AgreedValueFilters & {
   tipoCirurgia?: import('../../shared/surgeryType').TipoCirurgia | '';
   statusCirurgia?: import('../../shared/surgeryStatus').StatusCirurgia | '';
   startDate: string;
@@ -25,6 +27,8 @@ export type ReportFilters = {
 export type ReportRecord = BillingRecord & {
   teamNames: string[];
   medicalGroupNames: string[];
+  /** #541: ausente enquanto a cirurgia não é consolidada ou para quem não vê valores negociados. */
+  agreed?: PagoXCombinadoItem;
 };
 
 export type ReportCatalogs = {

@@ -26,7 +26,7 @@ describe('guia contextual de fluxos', () => {
     const user = userEvent.setup();
     const { rerender } = render(renderDrawer('dashboard'));
 
-    const drawerToggle = screen.getByRole('button', { name: 'Abrir ajuda de Painel inicial' });
+    const drawerToggle = screen.getByRole('button', { name: 'Como usar: abrir ajuda de Painel inicial' });
     expect(drawerToggle).toHaveAttribute('aria-expanded', 'false');
 
     await user.click(drawerToggle);
@@ -58,8 +58,12 @@ describe('guia contextual de fluxos', () => {
       'Interpretar os destaques trimestrais',
       'Consultar os gráficos',
       'Gerenciar arquivos mensais',
+      'Ver o que há para receber',
+      'Conferir pago x combinado',
+      'Emitir o extrato do médico',
     ]);
     expect(CONTEXTUAL_FLOWS.settings.flows.map((flow) => flow.title)).toContain('Consultar o monitoramento');
     expect(CONTEXTUAL_FLOWS.settings.flows.map((flow) => flow.title)).toContain('Limpar os logs de erro');
+    expect(CONTEXTUAL_FLOWS.settings.flows.map((flow) => flow.title)).toContain('Definir regras de um convênio');
   });
 });

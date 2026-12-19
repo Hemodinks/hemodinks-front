@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, ChevronDown, ClipboardList, Info, ReceiptText, TriangleAlert, Wallet } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ClipboardList, FileUp, Info, ReceiptText, TriangleAlert, Wallet } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertMessage, DataPanel } from '../../shared/components/ui';
+import { AlertMessage, Button, DataPanel } from '../../shared/components/ui';
 import { pluralize } from '../../shared/utils/pluralize';
 import './billing.css';
 import { formatCurrency, formatPersonName } from '../../shared/utils/formatters';
@@ -33,6 +33,10 @@ import {
 } from './billingUtils';
 import type { BillingPageProps } from './billingPageTypes';
 import { BillingPendingItemsModal } from './BillingPendingItemsModal';
+import { BillingReconciliationDialog } from './BillingReconciliationDialog';
+import { AgreedValueStrip } from './AgreedValueParts';
+import { matchesAgreedSituation } from './agreedValue';
+import { useAgreedValues } from './useAgreedValues';
 import { useBillingChecklistDialog } from './useBillingChecklistDialog';
 
 const BILLING_PAGE_SIZE = 10;
@@ -42,6 +46,7 @@ export function BillingPage({
   medicalUsers,
   convenios,
   isMedical,
+  canReconcile = false,
 }: BillingPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const defaultDoctorFilter = isMedical ? session.user.nome : '';
@@ -54,6 +59,7 @@ export function BillingPage({
   // Celular: só Faturado e Líquido à vista; os outros indicadores e o texto completo do aviso abrem ao tocar.
   const [showAllKpis, setShowAllKpis] = useState(false);
   const [alertExpanded, setAlertExpanded] = useState(false);
+  const [reconcileOpen, setReconcileOpen] = useState(false);
   const detailRecordId = parseBillingDetailId(searchParams.get('detalhe'));
 
   // #292: médico vê só o próprio faturamento; o filtro é fixado na própria renderização quando o perfil/nome muda.
@@ -94,6 +100,8 @@ export function BillingPage({
     staleTime: 30 * 1000,
   });
 
+  const agreedValues = useAgreedValues(session, appliedFilters.modeloCalculo);
+
   const billingScopeOptions = {
     restrictToMedicalUser: isMedical,
     currentMedicalUserId: session.user.id,
@@ -109,7 +117,7 @@ export function BillingPage({
     allBillingRecords,
     appliedFilters,
     billingScopeOptions,
-  );
+  ).filter((record) => matchesAgreedSituation(agreedValues.byPatient.get(record.id), appliedFilters.situacaoCombinado));
   const billingPage = getBillingPage(billingRecords, {
     currentPage,
     pageSize: BILLING_PAGE_SIZE,
@@ -199,6 +207,7 @@ export function BillingPage({
     if (areBillingFiltersEqual(nextFilters, appliedFilters)) {
       setCurrentPage(1);
       void billingQuery.refetch();
+      agreedValues.refetch();
       return;
     }
 
@@ -250,6 +259,7 @@ export function BillingPage({
     return (
       <BillingDetailView
         record={selectedRecord}
+        agreedValues={agreedValues}
         authToken={session.token}
         medicalUserName={session.user.nome}
         isMedical={isMedical}
@@ -258,7 +268,7 @@ export function BillingPage({
         error={billingQuery.error}
         lastUpdatedLabel={lastUpdatedLabel}
         onBack={closeBillingDetail}
-        onRefresh={() => void billingQuery.refetch()}
+        onRefresh={() => { void billingQuery.refetch(); agreedValues.refetch(); }}
       />
     );
   }
@@ -295,13 +305,14 @@ export function BillingPage({
         conveniosCount={convenios.length}
         isMedical={isMedical}
         isFetching={billingQuery.isFetching}
-        onRefresh={() => void billingQuery.refetch()}
+        onRefresh={() => { void billingQuery.refetch(); agreedValues.refetch(); }}
         onApply={applyFilters}
         onClear={clearFilters}
         onStartMonthChange={updateCompetenciaInicio}
         onEndMonthChange={updateCompetenciaFinal}
         appliedChips={appliedChips}
         hasPendingChanges={hasPendingChanges}
+        showAgreedValues={agreedValues.allowed}
       />
 
       <section id="billing-summary-grid" className={`billing-summary-grid ${showAllKpis ? '' : 'is-collapsed'}`} aria-label="Resumo financeiro" data-tour="billing-summary">
@@ -355,6 +366,8 @@ export function BillingPage({
         <ChevronDown size={16} aria-hidden="true" />
       </button>
 
+      <AgreedValueStrip values={agreedValues} patientIds={billingRecords.map((record) => record.id)} />
+
       <section className="billing-insights-grid">
         <BillingRankingPanel
           title="Cirurgiões com maior valor informado"
@@ -383,11 +396,17 @@ export function BillingPage({
             <h3>Cirurgias faturadas <span className="billing-results-count">· {summary.totalRecords}</span></h3>
           </div>
           <span className="billing-inline-note">Totais calculados a partir dos campos de pagamento e glosa do cadastro.</span>
+          {canReconcile && (
+            <Button className="billing-reconcile-trigger" data-tour="billing-reconcile" onClick={() => setReconcileOpen(true)}>
+              <FileUp size={16} aria-hidden="true" /> Importar demonstrativo
+            </Button>
+          )}
         </div>
         <BillingResultsTable
           records={visibleBillingRecords}
           totalRecords={billingRecords.length}
-          isPending={billingQuery.isPending}
+          agreedValues={agreedValues}
+          isPending={billingQuery.isPending || (Boolean(appliedFilters.situacaoCombinado) && agreedValues.isPending)}
           sortBy={sortBy}
           sortDirection={sortDirection}
           visibleStart={visibleStart}
@@ -402,10 +421,12 @@ export function BillingPage({
         />
       </DataPanel>
 
+      {reconcileOpen && <BillingReconciliationDialog token={session.token} onClose={() => setReconcileOpen(false)} />}
       {checklist.isOpen && <BillingPendingItemsModal records={checklist.records} individual={checklist.individual} onClose={checklist.close} />}
       {summaryRecord && (
         <BillingSummaryModal
           record={summaryRecord}
+          agreedValues={agreedValues}
           authToken={session.token}
           onClose={() => setSummaryRecordId(null)}
         />

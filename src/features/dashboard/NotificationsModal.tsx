@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, CalendarClock, CalendarDays, CheckCircle2, ChevronRight, LifeBuoy, MessageSquareText, ReceiptText, X } from 'lucide-react';
+import { AlarmClock, Bell, CalendarClock, ClipboardCheck, CalendarDays, FileWarning, CheckCircle2, ChevronRight, LifeBuoy, MessageSquareText, ReceiptText, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { formatAllDayDates } from '../../shared/utils/dateFormatters';
 import type { DashboardNotification } from '../../types';
@@ -18,6 +18,10 @@ type NotificationsModalProps = {
   /** Só quando o perfil acessa o módulo; sem isso o aviso não é clicável. */
   onOpenBilling?: () => void;
   onOpenAgenda?: () => void;
+  /** #515: só com acesso a pacientes; abre o cadastro a partir do prazo de recurso de glosa. */
+  onOpenPatient?: (pacienteId: number) => void;
+  /** #519: o aviso agregado de pendências antes da cirurgia abre o painel, onde fica a lista. */
+  onOpenDashboard?: () => void;
   onClose: () => void;
 };
 
@@ -32,6 +36,9 @@ const TYPES: Record<string, TypeInfo> = {
   SuportePlataforma: { kind: 'message', icon: LifeBuoy, tone: 'support' },
   PagamentoPendente: { kind: 'pending', icon: ReceiptText, tone: 'payment' },
   EventoAgenda: { kind: 'pending', icon: CalendarClock, tone: 'event' },
+  PrazoRecursoGlosa: { kind: 'pending', icon: AlarmClock, tone: 'payment' },
+  ImportacaoPacientes: { kind: 'pending', icon: FileWarning, tone: 'payment' },
+  PendenciaCirurgia: { kind: 'pending', icon: ClipboardCheck, tone: 'event' },
 };
 const FALLBACK: TypeInfo = { kind: 'message', icon: Bell, tone: 'default' };
 
@@ -69,7 +76,7 @@ function groupOf(date: Date | null, now: Date) {
 const GROUP_ORDER = ['Próximos', 'Hoje', 'Ontem', 'Anteriores'];
 const FILTERS = [['all', 'Todas'], ['message', 'Mensagens'], ['pending', 'Pendências']] as const;
 
-export function NotificationsModal({ notifications, loading, error, markedReadCount = 0, onOpenObservation, onOpenBilling, onOpenAgenda, onClose }: NotificationsModalProps) {
+export function NotificationsModal({ notifications, loading, error, markedReadCount = 0, onOpenObservation, onOpenBilling, onOpenAgenda, onOpenPatient, onOpenDashboard, onClose }: NotificationsModalProps) {
   const [filter, setFilter] = useState<Filter>('all');
   const now = new Date();
   const counts = {
@@ -89,6 +96,10 @@ export function NotificationsModal({ notifications, loading, error, markedReadCo
       return { label: 'Abrir faturamento', run: () => { onClose(); onOpenBilling(); } };
     if ((notification.tipo === 'EventoAgenda' || notification.tipo === 'NotificacaoAgenda') && onOpenAgenda)
       return { label: 'Abrir agenda', run: () => { onClose(); onOpenAgenda(); } };
+    if (notification.tipo === 'PrazoRecursoGlosa' && notification.pacienteId > 0 && onOpenPatient)
+      return { label: 'Abrir paciente', run: () => { onClose(); onOpenPatient(notification.pacienteId); } };
+    if (notification.tipo === 'PendenciaCirurgia' && onOpenDashboard)
+      return { label: 'Ver no painel', run: () => { onClose(); onOpenDashboard(); } };
     return null;
   };
 

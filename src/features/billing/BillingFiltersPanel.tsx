@@ -15,6 +15,7 @@ import { formatPersonName } from '../../shared/utils/formatters';
 import { DateInput } from '../../shared/components/DateInput';
 import { ActiveFilterChips, FiltersToggle, type ActiveFilterChip } from '../../shared/components/ActiveFilterChips';
 import { pluralize } from '../../shared/utils/pluralize';
+import { AgreedValueFilterFields } from './AgreedValueParts';
 import { BillingMonthField } from './BillingPageComponents';
 import {
   BILLING_REGIME_FILTER_OPTIONS,
@@ -44,6 +45,8 @@ type BillingFiltersPanelProps = {
   /** Filtros aplicados (etiquetas removíveis). */
   appliedChips: ActiveFilterChip[];
   hasPendingChanges: boolean;
+  /** #541: filtros de pago x combinado; a Equipe não vê valores negociados. */
+  showAgreedValues?: boolean;
 };
 
 export function BillingFiltersPanel({
@@ -66,6 +69,7 @@ export function BillingFiltersPanel({
   onEndMonthChange,
   appliedChips,
   hasPendingChanges,
+  showAgreedValues = false,
 }: BillingFiltersPanelProps) {
   // Painel começa fechado; os filtros aplicados ficam visíveis como etiquetas. A busca aplica com Enter.
   const [open, setOpen] = useState(false);
@@ -113,6 +117,7 @@ export function BillingFiltersPanel({
             <SelectField className="filter-field" label="Regime" value={filters.regime} onChange={(event) => setFilters((current) => ({ ...current, regime: event.target.value as BillingFilters['regime'] }))}>
               {BILLING_REGIME_FILTER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </SelectField>
+            {showAgreedValues && <AgreedValueFilterFields filters={filters} onChange={(patch) => setFilters((current) => ({ ...current, ...patch }))} />}
             <BillingMonthField id="billing-period-start" label="Competência inicial" value={filters.competenciaInicio} onChange={onStartMonthChange} />
             <BillingMonthField id="billing-period-end" label="Competência final" value={filters.competenciaFinal} onChange={onEndMonthChange} defaultMonth="12" />
             <DateInput id="billing-payment-start-date" className="filter-field" label="Data inicial do pagamento" value={filters.paymentStartDate} max={filters.paymentEndDate || undefined} onChange={(paymentStartDate) => setFilters((current) => ({ ...current, paymentStartDate }))} />

@@ -103,7 +103,8 @@ export function usePatientCrudActions(options: UsePatientCrudActionsOptions) {
     patientList.setPacienteSuccessMessage('');
     const observationText = patientForm.pacienteFormData.novaObservacao.trim();
     try {
-      const savedPaciente = await saveMutation.mutateAsync({ id: patientForm.editingPacienteId, payload: prepared.payload, token: session.token });
+      const savedPaciente = await saveMutation.mutateAsync({ id: patientForm.editingPacienteId, token: session.token,
+        payload: { ...prepared.payload, arquivosPendentes: patientForm.pendingPatientFiles.length } });
       let warningMessage = '';
       for (const file of patientForm.pendingPatientFiles) await uploadPacienteArquivo(savedPaciente.id, file, session.token);
       if (observationText) {
@@ -122,6 +123,7 @@ export function usePatientCrudActions(options: UsePatientCrudActionsOptions) {
         queryClient.invalidateQueries({ queryKey: queryKeys.hospitais(session.token) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.convenios(session.token) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.opmeFornecedores(session.token) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.motivosGlosa(session.token) }),
       ]);
       if (!patientForm.editingPacienteId) onPatientCreated?.();
       patientForm.resetPacienteForm();

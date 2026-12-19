@@ -27,6 +27,10 @@ export function createServicesMock() {
     // Painel de auditoria em Opções: sem estes mocks a consulta quebrava e o erro remontava a tela no meio dos testes.
     getAuditoriaConfiguracao: vi.fn(),
     updateAuditoriaConfiguracao: vi.fn(),
+    // #439: consultados em Opções. Sem mock, o erro do vitest aparecia num alerta focado e roubava o foco
+    // de quem estava digitando (ex.: o código da troca de email), deixando os testes instáveis.
+    getPendenciasCirurgiaConfiguracao: vi.fn(async () => ({ dias: 7, exigirOpme: false, exigirDocumento: false })),
+    getMensagensWhatsapp: vi.fn(async () => ({ preOperatorio: '', posOperatorio: '', lembreteConsulta: '' })),
     getAgendaMedicalUsers: vi.fn(),
     getAgendaNotificationRecipientOptions: vi.fn(),
     getBrazilPublicHolidays: vi.fn(),
@@ -34,11 +38,25 @@ export function createServicesMock() {
     updateAgendaEvent: vi.fn(),
     getDashboardNotifications: vi.fn(),
     getPlatformNotifications: vi.fn(),
+    // Uso do sistema: o rastreador envia em segundo plano; sem mock, uma chamada real poderia falhar no meio dos testes.
+    sendUsageEvents: vi.fn(async () => undefined),
+    getPlatformUsage: vi.fn(),
     markPlatformNotificationsAsRead: vi.fn(),
     sendSupportMessage: vi.fn(),
     getDashboardSummary: vi.fn(),
     // Indicadores do painel (#462): sem o mock, o import faltava e o ErrorBoundary remontava o painel nos testes.
     getIndicadoresClinica: vi.fn(async () => null),
+    // #541: Faturamento, Histórico, Relatórios e Opções consultam o valor combinado ao abrir.
+    getPagoXCombinado: vi.fn(async () => ({
+      modelo: 'percentual-por-convenio', modeloPadrao: 'percentual-por-convenio', percentualPadrao: 50, convenios: [], itens: [],
+      total: { comparadas: 0, abaixoDoCombinado: 0, semPreco: 0, semValorPago: 0, emAberto: 0, combinado: 0, pago: 0, explicadoPorGlosa: 0, semExplicacao: 0, pagoAMais: 0 },
+    })),
+    getValorCombinadoConfiguracao: vi.fn(async () => ({ modelo: 'percentual-por-convenio', percentualPadrao: 50, convenios: [] })),
+    updateModeloValorCombinado: vi.fn(),
+    updateConvenioPercentual: vi.fn(),
+    getConvenioPrecos: vi.fn(async () => []),
+    saveConvenioPreco: vi.fn(),
+    deleteConvenioPreco: vi.fn(),
     getCurrentLicenca: vi.fn(),
     getSystemSettings: vi.fn(),
     getSystemSettingsCompanyPhoto: vi.fn(),
@@ -52,6 +70,12 @@ export function createServicesMock() {
     clearMonitoringErrors: vi.fn(),
     getScopedMedicalUsers: vi.fn(),
     getOpmeFornecedores: vi.fn(),
+    getMotivosGlosa: vi.fn(),
+    getExtratoMedico: vi.fn(),
+    getCartaRecursoGlosa: vi.fn(),
+    registrarCartaRecursoGlosa: vi.fn(),
+    marcarEnvioRecursoGlosa: vi.fn(),
+    updateJustificativaRecurso: vi.fn(),
     getUsers: vi.fn(),
     getUser: vi.fn(),
     getUserProfilePhoto: vi.fn(),
@@ -70,6 +94,8 @@ export function createServicesMock() {
     markPacienteObservacoesAsRead: vi.fn(),
     createUser: vi.fn(),
     createPaciente: vi.fn(),
+    previewImportacaoPacientes: vi.fn(),
+    confirmImportacaoPacientes: vi.fn(),
     updatePaciente: vi.fn(),
     deletePaciente: vi.fn(),
     uploadPacienteArquivo: vi.fn(),

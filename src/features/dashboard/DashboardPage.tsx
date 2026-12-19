@@ -1,24 +1,27 @@
 import { lazy, Suspense } from 'react';
 import { CalendarClock, CheckCircle2, CircleCheck, FileText, Info, Users, UserPlus, CalendarDays, Wallet, UserRound } from 'lucide-react';
 import './dashboard.css';
-import type { DashboardSurgicalBilling } from '../../types';
+import type { DashboardSurgeryReadiness as SurgeryReadiness, DashboardSurgicalBilling } from '../../types';
 import { AlertMessage, ToastMessage } from '../../shared/components/ui';
 import { APP_MODULES } from '../../shared/navigation/appModules';
 import { formatCurrency } from '../../shared/utils/formatters';
 import { DashboardStats } from './DashboardStats';
 import { DashboardPendingItems } from './DashboardPendingItems';
+import { DashboardGlosaDeadlines } from './DashboardGlosaDeadlines';
+import { DashboardSurgeryReadiness } from './DashboardSurgeryReadiness';
 import { DashboardQuickActions, type DashboardAction } from './DashboardQuickActions';
 import { useGreeting } from './greeting';
 import { DashboardDayContext } from './DashboardDayContext';
+// #437: "Hoje" fica acima dos números; sob demanda ele aparecia depois e empurrava o painel (layout shift).
+import { DashboardToday } from './DashboardToday';
 import { WeatherErrorBoundary } from '../weather/WeatherErrorBoundary';
+import { useWeatherPreference } from '../weather/WeatherPreferenceProvider';
 
 // Carregado sob demanda: o gráfico (e o CSS dele) fica fora do pacote inicial (orçamento de CSS do CI).
 // Clima ao lado da saudação: componente e CSS sob demanda (fora do pacote inicial).
 const DashboardWeather = lazy(() => import('../weather/DashboardWeather').then((module) => ({ default: module.DashboardWeather })));
 // Notícias de saúde: componente e CSS sob demanda; falha some sem afetar o painel.
 const DashboardNews = lazy(() => import('../news/DashboardNews').then((module) => ({ default: module.DashboardNews })));
-// Bloco "Hoje" (agenda e cirurgias do dia): sob demanda, com o CSS fora do pacote inicial.
-const DashboardToday = lazy(() => import('./DashboardToday').then((module) => ({ default: module.DashboardToday })));
 const DashboardIndicators = lazy(() => import('./DashboardIndicators').then((module) => ({ default: module.DashboardIndicators })));
 const DashboardMonthlyChart = lazy(() => import('./DashboardMonthlyChart').then((module) => ({ default: module.DashboardMonthlyChart })));
 
@@ -55,11 +58,15 @@ type DashboardPageProps = {
   onOpenBilling: () => void;
   onOpenBillingHistory?: () => void;
   surgicalBilling?: DashboardSurgicalBilling | null;
+  /** #519: cirurgias da agenda com guia, OPME ou documento faltando (nulo sem acesso). */
+  surgeryReadiness?: SurgeryReadiness | null;
   onOpenTutorials: () => void;
   onOpenMedicalGroups: () => void;
   onOpenAgenda: () => void;
   onOpenSettings: () => void;
   onOpenClinics: () => void;
+  /** #515: abre o cadastro do paciente a partir de um prazo de recurso de glosa. */
+  onOpenPatient?: (pacienteId: number) => void;
 };
 
 export function DashboardPage(props: DashboardPageProps) {
@@ -92,6 +99,8 @@ export function DashboardPage(props: DashboardPageProps) {
     ...(canAccessPatients ? [{ label: 'Arquivos', value: props.patientFilesCount, color: APP_MODULES.settings.color, icon: FileText }] : []),
   ];
 
+  // #437: com o clima ligado, o lugar dele fica reservado enquanto o componente (sob demanda) carrega.
+  const weatherEnabled = useWeatherPreference()?.enabled ?? false;
   const greeting = useGreeting();
   const firstName = userName?.trim().split(/\s+/)[0] ?? '';
   return <section className="dashboard-workspace" aria-label="Visão geral da clínica">
@@ -103,7 +112,7 @@ export function DashboardPage(props: DashboardPageProps) {
         <p>Veja o que tem para fazer hoje.</p>
       </div>
       {props.sessionToken && <WeatherErrorBoundary>
-        <Suspense fallback={null}>
+        <Suspense fallback={weatherEnabled ? <div className="dashboard-weather-placeholder" aria-hidden="true" /> : null}>
           <DashboardWeather token={props.sessionToken} onOpenSettings={props.canAccessSettings ? props.onOpenSettings : undefined} />
         </Suspense>
       </WeatherErrorBoundary>}
@@ -111,10 +120,8 @@ export function DashboardPage(props: DashboardPageProps) {
     {props.successMessage && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{props.successMessage}</ToastMessage>}
     {dashboardError && <AlertMessage type="error">{dashboardError}</AlertMessage>}
     {props.sessionToken && (canAccessAgenda || canAccessPatients) && <WeatherErrorBoundary>
-      <Suspense fallback={null}>
-        <DashboardToday token={props.sessionToken} canAccessAgenda={canAccessAgenda} canAccessPatients={canAccessPatients}
-          onOpenAgenda={props.onOpenAgenda} onOpenPatientsList={props.onOpenPatientsList} />
-      </Suspense>
+      <DashboardToday token={props.sessionToken} canAccessAgenda={canAccessAgenda} canAccessPatients={canAccessPatients}
+        onOpenAgenda={props.onOpenAgenda} onOpenPatientsList={props.onOpenPatientsList} />
     </WeatherErrorBoundary>}
     <DashboardStats items={stats} loading={loading} available={available} />
     {/* Ações do dia logo após os números: o contexto (gráfico, notícias) vem depois. */}
@@ -126,6 +133,10 @@ export function DashboardPage(props: DashboardPageProps) {
       loading={loading} available={available}
       onOpenBilling={props.onOpenBilling} onOpenAgenda={props.onOpenAgenda}
     />}
+    {props.surgeryReadiness && available && !loading && <DashboardSurgeryReadiness readiness={props.surgeryReadiness}
+      onOpenPatient={canAccessPatients ? props.onOpenPatient : undefined} />}
+    {surgical && available && !loading && <DashboardGlosaDeadlines recursos={surgical.recursosGlosa}
+      onOpenPatient={canAccessPatients ? props.onOpenPatient : undefined} />}
     {surgical && available && !loading && <Suspense fallback={null}>
       <DashboardMonthlyChart items={surgical.mensal} onOpenHistory={props.onOpenBillingHistory} />
     </Suspense>}

@@ -8,6 +8,7 @@ import './patients.css';
 type PatientsPageProps = {
   moduleMode: ModuleMode;
   canCreatePatients: boolean;
+  canImportPatients?: boolean;
   canEditPatients: boolean;
   canDeletePatients: boolean;
   canManageObservacoes: boolean;
@@ -55,6 +56,8 @@ type PatientsPageProps = {
   closePacienteForm: () => void;
   patientDraftRestored?: boolean;
   discardPatientDraft?: () => void;
+  repeatNotCopied?: string[] | null;
+  handleRepetirCirurgia?: (paciente: Paciente) => void;
   openNewPacienteForm: () => void;
   handleSubmitPaciente: (event: FormEvent<HTMLFormElement>) => void;
   handleOpenCbhpmModal: () => void;
@@ -65,6 +68,7 @@ type PatientsPageProps = {
   handleExportPacientes: (format: PacienteExportFormat) => void | Promise<void>;
   companyName: string;
   onScheduleInAgenda?: (paciente: Paciente) => void;
+  canSendWhatsapp?: boolean;
   handleEditPaciente: (paciente: Paciente) => void | Promise<void>;
   handleDeletePaciente: (paciente: Paciente) => void | Promise<void>;
   handleReativarPaciente: (paciente: Paciente) => void | Promise<void>;
@@ -73,11 +77,13 @@ type PatientsPageProps = {
   setSelectedPatientInfo: (paciente: Paciente) => void;
   clearPacienteFilters: () => void;
   refreshPacientes: () => void;
+  showImportedPacientes: () => void;
 };
 
 export function PatientsPage({
   moduleMode,
   canCreatePatients,
+  canImportPatients,
   canEditPatients,
   canDeletePatients,
   canManageObservacoes,
@@ -125,6 +131,8 @@ export function PatientsPage({
   closePacienteForm,
   patientDraftRestored = false,
   discardPatientDraft,
+  repeatNotCopied,
+  handleRepetirCirurgia,
   openNewPacienteForm,
   handleSubmitPaciente,
   handleOpenCbhpmModal,
@@ -135,6 +143,7 @@ export function PatientsPage({
   handleExportPacientes,
   companyName,
   onScheduleInAgenda,
+  canSendWhatsapp,
   handleEditPaciente,
   handleDeletePaciente,
   handleReativarPaciente,
@@ -143,6 +152,7 @@ export function PatientsPage({
   setSelectedPatientInfo,
   clearPacienteFilters,
   refreshPacientes,
+  showImportedPacientes,
 }: PatientsPageProps) {
   return (
     <section className="workspace patients-workspace" data-tour="patients-overview">
@@ -170,6 +180,8 @@ export function PatientsPage({
           onClose={closePacienteForm}
           draftRestored={patientDraftRestored}
           onDiscardDraft={discardPatientDraft}
+          repeatNotCopied={repeatNotCopied}
+          onRepeatSurgery={editingPaciente && handleRepetirCirurgia ? () => handleRepetirCirurgia(editingPaciente) : undefined}
           onSubmit={handleSubmitPaciente}
           onOpenCbhpmModal={handleOpenCbhpmModal}
           onRemovePacienteProcedimento={handleRemovePacienteProcedimento}
@@ -180,6 +192,7 @@ export function PatientsPage({
           canViewAudit={isAdmin}
           companyName={companyName}
           onScheduleInAgenda={editingPaciente && onScheduleInAgenda ? () => onScheduleInAgenda(editingPaciente) : undefined}
+          canSendWhatsapp={canSendWhatsapp}
         />
       ) : (
         <PatientList
@@ -201,6 +214,7 @@ export function PatientsPage({
           sessionToken={sessionToken}
           savedFiltersScope={savedFiltersScope}
           canCreatePatients={canCreatePatients}
+          canImportPatients={canImportPatients}
           canEditPatients={canEditPatients}
           canDeletePatients={canDeletePatients}
           canManageObservacoes={canManageObservacoes}
@@ -216,9 +230,11 @@ export function PatientsPage({
           onPageChange={setPacienteCurrentPage}
           onSortChange={onSortChange}
           onRefresh={refreshPacientes}
+          onImported={showImportedPacientes}
           onOpenNewPacienteForm={openNewPacienteForm}
           onExportPacientes={handleExportPacientes}
           onEditPaciente={handleEditPaciente}
+          onRepetirCirurgia={handleRepetirCirurgia}
           onDeletePaciente={handleDeletePaciente}
           onReativarPaciente={handleReativarPaciente}
           onOpenPacienteFiles={handleOpenPacienteFiles}

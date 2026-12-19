@@ -3,6 +3,7 @@ import { getSurgeryTypeLabel } from '../../shared/surgeryType';
 import { getSurgeryStatusLabel } from '../../shared/surgeryStatus';
 import { toDisplayDate } from '../../shared/utils/formatters';
 import { BILLING_REGIME_FILTER_OPTIONS, BILLING_STATUS_FILTER_OPTIONS } from '../billing/billingPageUtils';
+import { getAgreedValueChips } from '../billing/agreedValue';
 import type { ReportFilters } from './reportTypes';
 
 export type ReportOptionKey = 'doctors' | 'teams' | 'medicalGroups' | 'hospitals' | 'convenios' | 'procedures' | 'opmeSuppliers';
@@ -46,6 +47,7 @@ export function getReportActiveFilters(filters: ReportFilters, options: ReportOp
     const label = BILLING_REGIME_FILTER_OPTIONS.find((option) => option.value === filters.regime)?.label ?? filters.regime;
     active.push({ key: 'regime', label: `Regime: ${label}`, remove: (current) => ({ ...current, regime: 'all' }) });
   }
+  for (const chip of getAgreedValueChips(filters)) active.push({ ...chip, remove: (current) => ({ ...current, [chip.key]: '' }) });
   if (filters.onlyPendingItems) active.push({ key: 'onlyPendingItems', label: 'Só checklist incompleto', remove: (current) => ({ ...current, onlyPendingItems: false }) });
   return active;
 }

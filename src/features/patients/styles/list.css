@@ -158,3 +158,9 @@ button.patient-row-badge:hover { color: var(--ink); border-color: var(--ink); }
   .patient-list-panel :is(.patient-filters-toggle, .patient-export-trigger) { width: 100%; justify-content: center; }
   .patient-list-panel .patient-filter-grid { grid-template-columns: minmax(0, 1fr); }
 }
+/* #454: em 320 px ícone + texto + seta passavam da borda de "Exportar" (coluna de ~100 px);
+   sem o ícone de download a seta continua indicando o menu e o nome do botão não muda. */
+@media (max-width: 360px) {
+  .patient-list-panel :is(.patient-filters-toggle, .patient-export-trigger) { gap: 4px; padding-inline: 6px; }
+  .patient-list-panel .patient-export-trigger > svg:first-child { display: none; }
+}

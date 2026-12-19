@@ -32,11 +32,32 @@ describe('ferramentas laterais da tela', () => {
     expect(rail).not.toHaveClass('is-recolhido');
     rolar(0);
   });
+  it('com visualViewport, recolhe no campo só quando o teclado virtual abre (#452)', () => {
+    preference.visible = true;
+    const viewport = Object.assign(new EventTarget(), { height: window.innerHeight });
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+    try {
+      render(<><textarea aria-label="Mensagem" />{tools()}</>);
+      const rail = screen.getByRole('complementary', { name: 'Ajuda contextual' });
+      const campo = screen.getByRole('textbox', { name: 'Mensagem' });
+      fireEvent.focusIn(campo);
+      expect(rail).not.toHaveClass('is-recolhido');
+      act(() => { viewport.height = Math.round(window.innerHeight * 0.5); viewport.dispatchEvent(new Event('resize')); });
+      expect(rail).toHaveClass('is-recolhido');
+      act(() => { viewport.height = window.innerHeight; viewport.dispatchEvent(new Event('resize')); });
+      expect(rail).not.toHaveClass('is-recolhido');
+      act(() => { viewport.height = Math.round(window.innerHeight * 0.5); viewport.dispatchEvent(new Event('resize')); });
+      fireEvent.focusOut(campo);
+      expect(rail).not.toHaveClass('is-recolhido');
+    } finally {
+      Reflect.deleteProperty(window, 'visualViewport');
+    }
+  });
   it('alterna painéis exclusivos, fecha no mesmo botão e devolve foco por Escape', async () => {
     const user = userEvent.setup();
     render(tools());
     const calculator = screen.getByRole('button', { name: 'Abrir calculadora' });
-    const help = screen.getByRole('button', { name: 'Abrir ajuda de Pacientes - Cirurgias' });
+    const help = screen.getByRole('button', { name: 'Como usar: abrir ajuda de Pacientes - Cirurgias' });
     expect(calculator).toHaveAttribute('aria-expanded', 'false');
     await user.click(calculator);
     expect(screen.getByRole('button', { name: 'Fechar calculadora' })).toHaveAttribute('aria-expanded', 'true');
@@ -45,7 +66,7 @@ describe('ferramentas laterais da tela', () => {
     expect(screen.queryByRole('region', { name: 'Calculadora' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Pacientes - Cirurgias' })).toBeVisible();
     await user.keyboard('{Escape}');
-    expect(screen.getByRole('button', { name: 'Abrir ajuda de Pacientes - Cirurgias' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Como usar: abrir ajuda de Pacientes - Cirurgias' })).toHaveFocus();
     await user.click(calculator);
     await user.click(screen.getByRole('button', { name: 'Fechar calculadora' }));
     expect(calculator).toHaveAttribute('aria-expanded', 'false');
