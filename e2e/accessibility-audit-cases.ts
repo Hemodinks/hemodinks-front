@@ -55,14 +55,18 @@ export function registerAccessibilityAuditCases({ setup, login }: Dependencies) 
     });
     for (const width of [390, 768, 1280]) {
       test(`rotas principais e tabelas em ${width}px`, async ({ page }, info) => {
-        test.setTimeout(90_000);
+        // 7 rotas × 4 combinações de tema e estilo de cor.
+        test.setTimeout(240_000);
         await page.setViewportSize({ width, height: 900 });
         await setup(page);
         for (const [path, heading] of [['/dashboard', /^(Bom dia|Boa tarde|Boa noite), George$/] as [string, string | RegExp], ['/usuarios', 'Usuários'],
-          ['/pacientes', 'Pacientes'], ['/relatorios', 'Relatórios'], ['/agenda', 'Agenda e notificações']]) {
+          ['/pacientes', 'Pacientes'], ['/relatorios', 'Relatórios'], ['/agenda', 'Agenda e notificações'],
+          ['/faturamento-medico', 'Cirurgiões com maior valor informado'], ['/historico-faturamento', '']]) {
           await login(page, path);
-          await expect(page.getByRole('heading', { name: heading, exact: true,
-            ...(path === '/agenda' ? { level: 1 } : {}) })).toBeVisible();
+          // Histórico: o título repete o do cabeçalho no tablet e some no celular; as abas aparecem em todas as larguras.
+          await expect(path === '/historico-faturamento'
+            ? page.getByRole('tablist', { name: 'Visualização do histórico', exact: true })
+            : page.getByRole('heading', { name: heading, exact: true, ...(path === '/agenda' ? { level: 1 } : {}) })).toBeVisible();
           await expect(page.locator('.loading-overlay')).toHaveCount(0);
           if (path === '/pacientes') {
             const table = page.getByRole('table', { name: 'Pacientes e cirurgias', exact: true });
@@ -80,10 +84,14 @@ export function registerAccessibilityAuditCases({ setup, login }: Dependencies) 
           if (path === '/relatorios' && width === 1280) {
             await expect(page.getByRole('group', { name: 'Opções de faturamento', exact: true })).toBeVisible();
           }
+          // Cores neutras também: o contraste muda (o nome da cidade no clima sumia nesse estilo).
           for (const theme of ['light', 'dark']) {
-            await applyThemeForAudit(page, theme);
-            await audit(page, info, `${path.slice(1)}-${theme}`);
+            for (const colorStyle of ['default', 'neutral'] as const) {
+              await applyThemeForAudit(page, theme, colorStyle);
+              await audit(page, info, `${path.slice(1)}-${theme}-${colorStyle}`);
+            }
           }
+          await applyThemeForAudit(page, 'light');
           if (path === '/dashboard' && width < 981) {
             const opener = page.getByRole('button', { name: 'Abrir menu', exact: true });
             await opener.focus();

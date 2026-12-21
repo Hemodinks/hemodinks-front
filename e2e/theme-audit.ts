@@ -12,7 +12,12 @@ export async function settleStyleTransitions(page: Page) {
   });
 }
 
-export async function applyThemeForAudit(page: Page, theme: string) {
-  await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+// colorStyle "neutral" = "Cores neutras" do menu Visual (cor só no ícone e no filete); "default" = cores dos módulos.
+export async function applyThemeForAudit(page: Page, theme: string, colorStyle: 'default' | 'neutral' = 'default') {
+  await page.evaluate(([value, style]) => {
+    document.documentElement.dataset.theme = value;
+    if (style === 'neutral') document.documentElement.dataset.colorStyle = 'neutral';
+    else delete document.documentElement.dataset.colorStyle;
+  }, [theme, colorStyle]);
   await settleStyleTransitions(page);
 }
