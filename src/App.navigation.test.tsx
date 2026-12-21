@@ -178,6 +178,7 @@ describe('App — navegação, permissões, agenda e configurações', () => {
   });
 
   it('exclui apenas o evento clicado na agenda', async () => {
+    // eslint-disable-next-line no-restricted-syntax -- dia local dos dois lados (teste e componente no mesmo fuso)
     const today = new Date();
     // The selected agenda day is local; UTC literals can move an event to tomorrow.
     const atLocalHour = (hour: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate(), hour).toISOString();

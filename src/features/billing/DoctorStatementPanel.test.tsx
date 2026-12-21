@@ -125,7 +125,7 @@ describe('regras do extrato', () => {
 
   it('gera o PDF com muitas cirurgias em mais de uma página', async () => {
     const data = statement({ cirurgias: Array.from({ length: 60 }, (_, index) => ({ ...surgery, pacienteId: index })) });
-    const pdf = await createDoctorStatementPdf(data, { clinicName: 'Clínica', title: 'Extrato do médico', generatedAt: new Date(), primaryColor: '#14877D', contextLines: [], logo: null });
+    const pdf = await createDoctorStatementPdf(data, { clinicName: 'Clínica', title: 'Extrato do médico', generatedAt: new Date('2026-12-10T12:00:00'), primaryColor: '#14877D', contextLines: [], logo: null });
     expect(pdf.getNumberOfPages()).toBeGreaterThan(1);
     const text = pdf.output();
     expect(text).toContain('Extrato do m');
