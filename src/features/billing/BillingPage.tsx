@@ -1,16 +1,12 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, ChevronDown, ClipboardList, FileUp, Info, ReceiptText, TriangleAlert, Wallet } from 'lucide-react';
+import { FileUp } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertMessage, Button, DataPanel } from '../../shared/components/ui';
-import { pluralize } from '../../shared/utils/pluralize';
 import './billing.css';
-import { formatCurrency, formatPersonName } from '../../shared/utils/formatters';
-import {
-  BillingRankingPanel,
-  BillingSummaryCard,
-  BillingSummaryModal,
-} from './BillingPageComponents';
+import { formatPersonName } from '../../shared/utils/formatters';
+import { BillingRankingPanel, BillingSummaryModal } from './BillingPageComponents';
+import { BillingDataFormatAlert, BillingKpiGrid } from './BillingSummarySection';
 import { BillingDetailView } from './BillingDetailView';
 import { BillingFiltersPanel } from './BillingFiltersPanel';
 import { BillingResultsTable } from './BillingResultsTable';
@@ -56,9 +52,6 @@ export function BillingPage({
   const [sortBy, setSortBy] = useState<BillingSortField>('patient');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [summaryRecordId, setSummaryRecordId] = useState<number | null>(null);
-  // Celular: só Faturado e Líquido à vista; os outros indicadores e o texto completo do aviso abrem ao tocar.
-  const [showAllKpis, setShowAllKpis] = useState(false);
-  const [alertExpanded, setAlertExpanded] = useState(false);
   const [reconcileOpen, setReconcileOpen] = useState(false);
   const detailRecordId = parseBillingDetailId(searchParams.get('detalhe'));
 
@@ -275,22 +268,7 @@ export function BillingPage({
 
   return (
     <section className="workspace billing-workspace billing-list-page" data-tour="billing-overview">
-      {(summary.nonNumericPaymentCount > 0 || summary.nonNumericGlosaCount > 0) && (
-        <AlertMessage type="warning" icon={<TriangleAlert size={17} />}>
-          <span className={`billing-data-alert ${alertExpanded ? 'is-expanded' : ''}`}>
-            <span className="billing-data-alert-short">
-              {pluralize(summary.nonNumericPaymentCount + summary.nonNumericGlosaCount, 'valor sem formato monetário', 'valores sem formato monetário')}.
-            </span>
-            <span className="billing-data-alert-full">
-              {summary.nonNumericPaymentCount > 0 && `${pluralize(summary.nonNumericPaymentCount, 'registro tem', 'registros têm')} pagamento preenchido sem valor monetário estruturado. `}
-              {summary.nonNumericGlosaCount > 0 && `${pluralize(summary.nonNumericGlosaCount, 'registro tem', 'registros têm')} glosa preenchida sem valor monetário estruturado.`}
-            </span>
-            <button type="button" className="billing-data-alert-toggle" aria-expanded={alertExpanded} onClick={() => setAlertExpanded((current) => !current)}>
-              {alertExpanded ? 'Ocultar detalhes' : 'Ver detalhes'}
-            </button>
-          </span>
-        </AlertMessage>
-      )}
+      <BillingDataFormatAlert summary={summary} />
 
       <BillingFiltersPanel
         filters={filters}
@@ -315,56 +293,11 @@ export function BillingPage({
         showAgreedValues={agreedValues.allowed}
       />
 
-      <section id="billing-summary-grid" className={`billing-summary-grid ${showAllKpis ? '' : 'is-collapsed'}`} aria-label="Resumo financeiro" data-tour="billing-summary">
-        <BillingSummaryCard
-          title="Valor faturado"
-          value={formatCurrency(summary.totalGrossAmount)}
-          caption={pluralize(summary.totalRecords, 'cirurgia considerada', 'cirurgias consideradas')}
-          tone="gross"
-          icon={<Wallet size={18} />}
-        />
-        <BillingSummaryCard
-          title="Valor líquido"
-          value={formatCurrency(summary.totalNetAmount)}
-          caption="Faturado menos glosas informadas"
-          tone="net"
-          icon={<ReceiptText size={18} />}
-        />
-        <BillingSummaryCard
-          title="Glosas"
-          value={formatCurrency(summary.totalGlosaAmount)}
-          caption={pluralize(summary.glosaCasesCount, 'cirurgia com glosa', 'cirurgias com glosa')}
-          tone="glosa"
-          icon={<TriangleAlert size={18} />}
-        />
-        <BillingSummaryCard
-          title="Cirurgias"
-          value={String(summary.totalRecords)}
-          caption={`${summary.particularCount} particulares · ${summary.convenioCount} convênio · ${summary.authorizationCount} com autorização · ${summary.attachmentCount} com anexos`}
-          tone="records"
-          icon={<ClipboardList size={18} />}
-        />
-        <BillingSummaryCard
-          title="Pagamentos pendentes"
-          value={String(summary.pendingCount)}
-          caption={`${summary.paidCount} pagos · ${summary.missingAmountCount} sem valor informado`}
-          tone="paid"
-          icon={<CheckCircle2 size={18} />}
-        />
-        <BillingSummaryCard
-          title="Checklist incompleto"
-          value={`${summary.recordsWithPendingItems} de ${summary.totalRecords}`}
-          caption={pluralize(billingRecords.reduce((sum, record) => sum + record.pendingChecklistItems, 0), 'item pendente', 'itens pendentes')}
-          tone={summary.recordsWithPendingItems > 0 ? 'attention' : 'records'}
-          icon={<Info size={18} />}
-          onClick={() => checklist.open()}
-          actionLabel="Ver motivos"
-        />
-      </section>
-      <button type="button" className="billing-kpis-toggle" aria-expanded={showAllKpis} aria-controls="billing-summary-grid" onClick={() => setShowAllKpis((current) => !current)}>
-        {showAllKpis ? 'Mostrar menos indicadores' : `Ver mais indicadores (${summary.recordsWithPendingItems > 0 ? 3 : 4})`}
-        <ChevronDown size={16} aria-hidden="true" />
-      </button>
+      <BillingKpiGrid
+        summary={summary}
+        pendingChecklistItems={billingRecords.reduce((sum, record) => sum + record.pendingChecklistItems, 0)}
+        onOpenChecklist={() => checklist.open()}
+      />
 
       <AgreedValueStrip values={agreedValues} patientIds={billingRecords.map((record) => record.id)} />
 
