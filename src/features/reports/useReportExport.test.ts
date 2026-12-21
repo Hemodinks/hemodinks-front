@@ -14,7 +14,7 @@ vi.mock('../../shared/export/reportIdentity', async (importOriginal) => ({
 }));
 
 const records = buildBillingRecords([basePaciente]).map((record) => ({ ...record, teamNames: [], medicalGroupNames: [] }));
-const identity = { clinicName: 'Clínica A', title: 'Relatório', generatedAt: new Date(), primaryColor: '#14877D', logo: null, contextLines: [] };
+const identity = { clinicName: 'Clínica A', title: 'Relatório', generatedAt: new Date('2026-12-10T12:00:00'), primaryColor: '#14877D', logo: null, contextLines: [] };
 
 describe('exportação mantém o escopo da consulta', () => {
   beforeEach(() => { vi.clearAllMocks(); vi.mocked(resolveReportIdentity).mockResolvedValue(identity); });

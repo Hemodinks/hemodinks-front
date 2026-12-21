@@ -50,6 +50,7 @@ it('aviso agregado de pendências é pendência e leva ao painel', async () => {
   const notifications: DashboardNotification[] = [{
     id: 0, tipo: 'PendenciaCirurgia', titulo: 'Cirurgias com pendencia',
     mensagem: '2 cirurgias dos proximos 7 dias sem guia, OPME ou documento.', pacienteId: 0, nomePaciente: '',
+    // eslint-disable-next-line no-restricted-syntax -- só o tipo (pendência) importa, não o grupo de data
     data: new Date().toISOString(),
   }];
   render(<NotificationsModal notifications={notifications} loading={false} error="" onOpenObservation={vi.fn()}
