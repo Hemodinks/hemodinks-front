@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { PacienteFormData } from '../../../types';
 import { emptyPacienteForm, toPacientePayload, validatePacienteForm } from '../patientUtils';
 import { PatientIdentificationSection } from './PatientIdentificationSection';
@@ -63,5 +63,32 @@ describe('e-mail de contato do paciente', () => {
     expect(validatePacienteForm({ ...base, emailContato: 'sem-arroba' })).toBe('Informe um e-mail válido para o paciente.');
     expect(validatePacienteForm({ ...base, emailContato: '' })).not.toContain('e-mail');
     expect(validatePacienteForm({ ...base, emailContato: 'zeca@exemplo.com' })).not.toContain('e-mail');
+  });
+});
+
+describe('cirurgia declinada no cadastro', () => {
+  it('oferece "Paciente desistiu" só para cirurgia não consolidada e com a ação disponível', async () => {
+    const onDecline = vi.fn();
+    const { rerender } = render(<PatientIdentificationSection formData={emptyPacienteForm} setFormData={vi.fn()} onDeclineSurgery={onDecline} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Paciente desistiu' }));
+    expect(onDecline).toHaveBeenCalledTimes(1);
+    rerender(<PatientIdentificationSection formData={{ ...emptyPacienteForm, dataAtendimento: '01/10/2026' }} setFormData={vi.fn()} onDeclineSurgery={onDecline} />);
+    expect(screen.queryByRole('button', { name: 'Paciente desistiu' })).not.toBeInTheDocument();
+    rerender(<PatientIdentificationSection formData={emptyPacienteForm} setFormData={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Paciente desistiu' })).not.toBeInTheDocument();
+  });
+
+  it('mostra Declinada com data e motivo, bloqueia a consolidação e permite desfazer', async () => {
+    const onUndo = vi.fn();
+    render(<PatientIdentificationSection formData={{ ...emptyPacienteForm, dataDeclinio: '2026-12-20T10:00:00', motivoDeclinio: 'DesistenciaPaciente' }}
+      setFormData={vi.fn()} onDeclineSurgery={vi.fn()} onUndoSurgeryDecline={onUndo} />);
+    const indicator = screen.getByRole('status');
+    expect(indicator).toHaveTextContent('Declinada');
+    expect(indicator).toHaveTextContent('em 20/12/2026 · Desistência do paciente');
+    expect(screen.getByLabelText('Cirurgias Consolidadas')).toBeDisabled();
+    expect(screen.getByText('Para consolidar, desfaça o declínio.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Paciente desistiu' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(onUndo).toHaveBeenCalledTimes(1);
   });
 });

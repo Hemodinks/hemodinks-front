@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { getSurgeryTypeLabel } from '../../shared/surgeryType';
-import { getSurgeryStatus, getSurgeryStatusLabel } from '../../shared/surgeryStatus';
+import { getSurgeryStatus, getSurgeryStatusLabel, getSurgeryStatusPillClass } from '../../shared/surgeryStatus';
 import { Eye, FileText, MessageSquareText, MoreHorizontal, Pencil, Repeat2, RotateCcw, UserX } from 'lucide-react';
 import { IconButton } from '../../shared/components/ui';
 import { PopoverMenu } from '../../shared/components/PopoverMenu';
@@ -68,7 +68,7 @@ export function PatientTable(props: PatientTableProps) {
             <td data-label="Cirurgião">{formatPersonName(paciente.medico) || '-'}</td>
             <td data-label="Status Pago"><span className={`status-pill ${paciente.statusPago ? 'ok' : 'warning'}`}>{paciente.statusPago ? 'Pago' : 'Pendente'}</span></td>
             <td data-label="Tipo de cirurgia">{getSurgeryTypeLabel(paciente.tipoCirurgia)}</td>
-            <td data-label="Status da cirurgia"><span className={`status-pill ${getSurgeryStatus(paciente) === 'Consolidada' ? 'ok' : 'warning'}`}>{getSurgeryStatusLabel(getSurgeryStatus(paciente))}</span></td>
+            <td data-label="Status da cirurgia"><span className={`status-pill ${getSurgeryStatusPillClass(getSurgeryStatus(paciente))}`}>{getSurgeryStatusLabel(getSurgeryStatus(paciente))}</span></td>
             <td data-label="Mais ações" className="patients-table-menu-cell">{hasRowMenu && (
               <PopoverMenu label={`Mais ações de ${patientDisplayName}`} title="Mais ações" triggerClassName="icon-button muted patient-row-menu-trigger"
                 trigger={<MoreHorizontal size={18} aria-hidden="true" />} panelLabel={`Ações de ${patientDisplayName}`}>

@@ -1,27 +1,60 @@
-export type StatusCirurgia = 'Consolidada' | 'NaoConsolidada';
+export type StatusCirurgia = 'Consolidada' | 'NaoConsolidada' | 'Declinada';
 
 export const SURGERY_STATUS_OPTIONS = [
   { value: 'Consolidada', label: 'Consolidada', filterLabel: 'Consolidadas' },
   { value: 'NaoConsolidada', label: 'Não consolidada', filterLabel: 'Não consolidadas' },
+  { value: 'Declinada', label: 'Declinada', filterLabel: 'Declinadas' },
 ] as const;
 
-// Mesma regra da API (#245): data da consolidação preenchida → Consolidada; vazia → Não consolidada.
-export function deriveSurgeryStatus(dataConsolidacao?: string | null): StatusCirurgia {
-  return dataConsolidacao?.trim() ? 'Consolidada' : 'NaoConsolidada';
+// Por que a cirurgia não aconteceu ("Paciente desistiu"). Catálogo fixo da API, sem texto livre.
+export type MotivoDeclinio = 'DesistenciaPaciente' | 'SemAutorizacaoConvenio' | 'Obito' | 'Outro';
+
+export const MOTIVO_DECLINIO_OPTIONS: ReadonlyArray<{ value: MotivoDeclinio; label: string }> = [
+  { value: 'DesistenciaPaciente', label: 'Desistência do paciente' },
+  { value: 'SemAutorizacaoConvenio', label: 'Sem autorização do convênio' },
+  { value: 'Obito', label: 'Óbito' },
+  { value: 'Outro', label: 'Outro motivo' },
+];
+
+export function getMotivoDeclinioLabel(value?: MotivoDeclinio | null): string {
+  return MOTIVO_DECLINIO_OPTIONS.find((option) => option.value === value)?.label ?? '';
+}
+
+type SurgeryStatusRecord = {
+  motivoDeclinio?: MotivoDeclinio | null;
+  statusCirurgia?: StatusCirurgia | null;
+  dataAtendimento?: string | null;
+  dataDeclinio?: string | null;
+};
+
+// Mesma regra da API: data da consolidação → Consolidada; sem ela, data do declínio → Declinada; senão Não consolidada.
+export function deriveSurgeryStatus(dataConsolidacao?: string | null, dataDeclinio?: string | null): StatusCirurgia {
+  if (dataConsolidacao?.trim()) return 'Consolidada';
+  return dataDeclinio?.trim() ? 'Declinada' : 'NaoConsolidada';
 }
 
 // A API é a fonte do status; a derivação só cobre respostas anteriores ao campo.
-export function getSurgeryStatus(record: { statusCirurgia?: StatusCirurgia | null; dataAtendimento?: string | null }): StatusCirurgia {
-  return record.statusCirurgia ?? deriveSurgeryStatus(record.dataAtendimento);
+export function getSurgeryStatus(record: SurgeryStatusRecord): StatusCirurgia {
+  return record.statusCirurgia ?? deriveSurgeryStatus(record.dataAtendimento, record.dataDeclinio);
 }
 
 export function getSurgeryStatusLabel(value: StatusCirurgia): string {
   return SURGERY_STATUS_OPTIONS.find((option) => option.value === value)?.label ?? 'Não consolidada';
 }
 
-export function matchesSurgeryStatus(
-  record: { statusCirurgia?: StatusCirurgia | null; dataAtendimento?: string | null },
-  filter?: StatusCirurgia | '',
-): boolean {
+export function matchesSurgeryStatus(record: SurgeryStatusRecord, filter?: StatusCirurgia | ''): boolean {
   return !filter || getSurgeryStatus(record) === filter;
+}
+
+// Classe da etiqueta: verde (consolidada), âmbar (pendente) e neutra (declinada).
+export function getSurgeryStatusPillClass(value: StatusCirurgia): 'ok' | 'warning' | 'declined' {
+  if (value === 'Consolidada') return 'ok';
+  return value === 'Declinada' ? 'declined' : 'warning';
+}
+
+// Texto do status com o motivo, para relatórios e exportações: "Declinada (Desistência do paciente)".
+export function describeSurgeryStatus(record: SurgeryStatusRecord): string {
+  const status = getSurgeryStatus(record);
+  const motivo = status === 'Declinada' ? getMotivoDeclinioLabel(record.motivoDeclinio) : '';
+  return motivo ? `${getSurgeryStatusLabel(status)} (${motivo})` : getSurgeryStatusLabel(status);
 }

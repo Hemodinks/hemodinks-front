@@ -302,6 +302,8 @@ export function AppMainContent({
           handleEditPaciente={patientsDomain.handleEditPaciente}
           handleDeletePaciente={patientsDomain.handleDeletePaciente}
           handleReativarPaciente={patientsDomain.handleReativarPaciente}
+          handleDeclinarCirurgia={patientsDomain.handleDeclinarCirurgia}
+          handleDesfazerDeclinio={patientsDomain.handleDesfazerDeclinio}
           handleOpenPacienteFiles={patientsDomain.handleOpenPacienteFiles}
           handleOpenPacienteObservacoes={patientsDomain.handleOpenPacienteObservacoes}
           setSelectedPatientInfo={patientsDomain.setSelectedPatientInfo}

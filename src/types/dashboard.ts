@@ -10,6 +10,8 @@ export type DashboardSummary = {
   unreadAgendaNotificationCount?: number;
   // Registro de cirurgia (API recente). Nulos para perfis sem faturamento; ausentes em APIs antigas.
   cirurgiasNaoConsolidadasCount?: number | null;
+  /** Paciente desistiu antes da consolidação (status Declinada); fora de "não consolidadas". */
+  cirurgiasDeclinadasCount?: number | null;
   cirurgiasAReceberCount?: number | null;
   valorAReceber?: number | null;
   faturamentoMensal?: DashboardMonthlyBilling[] | null;
@@ -57,6 +59,7 @@ export type DashboardMonthlyBilling = {
 
 export type DashboardSurgicalBilling = {
   naoConsolidadas: number;
+  declinadas: number;
   aReceber: number;
   valorAReceber: number;
   mensal: DashboardMonthlyBilling[];

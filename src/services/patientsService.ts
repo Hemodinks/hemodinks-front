@@ -8,6 +8,7 @@ import type {
   PagedResult,
 } from '../types';
 import { del, get, getBlob, post, put, upload } from './api';
+import type { MotivoDeclinio } from '../shared/surgeryStatus';
 import { buildListQueryParams } from './queryParams';
 import { withUsageSignal } from './usageSignal';
 
@@ -82,6 +83,15 @@ export function getPacienteAuditoria(id: number, token: string, page: number, pa
 
 export function reativarPaciente(id: number, token: string, motivo: string) {
   return post<void>(`/api/pacientes/${id}/reativacao`, { motivo }, token);
+}
+
+// "Paciente desistiu": status Declinada (só antes da consolidação). Mesmo acesso de editar o paciente.
+export function declinarCirurgia(id: number, token: string, motivo: MotivoDeclinio) {
+  return post<void>(`/api/pacientes/${id}/declinio`, { motivo }, token);
+}
+
+export function desfazerDeclinioCirurgia(id: number, token: string) {
+  return del<void>(`/api/pacientes/${id}/declinio`, token);
 }
 
 export function uploadPacienteArquivo(id: number, file: File, token: string) {

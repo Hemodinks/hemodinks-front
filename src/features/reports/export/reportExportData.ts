@@ -1,5 +1,5 @@
 import { getSurgeryTypeLabel, SURGERY_TYPE_OPTIONS } from '../../../shared/surgeryType';
-import { getSurgeryStatus, getSurgeryStatusLabel } from '../../../shared/surgeryStatus';
+import { describeSurgeryStatus } from '../../../shared/surgeryStatus';
 import { summarizeBillingRecords } from '../../billing/billingAnalytics';
 import { formatCurrency } from '../../../shared/utils/formatters';
 import { describeAgreedDifference, getAgreedSituation } from '../../billing/agreedValue';
@@ -37,7 +37,7 @@ export const reportColumns: readonly ReportColumn[] = [
   { header: 'Anexos', getValue: (record) => String(record.filesCount) },
   { header: 'Atendimento', getValue: (record) => String(record.id) },
   { header: 'Tipo de cirurgia', getValue: (record) => getSurgeryTypeLabel(record.paciente.tipoCirurgia) },
-  { header: 'Status da cirurgia', getValue: (record) => getSurgeryStatusLabel(getSurgeryStatus(record.paciente)) },
+  { header: 'Status da cirurgia', getValue: (record) => describeSurgeryStatus(record.paciente) },
 ];
 
 // #541: só entram no arquivo de quem vê valores negociados.

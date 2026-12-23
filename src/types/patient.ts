@@ -1,5 +1,5 @@
 import type { TipoCirurgia } from '../shared/surgeryType';
-import type { StatusCirurgia } from '../shared/surgeryStatus';
+import type { MotivoDeclinio, StatusCirurgia } from '../shared/surgeryStatus';
 
 export type PacienteProcedimento = {
   id?: number;
@@ -60,6 +60,9 @@ export type Paciente = {
   id: number;
   tipoCirurgia?: TipoCirurgia | null;
   statusCirurgia?: StatusCirurgia | null;
+  /** Paciente desistiu: com a data (e sem consolidação) o status é Declinada. */
+  dataDeclinio?: string | null;
+  motivoDeclinio?: MotivoDeclinio | null;
   userId: number;
   data?: string | null;
   dataAtendimento?: string | null;
@@ -116,6 +119,9 @@ export type PacienteFormData = {
   dataAtendimento: string | null;
   // Valor carregado do cadastro: data legada fora da faixa só é aceita se não for alterada.
   dataAtendimentoOriginal?: string | null;
+  // Declínio carregado do cadastro (só leitura no formulário; muda pelas ações "Paciente desistiu"/"Desfazer").
+  dataDeclinio?: string | null;
+  motivoDeclinio?: MotivoDeclinio | null;
   nomePaciente: string;
   diagnostico: string;
   tratamentoMedico: string;

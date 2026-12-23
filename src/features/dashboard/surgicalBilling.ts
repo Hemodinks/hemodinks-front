@@ -6,6 +6,7 @@ export function toSurgicalBilling(summary: DashboardSummary | null | undefined):
   if (summary?.cirurgiasAReceberCount == null || summary.cirurgiasNaoConsolidadasCount == null) return null;
   return {
     naoConsolidadas: summary.cirurgiasNaoConsolidadasCount,
+    declinadas: summary.cirurgiasDeclinadasCount ?? 0,
     aReceber: summary.cirurgiasAReceberCount,
     valorAReceber: summary.valorAReceber ?? 0,
     mensal: summary.faturamentoMensal ?? [],

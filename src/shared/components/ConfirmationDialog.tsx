@@ -19,6 +19,8 @@ export type ConfirmationRequest = {
   warning?: string;
   // Motivo obrigatorio (ex.: inativar/reativar paciente); o texto digitado vai para onConfirm.
   reason?: { label: string; maxLength: number; hint?: string };
+  // Escolha obrigatória de uma lista fixa (ex.: motivo do declínio); o valor escolhido vai para onConfirm.
+  choice?: { label: string; options: ReadonlyArray<{ value: string; label: string }>; hint?: string };
   onConfirm: (reason?: string) => void | Promise<void>;
 };
 
@@ -47,6 +49,7 @@ function ConfirmationDialog({
   icon,
   warning,
   reason,
+  choice,
   loading,
   onConfirm,
   onCancel,
@@ -54,7 +57,8 @@ function ConfirmationDialog({
   const titleId = `confirmation-${tone}-title`;
   const reasonId = useId();
   const [reasonText, setReasonText] = useState('');
-  const missingReason = Boolean(reason) && !reasonText.trim();
+  const [choiceValue, setChoiceValue] = useState('');
+  const missingReason = (Boolean(reason) && !reasonText.trim()) || (Boolean(choice) && !choiceValue);
 
   return (
     <Modal titleId={titleId} className={`confirmation-modal ${tone}`} onClose={onCancel}>
@@ -91,6 +95,19 @@ function ConfirmationDialog({
             <small id={`${reasonId}-count`} aria-live="polite">{reasonText.length}/{reason.maxLength} caracteres</small>
           </div>
         )}
+        {choice && (
+          <fieldset className="confirmation-choice" disabled={loading}>
+            <legend>{choice.label}</legend>
+            {choice.options.map((option) => (
+              <label key={option.value} className={choiceValue === option.value ? 'selected' : undefined}>
+                <input type="radio" name={reasonId} value={option.value} checked={choiceValue === option.value}
+                  onChange={() => setChoiceValue(option.value)} />
+                <span>{option.label}</span>
+              </label>
+            ))}
+            {choice.hint && <small className="confirmation-reason-hint">{choice.hint}</small>}
+          </fieldset>
+        )}
       <div className="confirmation-actions">
         <Button type="button" variant="ghost" onClick={onCancel} disabled={loading}>
           {cancelLabel}
@@ -98,7 +115,7 @@ function ConfirmationDialog({
         <Button
           type="button"
           variant={tone === 'delete' ? 'danger-ghost' : 'primary'}
-          onClick={() => void onConfirm(reason ? reasonText.trim() : undefined)}
+          onClick={() => void onConfirm(reason ? reasonText.trim() : choice ? choiceValue : undefined)}
           disabled={loading || missingReason}
         >
           {loading ? 'Aguarde...' : confirmLabel}

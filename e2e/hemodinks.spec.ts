@@ -20,6 +20,7 @@ import { registerAppealLetterCases } from './appeal-letter-cases';
 import { registerGlosaDeadlineCases } from './glosa-deadline-cases';
 import { registerSurgeryReadinessCases } from './surgery-readiness-cases';
 import { registerRepeatSurgeryCases } from './repeat-surgery-cases';
+import { registerSurgeryDeclineCases } from './surgery-decline-cases';
 import { registerReceivablesCases } from './receivables-cases';
 import { registerAgreedValueCases } from './agreed-value-cases';
 import { registerDoctorStatementCases } from './doctor-statement-cases';
@@ -105,6 +106,7 @@ registerAppealLetterCases({ setup: mockApi, login: loginViaUi, session, paciente
 registerGlosaDeadlineCases({ setup: mockApi, login: loginViaUi, session, paciente });
 registerSurgeryReadinessCases({ setup: mockApi, login: loginViaUi, session, paciente });
 registerRepeatSurgeryCases({ setup: mockApi, login: loginViaUi, session, paciente });
+registerSurgeryDeclineCases({ setup: mockApi, login: loginViaUi, session, paciente });
 registerReceivablesCases({ setup: mockApi, login: loginViaUi, session });
 registerAgreedValueCases({ setup: mockApi, login: loginViaUi, session, paciente });
 registerDoctorStatementCases({ setup: mockApi, login: loginViaUi, session, paciente });

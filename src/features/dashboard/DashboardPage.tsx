@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { CalendarClock, CheckCircle2, CircleCheck, FileText, Info, Users, UserPlus, CalendarDays, Wallet, UserRound } from 'lucide-react';
+import { CalendarClock, CheckCircle2, CircleSlash, CircleCheck, FileText, Info, Users, UserPlus, CalendarDays, Wallet, UserRound } from 'lucide-react';
 import './dashboard.css';
 import type { DashboardSurgeryReadiness as SurgeryReadiness, DashboardSurgicalBilling } from '../../types';
 import { AlertMessage, ToastMessage } from '../../shared/components/ui';
@@ -90,6 +90,9 @@ export function DashboardPage(props: DashboardPageProps) {
         onOpen: props.onOpenBilling, openLabel: 'Abrir a gestão de faturamento' },
       { label: 'Não consolidadas', value: surgical.naoConsolidadas, color: '#b7791f', icon: CalendarClock,
         onOpen: props.onOpenPatientsList, openLabel: 'Abrir o cadastro de pacientes' },
+      // Só aparece quando há desistência: clínicas sem declinadas mantêm o painel como era.
+      ...(surgical.declinadas > 0 ? [{ label: 'Declinadas', value: surgical.declinadas, color: 'var(--muted)', icon: CircleSlash,
+        onOpen: props.onOpenPatientsList, openLabel: 'Abrir o cadastro de pacientes' }] : []),
     ]
     : [{ label: 'Pendências financeiras', value: props.pendingPaymentsCount, color: '#b7791f', icon: Info }];
   const stats = [

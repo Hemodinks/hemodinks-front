@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Gauge } from 'lucide-react';
 import { getIndicadoresClinica, type IndicadoresClinica } from '../../services';
 import { pluralize } from '../../shared/utils/pluralize';
+import { getMotivoDeclinioLabel } from '../../shared/surgeryStatus';
 import { DashboardInsurerIndicators } from './DashboardInsurerIndicators';
 import { DashboardGlosaReasons } from './DashboardGlosaReasons';
 import { ToneBadge } from '../../shared/components/indicatorTone/ToneBadge';
@@ -15,6 +16,14 @@ export const INDICATOR_PERIODS = [3, 6, 12] as const;
 const days = (value: number | null) => value == null ? '—' : `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${value === 1 ? 'dia' : 'dias'}`;
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const percent = (value: number | null) => value == null ? '—' : value.toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
+
+// "2 cirurgias declinadas · Desistência do paciente 1 · Óbito 1" (pela data do declínio).
+function describeDeclines(data: IndicadoresClinica) {
+  const total = data.cirurgiasDeclinadas ?? 0;
+  if (!total) return 'Nenhuma cirurgia declinada';
+  const motivos = (data.motivosDeclinio ?? []).map(item => `${getMotivoDeclinioLabel(item.motivo) || item.motivo} ${item.cirurgias}`);
+  return [pluralize(total, 'cirurgia declinada', 'cirurgias declinadas'), ...motivos].join(' · ');
+}
 
 function isIndicadores(value: unknown): value is IndicadoresClinica {
   return Boolean(value) && typeof value === 'object' && typeof (value as IndicadoresClinica).cirurgiasConsolidadas === 'number';
@@ -50,6 +59,9 @@ export function DashboardIndicators({ token, onOpenBilling }: Props) {
       hint: data.valorFaturado ? `${money(data.valorGlosado)} de ${money(data.valorFaturado)}` : 'Sem valores faturados' },
     { label: 'Cirurgias consolidadas', value: data.cirurgiasConsolidadas.toLocaleString('pt-BR'), hint: `Nos últimos ${meses} meses`,
       tone: data.cirurgiasConsolidadas === 0 ? 'bad' : 'neutral' },
+    // Respostas antigas não trazem o campo: o cartão só aparece com a API nova.
+    ...(typeof data.cirurgiasDeclinadas === 'number' ? [{ label: 'Taxa de desistência', value: percent(data.taxaDesistencia ?? null), tone: 'neutral' as IndicatorTone,
+      hint: describeDeclines(data) }] : []),
   ] : [];
 
   return <section className="dashboard-section dashboard-indicators" data-tour="dashboard-indicators" aria-labelledby="dashboard-indicators-title" aria-busy={state.loading}>
