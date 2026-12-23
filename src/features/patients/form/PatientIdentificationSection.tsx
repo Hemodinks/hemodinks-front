@@ -105,6 +105,7 @@ export function PatientIdentificationSection({ formData, setFormData, onDeclineS
           {declinada && (
             <span className="surgery-decline-detail">
               em {toDisplayDate(formData.dataDeclinio)} · {getMotivoDeclinioLabel(formData.motivoDeclinio)}
+              {formData.descricaoMotivoDeclinio ? `: ${formData.descricaoMotivoDeclinio}` : ''}
             </span>
           )}
         </p>

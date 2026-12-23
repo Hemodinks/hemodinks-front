@@ -91,4 +91,10 @@ describe('cirurgia declinada no cadastro', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
     expect(onUndo).toHaveBeenCalledTimes(1);
   });
+
+  it('com "Outro", mostra a descrição junto do motivo', () => {
+    render(<PatientIdentificationSection formData={{ ...emptyPacienteForm, dataDeclinio: '2026-12-20T10:00:00', motivoDeclinio: 'Outro',
+      descricaoMotivoDeclinio: 'Mudou de cidade' }} setFormData={vi.fn()} onUndoSurgeryDecline={vi.fn()} />);
+    expect(screen.getByRole('status')).toHaveTextContent('em 20/12/2026 · Outro motivo: Mudou de cidade');
+  });
 });

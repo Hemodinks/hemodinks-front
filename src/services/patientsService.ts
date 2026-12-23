@@ -86,8 +86,9 @@ export function reativarPaciente(id: number, token: string, motivo: string) {
 }
 
 // "Paciente desistiu": status Declinada (só antes da consolidação). Mesmo acesso de editar o paciente.
-export function declinarCirurgia(id: number, token: string, motivo: MotivoDeclinio) {
-  return post<void>(`/api/pacientes/${id}/declinio`, { motivo }, token);
+// Com "Outro", a descrição é obrigatória (até 500 caracteres); nos demais motivos não é enviada.
+export function declinarCirurgia(id: number, token: string, motivo: MotivoDeclinio, descricao?: string) {
+  return post<void>(`/api/pacientes/${id}/declinio`, motivo === 'Outro' ? { motivo, descricao } : { motivo }, token);
 }
 
 export function desfazerDeclinioCirurgia(id: number, token: string) {

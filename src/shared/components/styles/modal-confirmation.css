@@ -90,7 +90,10 @@
   font-weight: 800;
 }
 
+/* Foco do campo no acento do tema (o padrão --selection-accent é vermelho e parecia erro). */
 .confirmation-reason textarea {
+  --selection-accent: var(--teal);
+  --selection-accent-soft: color-mix(in srgb, var(--teal) 18%, transparent);
   width: 100%;
   resize: vertical;
 }
@@ -165,6 +168,39 @@
   color: var(--muted);
 }
 
+.confirmation-choice-options {
+  display: grid;
+  gap: 8px;
+}
+
+/* Diálogo largo (ex.: "Paciente desistiu"): opções em duas colunas no desktop. */
+.confirmation-modal.wide {
+  width: min(600px, 100%);
+}
+
+.confirmation-modal.wide .confirmation-choice-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* O que acontece ao confirmar: lista curta e discreta, separada do texto principal. */
+.confirmation-notes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 14px 10px 30px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  background: var(--soft);
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.confirmation-detail {
+  margin-top: 0;
+}
+
 .confirmation-actions {
   display: flex;
   justify-content: flex-end;
@@ -189,6 +225,10 @@
   .confirmation-icon {
     width: 40px;
     height: 40px;
+  }
+
+  .confirmation-modal.wide .confirmation-choice-options {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Celular: empilhados, largura total, ação principal em cima (perto do polegar fica o Cancelar). */

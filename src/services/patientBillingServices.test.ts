@@ -57,3 +57,10 @@ it('declínio da cirurgia: envia só o motivo e desfaz pela mesma rota', async (
   expect(calls().map((call) => `${call.method} ${call.url}`)).toEqual(['POST /api/pacientes/10/declinio', 'DELETE /api/pacientes/10/declinio']);
   expect(calls()[0].data).toEqual({ motivo: 'SemAutorizacaoConvenio' });
 });
+
+it('declínio com "Outro" envia a descrição; com motivo do catálogo, não envia', async () => {
+  await declinarCirurgia(10, 't', 'Outro', 'Mudou de cidade');
+  await declinarCirurgia(10, 't', 'Obito', 'ignorado');
+  expect(calls()[0].data).toEqual({ motivo: 'Outro', descricao: 'Mudou de cidade' });
+  expect(calls()[1].data).toEqual({ motivo: 'Obito' });
+});

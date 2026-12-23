@@ -20,8 +20,16 @@ export type ConfirmationRequest = {
   // Motivo obrigatorio (ex.: inativar/reativar paciente); o texto digitado vai para onConfirm.
   reason?: { label: string; maxLength: number; hint?: string };
   // Escolha obrigatória de uma lista fixa (ex.: motivo do declínio); o valor escolhido vai para onConfirm.
-  choice?: { label: string; options: ReadonlyArray<{ value: string; label: string }>; hint?: string };
-  onConfirm: (reason?: string) => void | Promise<void>;
+  // `detail`: texto obrigatório que só aparece com uma opção (ex.: "Outro"); vai como 2º argumento de onConfirm.
+  choice?: {
+    label: string; options: ReadonlyArray<{ value: string; label: string }>; hint?: string;
+    detail?: { whenValue: string; label: string; maxLength: number; placeholder?: string };
+  };
+  /** O que acontece ao confirmar, em lista discreta abaixo do texto. */
+  notes?: ReadonlyArray<string>;
+  /** Diálogo mais largo (no desktop as opções da escolha ficam em duas colunas). */
+  size?: 'wide';
+  onConfirm: (reason?: string, detail?: string) => void | Promise<void>;
 };
 
 export type ConfirmAction = (request: ConfirmationRequest) => void;
@@ -50,6 +58,8 @@ function ConfirmationDialog({
   warning,
   reason,
   choice,
+  notes,
+  size,
   loading,
   onConfirm,
   onCancel,
@@ -58,10 +68,13 @@ function ConfirmationDialog({
   const reasonId = useId();
   const [reasonText, setReasonText] = useState('');
   const [choiceValue, setChoiceValue] = useState('');
-  const missingReason = (Boolean(reason) && !reasonText.trim()) || (Boolean(choice) && !choiceValue);
+  const [detailText, setDetailText] = useState('');
+  const detail = choice?.detail && choiceValue === choice.detail.whenValue ? choice.detail : undefined;
+  const missingReason = (Boolean(reason) && !reasonText.trim()) || (Boolean(choice) && !choiceValue)
+    || (Boolean(detail) && !detailText.trim());
 
   return (
-    <Modal titleId={titleId} className={`confirmation-modal ${tone}`} onClose={onCancel}>
+    <Modal titleId={titleId} className={`confirmation-modal ${tone}${size === 'wide' ? ' wide' : ''}`} onClose={onCancel}>
       <div className="confirmation-header">
         <div className="confirmation-icon" aria-hidden="true">
           {icon ?? getToneIcon(tone)}
@@ -72,6 +85,11 @@ function ConfirmationDialog({
           <p>{message}</p>
         </div>
       </div>
+      {notes && notes.length > 0 && (
+        <ul className="confirmation-notes" aria-label="O que acontece">
+          {notes.map((note) => <li key={note}>{note}</li>)}
+        </ul>
+      )}
       {warning && (
         <p className="confirmation-warning" role="note">
           <AlertTriangle size={18} aria-hidden="true" />
@@ -98,15 +116,34 @@ function ConfirmationDialog({
         {choice && (
           <fieldset className="confirmation-choice" disabled={loading}>
             <legend>{choice.label}</legend>
-            {choice.options.map((option) => (
-              <label key={option.value} className={choiceValue === option.value ? 'selected' : undefined}>
-                <input type="radio" name={reasonId} value={option.value} checked={choiceValue === option.value}
-                  onChange={() => setChoiceValue(option.value)} />
-                <span>{option.label}</span>
-              </label>
-            ))}
+            <div className="confirmation-choice-options">
+              {choice.options.map((option) => (
+                <label key={option.value} className={choiceValue === option.value ? 'selected' : undefined}>
+                  <input type="radio" name={reasonId} value={option.value} checked={choiceValue === option.value}
+                    onChange={() => setChoiceValue(option.value)} />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </div>
             {choice.hint && <small className="confirmation-reason-hint">{choice.hint}</small>}
           </fieldset>
+        )}
+        {detail && (
+          <div className="confirmation-reason confirmation-detail">
+            <label htmlFor={`${reasonId}-detail`}>{detail.label}</label>
+            <textarea
+              id={`${reasonId}-detail`}
+              value={detailText}
+              maxLength={detail.maxLength}
+              rows={3}
+              required
+              placeholder={detail.placeholder}
+              disabled={loading}
+              aria-describedby={`${reasonId}-detail-count`}
+              onChange={(event) => setDetailText(event.target.value.slice(0, detail.maxLength))}
+            />
+            <small id={`${reasonId}-detail-count`} aria-live="polite">{detailText.length}/{detail.maxLength} caracteres</small>
+          </div>
         )}
       <div className="confirmation-actions">
         <Button type="button" variant="ghost" onClick={onCancel} disabled={loading}>
@@ -115,7 +152,10 @@ function ConfirmationDialog({
         <Button
           type="button"
           variant={tone === 'delete' ? 'danger-ghost' : 'primary'}
-          onClick={() => void onConfirm(reason ? reasonText.trim() : choice ? choiceValue : undefined)}
+          onClick={() => {
+            const value = reason ? reasonText.trim() : choice ? choiceValue : undefined;
+            void (detail ? onConfirm(value, detailText.trim()) : onConfirm(value));
+          }}
           disabled={loading || missingReason}
         >
           {loading ? 'Aguarde...' : confirmLabel}
@@ -139,7 +179,7 @@ export function useConfirmationDialog() {
     setRequest(nextRequest);
   };
 
-  const handleConfirm = async (reason?: string) => {
+  const handleConfirm = async (reason?: string, detail?: string) => {
     if (!request) {
       return;
     }
@@ -147,7 +187,7 @@ export function useConfirmationDialog() {
     setLoading(true);
 
     try {
-      await request.onConfirm(reason);
+      await (detail === undefined ? request.onConfirm(reason) : request.onConfirm(reason, detail));
       setRequest(null);
     } finally {
       setLoading(false);

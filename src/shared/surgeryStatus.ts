@@ -6,7 +6,7 @@ export const SURGERY_STATUS_OPTIONS = [
   { value: 'Declinada', label: 'Declinada', filterLabel: 'Declinadas' },
 ] as const;
 
-// Por que a cirurgia não aconteceu ("Paciente desistiu"). Catálogo fixo da API, sem texto livre.
+// Por que a cirurgia não aconteceu ("Paciente desistiu"). Catálogo fixo da API; só "Outro" leva uma descrição curta.
 export type MotivoDeclinio = 'DesistenciaPaciente' | 'SemAutorizacaoConvenio' | 'Obito' | 'Outro';
 
 export const MOTIVO_DECLINIO_OPTIONS: ReadonlyArray<{ value: MotivoDeclinio; label: string }> = [
@@ -16,12 +16,15 @@ export const MOTIVO_DECLINIO_OPTIONS: ReadonlyArray<{ value: MotivoDeclinio; lab
   { value: 'Outro', label: 'Outro motivo' },
 ];
 
+export const MAX_DESCRICAO_MOTIVO_DECLINIO = 500;
+
 export function getMotivoDeclinioLabel(value?: MotivoDeclinio | null): string {
   return MOTIVO_DECLINIO_OPTIONS.find((option) => option.value === value)?.label ?? '';
 }
 
 type SurgeryStatusRecord = {
   motivoDeclinio?: MotivoDeclinio | null;
+  descricaoMotivoDeclinio?: string | null;
   statusCirurgia?: StatusCirurgia | null;
   dataAtendimento?: string | null;
   dataDeclinio?: string | null;
@@ -55,6 +58,7 @@ export function getSurgeryStatusPillClass(value: StatusCirurgia): 'ok' | 'warnin
 // Texto do status com o motivo, para relatórios e exportações: "Declinada (Desistência do paciente)".
 export function describeSurgeryStatus(record: SurgeryStatusRecord): string {
   const status = getSurgeryStatus(record);
-  const motivo = status === 'Declinada' ? getMotivoDeclinioLabel(record.motivoDeclinio) : '';
+  const label = status === 'Declinada' ? getMotivoDeclinioLabel(record.motivoDeclinio) : '';
+  const motivo = label && record.descricaoMotivoDeclinio?.trim() ? `${label}: ${record.descricaoMotivoDeclinio.trim()}` : label;
   return motivo ? `${getSurgeryStatusLabel(status)} (${motivo})` : getSurgeryStatusLabel(status);
 }

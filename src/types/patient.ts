@@ -63,6 +63,8 @@ export type Paciente = {
   /** Paciente desistiu: com a data (e sem consolidação) o status é Declinada. */
   dataDeclinio?: string | null;
   motivoDeclinio?: MotivoDeclinio | null;
+  /** Só com o motivo "Outro" (até 500 caracteres). */
+  descricaoMotivoDeclinio?: string | null;
   userId: number;
   data?: string | null;
   dataAtendimento?: string | null;
@@ -122,6 +124,8 @@ export type PacienteFormData = {
   // Declínio carregado do cadastro (só leitura no formulário; muda pelas ações "Paciente desistiu"/"Desfazer").
   dataDeclinio?: string | null;
   motivoDeclinio?: MotivoDeclinio | null;
+  /** Só com o motivo "Outro" (até 500 caracteres). */
+  descricaoMotivoDeclinio?: string | null;
   nomePaciente: string;
   diagnostico: string;
   tratamentoMedico: string;
