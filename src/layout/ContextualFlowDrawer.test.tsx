@@ -22,6 +22,13 @@ describe('guia contextual de fluxos', () => {
     }
   });
 
+  it('explica na tela de pacientes como registrar a desistência e repetir a cirurgia', () => {
+    const flows = CONTEXTUAL_FLOWS.patients.flows;
+    const decline = flows.find((flow) => flow.id === 'patients-decline');
+    expect(decline?.steps.join(' ')).toMatch(/Paciente desistiu.*Marcar como declinada.*Desfazer/);
+    expect(flows.find((flow) => flow.id === 'patients-repeat')?.steps[0]).toContain('“Repetir cirurgia”');
+  });
+
   it('abre o drawer, alterna o accordion e acompanha a tela atual', async () => {
     const user = userEvent.setup();
     const { rerender } = render(renderDrawer('dashboard'));

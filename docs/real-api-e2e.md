@@ -60,8 +60,9 @@ temporário da execução. Dados e identidades são sintéticos, com domínio `.
 | Exportação | Download PDF/XLSX pela UI; presença de A e ausência de B no conteúdo |
 | Equipes | Lista HTTP e edição da própria clínica na UI |
 | Agenda | Criação HTTP, leitura persistida, exibição na UI e exclusão confirmada |
+| Declínio | "Paciente desistiu" e "Desfazer" pela UI; status Declinada persistido e filtrado na API; outra clínica recebe 404 |
 
-Cada cenário roda uma vez, sem retries. O gate exige os nove grupos distintos,
+Cada cenário roda uma vez, sem retries. O gate exige os dez grupos distintos (o décimo, declínio, desde 23/12/2026),
 nenhum skip/flaky/failure e rejeita suítes filtradas/repetidas. Erros de runtime e
 respostas 5xx observadas no navegador também fazem o teste falhar.
 
