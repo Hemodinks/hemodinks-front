@@ -81,9 +81,10 @@ export function PatientIdentificationSection({ formData, setFormData, onDeclineS
         disabled={declinada}
         onChange={(value) => setFormData((current) => ({ ...current, dataAtendimento: value }))}
       />
-      <div className="surgery-status-indicator">
+      {/* Faixa de largura inteira: status à esquerda, ação à direita (no celular a ação desce). */}
+      <div className="surgery-status-indicator patient-form-full-width">
         <p className="surgery-status-current" role="status" aria-live="polite">
-          <span>Status da cirurgia</span>
+          <span className="surgery-status-label">Status da cirurgia</span>
           <span className={`status-pill ${getSurgeryStatusPillClass(status)}`}>{getSurgeryStatusLabel(status)}</span>
           {declinada && (
             <span className="surgery-decline-detail">

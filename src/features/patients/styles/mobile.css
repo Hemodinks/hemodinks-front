@@ -65,14 +65,10 @@
   .patient-form-section-nav button.has-error { border-color: var(--action-danger, #b91c1c); }
   .patient-form-section { scroll-margin-top: 64px; }
 
-  /* Dados principais: status da cirurgia e "Paciente ativo" na mesma linha. */
-  .patient-form-section-fields:has(> .patient-active-field) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
-  .patient-form-section-fields:has(> .patient-active-field) > :not(.surgery-status-indicator):not(.patient-active-field) { grid-column: 1 / -1; }
-  .patient-form-section-fields > .patient-active-field { grid-column: auto; align-self: end; white-space: nowrap; }
-  /* Rótulo em cima, etiqueta embaixo; "Paciente ativo" à direita. */
-  .patient-form-section-fields > .surgery-status-indicator { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 4px; min-height: 0; font-size: .78rem; }
-  .patient-form-section-fields > .surgery-status-indicator .status-pill { padding: 2px 8px; font-size: .72rem; white-space: nowrap; }
-  .patient-form-section-fields > .patient-active-field { gap: 6px; font-size: .9rem; }
+  /* Dados principais: faixa do status em largura inteira; a ação ocupa a linha de baixo, com toque de 44 px. */
+  .patient-form-section-fields > .surgery-status-indicator { padding: 10px 12px; gap: 10px; font-size: .8rem; }
+  .patient-form-section-fields > .surgery-status-indicator .surgery-decline-action { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+  .patient-form-section-fields > .patient-active-field { gap: 6px; font-size: .9rem; white-space: nowrap; }
 
   /* Tipo de cirurgia: botões lado a lado, quebrando linha se não couber. */
   .patient-form-panel .surgery-type-options { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; border: 0; border-radius: 0; overflow: visible; }

@@ -190,11 +190,17 @@
   .patient-form-actions { display: grid; }
   .patient-form-panel :is(.procedure-select-button, .file-action) { width: 100%; }
 }
-.surgery-status-indicator { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; margin: 0; color: var(--muted); font-size: .84rem; font-weight: 600; }
-.surgery-status-current { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
-.surgery-decline-detail { color: var(--muted); font-weight: 600; }
-.surgery-decline-action { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 36px; padding: 6px 12px; }
-.surgery-decline-hint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .78rem; font-weight: 500; }
+/* Status da cirurgia: faixa de largura inteira abaixo das datas, status à esquerda e ação à direita. */
+.surgery-status-indicator { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  min-height: 56px; margin: 0; padding: 8px 8px 8px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft);
+  color: var(--muted); font-size: .84rem; font-weight: 600; }
+.surgery-status-current { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; }
+.surgery-status-label { color: var(--muted); }
+.surgery-status-indicator .status-pill { white-space: nowrap; }
+.surgery-decline-detail { color: var(--ink); font-weight: 500; }
+.surgery-decline-action { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 40px; margin: 0; padding: 0 14px;
+  box-shadow: none; white-space: nowrap; }
+.surgery-decline-hint { flex-basis: 100%; margin: 0 0 4px; color: var(--muted); font-size: .78rem; font-weight: 500; }
 
 /* Trilha de auditoria do paciente (#315) */
 .patient-audit-content { display: grid; gap: 12px; margin-top: 8px; }
