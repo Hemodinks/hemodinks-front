@@ -63,7 +63,7 @@ export const pacienteFormExportColumns: readonly PatientExportColumn<PacienteFor
   { header: 'Paciente ativo', getValue: (form) => (form.ativo ? 'Sim' : 'Não') },
   { header: 'Nova observação', getValue: (form) => form.novaObservacao || '-' },
   { header: 'Tipo de cirurgia', getValue: (form) => getSurgeryTypeLabel(form.tipoCirurgia) },
-  { header: 'Status da cirurgia', getValue: (form) => describeSurgeryStatus({ dataAtendimento: form.dataAtendimento && isValidDate(form.dataAtendimento) ? form.dataAtendimento : null, dataDeclinio: form.dataDeclinio, motivoDeclinio: form.motivoDeclinio }) },
+  { header: 'Status da cirurgia', getValue: (form) => describeSurgeryStatus({ dataAtendimento: form.dataAtendimento && isValidDate(form.dataAtendimento) ? form.dataAtendimento : null, dataDeclinio: form.dataDeclinio, motivoDeclinio: form.motivoDeclinio, descricaoMotivoDeclinio: form.descricaoMotivoDeclinio }) },
 ];
 
 function toExportRow<T>(source: T, columns: readonly PatientExportColumn<T>[]): PatientExportRow {

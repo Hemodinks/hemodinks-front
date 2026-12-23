@@ -188,6 +188,8 @@
   .app-tools-layout { grid-template-columns: minmax(0, 1fr); }
   .app-tools-layout > .contextual-tools:not(.is-open) { position: fixed; top: auto; right: 10px; bottom: 14px; z-index: 30; width: auto; margin: 0; grid-template-columns: auto; }
   .contextual-tools:not(.is-open) .contextual-tool-triggers { grid-auto-flow: column; overflow: visible; }
+  /* Com um diálogo aberto, os atalhos flutuantes somem: ficavam por cima dos botões do diálogo. */
+  body:has(.modal-backdrop) .app-tools-layout > .contextual-tools:not(.is-open) { visibility: hidden; }
   .app-tools-content { padding-bottom: 56px; }
   /* Recolhidos enquanto a pessoa rola para baixo ou digita: não cobrem campos e botões do conteúdo. */
   .app-tools-layout > .contextual-tools:not(.is-open) { transition: opacity .2s ease, transform .2s ease, visibility 0s; }

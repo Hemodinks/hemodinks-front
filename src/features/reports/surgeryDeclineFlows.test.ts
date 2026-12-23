@@ -30,6 +30,8 @@ describe('cirurgia declinada ("Paciente desistiu")', () => {
     expect(getSurgeryStatusPillClass('NaoConsolidada')).toBe('warning');
     expect(describeSurgeryStatus(declinada)).toBe('Declinada (Sem autorização do convênio)');
     expect(describeSurgeryStatus({ statusCirurgia: 'NaoConsolidada' })).toBe('Não consolidada');
+    expect(describeSurgeryStatus({ dataDeclinio: '2026-12-20T10:00:00', motivoDeclinio: 'Outro', descricaoMotivoDeclinio: ' Mudou de cidade ' }))
+      .toBe('Declinada (Outro motivo: Mudou de cidade)');
   });
 
   it('filtra Declinadas no faturamento, nos relatórios e na API', () => {

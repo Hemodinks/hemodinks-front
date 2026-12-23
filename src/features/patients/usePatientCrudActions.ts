@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { createPaciente, createPacienteObservacao, declinarCirurgia, deletePaciente, deletePacienteArquivo, desfazerDeclinioCirurgia, getPaciente, reativarPaciente, updatePaciente, uploadPacienteArquivo } from '../../services';
 import { createElement } from 'react';
 import { CircleSlash } from 'lucide-react';
-import { MOTIVO_DECLINIO_OPTIONS, type MotivoDeclinio } from '../../shared/surgeryStatus';
+import { MAX_DESCRICAO_MOTIVO_DECLINIO, MOTIVO_DECLINIO_OPTIONS, type MotivoDeclinio } from '../../shared/surgeryStatus';
 import { queryClient } from '../../queryClient';
 import { queryKeys } from '../../shared/queryKeys';
 import type { ConfirmAction } from '../../shared/components/ConfirmationDialog';
@@ -199,16 +199,17 @@ export function usePatientCrudActions(options: UsePatientCrudActionsOptions) {
   };
 
   // "Paciente desistiu" / "Desfazer": muda só o declínio; o restante da ficha (inclusive o que não foi salvo) fica como está.
-  const changeSurgeryDecline = async (paciente: Paciente, motivo: MotivoDeclinio | null) => {
+  const changeSurgeryDecline = async (paciente: Paciente, motivo: MotivoDeclinio | null, descricao?: string) => {
     if (!session) return;
     if (!canEditPatients) { patientForm.setPacienteFormError('Sem permissao para editar pacientes.'); return; }
     patientForm.setPacienteFormError('');
     try {
-      if (motivo) await declinarCirurgia(paciente.id, session.token, motivo);
+      if (motivo) await declinarCirurgia(paciente.id, session.token, motivo, descricao);
       else await desfazerDeclinioCirurgia(paciente.id, session.token);
       const details = await getPaciente(paciente.id, session.token);
       patientForm.setEditingPacienteDetails(details);
-      patientForm.setPacienteFormData((current) => ({ ...current, dataDeclinio: details.dataDeclinio ?? null, motivoDeclinio: details.motivoDeclinio ?? null }));
+      patientForm.setPacienteFormData((current) => ({ ...current, dataDeclinio: details.dataDeclinio ?? null, motivoDeclinio: details.motivoDeclinio ?? null,
+        descricaoMotivoDeclinio: details.descricaoMotivoDeclinio ?? null }));
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSummary(session.token), refetchType: 'none' }),
         queryClient.invalidateQueries({ queryKey: queryKeys.dashboardNotifications(session.token) }),
@@ -219,10 +220,14 @@ export function usePatientCrudActions(options: UsePatientCrudActionsOptions) {
   };
   const handleDeclinarCirurgia = (paciente: Paciente) => confirmAction({ tone: 'update', eyebrow: 'Status da cirurgia',
     icon: createElement(CircleSlash, { size: 22 }), title: 'Paciente desistiu da cirurgia?',
-    message: `A cirurgia de ${paciente.nomePaciente} passa a "Declinada": sai de não consolidadas, de a receber e das pendências, e aparece nos relatórios e indicadores como declinada. Dá para desfazer depois.`,
-    choice: { label: 'Motivo', options: MOTIVO_DECLINIO_OPTIONS },
+    message: `A cirurgia de ${paciente.nomePaciente} passa a "Declinada". Dá para desfazer depois.`,
+    notes: ['Sai de não consolidadas, de a receber e das pendências.', 'Aparece como declinada nos relatórios, filtros e indicadores.'],
+    size: 'wide',
+    choice: { label: 'Motivo', options: MOTIVO_DECLINIO_OPTIONS,
+      detail: { whenValue: 'Outro', label: 'Descreva o motivo', maxLength: MAX_DESCRICAO_MOTIVO_DECLINIO,
+        placeholder: 'Ex.: paciente mudou de cidade' } },
     confirmLabel: 'Marcar como declinada', cancelLabel: 'Cancelar',
-    onConfirm: (motivo) => changeSurgeryDecline(paciente, (motivo as MotivoDeclinio) || null) });
+    onConfirm: (motivo, descricao) => changeSurgeryDecline(paciente, (motivo as MotivoDeclinio) || null, descricao) });
   const handleDesfazerDeclinio = (paciente: Paciente) => confirmAction({ tone: 'update', eyebrow: 'Status da cirurgia',
     title: 'Desfazer o declínio?', message: `A cirurgia de ${paciente.nomePaciente} volta a "Não consolidada".`,
     confirmLabel: 'Desfazer', cancelLabel: 'Cancelar', onConfirm: () => changeSurgeryDecline(paciente, null) });

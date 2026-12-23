@@ -178,6 +178,7 @@ export function getPacienteFormData(paciente: Paciente): PacienteFormData {
     dataAtendimentoOriginal: toDisplayDate(paciente.dataAtendimento || ''),
     dataDeclinio: paciente.dataDeclinio ?? null,
     motivoDeclinio: paciente.motivoDeclinio ?? null,
+    descricaoMotivoDeclinio: paciente.descricaoMotivoDeclinio ?? null,
     nomePaciente: paciente.nomePaciente,
     diagnostico: paciente.diagnostico || '',
     tratamentoMedico: paciente.tratamentoMedico || '',
