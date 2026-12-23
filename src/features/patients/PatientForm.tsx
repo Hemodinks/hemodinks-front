@@ -60,6 +60,9 @@ type PatientFormProps = {
   /** #460: cadastro iniciado por "Repetir cirurgia"; itens da origem que não puderam ser copiados. */
   repeatNotCopied?: string[] | null;
   onRepeatSurgery?: () => void;
+  /** "Paciente desistiu" e "Desfazer" (só na edição, com permissão de editar). */
+  onDeclineSurgery?: () => void;
+  onUndoSurgeryDecline?: () => void;
   onDiscardDraft?: () => void;
 };
 
@@ -103,6 +106,8 @@ export function PatientForm({
   draftRestored = false,
   repeatNotCopied,
   onRepeatSurgery,
+  onDeclineSurgery,
+  onUndoSurgeryDecline,
   onDiscardDraft,
 }: PatientFormProps) {
   // Remonta o toast a cada tentativa de salvar, mesmo com a mesma mensagem.
@@ -220,7 +225,8 @@ export function PatientForm({
         <fieldset className="form-fieldset patient-form-fields" disabled={formReadOnly || pacienteFormLoading} data-tour="patients-identification">
           <legend className="sr-only">Dados da ficha do paciente</legend>
           <PatientFormSection id={PATIENT_FORM_SECTIONS.principal.id} columns={3} title="Dados principais">
-            <PatientIdentificationSection formData={pacienteFormData} setFormData={setPacienteFormData} />
+            <PatientIdentificationSection formData={pacienteFormData} setFormData={setPacienteFormData}
+              onDeclineSurgery={onDeclineSurgery} onUndoSurgeryDecline={onUndoSurgeryDecline} busy={pacienteFormLoading} />
           </PatientFormSection>
           <PatientClinicalSection
             formData={pacienteFormData}

@@ -4,7 +4,7 @@ import { getValorCombinadoConfiguracao } from './agreedValueService';
 import { apiClient } from './api';
 import { getCartaRecursoGlosa, marcarEnvioRecursoGlosa, registrarCartaRecursoGlosa, updateJustificativaRecurso } from './appealLetterService';
 import { getExtratoMedico } from './doctorStatementService';
-import { confirmImportacaoPacientes, previewImportacaoPacientes } from './patientsService';
+import { confirmImportacaoPacientes, declinarCirurgia, desfazerDeclinioCirurgia, previewImportacaoPacientes } from './patientsService';
 
 const response: AxiosResponse = { data: {}, status: 200, statusText: 'OK', headers: {}, config: { headers: new AxiosHeaders() } };
 const calls = () => vi.mocked(apiClient.request).mock.calls.map(([call]) => call);
@@ -48,4 +48,12 @@ it('importação de pacientes: a prévia e a confirmação enviam o mesmo arquiv
 it('lê a configuração do valor combinado', async () => {
   await getValorCombinadoConfiguracao('t');
   expect(calls()[0]).toMatchObject({ url: '/api/faturamentos-medicos/pago-x-combinado/configuracao', method: 'GET' });
+});
+
+it('declínio da cirurgia: envia só o motivo e desfaz pela mesma rota', async () => {
+  await declinarCirurgia(10, 't', 'SemAutorizacaoConvenio');
+  await desfazerDeclinioCirurgia(10, 't');
+
+  expect(calls().map((call) => `${call.method} ${call.url}`)).toEqual(['POST /api/pacientes/10/declinio', 'DELETE /api/pacientes/10/declinio']);
+  expect(calls()[0].data).toEqual({ motivo: 'SemAutorizacaoConvenio' });
 });

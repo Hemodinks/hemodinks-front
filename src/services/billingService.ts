@@ -1,6 +1,7 @@
 import type { BillingHistoryFile, Paciente, PacienteListQuery, PagedResult } from '../types';
 import { del, get, getBlob, upload } from './api';
 import { buildListQueryParams } from './queryParams';
+import type { MotivoDeclinio } from '../shared/surgeryStatus';
 
 export function getFaturamentosMedicos(token: string, query?: PacienteListQuery) {
   return get<PagedResult<Paciente>>('/api/faturamentos-medicos/', token, {
@@ -45,6 +46,15 @@ export type IndicadoresClinica = {
   convenios?: IndicadorConvenio[];
   // #517 (fase 2): glosa por motivo no período.
   motivosGlosa?: IndicadorMotivoGlosa[];
+  // Cirurgias declinadas ("Paciente desistiu") pela data do declínio; taxa = declinadas / (declinadas + consolidadas).
+  cirurgiasDeclinadas?: number;
+  taxaDesistencia?: number | null;
+  motivosDeclinio?: IndicadorMotivoDeclinio[];
+};
+
+export type IndicadorMotivoDeclinio = {
+  motivo: MotivoDeclinio;
+  cirurgias: number;
 };
 
 export type IndicadorMotivoGlosa = {

@@ -58,4 +58,18 @@ describe('diálogo de confirmação com motivo', () => {
     expect(screen.getByText('Confirmar exclusão')).toBeInTheDocument();
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
+
+  it('com escolha, exige uma opção e entrega o valor escolhido', async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn();
+    render(<Harness request={{ tone: 'update', title: 'Paciente desistiu da cirurgia?', message: 'Confirme.', confirmLabel: 'Marcar como declinada',
+      choice: { label: 'Motivo', options: [{ value: 'DesistenciaPaciente', label: 'Desistência do paciente' }, { value: 'Obito', label: 'Óbito' }] }, onConfirm }} />);
+    await user.click(screen.getByRole('button', { name: 'Abrir' }));
+    const confirm = screen.getByRole('button', { name: 'Marcar como declinada' });
+    expect(confirm).toBeDisabled();
+    expect(screen.getByRole('group', { name: 'Motivo' })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Óbito' }));
+    await user.click(confirm);
+    expect(onConfirm).toHaveBeenCalledWith('Obito');
+  });
 });

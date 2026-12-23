@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { CircleSlash, Undo2 } from 'lucide-react';
 import type { PacienteFormData } from '../../../types';
 import { DateInput } from '../../../shared/components/DateInput';
 import { CheckboxField, TextField } from '../../../shared/components/ui';
@@ -6,13 +7,18 @@ import { formatPhoneInput, isValidDate, MAX_EMAIL_LENGTH, MAX_NAME_LENGTH } from
 
 // Máscara "+55 (DDD) 99999-9999" tem até 19 caracteres.
 const MAX_PHONE_MASK_LENGTH = 19;
-import { getSurgeryStatusLabel, type StatusCirurgia } from '../../../shared/surgeryStatus';
+import { getMotivoDeclinioLabel, getSurgeryStatusLabel, getSurgeryStatusPillClass, type StatusCirurgia } from '../../../shared/surgeryStatus';
+import { toDisplayDate } from '../../../shared/utils/dateFormatters';
 import { getPatientChronologyError } from '../patientUtils';
 import { getConsolidationYearError, isConsolidationClearForbiddenMessage } from '../../../shared/utils/consolidationDate';
 
 type Props = {
   formData: PacienteFormData;
   setFormData: Dispatch<SetStateAction<PacienteFormData>>;
+  // Só chegam com paciente salvo e permissão de edição.
+  onDeclineSurgery?: () => void;
+  onUndoSurgeryDecline?: () => void;
+  busy?: boolean;
 };
 
 // Apagar a data pendente não bloqueia o envio no campo: a validação do salvar mostra o toast explicativo.
@@ -21,9 +27,11 @@ function getInlineConsolidationError(formData: PacienteFormData) {
   return isConsolidationClearForbiddenMessage(error) ? '' : error;
 }
 
-export function PatientIdentificationSection({ formData, setFormData }: Props) {
-  // Só uma data válida é enviada à API; o indicador segue a mesma regra.
-  const status: StatusCirurgia = formData.dataAtendimento && isValidDate(formData.dataAtendimento) ? 'Consolidada' : 'NaoConsolidada';
+export function PatientIdentificationSection({ formData, setFormData, onDeclineSurgery, onUndoSurgeryDecline, busy = false }: Props) {
+  // Só uma data válida é enviada à API; o indicador segue a mesma regra (consolidação vence o declínio).
+  const consolidada = Boolean(formData.dataAtendimento && isValidDate(formData.dataAtendimento));
+  const declinada = !consolidada && Boolean(formData.dataDeclinio);
+  const status: StatusCirurgia = consolidada ? 'Consolidada' : declinada ? 'Declinada' : 'NaoConsolidada';
   return (
     <>
       <TextField
@@ -70,12 +78,31 @@ export function PatientIdentificationSection({ formData, setFormData }: Props) {
         min={formData.data && isValidDate(formData.data) ? formData.data : undefined}
         error={getPatientChronologyError(formData) || getInlineConsolidationError(formData)}
         value={formData.dataAtendimento || ''}
+        disabled={declinada}
         onChange={(value) => setFormData((current) => ({ ...current, dataAtendimento: value }))}
       />
-      <p className="surgery-status-indicator" role="status" aria-live="polite">
-        <span>Status da cirurgia</span>
-        <span className={`status-pill ${status === 'Consolidada' ? 'ok' : 'warning'}`}>{getSurgeryStatusLabel(status)}</span>
-      </p>
+      <div className="surgery-status-indicator">
+        <p className="surgery-status-current" role="status" aria-live="polite">
+          <span>Status da cirurgia</span>
+          <span className={`status-pill ${getSurgeryStatusPillClass(status)}`}>{getSurgeryStatusLabel(status)}</span>
+          {declinada && (
+            <span className="surgery-decline-detail">
+              em {toDisplayDate(formData.dataDeclinio)} · {getMotivoDeclinioLabel(formData.motivoDeclinio)}
+            </span>
+          )}
+        </p>
+        {status === 'NaoConsolidada' && onDeclineSurgery && (
+          <button type="button" className="ghost-button surgery-decline-action" onClick={onDeclineSurgery} disabled={busy}>
+            <CircleSlash size={16} aria-hidden="true" />Paciente desistiu
+          </button>
+        )}
+        {declinada && onUndoSurgeryDecline && (
+          <button type="button" className="ghost-button surgery-decline-action" onClick={onUndoSurgeryDecline} disabled={busy}>
+            <Undo2 size={16} aria-hidden="true" />Desfazer
+          </button>
+        )}
+        {declinada && <p className="surgery-decline-hint">Para consolidar, desfaça o declínio.</p>}
+      </div>
       {/* Situação do cadastro (antes ficava em Financeiro). */}
       <CheckboxField className="patient-active-field" label="Paciente ativo" checked={formData.ativo} onCheckedChange={(checked) => setFormData((current) => ({ ...current, ativo: checked }))} />
     </>

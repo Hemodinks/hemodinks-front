@@ -1,7 +1,10 @@
 import type { IsCurrentRoute } from '../../shared/hooks/useFormRouteSync';
 import { type FormEvent, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { createPaciente, createPacienteObservacao, deletePaciente, deletePacienteArquivo, getPaciente, reativarPaciente, updatePaciente, uploadPacienteArquivo } from '../../services';
+import { createPaciente, createPacienteObservacao, declinarCirurgia, deletePaciente, deletePacienteArquivo, desfazerDeclinioCirurgia, getPaciente, reativarPaciente, updatePaciente, uploadPacienteArquivo } from '../../services';
+import { createElement } from 'react';
+import { CircleSlash } from 'lucide-react';
+import { MOTIVO_DECLINIO_OPTIONS, type MotivoDeclinio } from '../../shared/surgeryStatus';
 import { queryClient } from '../../queryClient';
 import { queryKeys } from '../../shared/queryKeys';
 import type { ConfirmAction } from '../../shared/components/ConfirmationDialog';
@@ -195,5 +198,35 @@ export function usePatientCrudActions(options: UsePatientCrudActionsOptions) {
     } catch (error) { patientList.setPacientesError(getErrorMessage(error)); }
   };
 
-  return { handleEditPaciente, loadPacienteForEdit, handleSubmitPaciente, handleDeletePaciente, handleReativarPaciente, handleDeletePacienteArquivo };
+  // "Paciente desistiu" / "Desfazer": muda só o declínio; o restante da ficha (inclusive o que não foi salvo) fica como está.
+  const changeSurgeryDecline = async (paciente: Paciente, motivo: MotivoDeclinio | null) => {
+    if (!session) return;
+    if (!canEditPatients) { patientForm.setPacienteFormError('Sem permissao para editar pacientes.'); return; }
+    patientForm.setPacienteFormError('');
+    try {
+      if (motivo) await declinarCirurgia(paciente.id, session.token, motivo);
+      else await desfazerDeclinioCirurgia(paciente.id, session.token);
+      const details = await getPaciente(paciente.id, session.token);
+      patientForm.setEditingPacienteDetails(details);
+      patientForm.setPacienteFormData((current) => ({ ...current, dataDeclinio: details.dataDeclinio ?? null, motivoDeclinio: details.motivoDeclinio ?? null }));
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSummary(session.token), refetchType: 'none' }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboardNotifications(session.token) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.pacientesRoot(session.token), refetchType: 'none' }),
+      ]);
+      await loadPacientes(session.token, true); await loadDashboardSummary(session.token, true);
+    } catch (error) { patientForm.setPacienteFormError(getErrorMessage(error)); }
+  };
+  const handleDeclinarCirurgia = (paciente: Paciente) => confirmAction({ tone: 'update', eyebrow: 'Status da cirurgia',
+    icon: createElement(CircleSlash, { size: 22 }), title: 'Paciente desistiu da cirurgia?',
+    message: `A cirurgia de ${paciente.nomePaciente} passa a "Declinada": sai de não consolidadas, de a receber e das pendências, e aparece nos relatórios e indicadores como declinada. Dá para desfazer depois.`,
+    choice: { label: 'Motivo', options: MOTIVO_DECLINIO_OPTIONS },
+    confirmLabel: 'Marcar como declinada', cancelLabel: 'Cancelar',
+    onConfirm: (motivo) => changeSurgeryDecline(paciente, (motivo as MotivoDeclinio) || null) });
+  const handleDesfazerDeclinio = (paciente: Paciente) => confirmAction({ tone: 'update', eyebrow: 'Status da cirurgia',
+    title: 'Desfazer o declínio?', message: `A cirurgia de ${paciente.nomePaciente} volta a "Não consolidada".`,
+    confirmLabel: 'Desfazer', cancelLabel: 'Cancelar', onConfirm: () => changeSurgeryDecline(paciente, null) });
+
+  return { handleEditPaciente, loadPacienteForEdit, handleSubmitPaciente, handleDeletePaciente, handleReativarPaciente, handleDeletePacienteArquivo,
+    handleDeclinarCirurgia, handleDesfazerDeclinio };
 }

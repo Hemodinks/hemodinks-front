@@ -72,6 +72,8 @@ type PatientsPageProps = {
   handleEditPaciente: (paciente: Paciente) => void | Promise<void>;
   handleDeletePaciente: (paciente: Paciente) => void | Promise<void>;
   handleReativarPaciente: (paciente: Paciente) => void | Promise<void>;
+  handleDeclinarCirurgia?: (paciente: Paciente) => void;
+  handleDesfazerDeclinio?: (paciente: Paciente) => void;
   handleOpenPacienteFiles: (paciente: Paciente) => void | Promise<void>;
   handleOpenPacienteObservacoes: (paciente: Paciente) => void | Promise<void>;
   setSelectedPatientInfo: (paciente: Paciente) => void;
@@ -147,6 +149,8 @@ export function PatientsPage({
   handleEditPaciente,
   handleDeletePaciente,
   handleReativarPaciente,
+  handleDeclinarCirurgia,
+  handleDesfazerDeclinio,
   handleOpenPacienteFiles,
   handleOpenPacienteObservacoes,
   setSelectedPatientInfo,
@@ -182,6 +186,8 @@ export function PatientsPage({
           onDiscardDraft={discardPatientDraft}
           repeatNotCopied={repeatNotCopied}
           onRepeatSurgery={editingPaciente && handleRepetirCirurgia ? () => handleRepetirCirurgia(editingPaciente) : undefined}
+          onDeclineSurgery={editingPaciente && canEditPatients && handleDeclinarCirurgia ? () => handleDeclinarCirurgia(editingPaciente) : undefined}
+          onUndoSurgeryDecline={editingPaciente && canEditPatients && handleDesfazerDeclinio ? () => handleDesfazerDeclinio(editingPaciente) : undefined}
           onSubmit={handleSubmitPaciente}
           onOpenCbhpmModal={handleOpenCbhpmModal}
           onRemovePacienteProcedimento={handleRemovePacienteProcedimento}

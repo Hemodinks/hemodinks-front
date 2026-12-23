@@ -1,5 +1,5 @@
 import { normalizeLookupText, toDatePickerValue } from '../../shared/utils/formatters';
-import { matchesSurgeryStatus } from '../../shared/surgeryStatus';
+import { getSurgeryStatus, matchesSurgeryStatus } from '../../shared/surgeryStatus';
 import type {
   BillingBreakdownItem,
   BillingFilters,
@@ -31,6 +31,8 @@ function getCompetenciaMonthTimestamp(value: string, endOfMonth = false) {
 }
 
 export function summarizeBillingRecords(records: BillingRecord[]): BillingSummary {
+  // Declinada não gera pendência de valor nem de cadastro: a cirurgia não aconteceu.
+  const isActionable = (record: BillingRecord) => !record.paciente || getSurgeryStatus(record.paciente) !== 'Declinada';
   return records.reduce<BillingSummary>((summary, record) => ({
     totalRecords: summary.totalRecords + 1,
     totalGrossAmount: summary.totalGrossAmount + record.paymentAmount,
@@ -38,14 +40,14 @@ export function summarizeBillingRecords(records: BillingRecord[]): BillingSummar
     totalNetAmount: summary.totalNetAmount + record.netAmount,
     paidCount: summary.paidCount + (record.status === 'paid' ? 1 : 0),
     pendingCount: summary.pendingCount + (record.status === 'pending' ? 1 : 0),
-    missingAmountCount: summary.missingAmountCount + (record.status === 'missing' ? 1 : 0),
+    missingAmountCount: summary.missingAmountCount + (record.status === 'missing' && isActionable(record) ? 1 : 0),
     particularCount: summary.particularCount + (record.regime === 'particular' ? 1 : 0),
     convenioCount: summary.convenioCount + (record.regime === 'convenio' ? 1 : 0),
     authorizationCount: summary.authorizationCount + (record.authorizationCode ? 1 : 0),
     opmeCount: summary.opmeCount + (record.hasOpme ? 1 : 0),
     attachmentCount: summary.attachmentCount + (record.filesCount > 0 ? 1 : 0),
     glosaCasesCount: summary.glosaCasesCount + (record.glosaAmount > 0 ? 1 : 0),
-    recordsWithPendingItems: summary.recordsWithPendingItems + (record.pendingChecklistItems > 0 ? 1 : 0),
+    recordsWithPendingItems: summary.recordsWithPendingItems + (record.pendingChecklistItems > 0 && isActionable(record) ? 1 : 0),
     nonNumericPaymentCount: summary.nonNumericPaymentCount + (!record.paymentHasNumericValue && record.paymentRaw ? 1 : 0),
     nonNumericGlosaCount: summary.nonNumericGlosaCount + (!record.glosaHasNumericValue && record.glosaRaw ? 1 : 0),
   }), {

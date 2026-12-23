@@ -98,6 +98,8 @@ export function createServicesMock() {
     confirmImportacaoPacientes: vi.fn(),
     updatePaciente: vi.fn(),
     deletePaciente: vi.fn(),
+    declinarCirurgia: vi.fn(),
+    desfazerDeclinioCirurgia: vi.fn(),
     uploadPacienteArquivo: vi.fn(),
     deletePacienteArquivo: vi.fn(),
     downloadPacienteArquivo: vi.fn(),
