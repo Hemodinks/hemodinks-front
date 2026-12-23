@@ -29,6 +29,8 @@ export type Hospital = {
 export type Convenio = {
   idConvenio: number;
   descricaoConvenio: string;
+  /** #515: dias para recorrer de uma glosa; nulo quando o convênio não define prazo. */
+  prazoRecursoGlosaDias?: number | null;
 };
 
 export type OpmeFornecedor = {

@@ -48,14 +48,14 @@ export function MedicalGroupList({
   const emptyClinic = !groupsLoading && !groupsError && totalItems === 0 && !searching;
   return (
     <DataPanel className="medical-groups-panel">
-      <div className="data-header">
+      <div className="data-header" data-tour="medical-groups-overview">
         <div>
           <span className="eyebrow">Grupos médicos</span>
           <h2>{totalItems ? pluralize(totalItems, 'grupo cadastrado', 'grupos cadastrados') : 'Nenhum grupo cadastrado'}</h2>
         </div>
 
         <div className="table-tools">
-          <Button variant="primary" className="medical-groups-new" onClick={onOpenNewForm} aria-label="Novo grupo médico">
+          <Button variant="primary" className="medical-groups-new" onClick={onOpenNewForm} aria-label="Novo grupo médico" data-tour="medical-groups-new">
             <Plus size={17} />
             Novo<span className="medical-groups-new-suffix"> grupo médico</span>
           </Button>

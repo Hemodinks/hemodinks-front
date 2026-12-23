@@ -72,8 +72,12 @@ export function DashboardToday({ token, canAccessAgenda, canAccessPatients, onOp
         : nothingToday ? <div className="dashboard-today-empty">
           <p className="dashboard-today-state"><Clock3 size={18} aria-hidden="true" />{emptyText}</p>
           <div className="dashboard-today-links">
-            {canAccessPatients && <button type="button" onClick={onOpenPatientsList}>Pacientes</button>}
-            {canAccessAgenda && <button type="button" onClick={onOpenAgenda}>Agenda</button>}
+            {canAccessPatients && <button type="button" onClick={onOpenPatientsList}>
+              <Stethoscope size={17} aria-hidden="true" /><span>Pacientes</span><ArrowRight size={15} aria-hidden="true" />
+            </button>}
+            {canAccessAgenda && <button type="button" onClick={onOpenAgenda}>
+              <CalendarDays size={17} aria-hidden="true" /><span>Agenda</span><ArrowRight size={15} aria-hidden="true" />
+            </button>}
           </div>
         </div>
         : <>

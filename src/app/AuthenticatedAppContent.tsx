@@ -12,14 +12,16 @@ import type { MedicalGroupsDomainState } from '../features/medicalGroups/useMedi
 import { AppShell } from '../layout/AppShell';
 import { API_ASSET_BASE_URL, formatProfileName } from '../shared/utils/formatters';
 import { getAllowedTutorialIds } from '../features/tutorials/tutorialAccess';
+import { canManageAgreedValues, canViewAgreedValues } from '../features/billing/agreedValue';
 import { TutorialProvider } from '../features/tutorials/TutorialProvider';
 import { useAppAccess } from './AppAccessContext';
 import { AppMainContent } from './AppMainContent';
-import { toSurgicalBilling } from '../features/dashboard/surgicalBilling';
+import { toSurgeryReadiness, toSurgicalBilling } from '../features/dashboard/surgicalBilling';
 import { AppModals } from './AppModals';
 import { buildBreadcrumbItems, getAppTitle } from './appViewMeta';
 import { ClinicCnpjWarning } from '../features/clinics/ClinicCnpjWarning';
 import { ConsolidationDatePendingWarning } from '../features/patients/ConsolidationDatePendingWarning';
+import { useUsageTracking } from '../features/usage/useUsageTracking';
 
 type Navigation = {
   openDashboard: () => void; openUsersList: () => void; openMyProfile: () => void;
@@ -57,6 +59,7 @@ type Props = {
 
 export function AuthenticatedAppContent({ session, activeView, moduleMode, isBusy, theme, appChrome, usersDomain, patientsDomain, medicalGroupsDomain, navigation, sortHandlers, confirmationDialog, onThemeToggle, onThemeChange, onLogout, onClinicSelected }: Props) {
   const access = useAppAccess();
+  useUsageTracking(session, activeView, moduleMode);
   const activeUsersCount = appChrome.dashboardSummary?.activeUsersCount ?? 0;
   const activePatientsCount = appChrome.dashboardSummary?.activePatientsCount ?? patientsDomain.pacientesTotalItems;
   const pendingPaymentsCount = appChrome.dashboardSummary?.pendingPaymentsCount ?? 0;
@@ -91,6 +94,13 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
   const allowedTutorialIds = getAllowedTutorialIds({
     canAccessAgenda: access.canAccessAgenda, canAccessBilling: access.canAccessBilling, canAccessClinics: access.canAccessClinics,
     canAccessPatients: access.canAccessPatients, canAccessReports: access.canAccessReports, canAccessUsers: access.canAccessUsers,
+    canAccessDashboard: access.canAccessDashboard, canEditPatients: access.canEditPatients, canImportPatients: access.canImportPatients,
+    canManageClinicRules: access.isAdmin, canReconcileBilling: access.canAccessBilling && (access.isAdmin || access.isController),
+    canManageAgreedValues: canManageAgreedValues(session.user.perfilId),
+    canViewAgreedValues: access.canAccessBilling && canViewAgreedValues(session.user.perfilId),
+    canAccessMedicalGroups: access.canAccessMedicalGroups, canAccessPatientAudit: access.canAccessPatientAudit,
+    canManageOwnAccount: access.canAccessSettings && !access.isTeam, canEditOwnUser: access.canEditOwnUser,
+    isAdmin: access.isAdmin, isSuperAdmin: access.isSuperAdmin,
   });
 
   return (
@@ -153,6 +163,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
         onOpenPatient={(id) => patientsDomain.handleEditPaciente({ id } as Paciente)}
         modals={<AppModals
           session={session}
+          companyName={appChrome.companyName}
           usersDomain={usersDomain}
           patientsDomain={patientsDomain}
           isAdmin={access.isAdmin}
@@ -164,6 +175,8 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
           onCloseNotifications={() => appChrome.setNotificationsOpen(false)}
           onOpenBilling={access.canAccessBilling ? navigation.openBilling : undefined}
           onOpenAgenda={access.canAccessAgenda ? navigation.openAgenda : undefined}
+          onOpenPatient={access.canAccessPatients ? (id) => patientsDomain.handleEditPaciente({ id } as Paciente) : undefined}
+          onOpenDashboard={navigation.openDashboard}
           onOpenObservation={(pacienteId) => { appChrome.setNotificationsOpen(false); void patientsDomain.handleOpenPacienteObservacoesById(pacienteId); }}
           onCbhpmSortChange={sortHandlers.handleCbhpmSortChange}
           onPasswordChanged={usersDomain.handlePasswordChanged}
@@ -183,6 +196,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
           dashboardLoading={appChrome.dashboardLoading}
           dashboardAvailable={Boolean(appChrome.dashboardSummary)}
           surgicalBilling={toSurgicalBilling(appChrome.dashboardSummary)}
+          surgeryReadiness={toSurgeryReadiness(appChrome.dashboardSummary)}
           theme={theme}
           navigation={{
             openUsersList: navigation.openUsersList, openMyProfile: navigation.openMyProfile, openPatientsList: navigation.openPatientsList,

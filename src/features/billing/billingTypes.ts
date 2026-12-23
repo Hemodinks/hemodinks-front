@@ -13,7 +13,7 @@ export type BillingChecklistItem = {
   hint?: string;
 };
 
-export type BillingFilters = {
+export type BillingFilters = import('./agreedValue').AgreedValueFilters & {
   tipoCirurgia?: import('../../shared/surgeryType').TipoCirurgia | '';
   statusCirurgia?: import('../../shared/surgeryStatus').StatusCirurgia | '';
   search: string;

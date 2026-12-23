@@ -51,8 +51,10 @@ describe('competência com mês e ano', () => {
     const onChange = vi.fn();
     const { rerender } = render(<BillingMonthField id="fim" label="Competência final" value="" onChange={onChange} defaultMonth="12" />);
     expect(screen.getByRole('group', { name: 'Competência final' })).toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Competência final: ano' }), String(new Date().getFullYear()));
-    expect(onChange).toHaveBeenLastCalledWith(`${new Date().getFullYear()}-12`);
+    // eslint-disable-next-line no-restricted-syntax -- ano local dos dois lados (opções do select e expectativa)
+    const year = String(new Date().getFullYear());
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Competência final: ano' }), year);
+    expect(onChange).toHaveBeenLastCalledWith(`${year}-12`);
     rerender(<BillingMonthField id="fim" label="Competência final" value="2025-04" onChange={onChange} />);
     expect(screen.getByRole('combobox', { name: 'Competência final: mês' })).toHaveValue('04');
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Competência final: mês' }), '');

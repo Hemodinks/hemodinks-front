@@ -1,12 +1,17 @@
 import { useState, type ComponentProps } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render as renderBase, screen, within, type RenderOptions } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { basePaciente } from '../../test/appTestData';
 import { PatientForm } from './PatientForm';
 import { getPacienteFormData } from './patientUtils';
 import type { PacienteFormData } from '../../types';
+
+// #517: a seção financeira busca os motivos de glosa com react-query; todo render ganha um QueryClient.
+const render = (ui: React.ReactElement, options?: RenderOptions) => renderBase(ui, {
+  wrapper: ({ children }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>, ...options,
+});
 
 // A aba da trilha tem testes próprios; aqui só a troca de abas.
 vi.mock('./form/PatientAuditSection', () => ({ PatientAuditSection: () => <p>Conteúdo da trilha</p> }));
@@ -156,7 +161,7 @@ describe('issue174: opcoes da equipe', () => {
 });
 
 describe('PatientForm: trilha de auditoria (#315)', () => {
-  const withQuery = (ui: React.ReactElement) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+  const withQuery = (ui: React.ReactElement) => renderBase(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
   it('mostra a aba só para quem pode ver a auditoria e só em paciente já cadastrado', () => {
     const view = withQuery(<PatientForm {...props({ canViewAudit: true })} />);

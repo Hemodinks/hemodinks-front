@@ -2,36 +2,32 @@ import { SurgeryStatusFilter } from '../../shared/components/SurgeryStatusFilter
 import { SurgeryTypeFilter } from '../../shared/components/SurgeryTypeField';
 import type { StatusCirurgia } from '../../shared/surgeryStatus';
 import { getSurgeryTypeLabel, type TipoCirurgia } from '../../shared/surgeryType';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { sessionEpoch } from '../../services/sessionEpoch';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, CalendarClock, ChevronDown, Download, FileText, History, ReceiptText, Trash2, TriangleAlert, Upload, Wallet } from 'lucide-react';
+import { BarChart3, CalendarClock, ChevronDown, FileText, History, ReceiptText, Scale, ScrollText, TriangleAlert, Wallet } from 'lucide-react';
 import { AlertMessage, Button, DataPanel, IconButton, ToastMessage } from '../../shared/components/ui';
-import { deleteBillingHistoryFile, downloadBillingHistoryFile, getBillingHistoryFiles, uploadBillingHistoryFile } from '../../services';
-import { downloadBlob } from '../../shared/utils/downloadFile';
 import { formatCurrency, toDisplayDate } from '../../shared/utils/formatters';
 import { BillingSummaryModal } from './BillingPageComponents';
 import { BillingHistoryCharts, BillingHistoryMonthSummary, QuarterlyDashboard } from './BillingHistoryInsights';
+import { BillingReceivables } from './BillingReceivables';
+import { AgreedValuePanel } from './AgreedValuePanel';
+import { DoctorStatementPanel } from './DoctorStatementPanel';
+import { AgreedValueCell, AgreedValueFilterFields, AgreedValueStrip } from './AgreedValueParts';
+import { matchesAgreedSituation, type AgreedValueFilters } from './agreedValue';
+import { useAgreedValues } from './useAgreedValues';
 import { buildBillingHistory, getBillingHistoryMonthTone, getBillingQuarterHighlights } from './billingHistory';
 import { pluralize } from '../../shared/utils/pluralize';
-import { loadBillingPatients, sortBillingRecords, type BillingDateSortField } from './billingPageUtils';
+import { billingHistoryQuery } from './billingHistoryQuery';
+import { sortBillingRecords, type BillingDateSortField } from './billingPageUtils';
 import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
 import type { BillingPageProps } from './billingPageTypes';
 import { buildBillingRecords, createEmptyBillingFilters, filterBillingRecords, type BillingRecord } from './billingUtils';
-import { useConfirmationDialog } from '../../shared/components/ConfirmationDialog';
+import { BillingHistoryMonthFiles, useBillingHistoryFiles } from './BillingHistoryFiles';
 import './billing.css';
 
-type BillingHistoryPageProps = BillingPageProps & { canManageFiles: boolean };
+type BillingHistoryPageProps = BillingPageProps & { canManageFiles: boolean; companyName?: string };
 
-function formatFileSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-export function BillingHistoryPage({ session, isMedical, canManageFiles }: BillingHistoryPageProps) {
-  const mounted = useRef(true);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+export function BillingHistoryPage({ session, isMedical, medicalUsers, canManageFiles, companyName = '' }: BillingHistoryPageProps) {
   const [tableSorts, setTableSorts] = useState<Record<string, { sortBy: BillingDateSortField; sortDirection: 'asc' | 'desc' }>>({});
   const dateHeader = (table: string, field: BillingDateSortField, label: string) => (
     <SortableTableHeader field={field} label={label} activeField={tableSorts[table]?.sortBy ?? ''}
@@ -47,35 +43,18 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
     : items;
   const [tipoCirurgia, setTipoCirurgia] = useState<TipoCirurgia | ''>('');
   const [statusCirurgia, setStatusCirurgia] = useState<StatusCirurgia | ''>('');
+  const [agreedFilters, setAgreedFilters] = useState<AgreedValueFilters>({ modeloCalculo: '', situacaoCombinado: '' });
+  const agreedValues = useAgreedValues(session, agreedFilters.modeloCalculo);
   const [openYears, setOpenYears] = useState<Set<number>>(new Set());
   const [openMonth, setOpenMonth] = useState<string | null>(null);
   // Celular: meses sem cirurgias e sem arquivos ficam recolhidos atrás de um botão (no desktop continuam visíveis).
   const [showEmptyMonths, setShowEmptyMonths] = useState(false);
-  const [activeTab, setActiveTab] = useState<'history' | 'charts'>('history');
+  const [activeTab, setActiveTab] = useState<'history' | 'charts' | 'receivables' | 'agreed' | 'statement'>('history');
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [summaryRecordId, setSummaryRecordId] = useState<number | null>(null);
   const [showInvalidRecords, setShowInvalidRecords] = useState(false);
-  const [busyFileKey, setBusyFileKey] = useState<string | null>(null);
-  const [fileMessage, setFileMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const billingQuery = useQuery({
-    queryKey: ['billingRecords', session.token, '', '', '', '', '', '', tipoCirurgia, statusCirurgia, isMedical ? session.user.id : 'all'],
-    queryFn: () => loadBillingPatients(session.token, {
-      tipoCirurgia,
-      statusCirurgia,
-      search: '',
-      medico: '',
-      convenio: '',
-      procedimento: '',
-      competenciaInicio: '',
-      competenciaFinal: '',
-    }),
-    staleTime: 30 * 1000,
-  });
-  const filesQuery = useQuery({
-    queryKey: ['billingHistoryFiles', session.token],
-    queryFn: () => getBillingHistoryFiles(session.token),
-    staleTime: 30 * 1000,
-  });
+  const billingQuery = useQuery(billingHistoryQuery(session, isMedical, tipoCirurgia, statusCirurgia));
+  const files = useBillingHistoryFiles(session.token);
   const records = useMemo(() => filterBillingRecords(
     buildBillingRecords(billingQuery.data ?? []),
     { ...createEmptyBillingFilters('', ''), tipoCirurgia, statusCirurgia },
@@ -84,9 +63,10 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
       currentMedicalUserId: session.user.id,
       currentMedicalUserName: session.user.nome,
     },
-  ), [billingQuery.data, isMedical, session.user.id, session.user.nome, tipoCirurgia, statusCirurgia]);
+  ).filter((record) => matchesAgreedSituation(agreedValues.byPatient.get(record.id), agreedFilters.situacaoCombinado)),
+  [billingQuery.data, isMedical, session.user.id, session.user.nome, tipoCirurgia, statusCirurgia, agreedValues.byPatient, agreedFilters.situacaoCombinado]);
   const history = useMemo(() => buildBillingHistory(records), [records]);
-  const historyFiles = Array.isArray(filesQuery.data) ? filesQuery.data : [];
+  const historyFiles = files.historyFiles;
   const summaryRecord = summaryRecordId == null
     ? null
     : records.find((record) => record.id === summaryRecordId) ?? null;
@@ -121,66 +101,6 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
     setOpenMonth((current) => current === key ? null : key);
   };
 
-  const handleFilesChange = async (year: number, month: number, selectedFiles: FileList | null) => {
-    if (!selectedFiles?.length) return;
-    const key = `${year}-${month}`;
-    setBusyFileKey(key);
-    setFileMessage(null);
-    try {
-      for (const file of Array.from(selectedFiles)) {
-        await uploadBillingHistoryFile(session.token, year, month, file);
-      }
-      await filesQuery.refetch();
-      setFileMessage({ type: 'success', text: `${selectedFiles.length} arquivo(s) anexado(s) com sucesso.` });
-    } catch (error) {
-      setFileMessage({ type: 'error', text: error instanceof Error ? error.message : 'Não foi possível anexar o arquivo.' });
-    } finally {
-      setBusyFileKey(null);
-    }
-  };
-
-  const handleDownloadFile = async (fileId: number, fileName: string) => {
-    const epoch = sessionEpoch();
-    const isCurrent = () => mounted.current && epoch === sessionEpoch();
-    const key = `download-${fileId}`;
-    setBusyFileKey(key);
-    setFileMessage(null);
-    try {
-      const blob = await downloadBillingHistoryFile(session.token, fileId);
-      if (isCurrent()) downloadBlob(blob, fileName);
-    } catch (error) {
-      if (isCurrent()) setFileMessage({ type: 'error', text: error instanceof Error ? error.message : 'Não foi possível baixar o arquivo.' });
-    } finally {
-      if (mounted.current) setBusyFileKey(null);
-    }
-  };
-
-  // #311: confirmação no Modal do sistema (tema, foco e teclado), não no window.confirm nativo.
-  const { confirmAction, confirmationDialog } = useConfirmationDialog();
-  const handleDeleteFile = (fileId: number, fileName: string) => confirmAction({
-    tone: 'delete',
-    title: 'Excluir arquivo?',
-    message: `Deseja excluir "${fileName}" do histórico? Esta ação não poderá ser desfeita.`,
-    confirmLabel: 'Excluir',
-    cancelLabel: 'Cancelar',
-    onConfirm: () => deleteFile(fileId),
-  });
-
-  const deleteFile = async (fileId: number) => {
-    const key = `delete-${fileId}`;
-    setBusyFileKey(key);
-    setFileMessage(null);
-    try {
-      await deleteBillingHistoryFile(session.token, fileId);
-      await filesQuery.refetch();
-      setFileMessage({ type: 'success', text: 'Arquivo excluído com sucesso.' });
-    } catch (error) {
-      setFileMessage({ type: 'error', text: error instanceof Error ? error.message : 'Não foi possível excluir o arquivo.' });
-    } finally {
-      setBusyFileKey(null);
-    }
-  };
-
   return (
     <section className="workspace billing-workspace billing-history-workspace">
       <DataPanel className="billing-history-hero">
@@ -192,20 +112,34 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
             <p>Consulte todas as cirurgias consolidadas organizadas por mês e ano.</p>
           </div>
         </div>
-        <div className="billing-history-tabs" role="tablist" aria-label="Visualização do histórico">
-          <button type="button" role="tab" aria-selected={activeTab === 'history'} className={activeTab === 'history' ? 'is-active' : ''} style={{ '--tab-tint': '#0f766e' } as CSSProperties} onClick={() => setActiveTab('history')}>
+        <div className="billing-history-tabs" data-tour="history-tabs" role="tablist" aria-label="Visualização do histórico">
+          <button type="button" role="tab" aria-selected={activeTab === 'history'} className={activeTab === 'history' ? 'is-active' : ''} style={{ '--tab-tint': 'var(--teal)' } as CSSProperties} onClick={() => setActiveTab('history')}>
             <History size={18} />Histórico
           </button>
-          <button type="button" role="tab" aria-selected={activeTab === 'charts'} className={activeTab === 'charts' ? 'is-active' : ''} style={{ '--tab-tint': '#1d4ed8' } as CSSProperties} onClick={() => setActiveTab('charts')}>
+          <button type="button" role="tab" aria-selected={activeTab === 'charts'} className={activeTab === 'charts' ? 'is-active' : ''} style={{ '--tab-tint': 'var(--hue-blue)' } as CSSProperties} onClick={() => setActiveTab('charts')}>
             <BarChart3 size={18} />Gráficos
+          </button>
+          <button type="button" role="tab" data-tour="history-tab-receivables" aria-selected={activeTab === 'receivables'} className={activeTab === 'receivables' ? 'is-active' : ''} style={{ '--tab-tint': 'var(--amber)' } as CSSProperties} onClick={() => setActiveTab('receivables')}>
+            <Wallet size={18} />A receber
+          </button>
+          {agreedValues.allowed && <button type="button" role="tab" data-tour="history-tab-agreed" aria-selected={activeTab === 'agreed'} className={activeTab === 'agreed' ? 'is-active' : ''} style={{ '--tab-tint': 'var(--hue-violet)' } as CSSProperties} onClick={() => setActiveTab('agreed')}>
+            <Scale size={18} />Pago x combinado
+          </button>}
+          <button type="button" role="tab" data-tour="history-tab-statement" aria-selected={activeTab === 'statement'} className={activeTab === 'statement' ? 'is-active' : ''} style={{ '--tab-tint': 'var(--teal)' } as CSSProperties} onClick={() => setActiveTab('statement')}>
+            <ScrollText size={18} />Extrato
           </button>
         </div>
       </DataPanel>
 
+      {activeTab === 'receivables' ? <BillingReceivables token={session.token} /> : activeTab === 'agreed' ? <AgreedValuePanel session={session} />
+        : activeTab === 'statement' ? <DoctorStatementPanel session={session} isMedical={isMedical} medicalUsers={medicalUsers} companyName={companyName} /> : <>
       <DataPanel><div className="billing-filter-grid" role="group" aria-label="Filtros do histórico">
         <SurgeryTypeFilter className="filter-field" value={tipoCirurgia} onChange={setTipoCirurgia} />
         <SurgeryStatusFilter className="filter-field" value={statusCirurgia} onChange={setStatusCirurgia} />
+        {agreedValues.allowed && <AgreedValueFilterFields filters={agreedFilters}
+          onChange={(patch) => setAgreedFilters((current) => ({ ...current, ...patch }))} />}
       </div></DataPanel>
+      {!billingQuery.isPending && <AgreedValueStrip values={agreedValues} patientIds={records.map((record) => record.id)} />}
 
       {billingQuery.error && (
         <AlertMessage type="error">
@@ -213,13 +147,13 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
         </AlertMessage>
       )}
 
-      {filesQuery.error && (
+      {files.error && (
         <AlertMessage type="error">
-          {filesQuery.error instanceof Error ? filesQuery.error.message : 'Não foi possível carregar os arquivos do histórico.'}
+          {files.error instanceof Error ? files.error.message : 'Não foi possível carregar os arquivos do histórico.'}
         </AlertMessage>
       )}
 
-      {fileMessage && <ToastMessage type={fileMessage.type}>{fileMessage.text}</ToastMessage>}
+      {files.message && <ToastMessage type={files.message.type}>{files.message.text}</ToastMessage>}
 
       {/* Aviso compacto (antes uma faixa amarela larga nas duas abas). */}
       {history.recordsWithoutAttendanceDate.length > 0 && (
@@ -269,7 +203,7 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
         </DataPanel>
       )}
 
-      {billingQuery.isPending ? (
+      {billingQuery.isPending || (agreedFilters.situacaoCombinado && agreedValues.isPending) ? (
         <DataPanel><p className="empty-row" role="status">Carregando histórico de faturamento...</p></DataPanel>
       ) : history.years.length === 0 ? (
         <DataPanel><p className="empty-row" role="status">Nenhum faturamento disponível no histórico.</p></DataPanel>
@@ -339,48 +273,14 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                           {monthIsOpen && (
                             <div id={monthPanelId} className="billing-history-month-content">
                               <BillingHistoryMonthSummary month={monthGroup} />
-                              <div className="billing-history-files">
-                                <div className="billing-history-files-heading">
-                                  <div><strong>Arquivos do mês</strong><small>Documentos vinculados a {monthGroup.name.toLocaleLowerCase('pt-BR')} de {yearGroup.year}.</small></div>
-                                  {canManageFiles && (
-                                    <label className={`billing-history-upload ${busyFileKey === monthKey ? 'is-busy' : ''}`}>
-                                      <Upload size={16} />
-                                      <span>{busyFileKey === monthKey ? 'Enviando...' : 'Anexar arquivos'}</span>
-                                      <input
-                                        type="file"
-                                        multiple
-                                        disabled={busyFileKey !== null}
-                                        aria-label={`Anexar arquivos em ${monthGroup.name} de ${yearGroup.year}`}
-                                        onChange={(event) => {
-                                          void handleFilesChange(yearGroup.year, monthGroup.month, event.currentTarget.files);
-                                          event.currentTarget.value = '';
-                                        }}
-                                      />
-                                    </label>
-                                  )}
-                                </div>
-                                {historyFiles.filter((file) => file.ano === yearGroup.year && file.mes === monthGroup.month).length === 0 ? (
-                                  <p className="billing-history-files-empty">Nenhum arquivo anexado neste mês.</p>
-                                ) : (
-                                  <ul className="billing-history-file-list">
-                                    {historyFiles.filter((file) => file.ano === yearGroup.year && file.mes === monthGroup.month).map((file) => (
-                                      <li key={file.id}>
-                                        <span><FileText size={17} /><span><strong>{file.nomeOriginal}</strong><small>{formatFileSize(file.tamanhoBytes)} · {new Date(file.dataUpload).toLocaleString('pt-BR')}</small></span></span>
-                                        <span className="billing-history-file-actions">
-                                          <IconButton label={`Baixar ${file.nomeOriginal}`} disabled={busyFileKey !== null} onClick={() => void handleDownloadFile(file.id, file.nomeOriginal)}><Download size={17} /></IconButton>
-                                          {canManageFiles && <IconButton label={`Excluir ${file.nomeOriginal}`} disabled={busyFileKey !== null} onClick={() => handleDeleteFile(file.id, file.nomeOriginal)}><Trash2 size={17} /></IconButton>}
-                                        </span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                )}
-                              </div>
+                              <BillingHistoryMonthFiles files={files} year={yearGroup.year} month={monthGroup.month}
+                                monthName={monthGroup.name} canManageFiles={canManageFiles} />
                               {monthGroup.records.length === 0 ? (
                                 <p className="billing-history-empty">Nenhum atendimento realizado em {monthGroup.name.toLocaleLowerCase('pt-BR')}.</p>
                               ) : (
                                 <div className="table-wrap">
-                                  <table className="billing-table billing-history-table">
-                                    <thead><tr><th>Paciente</th><th>Cirurgião</th>{dateHeader(`${yearGroup.year}-${monthGroup.month}`, 'attendanceDate', 'Cirurgias Consolidadas')}<th>Faturado</th><th>Glosa</th><th>Líquido</th><th>Status</th><th>Resumo</th></tr></thead>
+                                  <table className={`billing-table billing-history-table ${agreedValues.allowed ? 'has-agreed-values' : ''}`.trim()}>
+                                    <thead><tr><th>Paciente</th><th>Cirurgião</th>{dateHeader(`${yearGroup.year}-${monthGroup.month}`, 'attendanceDate', 'Cirurgias Consolidadas')}<th>Faturado</th><th>Glosa</th><th>Líquido</th>{agreedValues.allowed && <th>Pago x combinado</th>}<th>Status</th><th>Resumo</th></tr></thead>
                                     <tbody>
                                       {sortedRecords(monthGroup.records, `${yearGroup.year}-${monthGroup.month}`).map((record) => (
                                         <tr key={record.id}>
@@ -390,6 +290,7 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
                                           <td data-label="Faturado">{formatCurrency(record.paymentAmount)}</td>
                                           <td data-label="Glosa">{formatCurrency(record.glosaAmount)}</td>
                                           <td data-label="Líquido"><strong>{formatCurrency(record.netAmount)}</strong></td>
+                                          {agreedValues.allowed && <td data-label="Pago x combinado"><AgreedValueCell values={agreedValues} patientId={record.id} /></td>}
                                           <td data-label="Status"><span className={`status-pill ${record.status === 'paid' ? 'ok' : record.status === 'pending' ? 'warning' : 'inactive'}`}>{record.statusLabel}</span></td>
                                           <td data-label="Resumo">
                                             <IconButton label={`Informações resumidas de ${record.patientName}`} title="Informações resumidas" onClick={() => setSummaryRecordId(record.id)}><FileText size={18} /></IconButton>
@@ -419,9 +320,10 @@ export function BillingHistoryPage({ session, isMedical, canManageFiles }: Billi
           </div>
         </>
       )}
+      </>}
 
-      {summaryRecord && <BillingSummaryModal record={summaryRecord} authToken={session.token} onClose={() => setSummaryRecordId(null)} />}
-      {confirmationDialog}
+      {summaryRecord && <BillingSummaryModal record={summaryRecord} agreedValues={agreedValues} authToken={session.token} onClose={() => setSummaryRecordId(null)} />}
+      {files.confirmationDialog}
     </section>
   );
 }

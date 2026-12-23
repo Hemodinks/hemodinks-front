@@ -34,7 +34,7 @@ export function ContextualFlowDrawer({ activeView, embedded = false, open, onOpe
   return (
     <Container className={`contextual-flow-drawer view-${activeView} ${embedded ? 'is-embedded' : ''} ${isOpen ? 'is-open' : ''}`} aria-label={embedded ? undefined : 'Ajuda contextual'}>
       {!embedded && <ContextualToolTrigger expanded={isOpen} panelId={panelId}
-        aria-label={isOpen ? 'Fechar ajuda da tela' : `Abrir ajuda de ${viewFlows.title}`}
+        aria-label={isOpen ? 'Como usar: fechar ajuda da tela' : `Como usar: abrir ajuda de ${viewFlows.title}`}
         onClick={() => setIsOpen(!isOpen)} data-tour="help-menu"
         icon={isOpen ? <X size={21} /> : <CircleHelp size={21} />}>Como usar</ContextualToolTrigger>}
 

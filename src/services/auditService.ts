@@ -1,4 +1,4 @@
-import type { AuditoriaClinicaItem, AuditoriaConfiguracao, PagedResult } from '../types';
+import type { AuditoriaClinicaItem, AuditoriaConfiguracao, PagedResult, PendenciasCirurgiaConfiguracao } from '../types';
 import { get, put } from './api';
 
 // Tela geral de auditoria (Administrador/SuperAdministrador, sempre na clinica ativa).
@@ -17,4 +17,13 @@ export function getAuditoriaConfiguracao(token: string) {
 
 export function updateAuditoriaConfiguracao(token: string, configuracao: AuditoriaConfiguracao) {
   return put<AuditoriaConfiguracao>('/api/auditoria-clinica/configuracao', configuracao, token);
+}
+
+// #519: só Administrador/SuperAdministrador, sempre na clínica ativa.
+export function getPendenciasCirurgiaConfiguracao(token: string) {
+  return get<PendenciasCirurgiaConfiguracao>('/api/pendencias-cirurgia/configuracao', token);
+}
+
+export function updatePendenciasCirurgiaConfiguracao(token: string, configuracao: PendenciasCirurgiaConfiguracao) {
+  return put<PendenciasCirurgiaConfiguracao>('/api/pendencias-cirurgia/configuracao', configuracao, token);
 }

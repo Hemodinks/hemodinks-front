@@ -17,7 +17,7 @@ export function SecurityMonitoringPanel({ session }: { session: AuthSession }) {
   return (
     <section className="monitoring-workspace security-monitoring" aria-labelledby="security-monitoring-title" data-private="true">
       <DataPanel className="options-panel">
-        <div className="options-panel-header">
+        <div className="options-panel-header" data-tour="security-events-overview">
           <div>
             <span className="eyebrow">Observabilidade</span>
             <h2 id="security-monitoring-title">Eventos de segurança</h2>
@@ -30,7 +30,7 @@ export function SecurityMonitoringPanel({ session }: { session: AuthSession }) {
           </div>
         </div>
         {state.error && <AlertMessage type="error">{state.error}</AlertMessage>}
-        <div className="table-wrap options-table-wrap" aria-live="polite" aria-busy={state.loading}>
+        <div className="table-wrap options-table-wrap" data-tour="security-events-list" aria-live="polite" aria-busy={state.loading}>
           <table className="users-table security-events-table" aria-label="Eventos de segurança">
             <thead><tr><th>Data e hora</th><th>Evento</th><th>Operação</th><th>Motivo</th>{state.global && <th>Clínica</th>}</tr></thead>
             <tbody>

@@ -34,6 +34,20 @@ describe('DashboardIndicators (#462)', () => {
     expect(onOpenBilling).toHaveBeenCalled();
   });
 
+  it('colore os cartões pelo resultado, sempre com rótulo em texto', async () => {
+    vi.mocked(getIndicadoresClinica).mockResolvedValue(data({ diasMediosSolicitacaoConsolidacao: 45, diasMediosConsolidacaoRecebimento: 62.6, taxaGlosa: 0.023 }));
+    render(<DashboardIndicators token="t" />);
+
+    const card = async (label: string) => (await screen.findByText(label)).closest('.tone-card')!;
+    expect(await card('Da solicitação à consolidação')).toHaveAttribute('data-tone', 'average');
+    expect(await card('Da consolidação ao recebimento')).toHaveAttribute('data-tone', 'bad');
+    expect(await card('Taxa de glosa')).toHaveAttribute('data-tone', 'good');
+    expect(await card('Cirurgias consolidadas')).toHaveAttribute('data-tone', 'neutral');
+    expect(screen.getByText('Na média')).toBeInTheDocument();
+    expect(screen.getByText('Crítico')).toBeInTheDocument();
+    expect(screen.getByText('Ótimo')).toBeInTheDocument();
+  });
+
   it('sem amostra mostra traço em vez de zero', async () => {
     vi.mocked(getIndicadoresClinica).mockResolvedValue(data({ cirurgiasConsolidadas: 0, diasMediosSolicitacaoConsolidacao: null,
       amostraSolicitacaoConsolidacao: 0, diasMediosConsolidacaoRecebimento: null, amostraConsolidacaoRecebimento: 0,

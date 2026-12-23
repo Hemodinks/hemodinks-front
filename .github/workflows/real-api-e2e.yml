@@ -48,6 +48,11 @@ jobs:
     env:
       HEMODINKS_API_ROOT: ${{ github.workspace }}/.integration/api
       VITE_APP_ENV: synthetic-e2e
+      # Revisao da API do release de janeiro/2027 (developer em 23/12/2026, com a cirurgia declinada, hemodinks-api#583-#585).
+      # Atualizar a cada release, para testar o front contra a API que vai para producao; o pin continua para so
+      # rodar codigo da API ja revisado. Front e API precisam ter a mesma versao do aviso de privacidade.
+      # O passo "Warn when the pinned API is behind" avisa quando a developer da API muda o contrato depois deste SHA.
+      HEMODINKS_API_REF: b7037c65214a8a99a4d77fc04b019c4abb87ee11
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,16 +61,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Hemodinks/hemodinks-api
-          # Revisao da API deste release (developer em 08/12/2026 + aviso de privacidade 1.3, hemodinks-api#400).
-          # Atualizar a cada release, para testar o front contra a API que vai para producao; o pin continua para so
-          # rodar codigo da API ja revisado. Front e API precisam ter a mesma versao do aviso de privacidade.
-          ref: cc6418a2fe81971696ad7503379ce9bf13396409
+          ref: ${{ env.HEMODINKS_API_REF }}
           path: .integration/api
           persist-credentials: false
+      # So avisa (nunca falha): commits na developer da API em endpoints, casos de uso, dominio ou schema depois do pin.
+      - name: Warn when the pinned API is behind the API developer branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/real-api-pin-freshness.mjs
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
+      # #405: npm do packageManager (fonte unica no package.json), o mesmo usado localmente.
+      - name: Setup npm
+        shell: bash
+        run: npm install -g "$(node -p "require('./package.json').packageManager")" && npm -v
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x

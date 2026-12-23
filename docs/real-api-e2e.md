@@ -22,8 +22,10 @@ ofereceria o mesmo isolamento/reprodutibilidade e não é usado.
 
 Requisitos: Node 22+, .NET SDK 10, Docker Linux e Chromium do Playwright.
 O checkout da API deve estar ao lado do frontend ou em `HEMODINKS_API_ROOT`.
-O workflow fixa a revisão da API em `456bc0163ab4426b0854a5ec44044b6ca29738d9`;
-alterações nessa combinação exigem nova revisão e execução.
+O workflow fixa a revisão da API em `HEMODINKS_API_REF` (env do job em `.github/workflows/real-api-e2e.yml`);
+alterações nessa combinação exigem nova revisão e execução. O passo *Warn when the pinned API is behind* compara
+esse SHA com a `developer` da API e avisa (sem falhar o job) quando há commits em `HemodinksAPI.Api/`,
+`Application/`, `Domain/` ou `Infrastructure/Data/` que os testes ainda não cobrem: é a hora de atualizar o pin.
 
 ```powershell
 npm ci
@@ -60,8 +62,9 @@ temporário da execução. Dados e identidades são sintéticos, com domínio `.
 | Exportação | Download PDF/XLSX pela UI; presença de A e ausência de B no conteúdo |
 | Equipes | Lista HTTP e edição da própria clínica na UI |
 | Agenda | Criação HTTP, leitura persistida, exibição na UI e exclusão confirmada |
+| Declínio | "Paciente desistiu" e "Desfazer" pela UI; status Declinada persistido e filtrado na API; outra clínica recebe 404 |
 
-Cada cenário roda uma vez, sem retries. O gate exige os nove grupos distintos,
+Cada cenário roda uma vez, sem retries. O gate exige os dez grupos distintos (o décimo, declínio, desde 23/12/2026),
 nenhum skip/flaky/failure e rejeita suítes filtradas/repetidas. Erros de runtime e
 respostas 5xx observadas no navegador também fazem o teste falhar.
 

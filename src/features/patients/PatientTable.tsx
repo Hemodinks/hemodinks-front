@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { getSurgeryTypeLabel } from '../../shared/surgeryType';
-import { getSurgeryStatus, getSurgeryStatusLabel } from '../../shared/surgeryStatus';
-import { Eye, FileText, MessageSquareText, MoreHorizontal, Pencil, RotateCcw, UserX } from 'lucide-react';
+import { getSurgeryStatus, getSurgeryStatusLabel, getSurgeryStatusPillClass } from '../../shared/surgeryStatus';
+import { Eye, FileText, MessageSquareText, MoreHorizontal, Pencil, Repeat2, RotateCcw, UserX } from 'lucide-react';
 import { IconButton } from '../../shared/components/ui';
 import { PopoverMenu } from '../../shared/components/PopoverMenu';
 import { SortableTableHeader } from '../../shared/components/SortableTableHeader';
@@ -11,7 +11,7 @@ import type { PatientListProps } from './patientListTypes';
 type PatientTableProps = Pick<PatientListProps,
   | 'pacientes' | 'pacientesLoading' | 'sortBy' | 'sortDirection' | 'sessionToken' | 'canEditPatients'
   | 'canDeletePatients' | 'canManageObservacoes' | 'patientReadOnly' | 'onSortChange' | 'onEditPaciente'
-  | 'onDeletePaciente' | 'onReativarPaciente' | 'onOpenPacienteFiles' | 'onOpenPacienteObservacoes' | 'onSelectPatientInfo'
+  | 'onRepetirCirurgia' | 'onDeletePaciente' | 'onReativarPaciente' | 'onOpenPacienteFiles' | 'onOpenPacienteObservacoes' | 'onSelectPatientInfo'
 >;
 
 const COLUMN_COUNT = 9;
@@ -22,7 +22,7 @@ const COLUMN_COUNT = 9;
 export function PatientTable(props: PatientTableProps) {
   const patientActionLabel = props.patientReadOnly || !props.canEditPatients ? 'Visualizar' : 'Editar';
   const canOpenObservations = props.canManageObservacoes && !props.patientReadOnly;
-  const hasRowMenu = props.canDeletePatients || canOpenObservations;
+  const hasRowMenu = props.canDeletePatients || canOpenObservations || Boolean(props.onRepetirCirurgia);
   const infoHintId = useId();
   const sortHeader = (field: string, label: string) => <SortableTableHeader field={field} label={label} activeField={props.sortBy}
     direction={props.sortDirection} onSortChange={props.onSortChange} />;
@@ -37,7 +37,7 @@ export function PatientTable(props: PatientTableProps) {
       </tr></thead>
       <tbody>{props.pacientesLoading
         ? <tr><td colSpan={COLUMN_COUNT} className="empty-row"><span role="status">Carregando pacientes...</span></td></tr>
-        : props.pacientes.length ? props.pacientes.map((paciente) => {
+        : props.pacientes.length ? props.pacientes.map((paciente, index) => {
           const unreadObservations = paciente.observacoesNaoLidasCount ?? 0;
           const patientDisplayName = formatPersonName(paciente.nomePaciente);
           const fileCount = paciente.arquivosCount ?? paciente.arquivos.length;
@@ -48,7 +48,8 @@ export function PatientTable(props: PatientTableProps) {
               {paciente.inativado && <span className="status-pill inactive-soft">Inativo</span>}
             </div></td>
             <td data-label="Ações"><div className="row-actions">
-              <IconButton label={`${patientActionLabel} ${patientDisplayName}`} tone="muted" onClick={() => void props.onEditPaciente(paciente)} title={patientActionLabel}>
+              <IconButton label={`${patientActionLabel} ${patientDisplayName}`} tone="muted" onClick={() => void props.onEditPaciente(paciente)} title={patientActionLabel}
+                data-tour={index === 0 ? 'patients-open-first' : undefined}>
                 {props.patientReadOnly || !props.canEditPatients ? <Eye size={17} /> : <Pencil size={17} />}</IconButton>
               {(fileCount > 0 || unreadObservations > 0) && <span className="patient-row-badges">
                 {fileCount > 0 && <button type="button" className="patient-row-badge" onClick={() => void props.onOpenPacienteFiles(paciente)}
@@ -67,7 +68,7 @@ export function PatientTable(props: PatientTableProps) {
             <td data-label="Cirurgião">{formatPersonName(paciente.medico) || '-'}</td>
             <td data-label="Status Pago"><span className={`status-pill ${paciente.statusPago ? 'ok' : 'warning'}`}>{paciente.statusPago ? 'Pago' : 'Pendente'}</span></td>
             <td data-label="Tipo de cirurgia">{getSurgeryTypeLabel(paciente.tipoCirurgia)}</td>
-            <td data-label="Status da cirurgia"><span className={`status-pill ${getSurgeryStatus(paciente) === 'Consolidada' ? 'ok' : 'warning'}`}>{getSurgeryStatusLabel(getSurgeryStatus(paciente))}</span></td>
+            <td data-label="Status da cirurgia"><span className={`status-pill ${getSurgeryStatusPillClass(getSurgeryStatus(paciente))}`}>{getSurgeryStatusLabel(getSurgeryStatus(paciente))}</span></td>
             <td data-label="Mais ações" className="patients-table-menu-cell">{hasRowMenu && (
               <PopoverMenu label={`Mais ações de ${patientDisplayName}`} title="Mais ações" triggerClassName="icon-button muted patient-row-menu-trigger"
                 trigger={<MoreHorizontal size={18} aria-hidden="true" />} panelLabel={`Ações de ${patientDisplayName}`}>
@@ -76,6 +77,8 @@ export function PatientTable(props: PatientTableProps) {
                     onClick={() => void props.onOpenPacienteObservacoes(paciente)}>
                     <MessageSquareText size={17} aria-hidden="true" />Observações
                     {unreadObservations > 0 && <span className="popover-menu-count">{unreadObservations}</span>}</button>}
+                  {props.onRepetirCirurgia && <button type="button" className="popover-menu-item" aria-label={`Repetir cirurgia de ${patientDisplayName}`}
+                    onClick={() => props.onRepetirCirurgia?.(paciente)}><Repeat2 size={17} aria-hidden="true" />Repetir cirurgia</button>}
                   {props.canDeletePatients && (paciente.inativado
                     ? <button type="button" className="popover-menu-item" aria-label={`Reativar ${patientDisplayName}`}
                       onClick={() => void props.onReativarPaciente(paciente)}><RotateCcw size={17} aria-hidden="true" />Reativar</button>

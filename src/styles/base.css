@@ -49,6 +49,15 @@
   --row-hover: #fbfcfb;
   --topbar-bg: rgba(255, 255, 255, 0.92);
   --shadow: 0 18px 45px rgba(24, 33, 47, 0.14);
+  /* Tons de indicador (verde, amarelo, laranja, vermelho): matizes bem distintos; ficam também no estilo neutro. */
+  --tone-good: #15803d;
+  --tone-average: #ca8a04;
+  --tone-warning: #ea580c;
+  --tone-bad: #dc2626;
+  /* Matizes de acento das abas e módulos que não mudam no estilo neutro (lá a cor fica só no ícone e no filete). */
+  --hue-blue: #2563eb;
+  --hue-violet: #7c3aed;
+  --hue-sky: #0369a1;
 }
 
 :root[data-theme="dark"] {
@@ -85,6 +94,13 @@
   --row-hover: rgba(30, 41, 59, 0.72);
   --topbar-bg: rgba(15, 23, 42, 0.92);
   --shadow: 0 18px 45px rgba(0, 0, 0, 0.32);
+  --tone-good: #4ade80;
+  --tone-average: #facc15;
+  --tone-warning: #fb923c;
+  --tone-bad: #f87171;
+  --hue-blue: #60a5fa;
+  --hue-violet: #a78bfa;
+  --hue-sky: #38bdf8;
 }
 
 * {

@@ -1,11 +1,14 @@
-# Atualiza as GitHub Actions pinadas por SHA (#222). PRs vão para developer, agrupados por semana.
+# Atualiza as GitHub Actions pinadas por SHA (#222). PRs vão para developer, num PR mensal.
+# Todo dia 15, junto com a API. Security updates não seguem esta agenda: o PR sai quando o alerta é publicado.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     target-branch: developer
     schedule:
-      interval: weekly
+      interval: cron
+      cronjob: "0 9 15 * *"
+      timezone: America/Sao_Paulo
     open-pull-requests-limit: 5
     groups:
       github-actions:

@@ -14,6 +14,7 @@ const privacy = vi.hoisted(() => ({ preferences: true }));
 vi.mock('../privacy/ConsentProvider', () => ({ useConsent: () => ({ consent: { preferences: privacy.preferences } }) }));
 
 const STORAGE_KEY = 'hemodinks.weather';
+// eslint-disable-next-line no-restricted-syntax -- dia local dos dois lados (teste e componente no mesmo fuso)
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const forecast = () => ({
   codigo: 3170206, municipio: 'Uberlândia', uf: 'MG', fonte: 'INMET',

@@ -1,5 +1,5 @@
 import { type ChangeEvent, type Dispatch, type FormEvent, type SetStateAction, useEffect, useState, type CSSProperties } from 'react';
-import { CalendarPlus, CalendarX2, ChevronDown, ClipboardList, FileDown, History, Plus, Save, X } from 'lucide-react';
+import { CalendarPlus, CalendarX2, ChevronDown, ClipboardList, FileDown, History, MessageCircle, Plus, Repeat2, Save, X } from 'lucide-react';
 import { PopoverMenu } from '../../shared/components/PopoverMenu';
 import type { Convenio, Hospital, MedicalUserOption, OpmeFornecedor, Paciente, PacienteFormData } from '../../types';
 import { AlertMessage, Button, FormPanel, IconButton, ToastMessage } from '../../shared/components/ui';
@@ -16,8 +16,11 @@ import { PatientAdditionalInfoSection } from './form/PatientAdditionalInfoSectio
 import { PatientFormSection } from './form/PatientFormSection';
 import { PatientAuditSection } from './form/PatientAuditSection';
 import { PatientFilesSection } from './form/PatientFilesSection';
+import { PatientFormError } from './form/PatientFormError';
 import { PatientFormSectionNav } from './form/PatientFormSectionNav';
 import { PATIENT_FORM_SECTIONS } from './form/patientFormSections';
+import { AppealLetterDialog } from './appeal/AppealLetterDialog';
+import { PatientWhatsappDialog } from './whatsapp/PatientWhatsappDialog';
 
 type PatientFormProps = {
   canEditPatients: boolean;
@@ -51,7 +54,15 @@ type PatientFormProps = {
   canViewAudit?: boolean;
   /** #461: abre a agenda com um novo evento já vinculado a este paciente (só para quem acessa a Agenda). */
   onScheduleInAgenda?: () => void;
+  /** #417: mensagem pronta no WhatsApp (perfis que operam pacientes; o perfil Paciente não). */
+  canSendWhatsapp?: boolean;
   draftRestored?: boolean;
+  /** #460: cadastro iniciado por "Repetir cirurgia"; itens da origem que não puderam ser copiados. */
+  repeatNotCopied?: string[] | null;
+  onRepeatSurgery?: () => void;
+  /** "Paciente desistiu" e "Desfazer" (só na edição, com permissão de editar). */
+  onDeclineSurgery?: () => void;
+  onUndoSurgeryDecline?: () => void;
   onDiscardDraft?: () => void;
 };
 
@@ -91,11 +102,18 @@ export function PatientForm({
   onOpenPacienteObservacoes,
   canViewAudit = false,
   onScheduleInAgenda,
+  canSendWhatsapp = false,
   draftRestored = false,
+  repeatNotCopied,
+  onRepeatSurgery,
+  onDeclineSurgery,
+  onUndoSurgeryDecline,
   onDiscardDraft,
 }: PatientFormProps) {
   // Remonta o toast a cada tentativa de salvar, mesmo com a mesma mensagem.
   const [submitAttempt, setSubmitAttempt] = useState(0);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
+  const [appealOpen, setAppealOpen] = useState(false);
   // Abas da ficha: a trilha de auditoria só existe para paciente salvo e para Administrador/SuperAdministrador.
   const [activeTab, setActiveTab] = useState<'dados' | 'auditoria'>('dados');
   const showAuditTab = canViewAudit && Boolean(editingPaciente);
@@ -134,10 +152,20 @@ export function PatientForm({
           <h2>{editingPacienteId ? formReadOnly ? 'Visualizar paciente' : 'Editar paciente' : 'Novo paciente'}</h2>
           {editingPaciente && <p className="patient-form-patient-name">{formatPersonName(editingPaciente.nomePaciente)}</p>}
         </div>
-        <div className="panel-title-actions">
+        <div className="panel-title-actions" data-tour="patients-file-actions">
           {editingPaciente && onScheduleInAgenda && <Button variant="ghost" className="patient-form-schedule" onClick={onScheduleInAgenda} disabled={pacienteFormLoading} aria-label="Agendar na agenda">
-            <CalendarPlus size={16} aria-hidden="true" />Agendar<span className="patient-form-schedule-suffix">&nbsp;na agenda</span>
+            <CalendarPlus size={16} aria-hidden="true" />Agendar<span className="patient-form-schedule-suffix">na agenda</span>
           </Button>}
+          {editingPaciente && onRepeatSurgery && <Button variant="ghost" className="patient-form-repeat" data-tour="patients-repeat" onClick={onRepeatSurgery} disabled={pacienteFormLoading} aria-label="Repetir cirurgia"
+            title="Abre um cadastro novo com a equipe, o hospital, o convênio, o OPME e os procedimentos desta cirurgia">
+            <Repeat2 size={16} aria-hidden="true" />Repetir<span className="patient-form-schedule-suffix">cirurgia</span>
+          </Button>}
+          {editingPaciente && canSendWhatsapp && <Button variant="ghost" className="patient-form-whatsapp" onClick={() => setWhatsappOpen(true)} disabled={pacienteFormLoading}>
+            <MessageCircle size={16} aria-hidden="true" />WhatsApp
+          </Button>}
+          {whatsappOpen && editingPaciente && <PatientWhatsappDialog token={sessionToken} paciente={editingPaciente} onClose={() => setWhatsappOpen(false)} />}
+          {appealOpen && editingPaciente && <AppealLetterDialog token={sessionToken} pacienteId={editingPaciente.id} onClose={() => setAppealOpen(false)}
+            onSent={(dataEnvioRecursoGlosa) => setPacienteFormData((current) => ({ ...current, dataEnvioRecursoGlosa }))} />}
           {/* Em "Novo paciente" a exportação só aparece quando já há dados para a ficha. */}
           {canExportForm && <div className="patient-form-exports" role="group" aria-label="Exportar ficha individual">
             <Button variant="ghost" className="export-pdf-btn" disabled={exportLoading != null} onClick={() => void handleExport('pdf')}><FileDown size={16} aria-hidden="true" />{exportLoading === 'pdf' ? 'Gerando PDF...' : 'Exportar ficha PDF'}</Button>
@@ -154,6 +182,13 @@ export function PatientForm({
         </div>
       </div>
       {exportError && <AlertMessage type="error">{exportError}</AlertMessage>}
+      {repeatNotCopied && !editingPacienteId && (
+        <div className="alert warning patient-draft-notice" role="status">
+          <span>Equipe, hospital, convênio, OPME e procedimentos copiados da cirurgia anterior. Preencha o paciente e as datas; nada é gravado até você salvar.
+            {repeatNotCopied.length > 0 && <> <strong>Não copiado, por não estar mais disponível: {repeatNotCopied.join(', ')}.</strong></>}</span>
+          {onDiscardDraft && <Button variant="ghost" onClick={onDiscardDraft} disabled={pacienteFormLoading}>Começar em branco</Button>}
+        </div>
+      )}
       {draftRestored && !editingPacienteId && (
         <div className="alert warning patient-draft-notice" role="status">
           <span>Rascunho restaurado: o que você tinha digitado voltou. Fotos e anexos precisam ser selecionados de novo.</span>
@@ -163,11 +198,11 @@ export function PatientForm({
       {showAuditTab && (
         <div className="patient-form-tabs" role="tablist" aria-label="Seções da ficha do paciente">
           <button type="button" role="tab" id="patient-tab-dados" aria-controls="patient-tabpanel-dados"
-            aria-selected={!auditTabActive} className={!auditTabActive ? 'is-active' : ''} style={{ '--tab-tint': '#2563eb' } as CSSProperties} onClick={() => setActiveTab('dados')}>
+            aria-selected={!auditTabActive} className={!auditTabActive ? 'is-active' : ''} style={{ '--tab-tint': 'var(--hue-blue)' } as CSSProperties} onClick={() => setActiveTab('dados')}>
             <ClipboardList size={18} aria-hidden="true" />Dados do paciente
           </button>
           <button type="button" role="tab" id="patient-tab-auditoria" aria-controls="patient-tabpanel-auditoria"
-            aria-selected={auditTabActive} className={auditTabActive ? 'is-active' : ''} style={{ '--tab-tint': '#7c3aed' } as CSSProperties} onClick={() => setActiveTab('auditoria')}>
+            aria-selected={auditTabActive} className={auditTabActive ? 'is-active' : ''} style={{ '--tab-tint': 'var(--hue-violet)' } as CSSProperties} onClick={() => setActiveTab('auditoria')}>
             <History size={18} aria-hidden="true" />Trilha de auditoria
           </button>
         </div>
@@ -190,7 +225,8 @@ export function PatientForm({
         <fieldset className="form-fieldset patient-form-fields" disabled={formReadOnly || pacienteFormLoading} data-tour="patients-identification">
           <legend className="sr-only">Dados da ficha do paciente</legend>
           <PatientFormSection id={PATIENT_FORM_SECTIONS.principal.id} columns={3} title="Dados principais">
-            <PatientIdentificationSection formData={pacienteFormData} setFormData={setPacienteFormData} />
+            <PatientIdentificationSection formData={pacienteFormData} setFormData={setPacienteFormData}
+              onDeclineSurgery={onDeclineSurgery} onUndoSurgeryDecline={onUndoSurgeryDecline} busy={pacienteFormLoading} />
           </PatientFormSection>
           <PatientClinicalSection
             formData={pacienteFormData}
@@ -210,7 +246,8 @@ export function PatientForm({
             <PatientProceduresSection procedimentos={pacienteFormData.procedimentos} formReadOnly={formReadOnly} onOpen={onOpenCbhpmModal} onRemove={onRemovePacienteProcedimento} />
           </PatientFormSection>
           <PatientFormSection id={PATIENT_FORM_SECTIONS.financeiro.id} title="Financeiro">
-            <PatientFinancialSection formData={pacienteFormData} setFormData={setPacienteFormData} estimatedValue={estimatedValue} />
+            <PatientFinancialSection formData={pacienteFormData} setFormData={setPacienteFormData} estimatedValue={estimatedValue}
+              sessionToken={sessionToken} onOpenAppealLetter={editingPaciente && !formReadOnly ? () => setAppealOpen(true) : undefined} />
           </PatientFormSection>
           <PatientFormSection id={PATIENT_FORM_SECTIONS.complementares.id} title="Informações complementares">
             <PatientAdditionalInfoSection editingPacienteId={editingPacienteId} formData={pacienteFormData} setFormData={setPacienteFormData} onOpen={onOpenPacienteObservacoes} />
@@ -231,7 +268,7 @@ export function PatientForm({
         </fieldset>
         {pacienteFormError && (isConsolidationClearForbiddenMessage(pacienteFormError)
           ? <ToastMessage key={submitAttempt} type="error" icon={<CalendarX2 size={17} aria-hidden="true" />}>{pacienteFormError}</ToastMessage>
-          : <AlertMessage type="error">{pacienteFormError}</AlertMessage>)}
+          : <PatientFormError message={pacienteFormError} />)}
         <div className="patient-form-actions">
           <Button onClick={onClose} disabled={pacienteFormLoading}>{formReadOnly ? 'Voltar à listagem' : 'Cancelar'}</Button>
           {canSubmitForm && <Button variant="primary" type="submit" disabled={pacienteFormLoading} data-tour="patients-save">{editingPacienteId ? <Save size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}{pacienteFormLoading ? 'Salvando...' : editingPacienteId ? 'Salvar alterações' : 'Cadastrar paciente'}</Button>}
