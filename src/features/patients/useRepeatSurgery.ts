@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { Repeat2 } from 'lucide-react';
+import { createElement, useRef, useState } from 'react';
 import { getConvenios, getHospitais, getOpmeFornecedores, getPaciente, getScopedMedicalUsers } from '../../services';
 import { queryClient } from '../../queryClient';
 import type { ConfirmAction } from '../../shared/components/ConfirmationDialog';
@@ -56,8 +57,12 @@ export function useRepeatSurgery({ session, canCreatePatients, draftScope, confi
       draftScope && loadPatientDraft(draftScope) && 'Existe um cadastro novo em rascunho, que será substituído.',
     ].filter(Boolean);
     if (!losses.length) { void prepare(paciente.id); return; }
-    confirmAction({ tone: 'update', title: 'Repetir cirurgia?', message: `${losses.join(' ')} Deseja continuar?`,
-      confirmLabel: 'Continuar', cancelLabel: 'Cancelar', onConfirm: () => prepare(paciente.id) });
+    const nome = paciente.nomePaciente?.trim();
+    confirmAction({ tone: 'update', eyebrow: 'Nova cirurgia', icon: createElement(Repeat2, { size: 22 }),
+      title: 'Repetir cirurgia?',
+      message: `Abre um cadastro novo${nome ? ` a partir da cirurgia de ${nome}` : ''}, com equipe, hospital, convênio, OPME e procedimentos. Paciente, datas e financeiro ficam em branco.`,
+      warning: losses.join(' '),
+      confirmLabel: 'Repetir cirurgia', cancelLabel: 'Cancelar', onConfirm: () => prepare(paciente.id) });
   };
 
   /** Chamado ao abrir "Novo paciente": entrega os dados preparados uma única vez. */

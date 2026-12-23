@@ -1,4 +1,4 @@
-import { CheckCircle2, Trash2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Trash2 } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { Button } from './ui';
 import { Modal } from './Modal';
@@ -11,6 +11,12 @@ export type ConfirmationRequest = {
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  /** Título curto acima do título; padrão "Confirmar exclusão" / "Confirmar alteração". */
+  eyebrow?: string;
+  /** Ícone da ação (padrão pelo tom). */
+  icon?: ReactNode;
+  /** O que será perdido ao confirmar, em destaque. */
+  warning?: string;
   // Motivo obrigatorio (ex.: inativar/reativar paciente); o texto digitado vai para onConfirm.
   reason?: { label: string; maxLength: number; hint?: string };
   onConfirm: (reason?: string) => void | Promise<void>;
@@ -37,6 +43,9 @@ function ConfirmationDialog({
   message,
   confirmLabel = 'Sim',
   cancelLabel = 'Não',
+  eyebrow,
+  icon,
+  warning,
   reason,
   loading,
   onConfirm,
@@ -49,13 +58,22 @@ function ConfirmationDialog({
 
   return (
     <Modal titleId={titleId} className={`confirmation-modal ${tone}`} onClose={onCancel}>
-      <div className="confirmation-icon" aria-hidden="true">
-        {getToneIcon(tone)}
+      <div className="confirmation-header">
+        <div className="confirmation-icon" aria-hidden="true">
+          {icon ?? getToneIcon(tone)}
+        </div>
+        <div className="confirmation-copy">
+          <span className="eyebrow">{eyebrow ?? (tone === 'delete' ? 'Confirmar exclusão' : 'Confirmar alteração')}</span>
+          <h2 id={titleId}>{title}</h2>
+          <p>{message}</p>
+        </div>
       </div>
-      <div className="confirmation-copy">
-        <span className="eyebrow">{tone === 'delete' ? 'Confirmar exclusão' : 'Confirmar alteração'}</span>
-        <h2 id={titleId}>{title}</h2>
-        <p>{message}</p>
+      {warning && (
+        <p className="confirmation-warning" role="note">
+          <AlertTriangle size={18} aria-hidden="true" />
+          <span>{warning}</span>
+        </p>
+      )}
         {reason && (
           <div className="confirmation-reason">
             <label htmlFor={reasonId}>{reason.label}</label>
@@ -73,7 +91,6 @@ function ConfirmationDialog({
             <small id={`${reasonId}-count`} aria-live="polite">{reasonText.length}/{reason.maxLength} caracteres</small>
           </div>
         )}
-      </div>
       <div className="confirmation-actions">
         <Button type="button" variant="ghost" onClick={onCancel} disabled={loading}>
           {cancelLabel}
