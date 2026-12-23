@@ -45,12 +45,22 @@ export function registerRepeatSurgeryCases<TSession extends Session>({ setup, lo
       await page.goto('/pacientes');
       await repeatFromList(page);
       const dialog = page.getByRole('dialog', { name: 'Repetir cirurgia?' });
-      await expect(dialog).toContainText('rascunho');
+      await expect(dialog.getByRole('note')).toContainText('rascunho');
       await noOverflow(page);
+      // Superfície opaca e botões: lado a lado a partir de tablet; no celular, empilhados com a ação principal em cima.
+      const layout = await dialog.evaluate((el) => {
+        const [cancel, confirm] = ['Cancelar', 'Repetir cirurgia'].map((name) =>
+          [...el.querySelectorAll('button')].find((button) => button.textContent?.trim() === name)!.getBoundingClientRect());
+        return { bg: getComputedStyle(el).backgroundColor, sameRow: Math.abs(cancel.top - confirm.top) < 2, confirmOnTop: confirm.top < cancel.top };
+      });
+      expect(layout.bg).not.toMatch(/rgba\(.*,\s*0?\.\d+\)$/);
+      if (width >= 820) expect(layout.sameRow).toBe(true);
+      else expect(layout.confirmOnTop).toBe(true);
+      await page.screenshot({ path: info.outputPath(`confirmacao-${width}.png`) });
       await dialog.getByRole('button', { name: 'Cancelar' }).click();
       await expect(page).toHaveURL(/\/pacientes$/);
       await repeatFromList(page);
-      await dialog.getByRole('button', { name: 'Continuar' }).click();
+      await dialog.getByRole('button', { name: 'Repetir cirurgia', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Novo paciente' })).toBeVisible();
     });
   }

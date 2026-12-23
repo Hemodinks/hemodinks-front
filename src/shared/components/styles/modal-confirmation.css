@@ -1,45 +1,82 @@
+/* Confirmação: superfície opaca (o --panel do app é translúcido e deixava a tela aparecer por trás do texto). */
 .confirmation-modal {
-  width: min(430px, 100%);
+  width: min(460px, 100%);
   display: grid;
-  gap: 16px;
-  border: 1px solid rgba(15, 118, 110, 0.24);
+  gap: 18px;
+  border: 1px solid var(--line);
   background:
-    linear-gradient(135deg, rgba(15, 118, 110, 0.12), rgba(183, 121, 31, 0.08)),
-    var(--panel);
+    linear-gradient(135deg, color-mix(in srgb, var(--action-primary) 8%, transparent), transparent 60%),
+    linear-gradient(var(--panel-strong), var(--panel-strong)),
+    var(--background);
+  box-shadow: var(--shadow);
+}
+
+.confirmation-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
 }
 
 .confirmation-icon {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
-  border-radius: 16px;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--action-primary) var(--control-color-opacity), transparent);
-  box-shadow: 0 12px 28px rgba(15, 118, 110, 0.22);
+  border-radius: 14px;
+  color: var(--teal);
+  background: color-mix(in srgb, var(--action-primary) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--action-primary) 32%, transparent);
 }
 
 .confirmation-modal.delete .confirmation-icon {
-  background: var(--danger);
-  box-shadow: 0 12px 28px rgba(220, 38, 38, 0.22);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 32%, transparent);
 }
 
 .confirmation-copy {
   display: grid;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.confirmation-copy .eyebrow {
+  color: var(--teal);
 }
 
 .confirmation-copy h2 {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(1.2rem, 4vw, 1.45rem);
+  font-size: clamp(1.15rem, 4vw, 1.35rem);
+  overflow-wrap: anywhere;
 }
 
 .confirmation-copy p {
   margin: 0;
   color: var(--muted);
-  font-weight: 800;
-  line-height: 1.55;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.confirmation-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+  border-radius: 12px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.confirmation-warning svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--amber);
 }
 
 .confirmation-reason {
@@ -69,13 +106,38 @@
 
 .confirmation-actions {
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
 }
 
+/* A regra global dá 100% ao .primary-action; aqui os dois botões ficam lado a lado. */
 .confirmation-actions .button,
 .confirmation-actions .ghost-button,
 .confirmation-actions .primary-action {
-  min-width: 98px;
+  width: auto;
+  min-width: 112px;
+  min-height: 44px;
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .confirmation-header {
+    gap: 12px;
+  }
+
+  .confirmation-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Celular: empilhados, largura total, ação principal em cima (perto do polegar fica o Cancelar). */
+  .confirmation-actions {
+    flex-direction: column-reverse;
+  }
+
+  .confirmation-actions .button,
+  .confirmation-actions .ghost-button,
+  .confirmation-actions .primary-action {
+    width: 100%;
+  }
 }

@@ -38,4 +38,24 @@ describe('diálogo de confirmação com motivo', () => {
     await user.click(screen.getByRole('button', { name: 'Sim' }));
     expect(onConfirm).toHaveBeenCalledWith(undefined);
   });
+
+  it('mostra título acima, ícone e aviso personalizados', async () => {
+    const user = userEvent.setup();
+    render(<Harness request={{ tone: 'update', eyebrow: 'Nova cirurgia', icon: <span data-testid="icone" />, title: 'Repetir cirurgia?',
+      message: 'Abre um cadastro novo.', warning: 'As alterações não salvas serão perdidas.', confirmLabel: 'Repetir cirurgia', onConfirm: vi.fn() }} />);
+    await user.click(screen.getByRole('button', { name: 'Abrir' }));
+    expect(screen.getByText('Nova cirurgia')).toBeInTheDocument();
+    expect(screen.queryByText('Confirmar alteração')).not.toBeInTheDocument();
+    expect(screen.getByTestId('icone')).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent('As alterações não salvas serão perdidas.');
+    expect(screen.getByRole('button', { name: 'Repetir cirurgia' })).toBeEnabled();
+  });
+
+  it('sem aviso não mostra a faixa de alerta', async () => {
+    const user = userEvent.setup();
+    render(<Harness request={{ tone: 'delete', title: 'Excluir?', message: 'Confirme.', onConfirm: vi.fn() }} />);
+    await user.click(screen.getByRole('button', { name: 'Abrir' }));
+    expect(screen.getByText('Confirmar exclusão')).toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
 });
