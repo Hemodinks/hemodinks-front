@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
+import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import { CircleSlash, Undo2 } from 'lucide-react';
 import type { PacienteFormData } from '../../../types';
 import { DateInput } from '../../../shared/components/DateInput';
@@ -32,6 +32,22 @@ export function PatientIdentificationSection({ formData, setFormData, onDeclineS
   const consolidada = Boolean(formData.dataAtendimento && isValidDate(formData.dataAtendimento));
   const declinada = !consolidada && Boolean(formData.dataDeclinio);
   const status: StatusCirurgia = consolidada ? 'Consolidada' : declinada ? 'Declinada' : 'NaoConsolidada';
+  // Declinar troca "Paciente desistiu" por "Desfazer" (e vice-versa): o botão que abriu o diálogo deixa de existir e
+  // o foco cairia no vazio. Se isso acontecer, leva o foco para a ação nova da faixa; se o foco estiver em outro
+  // lugar (ou for a carga da ficha), não mexe.
+  const statusRef = useRef<HTMLDivElement>(null);
+  const previousDeclinada = useRef(declinada);
+  useEffect(() => {
+    if (previousDeclinada.current === declinada) return;
+    previousDeclinada.current = declinada;
+    // Espera o diálogo fechar e devolver (ou não) o foco.
+    const timer = window.setTimeout(() => {
+      const active = document.activeElement;
+      if (active && active !== document.body) return;
+      statusRef.current?.querySelector<HTMLButtonElement>('.surgery-decline-action:not(:disabled)')?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [declinada]);
   return (
     <>
       <TextField
@@ -82,7 +98,7 @@ export function PatientIdentificationSection({ formData, setFormData, onDeclineS
         onChange={(value) => setFormData((current) => ({ ...current, dataAtendimento: value }))}
       />
       {/* Faixa de largura inteira: status à esquerda, ação à direita (no celular a ação desce). */}
-      <div className="surgery-status-indicator patient-form-full-width">
+      <div ref={statusRef} className="surgery-status-indicator patient-form-full-width">
         <p className="surgery-status-current" role="status" aria-live="polite">
           <span className="surgery-status-label">Status da cirurgia</span>
           <span className={`status-pill ${getSurgeryStatusPillClass(status)}`}>{getSurgeryStatusLabel(status)}</span>
