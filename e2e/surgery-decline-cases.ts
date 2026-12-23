@@ -70,4 +70,59 @@ export function registerSurgeryDeclineCases<TSession extends Session>({ setup, l
       expect(calls[1]?.method).toBe('DELETE');
     });
   }
+
+  // Só teclado: abrir, escolher o motivo pelas setas, fechar com Esc e confirmar. O botão que abriu o diálogo some
+  // depois de confirmar ("Paciente desistiu" vira "Desfazer"), então o foco não pode cair no vazio (body).
+  test('paciente desistiu: fluxo completo só pelo teclado, sem perder o foco', async ({ page }) => {
+    test.slow();
+    await setup(page, session);
+    const calls = await routeDecline(page);
+    await login(page, `/pacientes/${paciente.id}`, session);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const focusedInside = (selector: string) => page.evaluate((s) => !!document.activeElement?.closest(s), selector);
+    const focusedLabel = () => page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el && el !== document.body ? (el.getAttribute('aria-label') || el.textContent || el.tagName).trim() : 'body';
+    });
+
+    const decline = page.getByRole('button', { name: 'Paciente desistiu' });
+    await decline.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Paciente desistiu da cirurgia?' });
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => focusedInside('[role="dialog"]')).toBe(true);
+    // O foco não sai do diálogo com Tab nem com Shift+Tab.
+    for (const key of [...Array(8).fill('Tab'), ...Array(8).fill('Shift+Tab')]) {
+      await page.keyboard.press(key);
+      expect(await focusedInside('[role="dialog"]')).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(decline).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeVisible();
+    const first = dialog.getByRole('radio').first();
+    await first.focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await expect(dialog.getByRole('radio', { name: 'Sem autorização do convênio' })).toBeChecked();
+    const confirm = dialog.getByRole('button', { name: 'Marcar como declinada' });
+    await expect(confirm).toBeEnabled();
+    while (!await confirm.evaluate((el) => el === document.activeElement)) await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.surgery-status-current')).toContainText('Declinada');
+    expect(calls[0]).toEqual({ method: 'POST', body: { motivo: 'SemAutorizacaoConvenio' } });
+    await expect.poll(focusedLabel).not.toBe('body');
+
+    const undo = page.getByRole('button', { name: 'Desfazer', exact: true });
+    await undo.focus();
+    await page.keyboard.press('Enter');
+    const undoDialog = page.getByRole('dialog', { name: 'Desfazer o declínio?' });
+    await expect(undoDialog).toBeVisible();
+    await undoDialog.getByRole('button', { name: 'Desfazer', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.surgery-status-current')).toContainText('Não consolidada');
+    await expect.poll(focusedLabel).not.toBe('body');
+  });
 }
