@@ -168,7 +168,7 @@ try {
     function collect(suite) {
       for (const spec of suite.specs ?? []) {
         const name = spec.title.split(':')[0];
-        if (!['login', 'sessão', 'pacientes', 'multi-clínica', 'IDOR', 'faturamento', 'exportações', 'equipes', 'agenda'].includes(name)) continue;
+        if (!['login', 'sessão', 'pacientes', 'multi-clínica', 'IDOR', 'faturamento', 'exportações', 'equipes', 'agenda', 'declínio'].includes(name)) continue;
         const result = spec.tests?.[0];
         scenarios.push({ name, status: result?.status, counts: Object.fromEntries((result?.annotations ?? [])
           .filter(item => ['api-5xx-count', 'page-error-count', 'session-busy-count'].includes(item.type))
