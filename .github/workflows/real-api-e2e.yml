@@ -48,6 +48,11 @@ jobs:
     env:
       HEMODINKS_API_ROOT: ${{ github.workspace }}/.integration/api
       VITE_APP_ENV: synthetic-e2e
+      # Revisao da API do release de janeiro/2027 (developer em 23/12/2026, com a cirurgia declinada, hemodinks-api#583-#585).
+      # Atualizar a cada release, para testar o front contra a API que vai para producao; o pin continua para so
+      # rodar codigo da API ja revisado. Front e API precisam ter a mesma versao do aviso de privacidade.
+      # O passo "Warn when the pinned API is behind" avisa quando a developer da API muda o contrato depois deste SHA.
+      HEMODINKS_API_REF: 90e12db350c11ea72cfbc0d5fe8ba532facb59a4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,12 +61,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Hemodinks/hemodinks-api
-          # Revisao da API do release de janeiro/2027 (developer em 23/12/2026, com a cirurgia declinada, hemodinks-api#583-#585).
-          # Atualizar a cada release, para testar o front contra a API que vai para producao; o pin continua para so
-          # rodar codigo da API ja revisado. Front e API precisam ter a mesma versao do aviso de privacidade.
-          ref: 90e12db350c11ea72cfbc0d5fe8ba532facb59a4
+          ref: ${{ env.HEMODINKS_API_REF }}
           path: .integration/api
           persist-credentials: false
+      # So avisa (nunca falha): commits na developer da API em endpoints, casos de uso, dominio ou schema depois do pin.
+      - name: Warn when the pinned API is behind the API developer branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/real-api-pin-freshness.mjs
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22

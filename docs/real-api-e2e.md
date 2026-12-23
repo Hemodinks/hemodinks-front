@@ -22,8 +22,10 @@ ofereceria o mesmo isolamento/reprodutibilidade e não é usado.
 
 Requisitos: Node 22+, .NET SDK 10, Docker Linux e Chromium do Playwright.
 O checkout da API deve estar ao lado do frontend ou em `HEMODINKS_API_ROOT`.
-O workflow fixa a revisão da API em `456bc0163ab4426b0854a5ec44044b6ca29738d9`;
-alterações nessa combinação exigem nova revisão e execução.
+O workflow fixa a revisão da API em `HEMODINKS_API_REF` (env do job em `.github/workflows/real-api-e2e.yml`);
+alterações nessa combinação exigem nova revisão e execução. O passo *Warn when the pinned API is behind* compara
+esse SHA com a `developer` da API e avisa (sem falhar o job) quando há commits em `HemodinksAPI.Api/`,
+`Application/`, `Domain/` ou `Infrastructure/Data/` que os testes ainda não cobrem: é a hora de atualizar o pin.
 
 ```powershell
 npm ci
