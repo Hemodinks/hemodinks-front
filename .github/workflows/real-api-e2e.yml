@@ -52,7 +52,7 @@ jobs:
       # Atualizar a cada release, para testar o front contra a API que vai para producao; o pin continua para so
       # rodar codigo da API ja revisado. Front e API precisam ter a mesma versao do aviso de privacidade.
       # O passo "Warn when the pinned API is behind" avisa quando a developer da API muda o contrato depois deste SHA.
-      HEMODINKS_API_REF: 90e12db350c11ea72cfbc0d5fe8ba532facb59a4
+      HEMODINKS_API_REF: b7037c65214a8a99a4d77fc04b019c4abb87ee11
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
