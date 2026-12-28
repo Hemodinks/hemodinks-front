@@ -24,7 +24,7 @@ describe('tutoriais por perfil', () => {
     ['canAccessPatientAudit', ['patient-audit']],
     ['canManageOwnAccount', ['my-account']],
     ['canEditOwnUser', ['my-profile']],
-    ['isAdmin', ['settings-audit', 'monitoring', 'security-events']],
+    ['isAdmin', ['settings-audit', 'monitoring', 'security-events', 'send-log']],
     ['isSuperAdmin', ['active-sessions', 'system-usage']],
   ] as const)('sem %s, esconde só os tutoriais que dependem dele', (flag, hidden) => {
     const allowed = getAllowedTutorialIds({ ...all, [flag]: false });
