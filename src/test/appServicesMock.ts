@@ -91,6 +91,8 @@ export function createServicesMock() {
     registrarAlteracaoConfiguracao: vi.fn(),
     getAuditoriaConfiguracoes: vi.fn(),
     getRegistrosEnvio: vi.fn(),
+    getResumoRegistrosEnvio: vi.fn(),
+    reenviarRegistroEnvio: vi.fn(),
     createPacienteObservacao: vi.fn(),
     markPacienteObservacoesAsRead: vi.fn(),
     createUser: vi.fn(),
