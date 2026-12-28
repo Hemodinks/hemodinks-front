@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { IdentityChangedHandler } from '../../shared/identityChange';
 import { Activity, BarChart3, Handshake, History, Mail, Shield, SlidersHorizontal, Users } from 'lucide-react';
@@ -15,7 +15,7 @@ import { AppealTextsPanel } from './AppealTextsPanel';
 import { ConvenioRulesPanel } from './ConvenioRulesPanel';
 import { SystemUsagePanel } from './SystemUsagePanel';
 import { trackScreen } from '../usage/usageTracker';
-import type { UsageKey } from '../../services';
+import { getResumoRegistrosEnvio, type ResumoRegistrosEnvio, type UsageKey } from '../../services';
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID } from '../../shared/utils/formatterConstants';
 import './settings.css';
 import './options-layout.css';
@@ -30,6 +30,14 @@ type OptionsPageProps = {
 };
 
 type OptionsSection = 'configuracoes' | 'convenios' | 'auditoria' | 'monitoramento' | 'seguranca' | 'envios' | 'sessoes' | 'uso';
+type OptionsGroup = 'Clínica' | 'Segurança e auditoria' | 'Plataforma';
+// Escopo dito na tela, sem mudar a autorização (a API decide). Monitoramento e Eventos de segurança já dizem o escopo no painel.
+type OptionsScope = 'clinica' | 'global';
+const GROUPS: OptionsGroup[] = ['Clínica', 'Segurança e auditoria', 'Plataforma'];
+const SCOPE_TEXT: Record<OptionsScope, string> = {
+  clinica: 'Mostra só a clínica atual.',
+  global: 'Visão global: inclui todas as clínicas da plataforma.',
+};
 
 // Uso do sistema: cada aba de Opções conta como uma tela.
 const SECTION_USAGE: Record<OptionsSection, UsageKey> = {
@@ -47,16 +55,17 @@ export function OptionsPage(props: OptionsPageProps) {
   const isSuperAdmin = props.session.user.perfilId === SUPER_ADMIN_PROFILE_ID;
   const isAdministrative = props.session.user.perfilId === ADMIN_PROFILE_ID || isSuperAdmin;
   // Cor de cada aba por token do Visual do sistema (mesmo padrão das abas do Histórico).
-  const tabs: Array<{ id: OptionsSection; label: string; icon: ReactNode; visible: boolean; tint: string }> = [
-    { id: 'configuracoes', label: 'Configurações', icon: <SlidersHorizontal size={17} aria-hidden="true" />, visible: true, tint: 'var(--teal)' },
-    { id: 'convenios', label: 'Convênios', icon: <Handshake size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--amber)' },
-    { id: 'auditoria', label: 'Auditoria de configurações', icon: <History size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-violet)' },
-    { id: 'monitoramento', label: 'Monitoramento', icon: <Activity size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-blue)' },
-    { id: 'seguranca', label: 'Eventos de segurança', icon: <Shield size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--blood)' },
-    // Log de envios (e-mails, avisos da agenda e push) da clínica ativa: só Administrador/SuperAdmin, como a API.
-    { id: 'envios', label: 'Envios de e-mail e notificações', icon: <Mail size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-violet)' },
-    { id: 'sessoes', label: 'Sessões ativas', icon: <Users size={17} aria-hidden="true" />, visible: isSuperAdmin, tint: 'var(--hue-sky)' },
-    { id: 'uso', label: 'Uso do sistema', icon: <BarChart3 size={17} aria-hidden="true" />, visible: isSuperAdmin, tint: 'var(--teal)' },
+  // Nome curto na aba e o completo na dica (title), agrupados por assunto.
+  const tabs: Array<{ id: OptionsSection; label: string; title: string; group: OptionsGroup; scope?: OptionsScope; icon: ReactNode; visible: boolean; tint: string }> = [
+    { id: 'configuracoes', label: 'Configurações', title: 'Configurações', group: 'Clínica', icon: <SlidersHorizontal size={17} aria-hidden="true" />, visible: true, tint: 'var(--teal)' },
+    { id: 'convenios', label: 'Convênios', title: 'Convênios', group: 'Clínica', scope: 'clinica', icon: <Handshake size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--amber)' },
+    { id: 'auditoria', label: 'Auditoria', title: 'Auditoria de configurações', group: 'Segurança e auditoria', scope: 'clinica', icon: <History size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-violet)' },
+    { id: 'monitoramento', label: 'Monitoramento', title: 'Monitoramento', group: 'Segurança e auditoria', icon: <Activity size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-blue)' },
+    { id: 'seguranca', label: 'Segurança', title: 'Eventos de segurança', group: 'Segurança e auditoria', icon: <Shield size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--blood)' },
+    // Log de envios (e-mails, avisos da agenda, push e WhatsApp) da clínica ativa: só Administrador/SuperAdmin, como a API.
+    { id: 'envios', label: 'Envios', title: 'Envios de e-mail e notificações', group: 'Segurança e auditoria', scope: 'clinica', icon: <Mail size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-violet)' },
+    { id: 'sessoes', label: 'Sessões', title: 'Sessões ativas', group: 'Plataforma', scope: 'global', icon: <Users size={17} aria-hidden="true" />, visible: isSuperAdmin, tint: 'var(--hue-sky)' },
+    { id: 'uso', label: 'Uso do sistema', title: 'Uso do sistema', group: 'Plataforma', scope: 'global', icon: <BarChart3 size={17} aria-hidden="true" />, visible: isSuperAdmin, tint: 'var(--teal)' },
   ];
   const visibleTabs = tabs.filter((tab) => tab.visible);
   const location = useLocation();
@@ -68,16 +77,40 @@ export function OptionsPage(props: OptionsPageProps) {
     { pathname: location.pathname, search: id === 'configuracoes' ? '' : `?aba=${id}` }, { replace: true });
   useEffect(() => { trackScreen(SECTION_USAGE[section]); }, [section]);
 
+  // Resumo dos envios (7 dias): selo de falhas das últimas 24 h na aba e cartões dentro dela. Só para quem vê a aba.
+  const [sendSummary, setSendSummary] = useState<ResumoRegistrosEnvio | null>(null);
+  const [summaryReload, setSummaryReload] = useState(0);
+  const token = props.session.token;
+  useEffect(() => {
+    if (!isAdministrative) return undefined;
+    let active = true;
+    Promise.resolve().then(() => getResumoRegistrosEnvio(token))
+      .then(data => { if (active) setSendSummary(data ?? null); }).catch(() => { /* selo é opcional */ });
+    return () => { active = false; };
+  }, [isAdministrative, token, summaryReload]);
+  const reloadSummary = useCallback(() => setSummaryReload(value => value + 1), []);
+  const failures24h = sendSummary?.falhasUltimas24h ?? 0;
+  const current = visibleTabs.find((tab) => tab.id === section);
+  const groups = GROUPS.map((group) => ({ group, tabs: visibleTabs.filter((tab) => tab.group === group) })).filter((item) => item.tabs.length);
+
   return (
     <section className="workspace options-workspace">
       {visibleTabs.length > 1 && <nav className="options-navigation" aria-label="Seções de opções">
-        {visibleTabs.map((tab) => (
-          <button key={tab.id} type="button" data-tour={`options-tab-${tab.id}`} className={section === tab.id ? 'active' : ''}
-            aria-current={section === tab.id ? 'page' : undefined} style={{ '--tab-tint': tab.tint } as CSSProperties} onClick={() => select(tab.id)}>
-            {tab.icon}{tab.label}
-          </button>
+        {groups.map(({ group, tabs: groupTabs }) => (
+          <div key={group} className="options-navigation-group" role="group" aria-label={group}>
+            {groups.length > 1 && <span className="options-navigation-group-label" aria-hidden="true">{group}</span>}
+            {groupTabs.map((tab) => (
+              <button key={tab.id} type="button" data-tour={`options-tab-${tab.id}`} className={section === tab.id ? 'active' : ''} title={tab.title}
+                aria-current={section === tab.id ? 'page' : undefined} style={{ '--tab-tint': tab.tint } as CSSProperties} onClick={() => select(tab.id)}>
+                {tab.icon}{tab.label}
+                {tab.id === 'envios' && failures24h > 0 && <span className="options-tab-badge"
+                  aria-label={`${failures24h} ${failures24h === 1 ? 'falha' : 'falhas'} nas últimas 24 horas`}>{failures24h}</span>}
+              </button>
+            ))}
+          </div>
         ))}
       </nav>}
+      {current?.scope && visibleTabs.length > 1 && <p className="options-scope-note">{SCOPE_TEXT[current.scope]}</p>}
 
       {section === 'sessoes' ? <ActiveSessionsPanel session={props.session} />
         : section === 'uso' ? <SystemUsagePanel session={props.session} companyName={props.companyName} />
@@ -88,7 +121,7 @@ export function OptionsPage(props: OptionsPageProps) {
           </div>
         : section === 'auditoria' ? <SettingsAuditPanel session={props.session} />
         : section === 'seguranca' ? <SecurityMonitoringPanel session={props.session} />
-        : section === 'envios' ? <SendLogPanel session={props.session} />
+        : section === 'envios' ? <SendLogPanel session={props.session} companyName={props.companyName} summary={sendSummary} onChanged={reloadSummary} />
         : section === 'monitoramento' ? <MonitoringPage session={props.session} />
         : <SystemSettingsPage {...props} />}
     </section>
