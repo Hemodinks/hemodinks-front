@@ -20,6 +20,7 @@ export * from "./patientsService";
 export * from "./weatherService";
 export * from "./newsService";
 export * from "./settingsAuditService";
+export * from "./registroEnvioService";
 export * from "./privacyPreferenceService";
 export * from "./publicHolidaysService";
 export * from "./systemSettingsService";

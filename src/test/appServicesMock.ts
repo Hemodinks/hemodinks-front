@@ -90,6 +90,7 @@ export function createServicesMock() {
     getNoticiasGoogle: vi.fn(),
     registrarAlteracaoConfiguracao: vi.fn(),
     getAuditoriaConfiguracoes: vi.fn(),
+    getRegistrosEnvio: vi.fn(),
     createPacienteObservacao: vi.fn(),
     markPacienteObservacoesAsRead: vi.fn(),
     createUser: vi.fn(),

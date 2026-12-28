@@ -100,6 +100,14 @@
 .settings-audit-status.is-ok { border-color: color-mix(in srgb, var(--teal) 50%, var(--line)); background: color-mix(in srgb, var(--teal) 12%, transparent); }
 .settings-audit-status.is-fail { border-color: color-mix(in srgb, var(--danger, var(--blood)) 50%, var(--line)); background: color-mix(in srgb, var(--danger, var(--blood)) 12%, transparent); }
 .settings-audit-pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: .84rem; font-weight: 700; }
+.send-log-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 12px; }
+.send-log-filters label { display: grid; gap: 4px; font-size: .8rem; font-weight: 700; min-width: 0; }
+.send-log-filters input, .send-log-filters select { width: 100%; min-width: 0; }
+.send-log-recipient { overflow-wrap: anywhere; }
+.send-log-total { margin-right: auto; color: var(--muted); }
+.send-log-status.is-enviado { border-color: color-mix(in srgb, var(--teal) 50%, var(--line)); background: color-mix(in srgb, var(--teal) 12%, transparent); }
+.send-log-status.is-enfileirado { border-color: color-mix(in srgb, var(--amber) 50%, var(--line)); background: color-mix(in srgb, var(--amber) 12%, transparent); }
+.send-log-status.is-falha { border-color: color-mix(in srgb, var(--danger, var(--blood)) 50%, var(--line)); background: color-mix(in srgb, var(--danger, var(--blood)) 12%, transparent); }
 @media (max-width: 760px) {
   .settings-audit-tools, .settings-audit-tools label { width: 100%; min-width: 0; }
   .settings-audit-table thead { display: none; }

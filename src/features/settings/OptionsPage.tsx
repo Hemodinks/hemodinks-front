@@ -1,12 +1,13 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { IdentityChangedHandler } from '../../shared/identityChange';
-import { Activity, BarChart3, Handshake, History, Shield, SlidersHorizontal, Users } from 'lucide-react';
+import { Activity, BarChart3, Handshake, History, Mail, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import type { Theme } from '../../appTypes';
 import type { AuthSession } from '../../types';
 import { MonitoringPage } from './MonitoringPage';
 import { SystemSettingsPage } from './SystemSettingsPage';
 import { SecurityMonitoringPanel } from './SecurityMonitoringPanel';
+import { SendLogPanel } from './SendLogPanel';
 import { ActiveSessionsPanel } from './ActiveSessionsPanel';
 import { SettingsAuditPanel } from './SettingsAuditPanel';
 import { AgreedValueSettingsPanel } from './AgreedValueSettingsPanel';
@@ -28,12 +29,13 @@ type OptionsPageProps = {
   companyName?: string;
 };
 
-type OptionsSection = 'configuracoes' | 'convenios' | 'auditoria' | 'monitoramento' | 'seguranca' | 'sessoes' | 'uso';
+type OptionsSection = 'configuracoes' | 'convenios' | 'auditoria' | 'monitoramento' | 'seguranca' | 'envios' | 'sessoes' | 'uso';
 
 // Uso do sistema: cada aba de Opções conta como uma tela.
 const SECTION_USAGE: Record<OptionsSection, UsageKey> = {
   configuracoes: 'tela:opcoes-configuracoes', convenios: 'tela:opcoes-convenios', auditoria: 'tela:opcoes-auditoria',
-  monitoramento: 'tela:opcoes-monitoramento', seguranca: 'tela:opcoes-seguranca', sessoes: 'tela:opcoes-sessoes', uso: 'tela:opcoes-uso-sistema',
+  monitoramento: 'tela:opcoes-monitoramento', seguranca: 'tela:opcoes-seguranca', envios: 'tela:opcoes-envios', sessoes: 'tela:opcoes-sessoes',
+  uso: 'tela:opcoes-uso-sistema',
 };
 
 // Abas num seletor segmentado único (antes quatro botões coloridos). A aba fica no endereço (?aba=) para recarregar
@@ -51,6 +53,8 @@ export function OptionsPage(props: OptionsPageProps) {
     { id: 'auditoria', label: 'Auditoria de configurações', icon: <History size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-violet)' },
     { id: 'monitoramento', label: 'Monitoramento', icon: <Activity size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-blue)' },
     { id: 'seguranca', label: 'Eventos de segurança', icon: <Shield size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--blood)' },
+    // Log de envios (e-mails, avisos da agenda e push) da clínica ativa: só Administrador/SuperAdmin, como a API.
+    { id: 'envios', label: 'Envios de e-mail e notificações', icon: <Mail size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-violet)' },
     { id: 'sessoes', label: 'Sessões ativas', icon: <Users size={17} aria-hidden="true" />, visible: isSuperAdmin, tint: 'var(--hue-sky)' },
     { id: 'uso', label: 'Uso do sistema', icon: <BarChart3 size={17} aria-hidden="true" />, visible: isSuperAdmin, tint: 'var(--teal)' },
   ];
@@ -84,6 +88,7 @@ export function OptionsPage(props: OptionsPageProps) {
           </div>
         : section === 'auditoria' ? <SettingsAuditPanel session={props.session} />
         : section === 'seguranca' ? <SecurityMonitoringPanel session={props.session} />
+        : section === 'envios' ? <SendLogPanel session={props.session} />
         : section === 'monitoramento' ? <MonitoringPage session={props.session} />
         : <SystemSettingsPage {...props} />}
     </section>
