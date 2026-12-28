@@ -178,10 +178,10 @@
           "characters": 314
         },
         "save": {
-          "hash": "08c0a5c2f8f3d967b7502321fe1067a87acfa39f2dbd1867d9e7b9a8c5761b3b",
+          "hash": "f0291b3f6086892ab6e51c8754a79ad7647908b9caf064dab05187780acc0837",
           "file": "/tutorials/audio/cadastro-paciente/save.mp3",
-          "generatedAt": "2026-08-13T22:03:31.603Z",
-          "characters": 176
+          "generatedAt": "2026-12-28T13:05:12.835Z",
+          "characters": 274
         }
       }
     },
@@ -626,10 +626,10 @@
           "characters": 103
         },
         "requirements": {
-          "hash": "600d44927add8b4c33dcf2ede08c113ffd331b11579ec767123cc7b377d93bc5",
+          "hash": "580b0b797a72def15a10908d74872272c6679d6212497b168f9b30667a006eaf",
           "file": "/tutorials/audio/regras-clinica/requirements.mp3",
-          "generatedAt": "2026-12-16T14:13:44.154Z",
-          "characters": 309
+          "generatedAt": "2026-12-28T13:05:13.258Z",
+          "characters": 358
         },
         "messages": {
           "hash": "49b4dbe0f2450b1bce09272396006a4f2dd4fee0db841d820feddbc5e356fde3",

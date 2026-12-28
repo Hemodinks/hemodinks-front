@@ -26,6 +26,8 @@
 .patient-form-export-panel { display: grid; gap: 8px; min-width: 220px; padding: 10px; }
 .patient-form-export-panel button { width: 100%; justify-content: flex-start; min-height: 44px; }
 .patient-form-section-nav .has-error { color: var(--action-danger, #b91c1c); }
+/* O "com erro" oculto (.sr-only, absoluto) fica preso ao botão: solto, ele escapava da faixa rolável e alargava a página no celular. */
+.patient-form-section-nav button { position: relative; }
 .patient-form-section-nav .has-error::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%;
   background: var(--action-danger, #b91c1c); vertical-align: middle; }
 
