@@ -1,4 +1,4 @@
-import { type ChangeEvent, type Dispatch, type FormEvent, type SetStateAction, useEffect, useState, type CSSProperties } from 'react';
+import { type ChangeEvent, type Dispatch, type FormEvent, type SetStateAction, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { CalendarPlus, CalendarX2, ChevronDown, ClipboardList, FileDown, History, MessageCircle, Plus, Repeat2, Save, X } from 'lucide-react';
 import { PopoverMenu } from '../../shared/components/PopoverMenu';
 import type { Convenio, Hospital, MedicalUserOption, OpmeFornecedor, Paciente, PacienteFormData } from '../../types';
@@ -19,6 +19,7 @@ import { PatientFilesSection } from './form/PatientFilesSection';
 import { PatientFormError } from './form/PatientFormError';
 import { PatientFormSectionNav } from './form/PatientFormSectionNav';
 import { PATIENT_FORM_SECTIONS } from './form/patientFormSections';
+import { clearPatientFormErrorField, focusPatientFormErrorField, getPatientFormErrorTarget } from './form/patientFormErrorTarget';
 import { AppealLetterDialog } from './appeal/AppealLetterDialog';
 import { PatientWhatsappDialog } from './whatsapp/PatientWhatsappDialog';
 
@@ -112,6 +113,22 @@ export function PatientForm({
 }: PatientFormProps) {
   // Remonta o toast a cada tentativa de salvar, mesmo com a mesma mensagem.
   const [submitAttempt, setSubmitAttempt] = useState(0);
+  // Erro ligado a um campo (obrigatório vazio, inválido ou exigido pela clínica): a tela vai até o campo, põe o foco
+  // e o destaca com a mensagem logo abaixo dele. Sem o campo na tela (ou bloqueado), a mensagem fica no rodapé.
+  const errorTarget = useMemo(() => (pacienteFormError && !isConsolidationClearForbiddenMessage(pacienteFormError)
+    ? getPatientFormErrorTarget(pacienteFormError) : null), [pacienteFormError]);
+  const [unfocusedError, setUnfocusedError] = useState({ message: '', attempt: -1 });
+  useEffect(() => {
+    if (!errorTarget) return;
+    const frame = requestAnimationFrame(() => {
+      if (!focusPatientFormErrorField(errorTarget, pacienteFormError)) setUnfocusedError({ message: pacienteFormError, attempt: submitAttempt });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [errorTarget, pacienteFormError, submitAttempt]);
+  useEffect(() => { if (!pacienteFormError) clearPatientFormErrorField(); }, [pacienteFormError]);
+  useEffect(() => clearPatientFormErrorField, []);
+  const errorAtField = Boolean(errorTarget)
+    && !(unfocusedError.message === pacienteFormError && unfocusedError.attempt === submitAttempt);
   const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [appealOpen, setAppealOpen] = useState(false);
   // Abas da ficha: a trilha de auditoria só existe para paciente salvo e para Administrador/SuperAdministrador.
@@ -268,7 +285,7 @@ export function PatientForm({
         </fieldset>
         {pacienteFormError && (isConsolidationClearForbiddenMessage(pacienteFormError)
           ? <ToastMessage key={submitAttempt} type="error" icon={<CalendarX2 size={17} aria-hidden="true" />}>{pacienteFormError}</ToastMessage>
-          : <PatientFormError message={pacienteFormError} />)}
+          : !errorAtField && <PatientFormError message={pacienteFormError} />)}
         <div className="patient-form-actions">
           <Button onClick={onClose} disabled={pacienteFormLoading}>{formReadOnly ? 'Voltar à listagem' : 'Cancelar'}</Button>
           {canSubmitForm && <Button variant="primary" type="submit" disabled={pacienteFormLoading} data-tour="patients-save">{editingPacienteId ? <Save size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}{pacienteFormLoading ? 'Salvando...' : editingPacienteId ? 'Salvar alterações' : 'Cadastrar paciente'}</Button>}

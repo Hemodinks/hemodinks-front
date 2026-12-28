@@ -281,3 +281,21 @@
 .patient-form-subheading { margin: 4px 0 -8px; color: var(--muted); font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .patient-form-subheading:first-child { margin-top: 0; }
 .patient-form-section-fields > .toggle-row.patient-active-field { grid-column: auto; align-self: center; }
+
+/* Campo que impediu o salvamento: a tela vai até ele, põe o foco e o destaca até a pessoa mexer nele. */
+.patient-field-attention {
+  border-radius: 10px;
+  outline: 2px solid var(--danger);
+  outline-offset: 4px;
+  animation: patient-field-attention-pulse 1.2s ease-out 2;
+}
+.patient-field-attention label { color: var(--danger); }
+.patient-field-attention input:not([type="checkbox"]):not([type="radio"]):not(.sr-only),
+.patient-field-attention select,
+.patient-field-attention textarea { border-color: var(--danger); }
+@keyframes patient-field-attention-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 45%, transparent); }
+  100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--danger) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .patient-field-attention { animation: none; } }
+.patient-field-attention-message { margin: 2px 0 6px; color: var(--danger); font-size: .88rem; font-weight: 700; line-height: 1.35; }
