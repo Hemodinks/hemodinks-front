@@ -170,7 +170,8 @@ export function registerAccessibilityAuditCases({ setup, login }: Dependencies) 
         await save.click();
         const error = page.getByRole('alert');
         await expect(error).toHaveText('Selecione ao menos um procedimento.');
-        await expect(error).toBeFocused();
+        // O erro aparece junto do campo que falta, e o foco vai para ele (aqui, o botão de procedimento).
+        await expect(page.getByRole('button', { name: 'Adicionar procedimento', exact: true })).toBeFocused();
         expect(api.writes).toEqual([]);
         await audit(page, info, 'erro-formulario');
 
