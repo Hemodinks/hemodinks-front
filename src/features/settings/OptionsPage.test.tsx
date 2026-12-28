@@ -24,8 +24,8 @@ describe('menu Opções', () => {
     const nav = screen.getByRole('navigation', { name: 'Seções de opções' });
     expect(within(nav).getByRole('group', { name: 'Clínica' })).toBeVisible();
     const seguranca = within(nav).getByRole('group', { name: 'Segurança e auditoria' });
-    expect(within(seguranca).getByRole('button', { name: /^Auditoria$/ })).toHaveAttribute('title', 'Auditoria de configurações');
-    expect(await within(seguranca).findByLabelText('2 falhas nas últimas 24 horas')).toBeVisible();
+    expect(within(seguranca).getByRole('button', { name: 'Auditoria de configurações' })).toHaveTextContent(/^Auditoria$/);
+    expect(await within(seguranca).findByRole('button', { name: 'Envios de e-mail e notificações, 2 falhas nas últimas 24 horas' })).toHaveTextContent('Envios2');
     expect(screen.getByText('Mostra só a clínica atual.')).toBeVisible();
     expect(await screen.findByText('Painel de envios 3')).toBeVisible();
   });

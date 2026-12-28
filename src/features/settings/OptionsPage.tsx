@@ -100,11 +100,12 @@ export function OptionsPage(props: OptionsPageProps) {
           <div key={group} className="options-navigation-group" role="group" aria-label={group}>
             {groups.length > 1 && <span className="options-navigation-group-label" aria-hidden="true">{group}</span>}
             {groupTabs.map((tab) => (
+              // Nome acessível = nome completo (contém o texto curto visível); o selo entra no nome para leitores de tela.
               <button key={tab.id} type="button" data-tour={`options-tab-${tab.id}`} className={section === tab.id ? 'active' : ''} title={tab.title}
+                aria-label={tab.id === 'envios' && failures24h > 0 ? `${tab.title}, ${failures24h} ${failures24h === 1 ? 'falha' : 'falhas'} nas últimas 24 horas` : tab.title}
                 aria-current={section === tab.id ? 'page' : undefined} style={{ '--tab-tint': tab.tint } as CSSProperties} onClick={() => select(tab.id)}>
                 {tab.icon}{tab.label}
-                {tab.id === 'envios' && failures24h > 0 && <span className="options-tab-badge"
-                  aria-label={`${failures24h} ${failures24h === 1 ? 'falha' : 'falhas'} nas últimas 24 horas`}>{failures24h}</span>}
+                {tab.id === 'envios' && failures24h > 0 && <span className="options-tab-badge" aria-hidden="true">{failures24h}</span>}
               </button>
             ))}
           </div>
