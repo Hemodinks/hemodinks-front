@@ -86,6 +86,10 @@
   .options-navigation-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .options-navigation-group + .options-navigation-group { padding: 6px 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .options-navigation-group-label { grid-column: 1 / -1; padding: 2px 4px; }
+  /* Em 320 px as fontes do Linux são mais largas: o botão encolhe e quebra a linha em vez de alargar a página. */
+  .options-navigation, .options-navigation-group { min-width: 0; max-width: 100%; }
+  .options-navigation button { min-width: 0; padding: 4px 8px; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; text-align: left; }
+  .options-navigation button > svg { flex: 0 0 auto; }
   .settings-preferences-grid { grid-template-columns: minmax(0, 1fr); }
   .monitoring-error-row > summary { grid-template-columns: auto minmax(0, 1fr) 20px; }
   .monitoring-error-user, .monitoring-error-row > summary > time { grid-column: 2; }
