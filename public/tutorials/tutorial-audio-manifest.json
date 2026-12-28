@@ -966,6 +966,46 @@
           "characters": 152
         }
       }
+    },
+    "send-log": {
+      "steps": {
+        "tab": {
+          "hash": "155dd0e9100964fd7f159689afc79ecb9ed3b81886289b9d68aa8db2ff599ede",
+          "file": "/tutorials/audio/envios/tab.mp3",
+          "generatedAt": "2026-12-28T20:06:46.151Z",
+          "characters": 78
+        },
+        "overview": {
+          "hash": "41f80669b8559441839e534ee3512b517f21550556063204968895ab1edd7915",
+          "file": "/tutorials/audio/envios/overview.mp3",
+          "generatedAt": "2026-12-28T20:06:46.645Z",
+          "characters": 253
+        },
+        "summary": {
+          "hash": "538291cdb9b43bfe984883e0f7af2960a679b602d330c6c64b2300faf8200673",
+          "file": "/tutorials/audio/envios/summary.mp3",
+          "generatedAt": "2026-12-28T20:06:46.645Z",
+          "characters": 156
+        },
+        "list": {
+          "hash": "e0ae40fd1d5f622efbfb8456505cb3c41b91b9996d63f4f8b3de57fba44b2b4b",
+          "file": "/tutorials/audio/envios/list.mp3",
+          "generatedAt": "2026-12-28T20:06:46.927Z",
+          "characters": 209
+        },
+        "filters": {
+          "hash": "37597a8ee9733ad1b8ba0c62b8ebf599c2f140d5e88d632495d1b93216720a09",
+          "file": "/tutorials/audio/envios/filters.mp3",
+          "generatedAt": "2026-12-28T20:06:46.933Z",
+          "characters": 102
+        },
+        "export": {
+          "hash": "e2d076de5ba7712adc0cee49be7b51deaf6d3163371bbad588ec02e98947f735",
+          "file": "/tutorials/audio/envios/export.mp3",
+          "generatedAt": "2026-12-28T20:06:47.191Z",
+          "characters": 79
+        }
+      }
     }
   }
 }

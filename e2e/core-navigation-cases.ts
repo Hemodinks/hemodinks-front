@@ -143,8 +143,8 @@ export function registerCoreNavigationCases() {
     await page.getByLabel('Menu da clínica').getByRole('button', { name: 'Tutoriais interativos' }).click();
     await expect(page).toHaveURL(/\/tutoriais-interativos$/);
     await expect(page.getByRole('heading', { name: 'Tutoriais interativos', level: 2 })).toBeVisible();
-    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(31);
-    await expect(page.getByText('31', { exact: true })).toBeVisible();
+    await expect(page.locator('.tutorial-gallery-card')).toHaveCount(32);
+    await expect(page.getByText('32', { exact: true })).toBeVisible();
     // Um único player na página; a galeria só troca o vídeo em destaque.
     await expect(page.locator('video')).toHaveCount(1);
 
@@ -184,10 +184,10 @@ export function registerCoreNavigationCases() {
   });
 
   test('todos os tutoriais registrados possuem configuração e alvos estáveis', async ({ page }) => {
-    // Um login por tutorial (34): o triplo padrão do test.slow() não basta com o CI dividido em paralelo.
+    // Um login por tutorial (35): o triplo padrão do test.slow() não basta com o CI dividido em paralelo.
     test.setTimeout(240_000);
     await mockApi(page, superAdminSession);
-    expect(Object.keys(TUTORIALS)).toHaveLength(34);
+    expect(Object.keys(TUTORIALS)).toHaveLength(35);
     // Meu cadastro só existe para Médico e Paciente; o SuperAdmin abre as demais telas.
     const medicalSession = { ...session, user: { ...session.user, perfilId: 2, perfilNome: 'Médicos' } };
     // Meu cadastro por último: a API simulada passa a responder como Médico só para ele.

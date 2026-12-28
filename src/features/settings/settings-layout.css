@@ -100,6 +100,36 @@
 .settings-audit-status.is-ok { border-color: color-mix(in srgb, var(--teal) 50%, var(--line)); background: color-mix(in srgb, var(--teal) 12%, transparent); }
 .settings-audit-status.is-fail { border-color: color-mix(in srgb, var(--danger, var(--blood)) 50%, var(--line)); background: color-mix(in srgb, var(--danger, var(--blood)) 12%, transparent); }
 .settings-audit-pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: .84rem; font-weight: 700; }
+.send-log-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 12px; }
+.send-log-filters label { display: grid; gap: 4px; font-size: .8rem; font-weight: 700; min-width: 0; }
+.send-log-filters input, .send-log-filters select { width: 100%; min-width: 0; }
+.send-log-recipient { overflow-wrap: anywhere; }
+.send-log-total { margin-right: auto; color: var(--muted); }
+.send-log-status.is-enviado { border-color: color-mix(in srgb, var(--teal) 50%, var(--line)); background: color-mix(in srgb, var(--teal) 12%, transparent); }
+.send-log-status.is-enfileirado { border-color: color-mix(in srgb, var(--amber) 50%, var(--line)); background: color-mix(in srgb, var(--amber) 12%, transparent); }
+.send-log-status.is-falha { border-color: color-mix(in srgb, var(--danger, var(--blood)) 50%, var(--line)); background: color-mix(in srgb, var(--danger, var(--blood)) 12%, transparent); }
+.send-log-status.is-cancelado { border-color: var(--line); background: color-mix(in srgb, var(--muted) 10%, transparent); }
+.send-log-reason { margin-top: 4px; }
+.send-log-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.send-log-summary-card { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--card-tint, var(--line));
+  border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.send-log-summary-card strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.send-log-summary-card span { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.send-log-summary-card:hover { background: color-mix(in srgb, var(--card-tint, var(--teal)) 6%, var(--panel)); }
+.send-log-summary-card:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.send-log-summary-card[aria-pressed="true"] { background: color-mix(in srgb, var(--card-tint, var(--teal)) 12%, var(--panel)); border-color: var(--card-tint, var(--teal)); }
+.send-log-summary-card.is-enviado { --card-tint: var(--teal); }
+.send-log-summary-card.is-enfileirado { --card-tint: var(--amber); }
+.send-log-summary-card.is-falha { --card-tint: var(--danger, var(--blood)); }
+.send-log-summary-card.is-cancelado { --card-tint: var(--muted); }
+.send-log-summary-note { grid-column: 1 / -1; color: var(--muted); font-size: .76rem; }
+.send-log-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.send-log-table thead th .sort-header-button { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent;
+  color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.send-log-table thead th .sort-header-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.send-log-recipient a { color: var(--action-primary, var(--teal)); font-weight: 700; }
+.send-log-row-actions { white-space: nowrap; text-align: right; }
+.send-log-row-actions button { min-height: 32px; padding: 4px 10px; }
 @media (max-width: 760px) {
   .settings-audit-tools, .settings-audit-tools label { width: 100%; min-width: 0; }
   .settings-audit-table thead { display: none; }
@@ -107,6 +137,12 @@
   .settings-audit-table tr { padding: 8px 0; border-top: 1px solid var(--line); }
   .settings-audit-table td { border: 0; padding: 4px 12px; }
   .settings-audit-table td::before { content: attr(data-label); display: block; font-size: .7rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+  .send-log-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .send-log-actions { justify-content: stretch; }
+  .send-log-actions button { flex: 1 1 140px; }
+  .send-log-row-actions { text-align: left; }
+  .send-log-row-actions:empty, .send-log-row-actions:not(:has(button)) { display: none; }
+  .send-log-row-actions::before { display: none !important; }
 }
 /* #417: mensagens do WhatsApp da clínica (Opções → Configurações → Clínica). */
 .whatsapp-settings-form { display: grid; gap: 10px; }

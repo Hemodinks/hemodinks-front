@@ -52,6 +52,7 @@ const TUTORIAL_VIDEOS: TutorialVideo[] = [
   { slug: 'auditoria-configuracoes', category: 'Administração', title: 'Auditoria de configurações', description: 'Quem mudou tema, senha, e-mail ou duas etapas.', tourId: 'settings-audit' },
   { slug: 'monitoramento', category: 'Administração', title: 'Monitoramento de erros', description: 'Consulte e limpe os erros técnicos registrados.', tourId: 'monitoring' },
   { slug: 'eventos-seguranca', category: 'Administração', title: 'Eventos de segurança', description: 'Acompanhe tentativas de acesso recusadas.', tourId: 'security-events' },
+  { slug: 'envios', category: 'Administração', title: 'Envios de e-mail e notificações', description: 'O que foi enviado, para quem, e reenvio de convite.', tourId: 'send-log' },
   { slug: 'sessoes-ativas', category: 'Plataforma', title: 'Sessões ativas', description: 'Veja quem está online em cada clínica.', tourId: 'active-sessions' },
   { slug: 'uso-sistema', category: 'Plataforma', title: 'Uso do sistema', description: 'Telas e funcionalidades mais e menos usadas.', tourId: 'system-usage' },
   { slug: 'troca-clinica', category: 'Plataforma', title: 'Troca de clínica', description: 'Alterne o contexto da sessão com segurança.', duration: '0:38', tourId: 'clinic-switch' },

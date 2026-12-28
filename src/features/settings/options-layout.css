@@ -9,6 +9,13 @@
 .options-navigation button:hover { color: var(--ink); border-color: transparent; background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .options-navigation button.active { color: var(--ink); border-color: var(--line); background: var(--panel-strong);
   box-shadow: 0 1px 3px rgba(15, 23, 42, .12), inset 0 -2px 0 var(--teal); }
+.options-navigation-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.options-navigation-group + .options-navigation-group { padding-left: 8px; border-left: 1px solid var(--line); }
+.options-navigation-group-label { padding: 0 6px; color: var(--muted); font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.options-navigation button { position: relative; }
+.options-tab-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 2px; padding: 0 5px; border-radius: 999px;
+  background: var(--danger, var(--blood)); color: #fff; font-size: .7rem; font-weight: 800; line-height: 1; }
+.options-scope-note { margin: -6px 0 0; color: var(--muted); font-size: .8rem; font-weight: 700; }
 
 /* ---------- Painéis das abas (Monitoramento, Eventos de segurança) ---------- */
 .options-panel { display: grid; gap: 14px; }
@@ -75,7 +82,14 @@
   .settings-preferences-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .options-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-self: stretch; }
+  .options-navigation { display: grid; grid-template-columns: minmax(0, 1fr); justify-self: stretch; }
+  .options-navigation-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .options-navigation-group + .options-navigation-group { padding: 6px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  .options-navigation-group-label { grid-column: 1 / -1; padding: 2px 4px; }
+  /* Em 320 px as fontes do Linux são mais largas: o botão encolhe e quebra a linha em vez de alargar a página. */
+  .options-navigation, .options-navigation-group { min-width: 0; max-width: 100%; }
+  .options-navigation button { min-width: 0; padding: 4px 8px; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; text-align: left; }
+  .options-navigation button > svg { flex: 0 0 auto; }
   .settings-preferences-grid { grid-template-columns: minmax(0, 1fr); }
   .monitoring-error-row > summary { grid-template-columns: auto minmax(0, 1fr) 20px; }
   .monitoring-error-user, .monitoring-error-row > summary > time { grid-column: 2; }

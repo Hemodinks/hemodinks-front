@@ -6,7 +6,7 @@ export const USAGE_KEYS = [
   'tela:pacientes-formulario', 'tela:auditoria-pacientes', 'tela:faturamento-medico', 'tela:historico-faturamento',
   'tela:relatorios', 'tela:tutoriais', 'tela:grupos-medicos', 'tela:grupos-medicos-formulario', 'tela:agenda',
   'tela:clinicas', 'tela:opcoes-configuracoes', 'tela:opcoes-convenios', 'tela:opcoes-auditoria',
-  'tela:opcoes-monitoramento', 'tela:opcoes-seguranca', 'tela:opcoes-sessoes', 'tela:opcoes-uso-sistema',
+  'tela:opcoes-monitoramento', 'tela:opcoes-seguranca', 'tela:opcoes-envios', 'tela:opcoes-sessoes', 'tela:opcoes-uso-sistema',
   'acao:exportar-lista-pacientes', 'acao:exportar-ficha-paciente', 'acao:importar-pacientes', 'acao:exportar-relatorio',
   'acao:exportar-faturamento-individual', 'acao:extrato-medico', 'acao:carta-recurso-glosa',
   'acao:exportar-evento-calendario', 'acao:calculadora', 'acao:como-usar', 'acao:tutorial-iniciado',

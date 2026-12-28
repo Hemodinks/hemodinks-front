@@ -44,7 +44,7 @@ export function getAllowedTutorialIds(access: TutorialAccess): TutorialId[] {
     ...(access.canAccessMedicalGroups ? ['medical-groups'] as const : []),
     ...(access.canManageOwnAccount ? ['my-account'] as const : []),
     ...(access.canEditOwnUser ? ['my-profile'] as const : []),
-    ...(access.isAdmin ? ['settings-audit', 'monitoring', 'security-events'] as const : []),
+    ...(access.isAdmin ? ['settings-audit', 'monitoring', 'security-events', 'send-log'] as const : []),
     ...(access.isSuperAdmin ? ['active-sessions', 'system-usage'] as const : []),
     'everyday-tools',
   ];

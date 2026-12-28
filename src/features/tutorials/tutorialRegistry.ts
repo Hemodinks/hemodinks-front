@@ -27,6 +27,7 @@ import { patientAuditTutorial } from './configs/patientAuditTutorial';
 import { settingsAuditTutorial } from './configs/settingsAuditTutorial';
 import { monitoringTutorial } from './configs/monitoringTutorial';
 import { securityEventsTutorial } from './configs/securityEventsTutorial';
+import { sendLogTutorial } from './configs/sendLogTutorial';
 import { activeSessionsTutorial } from './configs/activeSessionsTutorial';
 import { systemUsageTutorial } from './configs/systemUsageTutorial';
 import { patientExportTutorial } from './configs/patientExportTutorial';
@@ -64,6 +65,7 @@ export const TUTORIALS = {
   'settings-audit': settingsAuditTutorial,
   'monitoring': monitoringTutorial,
   'security-events': securityEventsTutorial,
+  'send-log': sendLogTutorial,
   'active-sessions': activeSessionsTutorial,
   'system-usage': systemUsageTutorial,
   'patient-export': patientExportTutorial,
