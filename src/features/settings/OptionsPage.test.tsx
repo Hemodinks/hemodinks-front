@@ -22,7 +22,7 @@ describe('menu Opções', () => {
     renderPage(1, '?aba=envios');
 
     const nav = screen.getByRole('navigation', { name: 'Seções de opções' });
-    expect(within(nav).getByRole('group', { name: 'Clínica' })).toBeVisible();
+    expect(within(nav).getByRole('group', { name: 'Geral' })).toBeVisible();
     const seguranca = within(nav).getByRole('group', { name: 'Segurança e auditoria' });
     expect(within(seguranca).getByRole('button', { name: 'Auditoria de configurações' })).toHaveTextContent(/^Auditoria$/);
     expect(await within(seguranca).findByRole('button', { name: 'Envios de e-mail e notificações, 2 falhas nas últimas 24 horas' })).toHaveTextContent('Envios2');

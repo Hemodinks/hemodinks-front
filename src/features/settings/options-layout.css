@@ -3,19 +3,29 @@
 
 .options-workspace { --selection-accent: var(--teal); --selection-accent-soft: color-mix(in srgb, var(--teal) 18%, transparent); gap: 14px; }
 
-/* ---------- Abas: seletor segmentado neutro ---------- */
-.options-navigation { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-self: start; max-width: 100%; padding: 4px; border-radius: 10px; }
-.options-navigation button { min-height: 38px; padding: 0 14px; border-radius: 7px; color: var(--muted); font-size: .9rem; }
-.options-navigation button:hover { color: var(--ink); border-color: transparent; background: color-mix(in srgb, var(--ink) 6%, transparent); }
-.options-navigation button.active { color: var(--ink); border-color: var(--line); background: var(--panel-strong);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, .12), inset 0 -2px 0 var(--teal); }
-.options-navigation-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.options-navigation-group + .options-navigation-group { padding-left: 8px; border-left: 1px solid var(--line); }
-.options-navigation-group-label { padding: 0 6px; color: var(--muted); font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
-.options-navigation button { position: relative; }
-.options-tab-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 2px; padding: 0 5px; border-radius: 999px;
+/* ---------- Menu de seções: coluna à esquerda do conteúdo, em cartão próprio ("Seções"), para não parecer
+   continuação do menu principal. Cor da seção (--tab-tint, token do Visual do sistema) só no ícone e no filete. ---------- */
+.options-workspace.has-options-menu { grid-template-columns: 228px minmax(0, 1fr); align-items: start; }
+.options-content { display: grid; gap: 14px; min-width: 0; }
+.options-menu { position: sticky; top: 16px; display: grid; gap: 12px; padding: 12px 10px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel); }
+.options-menu-title { margin: 0; padding: 0 6px 8px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: .95rem; font-weight: 900; }
+.options-menu-group { display: grid; gap: 2px; min-width: 0; }
+.options-menu-group-label { padding: 0 8px 4px; color: var(--muted); font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.options-menu button { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 40px; padding: 0 10px 0 12px;
+  border: 0; border-radius: 7px; color: var(--muted); background: transparent; font-size: .9rem; font-weight: 800; text-align: left; cursor: pointer; }
+.options-menu button > svg { flex: 0 0 auto; color: var(--tab-tint, var(--teal)); }
+.options-menu-label { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.options-menu button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.options-menu button.active { color: var(--ink); background: color-mix(in srgb, var(--tab-tint, var(--teal)) 14%, transparent); }
+.options-menu button.active::before { content: ""; position: absolute; inset: 7px auto 7px 0; width: 3px; border-radius: 3px; background: var(--tab-tint, var(--teal)); }
+.options-menu button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+:root[data-color-style="neutral"] .options-menu button > svg { color: var(--muted); }
+:root[data-color-style="neutral"] .options-menu button.active { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+:root[data-color-style="neutral"] .options-menu button.active > svg { color: var(--ink); }
+.options-tab-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: auto; padding: 0 5px; border-radius: 999px;
   background: var(--danger, var(--blood)); color: #fff; font-size: .7rem; font-weight: 800; line-height: 1; }
-.options-scope-note { margin: -6px 0 0; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.options-scope-note { margin: 0; color: var(--muted); font-size: .8rem; font-weight: 700; }
 
 /* ---------- Painéis das abas (Monitoramento, Eventos de segurança) ---------- */
 .options-panel { display: grid; gap: 14px; }
@@ -78,22 +88,31 @@
 .options-workspace .system-settings-panel :is(.primary-action, .secondary-action) { width: auto; justify-self: end; min-width: 180px; }
 .options-workspace .system-settings-panel p:not(.helper-text) { color: var(--muted); font-size: .84rem; line-height: 1.45; }
 
+/* Até 1500 px as tabelas (Envios, preços de Convênios) precisam da largura: o menu vai para o topo, com os grupos lado a lado. */
+@media (max-width: 1500px) {
+  .options-workspace.has-options-menu { grid-template-columns: minmax(0, 1fr); }
+  .options-menu { position: static; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: start; gap: 10px 14px; }
+  .options-menu-title { grid-column: 1 / -1; }
+}
 @media (max-width: 1100px) {
   .settings-preferences-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .options-navigation { display: grid; grid-template-columns: minmax(0, 1fr); justify-self: stretch; }
-  .options-navigation-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .options-navigation-group + .options-navigation-group { padding: 6px 0 0; border-left: 0; border-top: 1px solid var(--line); }
-  .options-navigation-group-label { grid-column: 1 / -1; padding: 2px 4px; }
-  /* Em 320 px as fontes do Linux são mais largas: o botão encolhe e quebra a linha em vez de alargar a página. */
-  .options-navigation, .options-navigation-group { min-width: 0; max-width: 100%; }
-  .options-navigation button { min-width: 0; padding: 4px 8px; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; text-align: left; }
-  .options-navigation button > svg { flex: 0 0 auto; }
+  /* Celular: cada grupo numa linha, seções em duas colunas; os botões seguem visíveis (os tutoriais clicam neles). */
+  .options-menu { grid-template-columns: minmax(0, 1fr); padding: 10px 8px; }
+  .options-menu-group { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .options-menu-group-label { grid-column: 1 / -1; }
+  .options-menu button { min-height: 44px; padding: 4px 8px 4px 10px; gap: 6px; font-size: .85rem; line-height: 1.2;
+    background: color-mix(in srgb, var(--ink) 3%, transparent); }
   .settings-preferences-grid { grid-template-columns: minmax(0, 1fr); }
   .monitoring-error-row > summary { grid-template-columns: auto minmax(0, 1fr) 20px; }
   .monitoring-error-user, .monitoring-error-row > summary > time { grid-column: 2; }
   .options-workspace .system-settings-panel :is(.primary-action, .secondary-action) { width: 100%; justify-self: stretch; }
   .options-table-wrap { border: 0; background: transparent; }
   .security-events-table { min-width: 0; }
+}
+
+/* Até 420 px duas colunas cortariam "Configurações" e "Monitoramento" no meio: uma seção por linha. */
+@media (max-width: 420px) {
+  .options-menu-group { grid-template-columns: minmax(0, 1fr); }
 }
