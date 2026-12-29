@@ -48,11 +48,11 @@ jobs:
     env:
       HEMODINKS_API_ROOT: ${{ github.workspace }}/.integration/api
       VITE_APP_ENV: synthetic-e2e
-      # Revisao da API do release de janeiro/2027 (developer em 23/12/2026, com a cirurgia declinada, hemodinks-api#583-#585).
+      # Revisao da API do release de janeiro/2027 (developer em 29/12/2026, com o log de envios, hemodinks-api#589-#591).
       # Atualizar a cada release, para testar o front contra a API que vai para producao; o pin continua para so
       # rodar codigo da API ja revisado. Front e API precisam ter a mesma versao do aviso de privacidade.
       # O passo "Warn when the pinned API is behind" avisa quando a developer da API muda o contrato depois deste SHA.
-      HEMODINKS_API_REF: b7037c65214a8a99a4d77fc04b019c4abb87ee11
+      HEMODINKS_API_REF: 9b06d998af69ec7702fef25b3f230263c06b8f6f
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
