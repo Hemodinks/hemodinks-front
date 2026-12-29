@@ -5,12 +5,18 @@ const time = (date: Date) => new Intl.DateTimeFormat('pt-BR', { hour: '2-digit',
 
 export const isActive = (alert: AlertaClima, now: Date) => Date.parse(alert.inicio) <= now.getTime() && now.getTime() < Date.parse(alert.fim);
 
-// O que vai no cartão: o mais grave em vigor; sem nenhum em vigor, o próximo a começar.
+const SOON_MS = 24 * 3_600_000;
+
+// O que vai no cartão: o mais grave em vigor, a não ser que um mais grave comece nas próximas 24 h (ex.: alerta vermelho
+// amanhã com um amarelo em vigor hoje); sem nenhum em vigor, o próximo a começar.
 export function headlineAlert(alerts: AlertaClima[], now: Date): AlertaClima | null {
   const active = alerts.filter(alert => isActive(alert, now)).sort((a, b) => b.nivel - a.nivel || Date.parse(a.fim) - Date.parse(b.fim));
-  if (active.length) return active[0];
-  return alerts.filter(alert => Date.parse(alert.inicio) > now.getTime())
-    .sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio) || b.nivel - a.nivel)[0] ?? null;
+  const upcoming = alerts.filter(alert => Date.parse(alert.inicio) > now.getTime())
+    .sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio) || b.nivel - a.nivel);
+  if (!active.length) return upcoming[0] ?? null;
+  const soonWorse = upcoming.filter(alert => Date.parse(alert.inicio) - now.getTime() <= SOON_MS && alert.nivel > active[0].nivel)
+    .sort((a, b) => b.nivel - a.nivel || Date.parse(a.inicio) - Date.parse(b.inicio))[0];
+  return soonWorse ?? active[0];
 }
 
 // "hoje", "amanhã" ou "sex., 5/12".

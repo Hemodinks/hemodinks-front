@@ -21,7 +21,8 @@ type AlertsState = { codigo: number; data: AlertaClima[] | null };
 
 // Para testes e troca de sessão: descarta previsões e avisos guardados em memória.
 export function clearWeatherCache() { cache.clear(); alertsCache.clear(); }
-const periodLabels: Record<Periodo, string> = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
+// "Previsão para esta tarde": o número grande é a máxima prevista do período, não a temperatura de agora.
+const periodForecastLabels: Record<Periodo, string> = { manha: 'Previsão para esta manhã', tarde: 'Previsão para esta tarde', noite: 'Previsão para esta noite' };
 
 export function currentPeriod(date: Date): Periodo {
   const hour = date.getHours();
@@ -148,14 +149,14 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
       <div className="dashboard-weather-main">
         <WeatherArt kind={kind} night={night} size={68} />
         <div className="dashboard-weather-temp">
-          <strong>{max != null ? `${max}°` : '—'}<span>máx</span></strong>
+          <strong>{max != null ? `${max}°` : '—'}<span>máx</span>{max != null && <span className="sr-only"> prevista</span>}</strong>
           <small>{min != null ? `mín ${min}°` : ''}</small>
         </div>
         <div className="dashboard-weather-text">
           <span className="dashboard-weather-place" title={place}><MapPin size={14} aria-hidden="true" /><span>{place}</span></span>
           <p title={resumo}>{resumo}</p>
           <span className="dashboard-weather-meta">
-            {period && <span>{periodLabels[period.periodo]}</span>}
+            {period && <span className="dashboard-weather-period">{periodForecastLabels[period.periodo]}</span>}
             {humidityMin != null && humidityMax != null && <span><Droplets size={12} aria-hidden="true" />{humidityMin}% a {humidityMax}%</span>}
           </span>
         </div>

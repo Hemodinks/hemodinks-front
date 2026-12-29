@@ -128,8 +128,14 @@ describe('clima no Painel inicial', () => {
     expect(formatDuration(45 * 60_000)).toBe('45min');
     expect(formatDuration((9 * 60 + 59) * 60_000)).toBe('9h 59min');
     expect(formatDuration(48 * 3_600_000)).toBe('2 dias');
-    expect(headlineAlert([ativoLeve, futuro, ativoGrave], now)?.id).toBe('b');
+    expect(headlineAlert([ativoLeve, ativoGrave], now)?.id).toBe('b');
+    // Mais grave começando nas próximas 24 h passa à frente do que está em vigor.
+    expect(headlineAlert([ativoLeve, futuro, ativoGrave], now)?.id).toBe('c');
     expect(headlineAlert([futuro], now)?.id).toBe('c');
+    // Só se for mais grave e começar em até 24 h.
+    const futuroIgual = alert('d', 2, at(4, 0), at(4, 23, 59));
+    const futuroDistante = alert('e', 3, at(5, 0), at(5, 23, 59));
+    expect(headlineAlert([ativoGrave, futuroIgual, futuroDistante], now)?.id).toBe('b');
     expect(alertShortWindow(ativoLeve, now)).toBe('até 23h59');
     expect(alertShortWindow(ativoGrave, now)).toBe('até amanhã 09h00');
     expect(alertTiming(ativoLeve, now)).toBe('termina em 9h 59min');
@@ -147,6 +153,8 @@ describe('clima no Painel inicial', () => {
 
     const strip = await screen.findByRole('button', { name: /Alerta: Tempestade/ });
     expect(strip).toHaveTextContent('Perigo Potencial');
+    // A máxima é do período previsto, não a temperatura de agora.
+    expect(screen.getByRole('complementary', { name: 'Clima em Uberlândia, MG' })).toHaveTextContent(/Previsão para esta (manhã|tarde|noite)/);
     expect(services.getClimaAlertas).toHaveBeenCalledWith('t', 3170206);
 
     fireEvent.click(screen.getByRole('button', { name: /Ver previsão completa/ }));
