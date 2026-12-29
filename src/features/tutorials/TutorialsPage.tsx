@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Captions, Clock3, MousePointerClick, PlayCircle, Route, ShieldCheck } from 'lucide-react';
 import { VIEW_PATHS } from '../../routes';
+import { optionsSectionSearch } from '../settings/optionsSections';
 import { getTutorial, type TutorialId } from './tutorialRegistry';
 import { getTutorialNarration } from './tutorialNarration';
 import { useTutorials } from './TutorialProvider';
@@ -98,7 +99,8 @@ export function TutorialsPage() {
   const practice = () => {
     if (!selected.tourId || !practicePath) return;
     queueTutorial(selected.tourId);
-    navigate(practicePath);
+    // Tutoriais de Opções começam na própria seção (o submenu fica no menu principal, fechado no celular).
+    navigate({ pathname: practicePath, search: tour?.settingsSection ? optionsSectionSearch(tour.settingsSection) : '' });
   };
 
   return (

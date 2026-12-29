@@ -1,5 +1,7 @@
 import { lazy, type ReactNode, Suspense, useCallback, useEffect, useState } from 'react';
 import { useIsFetching } from '@tanstack/react-query';
+import { useLocation } from 'react-router-dom';
+import { resolveOptionsSection, type OptionsSectionId } from '../features/settings/optionsSections';
 import type { AppView, BreadcrumbItem, Theme } from '../appTypes';
 import type { AuthSession, Convenio, MedicalUserOption, OpmeFornecedor } from '../types';
 import { LoadingOverlay } from '../shared/components/LoadingOverlay';
@@ -73,6 +75,7 @@ type AppShellProps = {
   onOpenMedicalGroups: () => void;
   onOpenAgenda: () => void;
   onOpenSettings: () => void;
+  onOpenSettingsSection?: (section: OptionsSectionId) => void;
   onOpenClinics: () => void;
   /** Abre a ficha do paciente pela busca rápida (só para quem acessa Pacientes). */
   onOpenPatient?: (id: number) => void;
@@ -127,9 +130,12 @@ export function AppShell({
   onOpenMedicalGroups,
   onOpenAgenda,
   onOpenSettings,
+  onOpenSettingsSection,
   onOpenClinics,
   onOpenPatient,
 }: AppShellProps) {
+  const location = useLocation();
+  const settingsSection = activeView === 'settings' ? resolveOptionsSection(location.search, session.user.perfilId) : undefined;
   const activeQueries = useIsFetching();
   const isSlowQuery = useDelayedLoading(activeQueries > 0);
 
@@ -196,6 +202,8 @@ export function AppShell({
           onOpenMedicalGroups={onOpenMedicalGroups}
           onOpenAgenda={onOpenAgenda}
           onOpenSettings={onOpenSettings}
+          settingsSection={settingsSection}
+          onOpenSettingsSection={onOpenSettingsSection}
           onOpenClinics={onOpenClinics}
           onOpenSupportMessage={openSupportMessage}
         />

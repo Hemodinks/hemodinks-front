@@ -193,7 +193,8 @@ export function registerCoreNavigationCases() {
     // Meu cadastro por último: a API simulada passa a responder como Médico só para ele.
     const ordered = Object.values(TUTORIALS).sort((a, b) => Number(a.view === 'profile') - Number(b.view === 'profile'));
     for (const tutorial of ordered) {
-      expect(tutorial.steps.length).toBeGreaterThanOrEqual(tutorial.id === 'agenda-calendar' ? 2 : 3);
+      // Os de Opções já abrem na seção (sem a etapa "clique na aba"): bastam 2.
+      expect(tutorial.steps.length).toBeGreaterThanOrEqual(tutorial.id === 'agenda-calendar' || tutorial.settingsSection ? 2 : 3);
       expect(tutorial.steps.every((step) => step.target.startsWith('[data-tour="'))).toBe(true);
       if (tutorial.view === 'login') {
         await page.goto('/');
@@ -203,7 +204,9 @@ export function registerCoreNavigationCases() {
           .find(([view]) => view === tutorial.view)?.[1];
         expect(route).toBeTruthy();
         if (tutorial.view === 'profile') await mockApi(page, medicalSession);
-        await loginViaUi(page, route!, tutorial.view === 'profile' ? medicalSession : superAdminSession);
+        // Tutoriais de Opções começam na própria seção (?aba=), como a biblioteca e o "Como usar" abrem.
+        const section = tutorial.settingsSection && tutorial.settingsSection !== 'configuracoes' ? `?aba=${tutorial.settingsSection}` : '';
+        await loginViaUi(page, `${route!}${section}`, tutorial.view === 'profile' ? medicalSession : superAdminSession);
         // Meu cadastro abre pelo menu (como o tutorial faz), não pelo endereço direto.
         if (tutorial.view === 'profile') await page.getByLabel('Menu da clínica').getByRole('button', { name: 'Meu cadastro' }).click();
       }

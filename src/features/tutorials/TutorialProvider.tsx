@@ -9,6 +9,7 @@ import { getTutorialNarration } from './tutorialNarration';
 import type { TutorialConfig, TutorialStep } from './tutorialTypes';
 import './tutorials.css';
 import { trackUsage } from '../usage/usageTracker';
+import { DEFAULT_OPTIONS_SECTION, type OptionsSectionId } from '../settings/optionsSections';
 
 type TutorialContextValue = {
   activeTutorialId: string | null;
@@ -27,6 +28,11 @@ const QUEUED_TUTORIAL_TIMEOUT_MS = 8000;
 // Tela ainda carregando quando o tutorial é pedido: espera a área aparecer antes de encerrar a missão.
 const MISSING_TARGET_TIMEOUT_MS = 4000;
 
+// Seção de Opções aberta agora (sem ?aba=, Configurações). Só para decidir se é preciso trocar; a página valida o perfil.
+function resolveSectionFromUrl() {
+  return new URLSearchParams(window.location.search).get('aba') ?? DEFAULT_OPTIONS_SECTION;
+}
+
 function findMissingStep(tutorial: TutorialConfig) {
   return (tutorial.preflightAllTargets ? tutorial.steps : tutorial.steps.slice(0, 1))
     .find((step) => !document.querySelector(step.target));
@@ -38,6 +44,8 @@ type Props = {
   activeView: TutorialConfig['view'];
   allowedTutorialIds: TutorialId[];
   children: ReactNode;
+  // Abre a seção de Opções de um tutorial (settingsSection) antes de começar, quando outra está aberta.
+  onOpenSettingsSection?: (section: OptionsSectionId) => void;
 };
 
 function addButton(container: HTMLElement, label: string, onClick: () => void, pressed?: boolean) {
@@ -80,7 +88,7 @@ function emitTutorialEvent(name: string, detail: Record<string, unknown>) {
   window.dispatchEvent(new CustomEvent(name, { detail }));
 }
 
-export function TutorialProvider({ activeView, allowedTutorialIds, children }: Props) {
+export function TutorialProvider({ activeView, allowedTutorialIds, children, onOpenSettingsSection }: Props) {
   const driverRef = useRef<Driver | null>(null);
   const voiceEnabledRef = useRef(isTutorialNarrationEnabled());
   const activeStepRef = useRef<TutorialStep | null>(null);
@@ -373,6 +381,9 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
     Promise.all([loadDriver(), loadRegistry()]).then(
       ([driver, tutorials]) => {
         const startedAt = Date.now();
+        const requested = tutorials.getTutorial(id);
+        if (requested?.settingsSection && requested.view === activeView
+          && resolveSectionFromUrl() !== requested.settingsSection) onOpenSettingsSection?.(requested.settingsSection);
         const runWhenReady = () => {
           if (attempt !== startAttemptRef.current) return;
           const tutorial = tutorials.getTutorial(id);
@@ -384,7 +395,7 @@ export function TutorialProvider({ activeView, allowedTutorialIds, children }: P
       },
       () => { if (attempt === startAttemptRef.current) setNotice('Não foi possível carregar o tutorial. Verifique a conexão e tente novamente.'); },
     );
-  }, [activeView, runTutorial]);
+  }, [activeView, onOpenSettingsSection, runTutorial]);
 
   useEffect(() => {
     const tutorial = queuedTutorialId ? registry?.getTutorial(queuedTutorialId) ?? null : null;
