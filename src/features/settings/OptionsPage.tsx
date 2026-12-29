@@ -30,10 +30,11 @@ type OptionsPageProps = {
 };
 
 type OptionsSection = 'configuracoes' | 'convenios' | 'auditoria' | 'monitoramento' | 'seguranca' | 'envios' | 'sessoes' | 'uso';
-type OptionsGroup = 'Clínica' | 'Segurança e auditoria' | 'Plataforma';
+// "Geral" e não "Clínica": não confundir com o item Clínicas do menu principal.
+type OptionsGroup = 'Geral' | 'Segurança e auditoria' | 'Plataforma';
 // Escopo dito na tela, sem mudar a autorização (a API decide). Monitoramento e Eventos de segurança já dizem o escopo no painel.
 type OptionsScope = 'clinica' | 'global';
-const GROUPS: OptionsGroup[] = ['Clínica', 'Segurança e auditoria', 'Plataforma'];
+const GROUPS: OptionsGroup[] = ['Geral', 'Segurança e auditoria', 'Plataforma'];
 const SCOPE_TEXT: Record<OptionsScope, string> = {
   clinica: 'Mostra só a clínica atual.',
   global: 'Visão global: inclui todas as clínicas da plataforma.',
@@ -46,7 +47,7 @@ const SECTION_USAGE: Record<OptionsSection, UsageKey> = {
   uso: 'tela:opcoes-uso-sistema',
 };
 
-// Abas num seletor segmentado único (antes quatro botões coloridos). A aba fica no endereço (?aba=) para recarregar
+// Seções num menu lateral agrupado (no celular, no topo; antes três fileiras de abas). A aba fica no endereço (?aba=) para recarregar
 // ou voltar sem perder o lugar. Monitoramento e Eventos de segurança só aparecem para Administrador e
 // SuperAdministrador (a API já recusa os demais; antes a aba aparecia e mostrava só um erro). Configurações é de todos
 // os perfis com acesso a Opções (todos, menos Paciente); a auditoria de configurações é só de Administrador/SuperAdmin.
@@ -57,8 +58,8 @@ export function OptionsPage(props: OptionsPageProps) {
   // Cor de cada aba por token do Visual do sistema (mesmo padrão das abas do Histórico).
   // Nome curto na aba e o completo na dica (title), agrupados por assunto.
   const tabs: Array<{ id: OptionsSection; label: string; title: string; group: OptionsGroup; scope?: OptionsScope; icon: ReactNode; visible: boolean; tint: string }> = [
-    { id: 'configuracoes', label: 'Configurações', title: 'Configurações', group: 'Clínica', icon: <SlidersHorizontal size={17} aria-hidden="true" />, visible: true, tint: 'var(--teal)' },
-    { id: 'convenios', label: 'Convênios', title: 'Convênios', group: 'Clínica', scope: 'clinica', icon: <Handshake size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--amber)' },
+    { id: 'configuracoes', label: 'Configurações', title: 'Configurações', group: 'Geral', icon: <SlidersHorizontal size={17} aria-hidden="true" />, visible: true, tint: 'var(--teal)' },
+    { id: 'convenios', label: 'Convênios', title: 'Convênios', group: 'Geral', scope: 'clinica', icon: <Handshake size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--amber)' },
     { id: 'auditoria', label: 'Auditoria', title: 'Auditoria de configurações', group: 'Segurança e auditoria', scope: 'clinica', icon: <History size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-violet)' },
     { id: 'monitoramento', label: 'Monitoramento', title: 'Monitoramento', group: 'Segurança e auditoria', icon: <Activity size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--hue-blue)' },
     { id: 'seguranca', label: 'Segurança', title: 'Eventos de segurança', group: 'Segurança e auditoria', icon: <Shield size={17} aria-hidden="true" />, visible: isAdministrative, tint: 'var(--blood)' },
@@ -94,23 +95,25 @@ export function OptionsPage(props: OptionsPageProps) {
   const groups = GROUPS.map((group) => ({ group, tabs: visibleTabs.filter((tab) => tab.group === group) })).filter((item) => item.tabs.length);
 
   return (
-    <section className="workspace options-workspace">
-      {visibleTabs.length > 1 && <nav className="options-navigation" aria-label="Seções de opções">
+    <section className={`workspace options-workspace${visibleTabs.length > 1 ? ' has-options-menu' : ''}`}>
+      {visibleTabs.length > 1 && <nav className="options-menu" aria-label="Seções de opções">
+        <p className="options-menu-title" aria-hidden="true">Seções</p>
         {groups.map(({ group, tabs: groupTabs }) => (
-          <div key={group} className="options-navigation-group" role="group" aria-label={group}>
-            {groups.length > 1 && <span className="options-navigation-group-label" aria-hidden="true">{group}</span>}
+          <div key={group} className="options-menu-group" role="group" aria-label={group}>
+            {groups.length > 1 && <span className="options-menu-group-label" aria-hidden="true">{group}</span>}
             {groupTabs.map((tab) => (
               // Nome acessível = nome completo (contém o texto curto visível); o selo entra no nome para leitores de tela.
               <button key={tab.id} type="button" data-tour={`options-tab-${tab.id}`} className={section === tab.id ? 'active' : ''} title={tab.title}
                 aria-label={tab.id === 'envios' && failures24h > 0 ? `${tab.title}, ${failures24h} ${failures24h === 1 ? 'falha' : 'falhas'} nas últimas 24 horas` : tab.title}
                 aria-current={section === tab.id ? 'page' : undefined} style={{ '--tab-tint': tab.tint } as CSSProperties} onClick={() => select(tab.id)}>
-                {tab.icon}{tab.label}
+                {tab.icon}<span className="options-menu-label">{tab.label}</span>
                 {tab.id === 'envios' && failures24h > 0 && <span className="options-tab-badge" aria-hidden="true">{failures24h}</span>}
               </button>
             ))}
           </div>
         ))}
       </nav>}
+      <div className="options-content">
       {current?.scope && visibleTabs.length > 1 && <p className="options-scope-note">{SCOPE_TEXT[current.scope]}</p>}
 
       {section === 'sessoes' ? <ActiveSessionsPanel session={props.session} />
@@ -125,6 +128,7 @@ export function OptionsPage(props: OptionsPageProps) {
         : section === 'envios' ? <SendLogPanel session={props.session} companyName={props.companyName} summary={sendSummary} onChanged={reloadSummary} />
         : section === 'monitoramento' ? <MonitoringPage session={props.session} />
         : <SystemSettingsPage {...props} />}
+      </div>
     </section>
   );
 }

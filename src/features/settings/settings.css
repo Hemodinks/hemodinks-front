@@ -9,37 +9,6 @@
   gap: 16px;
 }
 
-.options-navigation {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-}
-
-.options-navigation button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  color: var(--muted);
-  background: transparent;
-  font-weight: 800;
-}
-
-.options-navigation button:hover,
-.options-navigation button.active {
-  color: var(--action-primary);
-  border-color: color-mix(in srgb, var(--action-primary) 24%, transparent);
-  background: color-mix(in srgb, var(--action-primary) 10%, transparent);
-}
-
 .monitoring-list {
   display: grid;
   gap: 12px;
@@ -233,15 +202,6 @@
 }
 
 @media (max-width: 520px) {
-  .options-navigation {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .options-navigation button {
-    width: 100%;
-  }
-
   .monitoring-metadata {
     grid-template-columns: minmax(0, 1fr);
   }

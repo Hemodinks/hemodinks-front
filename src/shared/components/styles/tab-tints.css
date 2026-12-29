@@ -1,7 +1,7 @@
-/* Padrão único das abas (Histórico, Opções e ficha do paciente): aba sublinhada, cada uma com a sua cor (--tab-tint,
+/* Padrão único das abas (Histórico e ficha do paciente; Opções usa menu lateral): aba sublinhada, cada uma com a sua cor (--tab-tint,
    sempre um token do Visual do sistema). Inativa com fundo leve, ativa mais forte com filete inferior na cor da aba.
    "Cores neutras": fundo neutro; a cor fica só no ícone e no filete da aba ativa. */
-:is(.options-navigation, .billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] {
+:is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -18,14 +18,14 @@
   cursor: pointer;
 }
 
-:is(.options-navigation, .billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] > svg { flex: 0 0 auto; color: var(--tab-tint); }
+:is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] > svg { flex: 0 0 auto; color: var(--tab-tint); }
 
-:is(.options-navigation, .billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"]:hover {
+:is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"]:hover {
   color: var(--tab-tint);
   background: color-mix(in srgb, var(--tab-tint) 12%, transparent);
 }
 
-:is(.options-navigation button.active, .billing-history-tabs button.is-active, .patient-form-tabs button.is-active)[style*="--tab-tint"] {
+:is(.billing-history-tabs button.is-active, .patient-form-tabs button.is-active)[style*="--tab-tint"] {
   color: var(--tab-tint);
   background: color-mix(in srgb, var(--tab-tint) 17%, transparent);
   border-bottom-color: var(--tab-tint);
@@ -33,41 +33,23 @@
 }
 
 /* No tema escuro a cor clareia para manter contraste. */
-:root[data-theme="dark"] :is(.options-navigation, .billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] {
+:root[data-theme="dark"] :is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] {
   color: color-mix(in srgb, var(--tab-tint) 45%, #ffffff);
 }
 
-:root[data-color-style="neutral"] :is(.options-navigation, .billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] {
+:root[data-color-style="neutral"] :is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] {
   color: var(--muted);
   background: transparent;
   border-bottom-color: transparent;
 }
 
-:root[data-color-style="neutral"] :is(.options-navigation, .billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"]:hover {
+:root[data-color-style="neutral"] :is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"]:hover {
   color: var(--ink);
   background: var(--soft);
 }
 
-:root[data-color-style="neutral"] :is(.options-navigation button.active, .billing-history-tabs button.is-active, .patient-form-tabs button.is-active)[style*="--tab-tint"] {
+:root[data-color-style="neutral"] :is(.billing-history-tabs button.is-active, .patient-form-tabs button.is-active)[style*="--tab-tint"] {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   border-bottom-color: var(--tab-tint);
-}
-
-/* Opções usa o mesmo padrão do Histórico: abas sublinhadas sobre uma linha, no cartão do topo. */
-.options-workspace .options-navigation {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-self: stretch;
-  padding: 8px 12px 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  box-shadow: inset 0 -1px 0 var(--line);
-}
-
-@media (max-width: 760px) {
-  .options-workspace .options-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 6px 6px 0; }
-  .options-workspace .options-navigation button[style*="--tab-tint"] { justify-content: center; min-width: 0; padding: 0 8px; font-size: .85rem; }
 }
