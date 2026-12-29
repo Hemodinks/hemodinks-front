@@ -1,5 +1,6 @@
 import type { Alignment, Side } from 'driver.js';
 import type { AppView } from '../../appTypes';
+import type { OptionsSectionId } from '../settings/optionsSections';
 
 export type TutorialStepAction = 'continue' | 'click';
 
@@ -38,5 +39,7 @@ export type TutorialConfig = {
   description: string;
   version?: number;
   preflightAllTargets?: boolean;
+  // Tutoriais de Opções: a seção (?aba=) em que começam. O app abre a seção antes do primeiro passo.
+  settingsSection?: OptionsSectionId;
   steps: TutorialStep[];
 };

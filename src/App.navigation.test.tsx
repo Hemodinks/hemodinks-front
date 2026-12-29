@@ -343,7 +343,7 @@ describe('App — navegação, permissões, agenda e configurações', () => {
 
     expect(await screen.findByRole('heading', { name: 'Aparência' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Painel inicial e ferramentas' })).toBeInTheDocument();
-    expect(screen.queryByRole('navigation', { name: 'Seções de opções' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Seções de opções' })).not.toBeInTheDocument();
     expect(screen.queryByText('Auditoria de configurações')).not.toBeInTheDocument();
     expect(screen.queryByText('Alterações de configurações')).not.toBeInTheDocument();
   });

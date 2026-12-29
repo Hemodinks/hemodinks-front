@@ -22,6 +22,7 @@ import { buildBreadcrumbItems, getAppTitle } from './appViewMeta';
 import { ClinicCnpjWarning } from '../features/clinics/ClinicCnpjWarning';
 import { ConsolidationDatePendingWarning } from '../features/patients/ConsolidationDatePendingWarning';
 import { useUsageTracking } from '../features/usage/useUsageTracking';
+import type { OptionsSectionId } from '../features/settings/optionsSections';
 
 type Navigation = {
   openDashboard: () => void; openUsersList: () => void; openMyProfile: () => void;
@@ -29,6 +30,7 @@ type Navigation = {
   openPatientAudit: () => void;
   openBilling: () => void; openBillingHistory: () => void; openReports: () => void; openTutorials: () => void;
   openMedicalGroups: () => void; openAgenda: () => void; openSettings: () => void; openClinics: () => void;
+  openSettingsSection: (section: OptionsSectionId) => void;
   openCurrentClinic: () => void;
 };
 type SortHandlers = {
@@ -108,7 +110,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
     <ClockPreferenceProvider session={session}>
     <WeatherPreferenceProvider session={session}>
     <NewsPreferenceProvider session={session}>
-    <TutorialProvider activeView={activeView} allowedTutorialIds={allowedTutorialIds}>
+    <TutorialProvider activeView={activeView} allowedTutorialIds={allowedTutorialIds} onOpenSettingsSection={navigation.openSettingsSection}>
       <AppShell
         banner={<div className="app-banner-stack">
           <ConsolidationDatePendingWarning session={session} onOpenPending={navigation.openPatientsWithConsolidationPending} />
@@ -159,6 +161,7 @@ export function AuthenticatedAppContent({ session, activeView, moduleMode, isBus
         onOpenMedicalGroups={navigation.openMedicalGroups}
         onOpenAgenda={navigation.openAgenda}
         onOpenSettings={navigation.openSettings}
+        onOpenSettingsSection={navigation.openSettingsSection}
         onOpenClinics={navigation.openClinics}
         onOpenPatient={(id) => patientsDomain.handleEditPaciente({ id } as Paciente)}
         modals={<AppModals

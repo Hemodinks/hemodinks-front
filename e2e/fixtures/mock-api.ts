@@ -356,6 +356,12 @@ export async function mockApi(page: Page, loginSession = session, options: {
 
     // #541: sem preços cadastrados, nenhuma cirurgia é comparada.
     if (path === '/api/convenios-procedimentos-precos/') return route.fulfill({ json: [] });
+    // Monitoramento vazio: os tutoriais de Opções abrem direto na seção (antes a página ficava em Configurações).
+    if (path === '/api/monitoramento/erros' && method === 'GET') return route.fulfill({ json: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 } });
+    if (path === '/api/platform/uso-sistema' && method === 'GET') return route.fulfill({ json: {
+      inicio: '2026-11-30', fim: '2026-12-29', inicioAnterior: null, fimAnterior: null, clinicaId: null, hoje: '2026-12-29', retencaoMeses: 12,
+      primeiroRegistro: null, total: 0, totalAnterior: 0, itens: [], porDia: [], clinicas: [],
+    } });
 
     if (path === '/api/faturamentos-medicos/pago-x-combinado') {
       return route.fulfill({ json: { modelo: 'percentual-por-convenio', modeloPadrao: 'percentual-por-convenio', percentualPadrao: 50, convenios: [], itens: [],

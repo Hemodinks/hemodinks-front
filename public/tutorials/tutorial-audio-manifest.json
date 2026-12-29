@@ -439,12 +439,6 @@
     },
     "insurer-rules": {
       "steps": {
-        "tab": {
-          "hash": "ef31b6f8b88535acc00e9e972b382adf55fccccb5ecd18864f3b482d391c407f",
-          "file": "/tutorials/audio/regras-convenios/tab.mp3",
-          "generatedAt": "2026-12-15T18:12:29.258Z",
-          "characters": 98
-        },
         "model": {
           "hash": "806d7a1904970e81c98b295da303a2ff6eaf20ab870b443129244f056310ac12",
           "file": "/tutorials/audio/regras-convenios/model.mp3",
@@ -619,12 +613,6 @@
     },
     "clinic-rules": {
       "steps": {
-        "tab": {
-          "hash": "087d566a105b9dd674defe8957b77bec37188274c68adf019700668759d2839c",
-          "file": "/tutorials/audio/regras-clinica/tab.mp3",
-          "generatedAt": "2026-12-16T14:13:43.621Z",
-          "characters": 103
-        },
         "requirements": {
           "hash": "580b0b797a72def15a10908d74872272c6679d6212497b168f9b30667a006eaf",
           "file": "/tutorials/audio/regras-clinica/requirements.mp3",
@@ -663,12 +651,6 @@
     },
     "my-account": {
       "steps": {
-        "tab": {
-          "hash": "36812c2ea3bf0584ee4fd8360abde4ed2f1f4e84fa5fa6475ec6baca3f9659b6",
-          "file": "/tutorials/audio/minha-conta/tab.mp3",
-          "generatedAt": "2026-12-18T20:16:48.004Z",
-          "characters": 103
-        },
         "appearance": {
           "hash": "97bec3b03b566dc78435b57d5e1a1f94d4877702b45f1e2cb80de9c93aada094",
           "file": "/tutorials/audio/minha-conta/appearance.mp3",
@@ -775,12 +757,6 @@
     },
     "settings-audit": {
       "steps": {
-        "tab": {
-          "hash": "0ec69f47cd2f1dfa149a6aba9b1c1203ba74d5df60f73253268ec37fce7f421f",
-          "file": "/tutorials/audio/auditoria-configuracoes/tab.mp3",
-          "generatedAt": "2026-12-18T20:16:54.292Z",
-          "characters": 89
-        },
         "filter": {
           "hash": "0dbd737dd01769e6e30cb8f6efbb806b886d5c121c09d9b0f51201928cdf307e",
           "file": "/tutorials/audio/auditoria-configuracoes/filter.mp3",
@@ -803,12 +779,6 @@
     },
     "monitoring": {
       "steps": {
-        "tab": {
-          "hash": "c2e8681b782865a9e686f239e4f008b0c4c1aa245bfc9beb72aa08f0eeef7bb5",
-          "file": "/tutorials/audio/monitoramento/tab.mp3",
-          "generatedAt": "2026-12-18T20:16:55.577Z",
-          "characters": 74
-        },
         "overview": {
           "hash": "8a56b8f0d9c0b7cbf2a971a88ca3609eb361e90f3aa9580556fabd41a6582b09",
           "file": "/tutorials/audio/monitoramento/overview.mp3",
@@ -831,12 +801,6 @@
     },
     "security-events": {
       "steps": {
-        "tab": {
-          "hash": "97393e62684f4de8721eeb28f6e1022a8c2e3ff46ddc86a11ed90f9e5348497e",
-          "file": "/tutorials/audio/eventos-seguranca/tab.mp3",
-          "generatedAt": "2026-12-18T20:16:56.654Z",
-          "characters": 82
-        },
         "overview": {
           "hash": "1121d0ae437f328a78af5751813644cae97fe6fc304445057ed922533d6538aa",
           "file": "/tutorials/audio/eventos-seguranca/overview.mp3",
@@ -853,12 +817,6 @@
     },
     "active-sessions": {
       "steps": {
-        "tab": {
-          "hash": "5cade23c4b13d01141f2f9cb0e7a932ba7fc4dc6fe54706d0b7296248d3cc03e",
-          "file": "/tutorials/audio/sessoes-ativas/tab.mp3",
-          "generatedAt": "2026-12-18T20:16:57.570Z",
-          "characters": 67
-        },
         "overview": {
           "hash": "cb422bf14d650f20d5f2da24e34ce8465a570e436af35ad1bc662a6e3ca05d67",
           "file": "/tutorials/audio/sessoes-ativas/overview.mp3",
@@ -875,12 +833,6 @@
     },
     "system-usage": {
       "steps": {
-        "tab": {
-          "hash": "4ee2d6699cff0246595963720536cc3cf095f619c9013cd94df6bd0a51e38f27",
-          "file": "/tutorials/audio/uso-sistema/tab.mp3",
-          "generatedAt": "2026-12-18T20:16:58.290Z",
-          "characters": 80
-        },
         "filters": {
           "hash": "852212f3bfa5bb5530d17d53365fbe2ea86184aa6c7f59f7c39a38fdbc25285e",
           "file": "/tutorials/audio/uso-sistema/filters.mp3",
@@ -969,12 +921,6 @@
     },
     "send-log": {
       "steps": {
-        "tab": {
-          "hash": "155dd0e9100964fd7f159689afc79ecb9ed3b81886289b9d68aa8db2ff599ede",
-          "file": "/tutorials/audio/envios/tab.mp3",
-          "generatedAt": "2026-12-28T20:06:46.151Z",
-          "characters": 78
-        },
         "overview": {
           "hash": "41f80669b8559441839e534ee3512b517f21550556063204968895ab1edd7915",
           "file": "/tutorials/audio/envios/overview.mp3",

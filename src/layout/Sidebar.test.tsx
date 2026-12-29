@@ -183,3 +183,65 @@ describe('menu lateral recolhível (desktop)', () => {
     expect(screen.getByRole('button', { name: /^Gestão de faturamento/ })).toHaveTextContent('7');
   });
 });
+
+describe('menu lateral de Opções', () => {
+  const sessionWith = (perfilId: number) => ({ ...mockSession(), user: { ...mockSession().user, perfilId } });
+
+  it('Administrador vê Opções como grupo com as seções agrupadas e abre a seção escolhida', async () => {
+    const user = userEvent.setup();
+    const onOpenSettingsSection = vi.fn();
+    const onOpenSettings = vi.fn();
+    render(<Sidebar {...createProps({ session: sessionWith(1), onOpenSettings, onOpenSettingsSection })} />);
+
+    const toggle = screen.getByRole('button', { name: /^Opções/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    // Fora de Opções, abre o submenu e a página (Configurações).
+    await user.click(toggle);
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    const submenu = screen.getByRole('group', { name: 'Seções de opções' });
+    expect(submenu).toBeVisible();
+    expect(submenu).toHaveTextContent(/Geral.*Configurações.*Convênios.*Segurança e auditoria.*Auditoria.*Envios/);
+    expect(submenu).not.toHaveTextContent('Plataforma');
+    expect(screen.queryByRole('button', { name: 'Sessões ativas' })).not.toBeInTheDocument();
+    // Nome curto na tela e completo no nome acessível.
+    const audit = screen.getByRole('button', { name: 'Auditoria de configurações' });
+    expect(audit).toHaveTextContent(/^Auditoria$/);
+    await user.click(screen.getByRole('button', { name: 'Envios de e-mail e notificações' }));
+    expect(onOpenSettingsSection).toHaveBeenCalledWith('envios');
+  });
+
+  it('em Opções abre sozinho e marca a seção atual; ali o botão só fecha o submenu; SuperAdmin vê Plataforma', async () => {
+    const user = userEvent.setup();
+    const onOpenSettings = vi.fn();
+    render(<Sidebar {...createProps({ session: sessionWith(5), activeView: 'settings', settingsSection: 'uso', onOpenSettings, onOpenSettingsSection: vi.fn() })} />);
+
+    const toggle = screen.getByRole('button', { name: /^Opções/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Uso do sistema' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: 'Configurações' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('button', { name: 'Sessões ativas' })).toBeVisible();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(onOpenSettings).not.toHaveBeenCalled();
+  });
+
+  it('perfil só com Configurações mantém Opções como botão simples', async () => {
+    const user = userEvent.setup();
+    const onOpenSettings = vi.fn();
+    render(<Sidebar {...createProps({ session: sessionWith(2), onOpenSettings, onOpenSettingsSection: vi.fn() })} />);
+
+    const options = screen.getByRole('button', { name: 'Opções' });
+    expect(options).not.toHaveAttribute('aria-expanded');
+    expect(screen.queryByRole('group', { name: 'Seções de opções' })).not.toBeInTheDocument();
+    await user.click(options);
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('recolhido mostra as seções direto, com a dica do nome completo', () => {
+    render(<Sidebar {...createProps({ session: sessionWith(1), collapsed: true, onToggleCollapsed: vi.fn(), onOpenSettingsSection: vi.fn() })} />);
+
+    expect(screen.queryByRole('button', { name: /^Opções/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Seções de opções' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Eventos de segurança' })).toHaveAttribute('title', 'Eventos de segurança');
+  });
+});

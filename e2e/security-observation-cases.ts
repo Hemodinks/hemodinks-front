@@ -80,7 +80,7 @@ export function registerSecurityObservationCases<TSession extends Session>({ set
     // Médico entra em Opções só na aba Configurações: sem abas administrativas e sem consultar eventos.
     await expect(page.getByRole('heading', { name: 'Aparência', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Eventos de segurança', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('navigation', { name: 'Seções de opções' })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Seções de opções' })).toHaveCount(0);
     await page.goto('/opcoes?aba=seguranca');
     await expect(page.getByRole('heading', { name: 'Aparência', exact: true })).toBeVisible();
     expect(calls).toBe(0);

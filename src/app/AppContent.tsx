@@ -11,7 +11,8 @@ import { useLegalAcceptance } from "../features/legal/useLegalAcceptance";
 import { usePatientsDomain } from "../features/patients/usePatientsDomain";
 import { useUsersDomain } from "../features/users/useUsersDomain";
 import type { AppView } from "../appTypes";
-import type { FormView } from "../routes";
+import { VIEW_PATHS, type FormView } from "../routes";
+import { optionsSectionSearch, type OptionsSectionId } from "../features/settings/optionsSections";
 import { queryClient } from "../queryClient";
 import { useConfirmationDialog } from "../shared/components/ConfirmationDialog";
 import { useRouteView } from "../shared/hooks/useRouteView";
@@ -309,6 +310,14 @@ function AppSessionContent({ auth, loginFlow }: {
     navigateToViewFromInteraction("settings");
   };
 
+  // Seção de Opções escolhida no submenu do menu principal (ou aberta por um tutorial). A página decide o que o perfil vê.
+  const openSettingsSection = (section: OptionsSectionId) => {
+    resetProfileRouteState();
+    if (!access.canAccessSettings) return openDashboard();
+    setOpenDashboardAfterLogin(false);
+    navigate({ pathname: VIEW_PATHS.settings, search: optionsSectionSearch(section) });
+  };
+
   const openClinics = () => {
     resetProfileRouteState();
     if (!access.canAccessClinics) {
@@ -429,6 +438,7 @@ function AppSessionContent({ auth, loginFlow }: {
       openMedicalGroups,
       openAgenda,
       openSettings,
+      openSettingsSection,
       openClinics,
       openCurrentClinic,
     }}
