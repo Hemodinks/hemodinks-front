@@ -385,7 +385,7 @@ export function Sidebar({
                           type="button"
                           data-tour={`options-tab-${section.id}`}
                           className={`side-nav-settings side-nav-billing-subitem ${current ? 'active' : ''}`}
-                          style={{ '--side-nav-color': APP_MODULES.settings.color } as CSSProperties}
+                          style={{ '--side-nav-color': section.tint } as CSSProperties}
                           aria-current={current ? 'page' : undefined}
                           aria-label={sendFailuresLabel(section.title, failures)}
                           title={collapsed || section.label !== section.title ? section.title : undefined}

@@ -58,6 +58,8 @@
   --hue-blue: #2563eb;
   --hue-violet: #7c3aed;
   --hue-sky: #0369a1;
+  --hue-pink: #be185d;
+  --hue-indigo: #4338ca;
 }
 
 :root[data-theme="dark"] {
@@ -101,6 +103,8 @@
   --hue-blue: #60a5fa;
   --hue-violet: #a78bfa;
   --hue-sky: #38bdf8;
+  --hue-pink: #f472b6;
+  --hue-indigo: #818cf8;
 }
 
 * {
