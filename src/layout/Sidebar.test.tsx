@@ -220,6 +220,9 @@ describe('menu lateral de Opções', () => {
     expect(screen.getByRole('button', { name: 'Uso do sistema' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('button', { name: 'Configurações' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('button', { name: 'Sessões ativas' })).toBeVisible();
+    // Cada seção com a sua cor do Visual do sistema, como os subitens de Faturamento.
+    expect(screen.getByRole('button', { name: 'Uso do sistema' }).style.getPropertyValue('--side-nav-color')).toBe('var(--hue-indigo)');
+    expect(screen.getByRole('button', { name: 'Convênios' }).style.getPropertyValue('--side-nav-color')).toBe('var(--amber)');
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(onOpenSettings).not.toHaveBeenCalled();

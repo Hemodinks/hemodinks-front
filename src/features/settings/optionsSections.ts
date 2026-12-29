@@ -28,7 +28,8 @@ export const DEFAULT_OPTIONS_SECTION: OptionsSectionId = 'configuracoes';
 // Monitoramento e Eventos de segurança só aparecem para Administrador e SuperAdministrador (a API já recusa os demais).
 // Configurações é de todos os perfis com acesso a Opções (todos, menos Paciente); a auditoria de configurações é só de
 // Administrador/SuperAdmin. Convênios (#541: valor combinado e preços; #515: dias para recurso de glosa) também, como o PUT da API.
-// Cor de cada seção por token do Visual do sistema; nome curto no menu e o completo na dica (title).
+// Cor de cada seção por token do Visual do sistema (uma por seção, claro e escuro), usada no submenu como as de Faturamento:
+// fundo leve em "Cores padrão", ícone e filete em "Cores neutras". Nome curto no menu e o completo na dica (title).
 export const OPTIONS_SECTIONS: OptionsSection[] = [
   { id: 'configuracoes', label: 'Configurações', title: 'Configurações', group: 'Geral', icon: SlidersHorizontal, tint: 'var(--teal)', audience: 'todos' },
   { id: 'convenios', label: 'Convênios', title: 'Convênios', group: 'Geral', scope: 'clinica', icon: Handshake, tint: 'var(--amber)', audience: 'administrativo' },
@@ -36,9 +37,9 @@ export const OPTIONS_SECTIONS: OptionsSection[] = [
   { id: 'monitoramento', label: 'Monitoramento', title: 'Monitoramento', group: 'Segurança e auditoria', icon: Activity, tint: 'var(--hue-blue)', audience: 'administrativo' },
   { id: 'seguranca', label: 'Segurança', title: 'Eventos de segurança', group: 'Segurança e auditoria', icon: Shield, tint: 'var(--blood)', audience: 'administrativo' },
   // Log de envios (e-mails, avisos da agenda, push e WhatsApp) da clínica ativa: só Administrador/SuperAdmin, como a API.
-  { id: 'envios', label: 'Envios', title: 'Envios de e-mail e notificações', group: 'Segurança e auditoria', scope: 'clinica', icon: Mail, tint: 'var(--hue-violet)', audience: 'administrativo' },
+  { id: 'envios', label: 'Envios', title: 'Envios de e-mail e notificações', group: 'Segurança e auditoria', scope: 'clinica', icon: Mail, tint: 'var(--hue-pink)', audience: 'administrativo' },
   { id: 'sessoes', label: 'Sessões', title: 'Sessões ativas', group: 'Plataforma', scope: 'global', icon: Users, tint: 'var(--hue-sky)', audience: 'superAdmin' },
-  { id: 'uso', label: 'Uso do sistema', title: 'Uso do sistema', group: 'Plataforma', scope: 'global', icon: BarChart3, tint: 'var(--teal)', audience: 'superAdmin' },
+  { id: 'uso', label: 'Uso do sistema', title: 'Uso do sistema', group: 'Plataforma', scope: 'global', icon: BarChart3, tint: 'var(--hue-indigo)', audience: 'superAdmin' },
 ];
 
 export function getVisibleOptionsSections(perfilId: number): OptionsSection[] {
