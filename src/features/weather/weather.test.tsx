@@ -9,7 +9,9 @@ import { weatherKind } from './WeatherArt';
 import { alertShortWindow, alertTiming, formatDuration, headlineAlert } from './weatherAlerts';
 import type { AlertaClima } from '../../services/weatherService';
 
-vi.mock('../../services/weatherService', () => ({ getClimaMunicipios: vi.fn(), getClimaPrevisao: vi.fn(), getClimaAlertas: vi.fn() }));
+vi.mock('../../services/weatherService', () => ({
+  getClimaMunicipios: vi.fn(), getClimaPrevisao: vi.fn(), getClimaAlertas: vi.fn(), getClimaCondicaoAtual: vi.fn(),
+}));
 const privacy = vi.hoisted(() => ({ preferences: true }));
 vi.mock('../privacy/ConsentProvider', () => ({ useConsent: () => ({ consent: { preferences: privacy.preferences } }) }));
 
@@ -59,9 +61,41 @@ describe('clima no Painel inicial', () => {
     expect(card).toHaveTextContent('mín 20°');
     expect(card).toHaveTextContent('55% a 95%');
     expect(card).toHaveTextContent('Amanhã');
-    expect(card).toHaveTextContent('Fonte: INMET');
+    expect(card).toHaveTextContent('Previsão: INMET');
+    expect(card).not.toHaveTextContent('agora');
     expect(card.querySelector('svg.weather-art.is-cloudy')).not.toBeNull();
     expect(services.getClimaPrevisao).toHaveBeenCalledWith('t', 3170206);
+  });
+
+  it('com medição recente, destaca a temperatura de agora e deixa a previsão embaixo', async () => {
+    storeCity();
+    vi.mocked(services.getClimaPrevisao).mockResolvedValue(forecast());
+    const medidoEm = new Date(Date.now() - 30 * 60_000).toISOString();
+    vi.mocked(services.getClimaCondicaoAtual).mockResolvedValue({ codigo: 3170206, fonte: 'aeroporto', estacao: 'SBUL', local: 'Uberlandia',
+      distanciaKm: 8.2, medidoEm, temperatura: 32.4, umidade: 41 });
+    mount(<DashboardWeather token="t" />);
+    const card = await screen.findByRole('complementary', { name: 'Clima em Uberlândia, MG' });
+    await waitFor(() => expect(card).toHaveTextContent('32°agora'));
+    expect(card).toHaveTextContent('máx 31° · mín 20° previstas');
+    expect(card).toHaveTextContent('Agora: aeroporto de Uberlandia (SBUL), medido às');
+    expect(card).toHaveTextContent('Previsão: INMET');
+    expect(services.getClimaCondicaoAtual).toHaveBeenCalledWith('t', 3170206);
+  });
+
+  it.each([
+    ['medição com mais de 2 horas', () => Promise.resolve({ codigo: 3170206, fonte: 'inmet' as const, estacao: 'A507', local: 'Uberlandia',
+      distanciaKm: 3, medidoEm: new Date(Date.now() - 3 * 60 * 60_000).toISOString(), temperatura: 25, umidade: null })],
+    ['sem medição (404)', () => Promise.reject(new Error('Sem medição recente perto deste município.'))],
+  ])('com %s, mostra só a previsão', async (_caso, resposta) => {
+    storeCity();
+    vi.mocked(services.getClimaPrevisao).mockResolvedValue(forecast());
+    vi.mocked(services.getClimaCondicaoAtual).mockImplementation(resposta);
+    mount(<DashboardWeather token="t" />);
+    const card = await screen.findByRole('complementary', { name: 'Clima em Uberlândia, MG' });
+    await waitFor(() => expect(card).toHaveTextContent('31°máx'));
+    await waitFor(() => expect(services.getClimaCondicaoAtual).toHaveBeenCalled());
+    expect(card).not.toHaveTextContent('agora');
+    expect(card).not.toHaveTextContent('25°');
   });
 
   it('desligado em Opções, não aparece nem consulta a API', () => {

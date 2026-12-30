@@ -18,6 +18,17 @@ export type AlertaClima = {
   inicio: string; fim: string; riscos: string[]; instrucoes: string[];
 };
 
+// Temperatura medida perto do município: estação automática do INMET ou aeroporto mais próximo (METAR da NOAA).
+// fonte: 'inmet' | 'aeroporto'; medidoEm ISO com fuso; 404 quando não há medição recente.
+export type CondicaoAtualClima = {
+  codigo: number; fonte: 'inmet' | 'aeroporto'; estacao: string; local: string; distanciaKm: number;
+  medidoEm: string; temperatura: number; umidade: number | null;
+};
+
+export function getClimaCondicaoAtual(token: string, codigo: number) {
+  return get<CondicaoAtualClima>(`/api/clima/condicao-atual/${codigo}`, token);
+}
+
 export function getClimaAlertas(token: string, codigo: number) {
   return get<AlertaClima[]>(`/api/clima/alertas/${codigo}`, token);
 }
