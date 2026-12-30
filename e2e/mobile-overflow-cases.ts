@@ -46,12 +46,18 @@ export function registerMobileOverflowCases({ setup, login, session }: Dependenc
       json: { codigo: city.codigo, municipio: city.nome, uf: city.uf, fonte: 'INMET', dias: [0, 1, 2, 3].map(forecastDay) },
     }));
     await page.route('http://localhost:5000/api/clima/alertas/**', route => route.fulfill({ json: [] }));
+    // Medição de agora: rodapé mais longo ("Agora: estação … do INMET …") também não pode criar rolagem horizontal.
+    await page.route('http://localhost:5000/api/clima/condicao-atual/**', route => route.fulfill({
+      json: { codigo: city.codigo, fonte: 'inmet', estacao: 'A507', local: 'Uberlandia', distanciaKm: 3.1,
+        medidoEm: new Date(Date.now() - 20 * 60_000).toISOString(), temperatura: 31.6, umidade: 41 },
+    }));
     await page.route('http://localhost:5000/api/noticias-saude', route => route.fulfill({ json: news }));
     await page.route('http://localhost:5000/api/noticias-saude/google**', route => route.fulfill({ json: news }));
 
     await login(page, '/dashboard');
     const weather = page.getByRole('complementary', { name: `Clima em ${city.nome}, ${city.uf}` });
     await expect(weather.getByRole('list', { name: 'Próximos dias' })).toBeVisible();
+    await expect(weather).toContainText('agora');
     await expect(page.getByRole('heading', { name: /Notícias de saúde/ })).toBeVisible();
 
     expect(await visibleHorizontalScrollers(page)).toEqual([]);
