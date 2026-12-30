@@ -1,6 +1,7 @@
 import { Info, TriangleAlert } from 'lucide-react';
 import type { AuthSession } from '../../types';
 import { AlertMessage } from '../../shared/components/ui';
+import { AgreedValueStrip } from '../billing/AgreedValueParts';
 import { ReportsFiltersPanel } from './ReportsFiltersPanel';
 import { ReportsList } from './ReportsList';
 import { ReportsSummary } from './ReportsSummary';
@@ -56,9 +57,12 @@ export function ReportsPage({ session, companyName, isMedical }: Props) {
         onExport={(format) => void report.handleExport(format)}
         appliedChips={appliedChips}
         hasPendingChanges={report.hasPendingChanges}
+        showAgreedValues={report.agreedValues.allowed}
       />
       <ReportsSummary summary={report.summary} pendingItemsCount={report.records.reduce((sum, record) => sum + record.pendingChecklistItems, 0)} onOpenChecklist={() => checklist.open()} />
+      {!report.isPending && <AgreedValueStrip values={report.agreedValues} patientIds={report.records.map((record) => record.id)} />}
       <ReportsList
+        agreedValues={report.agreedValues}
         records={report.visibleRecords}
         isPending={report.isPending}
         currentPage={report.currentPage}

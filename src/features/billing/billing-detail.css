@@ -144,11 +144,6 @@
   align-items: flex-start;
 }
 
-.billing-detail-panel {
-  position: sticky;
-  top: 18px;
-}
-
 .billing-detail-header {
   display: flex;
   align-items: flex-start;

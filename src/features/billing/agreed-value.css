@@ -1,0 +1,112 @@
+/* Pago x combinado (#541): Faturamento, Histórico, Relatórios. Cores só pelos tokens do Visual do sistema. */
+.agreed-strip { min-width: 0; display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.agreed-strip-note { margin: 0; color: var(--muted); font-size: .88rem; }
+.agreed-strip-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.agreed-strip-head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.05rem; font-weight: 800; }
+.agreed-strip-head h3 svg { flex-shrink: 0; color: var(--teal); }
+.agreed-strip-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; }
+.agreed-strip-values > div { min-width: 0; display: grid; gap: 2px; padding: 2px 14px; border-left: 3px solid var(--tone, var(--line)); }
+.agreed-strip-values dt { color: var(--muted); font-size: .78rem; font-weight: 700; }
+.agreed-strip-values dd { margin: 0; color: var(--ink); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.agreed-strip-foot { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+
+/* Modelo usado no cálculo: botão que abre a explicação. */
+button.agreed-model-badge { width: auto; max-width: 100%; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--teal) 55%, var(--line)); border-radius: 999px; background: color-mix(in srgb, var(--teal) 10%, var(--panel));
+  color: var(--ink); box-shadow: none; font-size: .82rem; font-weight: 600; text-align: left; cursor: pointer; }
+button.agreed-model-badge:hover { background: color-mix(in srgb, var(--teal) 18%, var(--panel)); }
+button.agreed-model-badge:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+button.agreed-model-badge svg { flex: 0 0 auto; }
+button.agreed-model-badge strong { display: inline; }
+:root[data-color-style="neutral"] button.agreed-model-badge { border-color: var(--line); background: var(--soft); }
+.agreed-model-panel { gap: 8px; padding: 14px 16px; font-size: .88rem; line-height: 1.5; }
+.agreed-model-panel p { margin: 0; color: var(--ink); }
+.agreed-model-panel .agreed-model-origin { padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); }
+
+.agreed-neutral-badge { --tone: var(--line); color: var(--muted); background: var(--soft); }
+.agreed-neutral-badge svg { color: var(--muted); }
+
+/* Célula nas tabelas de Faturamento, Histórico e Relatórios. ".billing-table td span" força display:block. */
+.agreed-cell { display: grid; justify-items: start; gap: 3px; }
+.agreed-cell .agreed-cell-value, .agreed-cell .agreed-cell-difference, .agreed-cell-note { display: block; margin: 0; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.agreed-cell .agreed-cell-value strong { display: inline; color: var(--ink); font-size: .86rem; }
+.agreed-cell .agreed-cell-difference { color: var(--ink); font-weight: 700; }
+.agreed-cell .tone-badge { display: inline-flex; margin: 0; color: var(--ink); font-size: .72rem; }
+
+/* Conta por procedimento. */
+/* Uma coluna a mais: espaçamento menor, para Ações continuar inteira no notebook. */
+@media (min-width: 761px) {
+  .billing-table.has-agreed-values { min-width: 900px; }
+  .billing-table.has-agreed-values :is(th, td) { padding-inline: 8px; }
+}
+.billing-history-table.has-agreed-values :is(th, td) { white-space: normal; }
+.billing-history-table.has-agreed-values :is(td[data-label="Faturado"], td[data-label="Glosa"], td[data-label="Líquido"]) { white-space: nowrap; }
+.reports-table.has-agreed-values :is(th, td) { padding-inline: 7px; }
+.reports-table.has-agreed-values .reports-row-actions { flex-wrap: wrap; }
+.agreed-breakdown { min-width: 0; display: grid; gap: 10px; text-align: left; white-space: normal; }
+.agreed-breakdown-situation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: .86rem; }
+.agreed-breakdown ul { display: grid; gap: 0; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; list-style: none; background: var(--panel); }
+.agreed-breakdown li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: .88rem; }
+.agreed-breakdown li:first-child { border-top: 0; }
+.agreed-breakdown li > span { min-width: 0; overflow-wrap: anywhere; }
+.agreed-breakdown li small { margin-right: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.agreed-breakdown-math strong.agreed-breakdown-result { display: inline; white-space: nowrap; }
+.agreed-breakdown-math { margin-left: auto; font-variant-numeric: tabular-nums; }
+.agreed-breakdown dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.agreed-breakdown dt { color: var(--muted); font-size: .76rem; font-weight: 700; }
+.agreed-breakdown dd { margin: 2px 0 0; color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Aba "Pago x combinado" do Histórico (tabelas e cartões herdam billing-receivables.css). */
+/* Cinco filtros numa linha no desktop; o modelo tem os textos mais longos. */
+.agreed-filters { margin-top: 14px; }
+@media (min-width: 1240px) { .billing-filter-grid.agreed-filters { grid-template-columns: 1.3fr .95fr .95fr 1.15fr 1.1fr; } }
+.agreed-date-error { margin: 8px 0 0; color: var(--ink); font-size: .84rem; font-weight: 700; }
+.agreed-cards { margin-top: 16px; }
+.agreed-missing { display: grid; gap: 8px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--amber); border-radius: 10px; background: var(--panel); font-size: .88rem; }
+.agreed-missing > strong { display: flex; align-items: center; gap: 8px; }
+.agreed-missing ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.agreed-missing li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.agreed-missing li span { min-width: 0; overflow-wrap: anywhere; }
+.agreed-missing small, .agreed-missing p { margin: 0; color: var(--muted); }
+.agreed-missing a { justify-self: start; min-height: 32px; display: inline-flex; align-items: center; color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.billing-receivables-table td.agreed-not-compared { color: var(--muted); text-align: left; }
+.agreed-panel td .tone-badge { white-space: nowrap; }
+.agreed-panel .billing-receivables-table td { overflow-wrap: normal; }
+button.agreed-toggle { width: auto; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap; }
+button.agreed-toggle svg { transition: transform 180ms ease; }
+button.agreed-toggle svg.is-open { transform: rotate(180deg); }
+.billing-receivables-table tr.agreed-details-row > td { padding: 14px; background: color-mix(in srgb, var(--teal) 4%, transparent); }
+.agreed-panel .pagination-bar { margin-top: 10px; }
+
+@media (max-width: 760px) {
+  .agreed-strip { padding: 12px; }
+  .agreed-strip-values { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 0; }
+  .agreed-strip-values > div { padding: 0 10px; }
+  .agreed-strip-values dd { font-size: 1.02rem; }
+  .billing-workspace .billing-history-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .billing-workspace .billing-history-tabs button { min-width: 0; padding-inline: 4px; gap: 6px; font-size: .92rem; white-space: nowrap; }
+  /* Faturamento: a linha vira cartão em flex; o combinado fica depois do cirurgião, numa linha só. */
+  .billing-table-panel .billing-table td[data-label="Pago x combinado"] { order: 2; flex: 1 1 100%; }
+  /* Histórico: entre a data/status e os valores do mês. */
+  .billing-history-table.has-agreed-values td[data-label="Status"] { order: 4; }
+  .billing-history-table td[data-label="Pago x combinado"] { order: 5; flex: 1 1 100%; }
+  .billing-history-table tbody td[data-label="Pago x combinado"] .agreed-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .billing-table-panel .agreed-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .agreed-breakdown dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .billing-receivables-table tr.agreed-details-row > td { display: block; }
+  .billing-receivables-table :is(tr.agreed-details-row > td, td.agreed-not-compared)::before { display: none; }
+}
+@media (max-width: 360px) {
+  .agreed-panel .agreed-cards { grid-template-columns: minmax(0, 1fr); }
+  .agreed-panel td .tone-badge { padding-inline: 6px; font-size: .68rem; }
+  .billing-workspace .billing-history-tabs button { font-size: .86rem; }
+}
+/* Relatórios: no cartão, o combinado vem depois do convênio e do valor faturado. */
+@container reports-results (max-width: 899px) {
+  .reports-table.has-agreed-values tbody tr:not(.reports-details-row) > td[data-label="Pago x combinado"] { order: 6; flex: 1 1 100%; }
+  .reports-table.has-agreed-values .agreed-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+}
+@media (max-width: 520px) {
+  .agreed-panel .billing-filter-grid.agreed-filters { grid-template-columns: minmax(0, 1fr); }
+  .agreed-cards > :last-child { grid-column: 1 / -1; }
+}

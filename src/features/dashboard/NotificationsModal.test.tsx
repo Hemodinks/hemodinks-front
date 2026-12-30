@@ -1,18 +1,27 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { DashboardNotification } from '../../types';
 import { NotificationsModal } from './NotificationsModal';
 
+// Relógio fixo ao meio-dia local: com o relógio real, "30 horas atrás" cai em anteontem antes das 6h e "1 hora atrás"
+// em ontem logo após a meia-noite, e o CI (UTC) quebrava das 21h às 3h de Brasília. Só Date é falsificado (userEvent usa timers).
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 10, 12, 0, 0));
+});
+afterEach(() => { vi.useRealTimers(); });
+
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 const base = { pacienteId: 0, nomePaciente: '' };
-const notifications: DashboardNotification[] = [
+const buildNotifications = (): DashboardNotification[] => [
   { ...base, id: 1, tipo: 'NotificacaoAgenda', titulo: 'Reunião', mensagem: 'Amanhã às 8h.', autor: 'Dra. Ana', data: hoursAgo(1), dataLeitura: null },
   { ...base, id: 2, tipo: 'ObservacaoPaciente', titulo: 'Observacao do paciente', mensagem: 'Verificar dor.', pacienteId: 9, nomePaciente: 'Maria', data: hoursAgo(30), dataLeitura: '2026-12-01T10:00:00Z' },
   { ...base, id: 3, tipo: 'PagamentoPendente', titulo: 'Pagamento pendente', mensagem: 'Paciente José possui pagamento pendente.', pacienteId: 7, nomePaciente: 'José', data: hoursAgo(200) },
 ];
 
 it('filtra mensagens e pendências, agrupa por data e só marca "não lida" em mensagens', async () => {
+  const notifications = buildNotifications();
   const user = userEvent.setup();
   const onOpenAgenda = vi.fn();
   const onOpenObservation = vi.fn();

@@ -85,13 +85,13 @@ export function MonitoringPage({ session }: MonitoringPageProps) {
   return (
     <section className="monitoring-workspace" aria-labelledby="monitoring-title">
       <DataPanel className="options-panel">
-        <div className="options-panel-header">
+        <div className="options-panel-header" data-tour="monitoring-overview">
           <div>
             <span className="eyebrow">Logs de erro</span>
             <h2 id="monitoring-title">Monitoramento</h2>
             <p className="options-panel-hint">Diagnóstico técnico dos erros registrados na clínica. Clique em um erro para ver os detalhes.</p>
           </div>
-          <div className="options-panel-actions">
+          <div className="options-panel-actions" data-tour="monitoring-actions">
             <Button variant="danger-ghost" onClick={requestClear} disabled={loading || total === 0}>
               <Trash2 size={16} aria-hidden="true" />Limpar logs
             </Button>
@@ -104,7 +104,7 @@ export function MonitoringPage({ session }: MonitoringPageProps) {
         {error && <AlertMessage type="error" icon={<AlertTriangle size={17} />}>{error}</AlertMessage>}
         {success && <ToastMessage type="success" icon={<CheckCircle2 size={17} />}>{success}</ToastMessage>}
 
-        <div className="monitoring-list" aria-live="polite" aria-busy={loading}>
+        <div className="monitoring-list" data-tour="monitoring-list" aria-live="polite" aria-busy={loading}>
           {loading ? <p className="options-empty">Carregando erros...</p>
             : !error && result.items.length === 0 ? <div className="options-empty">
               <CheckCircle2 size={22} aria-hidden="true" />

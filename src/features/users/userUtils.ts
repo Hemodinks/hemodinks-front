@@ -72,12 +72,13 @@ export function validateUserForm(data: UserFormData, allowTeamProfile = false, a
     return `O nome deve ter no maximo ${MAX_NAME_LENGTH} caracteres.`;
   }
 
-  if (!isValidEmail(data.email)) {
+  // E-mail e telefone são opcionais; quando informados, precisam ser válidos.
+  if (data.email.trim() && !isValidEmail(data.email)) {
     return 'Informe um email valido.';
   }
 
   const hasPhone = data.telefone.replace(/\D/g, '').replace(/^55/, '').length > 0;
-  if ((!allowTeamProfile || data.perfilId !== TEAM_PROFILE_ID || hasPhone) && !isValidBrazilMobilePhone(data.telefone)) {
+  if (hasPhone && !isValidBrazilMobilePhone(data.telefone)) {
     return 'Informe um celular valido com DDD e 9 digitos.';
   }
 

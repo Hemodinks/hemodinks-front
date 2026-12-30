@@ -43,7 +43,7 @@
 }
 
 /* Cartão compacto: data e status; paciente e hospital; cirurgião, convênio e valor; Detalhes e PDF lado a lado. */
-@container reports-results (max-width: 760px) {
+@container reports-results (max-width: 899px) {
   .reports-table tbody tr:not(.reports-details-row) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 12px; border-radius: 10px; }
   .reports-table tbody tr:not(.reports-details-row) > td { display: block; width: auto; min-width: 0; padding: 0; border: 0 !important; font-size: .86rem; overflow-wrap: anywhere; }
   .reports-table tbody tr:not(.reports-details-row) > td::before { display: none; }

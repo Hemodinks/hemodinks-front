@@ -156,7 +156,8 @@ describe('App — privacidade e aceite jurídico', () => {
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeVisible();
-    expect(screen.getByText(/Última atualização:/).closest('p')).toHaveTextContent(version);
+    // #412: o texto do documento carrega sob demanda.
+    expect((await screen.findByText(/Última atualização:/)).closest('p')).toHaveTextContent(version);
     expect(api.listPublicClinics).not.toHaveBeenCalled();
     expect(api.getDashboardSummary).not.toHaveBeenCalled();
     expect(screen.getByRole('checkbox', { name: /Li e estou ciente/ })).toBeDisabled();

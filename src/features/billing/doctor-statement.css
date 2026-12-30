@@ -1,0 +1,22 @@
+/* Extrato do médico (#543 da API). Reaproveita os cartões e a tabela de "A receber"; acento pelas variáveis do Visual do sistema. */
+.statement-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.statement-head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.15rem; font-weight: 800; }
+.statement-head h3 svg { flex-shrink: 0; color: var(--teal); }
+.statement-panel .statement-filters { margin-top: 12px; }
+.statement-panel .empty-row { margin: 12px 0 0; }
+.statement-panel td .tone-badge { white-space: nowrap; }
+.statement-assists { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.statement-assists li { display: grid; gap: 2px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.statement-assists span { color: var(--muted); font-size: .84rem; }
+@media (min-width: 761px) {
+  .statement-panel .statement-doctor { grid-column: span 2; }
+}
+@media (max-width: 760px) {
+  /* Quinta aba: com número ímpar, a última ocupa a linha inteira. */
+  .billing-workspace .billing-history-tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .statement-panel .billing-filter-grid.statement-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .statement-panel .statement-doctor { grid-column: 1 / -1; }
+  .statement-head .statement-download { width: 100%; justify-content: center; }
+}

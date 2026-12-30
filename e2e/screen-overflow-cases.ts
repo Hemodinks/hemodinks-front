@@ -24,10 +24,19 @@ function longPatients() {
   }));
 }
 
-function longEvents() {
-  const today = new Date();
+// "Hoje" no fuso do navegador (a matriz responsiva usa America/Sao_Paulo), não no do Node: no CI o Node roda em UTC e,
+// das 21h à meia-noite de Brasília, a data UTC já é o dia seguinte e os eventos sumiriam do dia selecionado.
+function todayAt(hour: number, timeZone: string) {
+  const now = new Date();
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  const offset = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+    .formatToParts(now).find(part => part.type === 'timeZoneName')?.value.replace('GMT', '') || '+00:00';
+  return new Date(`${day}T${String(hour).padStart(2, '0')}:00:00${offset}`);
+}
+
+function longEvents(timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
   return Array.from({ length: 4 }, (_, index) => {
-    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 8 + index * 2, 0, 0);
+    const start = todayAt(8 + index * 2, timeZone);
     return {
       ...agendaEvent,
       id: 200 + index,
@@ -92,9 +101,9 @@ export function registerScreenOverflowCases() {
     await expectNoHorizontalScroll(page, 'formulário de paciente');
   });
 
-  test('responsive #163: agenda em mês, semana e lista sem rolagem horizontal com eventos longos', async ({ page }) => {
+  test('responsive #163: agenda em mês, semana e lista sem rolagem horizontal com eventos longos', async ({ page }, testInfo) => {
     const state = await mockApi(page);
-    state.events = longEvents();
+    state.events = longEvents(testInfo.project.use.timezoneId);
     await loginViaUi(page, '/agenda');
     const modes = page.getByRole('group', { name: 'Visualização da agenda' });
     await expect(page.getByRole('region', { name: 'Eventos da data selecionada' })).toContainText('Cirurgia cardíaca');
@@ -109,12 +118,80 @@ export function registerScreenOverflowCases() {
     await expectNoHorizontalScroll(page, 'agenda (lista)');
   });
 
+  test('responsive #163: lista da agenda separa o rótulo "Hoje" do contorno do dia (#450)', async ({ page }, testInfo) => {
+    const state = await mockApi(page);
+    state.events = longEvents(testInfo.project.use.timezoneId);
+    await loginViaUi(page, '/agenda');
+    await page.getByRole('group', { name: 'Visualização da agenda' }).getByRole('button', { name: 'Lista', exact: true }).click();
+    const list = page.getByRole('region', { name: 'Agenda em lista' });
+    const label = list.getByRole('heading', { name: 'Hoje', exact: true });
+    await expect(label).toBeVisible();
+    const today = list.locator('.agenda-period-day[aria-current="date"]');
+    const gap = await today.evaluate((button, heading) => {
+      const style = getComputedStyle(button);
+      const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      return button.getBoundingClientRect().top - outline - (heading as Element).getBoundingClientRect().bottom;
+    }, await label.elementHandle());
+    expect(gap, 'contorno do dia de hoje sobre o rótulo "Hoje"').toBeGreaterThanOrEqual(0);
+  });
+
   test('responsive #163: faturamento sem rolagem horizontal com dados longos', async ({ page }) => {
     const state = await mockApi(page);
     state.pacientes = longPatients();
     await loginViaUi(page, '/faturamento-medico');
     await expect(page.getByText(`${LONG_NAME} 1`).first()).toBeVisible();
     await expectNoHorizontalScroll(page, 'faturamento');
+  });
+
+  test('responsive #163: resumo do mês do histórico não corta rótulos nem valores (#446)', async ({ page }) => {
+    const state = await mockApi(page);
+    state.pacientes = Array.from({ length: 4 }, (_, index) => ({ ...paciente, id: 300 + index,
+      faturamento: { honorariosCirurgiao: 312456.78, valorGlosa: 23456.78 } }));
+    await loginViaUi(page, '/historico-faturamento');
+    await page.getByRole('button', { name: /Junho/ }).first().click();
+    const grid = page.locator('.billing-history-month-summary-grid').first();
+    await expect(grid.getByText('R$ 1.249.827,12')).toBeVisible();
+
+    const clipped = () => grid.evaluate(element => Array.from(element.querySelectorAll('small, strong')).filter(text => {
+      const card = text.closest('article')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const box = range.getBoundingClientRect();
+      return box.right > card.right - 2 || box.left < card.left;
+    }).map(text => text.textContent));
+    expect(await clipped()).toEqual([]);
+    if ((page.viewportSize()?.width ?? 1440) <= 430) {
+      await page.setViewportSize({ width: 320, height: 800 });
+      expect(await clipped(), '320 px').toEqual([]);
+    }
+  });
+
+  test('responsive #163: relatórios com valores na casa do milhão sem cortes e com ações visíveis (#448)', async ({ page }) => {
+    const state = await mockApi(page);
+    state.pacientes = longPatients().map(patient => ({ ...patient, faturamento: { honorariosCirurgiao: 1312456.78, valorGlosa: 23456.78 } }));
+    await loginViaUi(page, '/relatorios');
+    await expect(page.getByText('R$ 7.874.740,68')).toBeVisible();
+
+    const clippedValues = await page.locator('.billing-summary-card').evaluateAll(cards => cards.flatMap(card => {
+      const box = card.getBoundingClientRect();
+      if (!box.width) return [];
+      return Array.from(card.querySelectorAll('strong')).filter(value => {
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        const text = range.getBoundingClientRect();
+        return text.right > box.right - 2 || text.left < box.left;
+      }).map(value => value.textContent);
+    }));
+    expect(clippedValues, 'valor do resumo passa da borda do cartão').toEqual([]);
+
+    const wrap = page.locator('.reports-table-wrap');
+    const hiddenActions = await wrap.evaluate(element => {
+      const edge = element.getBoundingClientRect().right;
+      return Array.from(element.querySelectorAll('tbody td[data-label="Ações"] button'))
+        .filter(button => button.getBoundingClientRect().right > edge + 1).map(button => button.textContent?.trim());
+    });
+    expect(hiddenActions, 'Detalhes/PDF fora da área visível').toEqual([]);
+    await expectNoHorizontalScroll(page, 'relatórios');
   });
 
   test('responsive #163: configurações sem rolagem horizontal', async ({ page }) => {

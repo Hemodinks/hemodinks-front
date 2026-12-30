@@ -43,6 +43,9 @@
 .reports-export-xlsx { background: color-mix(in srgb, var(--action-success) var(--control-color-opacity), transparent); border-color: color-mix(in srgb, var(--action-success) 82%, black); }
 .reports-export-xlsx:hover { background: color-mix(in srgb, var(--action-success-hover) var(--control-color-opacity), transparent); }
 
+/* Indicadores (#448): cartões de no mínimo 180 px fora do celular (4 + 3), para valores na casa do milhão seguirem legíveis. */
+@media (min-width: 761px) { .reports-workspace .reports-summary-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
+
 /* Resultados em tabela com linha expansível. */
 .reports-results-panel { display: grid; gap: 14px; container: reports-results / inline-size; }
 .reports-table-wrap { position: relative; }
@@ -84,8 +87,9 @@
   .reports-pending-filter { grid-column: 1; }
 }
 
-/* Em áreas estreitas, cada linha vira um cartão (mesmos dados e ações). */
-@container reports-results (max-width: 760px) {
+/* Em áreas estreitas, cada linha vira um cartão (mesmos dados e ações). Abaixo de 900 px a tabela (min-width 900px)
+   rolava para o lado e escondia Detalhes e PDF no notebook (#448). */
+@container reports-results (max-width: 899px) {
   .reports-table-wrap { overflow: visible; border: 0; }
   .reports-table { display: block; min-width: 0; }
   .reports-table thead { display: none; }

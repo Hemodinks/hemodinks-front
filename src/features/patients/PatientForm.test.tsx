@@ -1,12 +1,17 @@
 import { useState, type ComponentProps } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render as renderBase, screen, waitFor, within, type RenderOptions } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { basePaciente } from '../../test/appTestData';
 import { PatientForm } from './PatientForm';
 import { getPacienteFormData } from './patientUtils';
 import type { PacienteFormData } from '../../types';
+
+// #517: a seção financeira busca os motivos de glosa com react-query; todo render ganha um QueryClient.
+const render = (ui: React.ReactElement, options?: RenderOptions) => renderBase(ui, {
+  wrapper: ({ children }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>, ...options,
+});
 
 // A aba da trilha tem testes próprios; aqui só a troca de abas.
 vi.mock('./form/PatientAuditSection', () => ({ PatientAuditSection: () => <p>Conteúdo da trilha</p> }));
@@ -110,13 +115,13 @@ describe('PatientForm: permissões e operações em andamento', () => {
 describe('PatientForm: data da consolidação pendente', () => {
   const forbidden = 'Não é permitido apagar a data de uma cirurgia já consolidada. Corrija o ano da data da consolidação para um valor entre 2025 e 2027.';
 
-  it('exibe em toast o bloqueio de apagar a data e mantém outros erros como alerta', () => {
+  it('exibe em toast o bloqueio de apagar a data e mantém como alerta o erro sem campo na ficha', () => {
     const view = render(<PatientForm {...props({ pacienteFormError: forbidden })} />);
     const toast = screen.getByRole('alert');
     expect(toast).toHaveTextContent(forbidden);
     expect(toast).toHaveClass('toast-message');
 
-    view.rerender(<PatientForm {...props({ pacienteFormError: 'Selecione um hospital.' })} />);
+    view.rerender(<PatientForm {...props({ pacienteFormError: 'Não foi possível salvar o paciente.' })} />);
     expect(screen.getByRole('alert')).not.toHaveClass('toast-message');
   });
 
@@ -140,6 +145,42 @@ describe('PatientForm: data da consolidação pendente', () => {
   });
 });
 
+describe('PatientForm: erro ao salvar leva ao campo', () => {
+  it.each([
+    ['Selecione um hospital.', 'Hospital'],
+    ['Informe o fornecedor de OPME: a clínica exige esse dado para salvar o paciente.', 'Fornecedor OPME'],
+    ['Selecione um cirurgião ou ao menos um médico auxiliar.', 'Cirurgião'],
+  ])('"%s": foca e destaca "%s", com a mensagem logo abaixo do campo', async (message, label) => {
+    const user = userEvent.setup();
+    render(<PatientForm {...props({ pacienteFormError: message })} />);
+    const field = screen.getByLabelText(label, { exact: true });
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field.closest('.patient-form-slot')).toHaveClass('patient-field-attention');
+    const hint = screen.getByRole('alert');
+    expect(hint).toHaveClass('patient-field-attention-message');
+    expect(hint).toHaveTextContent(message);
+    expect(field.closest('.patient-form-slot')).toContainElement(hint);
+    expect(field).toHaveAccessibleDescription(message);
+
+    await user.type(field, 'x');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(field.closest('.patient-form-slot')).not.toHaveClass('patient-field-attention');
+    expect(field).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('procedimento faltando: foca o botão de selecionar procedimentos', async () => {
+    render(<PatientForm {...props({ pacienteFormError: 'Selecione ao menos um procedimento.' })} />);
+    const button = document.querySelector<HTMLElement>('.procedure-select-button');
+    await waitFor(() => expect(button).toHaveFocus());
+  });
+
+  it('ficha somente leitura: sem campo editável, a mensagem fica no rodapé', async () => {
+    render(<PatientForm {...props({ pacienteFormError: 'Selecione um cirurgião ou ao menos um médico auxiliar.', patientReadOnly: true })} />);
+    await waitFor(() => expect(screen.getByRole('alert')).not.toHaveClass('patient-field-attention-message'));
+  });
+});
+
 describe('issue174: opcoes da equipe', () => {
   it('oferece principal como auxiliar e nao oferece auxiliar repetido', async () => {
     const input = props();
@@ -156,7 +197,7 @@ describe('issue174: opcoes da equipe', () => {
 });
 
 describe('PatientForm: trilha de auditoria (#315)', () => {
-  const withQuery = (ui: React.ReactElement) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+  const withQuery = (ui: React.ReactElement) => renderBase(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
   it('mostra a aba só para quem pode ver a auditoria e só em paciente já cadastrado', () => {
     const view = withQuery(<PatientForm {...props({ canViewAudit: true })} />);

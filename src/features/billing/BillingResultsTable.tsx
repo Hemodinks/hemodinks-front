@@ -6,11 +6,15 @@ import { pluralize } from '../../shared/utils/pluralize';
 import { BillingMobileSort } from './BillingMobileSort';
 import { CHECKLIST_COUNT_DESCRIPTION } from './BillingPendingItemsModal';
 import type { BillingSortField } from './billingPageUtils';
+import { AgreedValueCell } from './AgreedValueParts';
+import type { AgreedValues } from './useAgreedValues';
 import type { BillingRecord } from './billingTypes';
 
 type Props = {
   records: BillingRecord[];
   totalRecords: number;
+  /** #541: coluna "Pago x combinado", só para quem vê valores negociados. */
+  agreedValues?: AgreedValues;
   isPending: boolean;
   sortBy: BillingSortField;
   sortDirection: 'asc' | 'desc';
@@ -25,21 +29,21 @@ type Props = {
   onOpenChecklist: (record: BillingRecord) => void;
 };
 
-const COLUMN_COUNT = 6;
-
 // Resumo e Visualizar numa coluna "Ações"; anexos e pendências do checklist viram selos junto ao nome, só quando existem.
 export function BillingResultsTable(props: Props) {
   const header = (field: BillingSortField, label: string) => (
     <SortableTableHeader field={field} label={label} activeField={props.sortBy} direction={props.sortDirection} onSortChange={props.onSortChange} />
   );
+  const agreedValues = props.agreedValues?.allowed ? props.agreedValues : null;
+  const COLUMN_COUNT = agreedValues ? 7 : 6;
   return <>
     <BillingMobileSort sortBy={props.sortBy} sortDirection={props.sortDirection} onSortChange={props.onSortChange} />
     <div className="table-wrap billing-table-wrap">
-      <table className="billing-table">
+      <table className={`billing-table ${agreedValues ? 'has-agreed-values' : ''}`.trim()}>
         <thead>
           <tr>
             {header('patient', 'Paciente')}{header('doctor', 'Cirurgião')}{header('status', 'Status')}
-            {header('paymentDate', 'Data do pagamento')}<th>Tipo de cirurgia</th><th className="billing-actions-col">Ações</th>
+            {header('paymentDate', 'Data do pagamento')}{agreedValues && <th>Pago x combinado</th>}<th>Tipo de cirurgia</th><th className="billing-actions-col">Ações</th>
           </tr>
         </thead>
         <tbody>
@@ -66,6 +70,7 @@ export function BillingResultsTable(props: Props) {
                 <span className={`status-pill ${record.status === 'paid' ? 'ok' : record.status === 'pending' ? 'warning' : 'inactive'}`}>{record.statusLabel}</span>
               </td>
               <td data-label="Data do pagamento">{record.paymentDateLabel === '-' ? <span className="billing-date-missing">Não informada</span> : record.paymentDateLabel}</td>
+              {agreedValues && <td data-label="Pago x combinado"><AgreedValueCell values={agreedValues} patientId={record.id} /></td>}
               <td data-label="Tipo de cirurgia">{getSurgeryTypeLabel(record.paciente.tipoCirurgia)}</td>
               <td data-label="Ações">
                 <div className="row-actions billing-row-actions">

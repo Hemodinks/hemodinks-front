@@ -111,6 +111,11 @@
   content: 'Clique aqui';
 }
 
+/* Botão só com ícone não tem espaço para o selo; o contorno e o balão já indicam a ação. */
+.icon-button.tutorial-target-action.driver-active-element::after {
+  content: none;
+}
+
 .tutorial-notice {
   position: fixed;
   right: 20px;

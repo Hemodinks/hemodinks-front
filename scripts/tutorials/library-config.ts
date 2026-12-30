@@ -13,7 +13,8 @@ export const TUTORIAL_MEDIA = {
   'user-access': { slug: 'usuarios-perfis', category: 'Acessos', title: 'Usuários e perfis de acesso' },
   'clinic-switch': { slug: 'troca-clinica', category: 'Plataforma', title: 'Troca de clínica' },
   'agenda-notifications': { slug: 'agenda-notificacoes', category: 'Agenda', title: 'Agenda e notificações' },
-} satisfies Record<TutorialId, { slug: string; category: string; title: string }>;
+} satisfies Partial<Record<TutorialId, { slug: string; category: string; title: string }>>;
 
-export const TUTORIAL_IDS = Object.keys(TUTORIAL_MEDIA) as TutorialId[];
+// Tutoriais sem vídeo (só guiados) ficam fora da gravação.
+export const TUTORIAL_IDS = Object.keys(TUTORIAL_MEDIA) as Array<keyof typeof TUTORIAL_MEDIA>;
 export const PENDING_TUTORIAL_IDS = TUTORIAL_IDS.filter((id) => id !== 'reports-analytics');

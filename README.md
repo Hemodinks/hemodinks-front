@@ -50,9 +50,8 @@ Em ambiente publicado, o front conversa com a base configurada em `VITE_API_URL`
 ## Requisitos
 
 - Node.js 22
-- npm 10.9 (o do Node 22 e do CI; fixado em `packageManager`). Com npm 11 o install avisa (`EBADDEVENGINES`) e
-  reescreve o `package-lock.json` de um jeito que o `npm ci` do CI rejeita: ao mexer em dependencias, use
-  `npx npm@10.9.11 install`.
+- npm 11.14 (fixado em `packageManager`; desde a #405 o CI instala essa mesma versão depois do `setup-node`).
+  Com outra versão maior o install avisa (`EBADDEVENGINES`); ao mexer em dependências, use o npm do `packageManager`.
 - Chromium do Playwright para E2E e auditoria de acessibilidade
 
 Bootstrap em maquina nova:
@@ -146,13 +145,14 @@ O Vite sobe em `http://localhost:5173` com `--host 0.0.0.0`.
 | `/usuarios` | listagem e cadastro de usuarios (`/usuarios/novo`, `/usuarios/<id>`) |
 | `/meu-cadastro` | autoatendimento do medico ou paciente |
 | `/pacientes` | pacientes/cirurgias: listagem, cadastro (`/pacientes/novo`, `/pacientes/<id>`), observacoes, filtros (tipo e status da cirurgia) e exportacoes |
+| `/auditoria-pacientes` | auditoria de pacientes (Administrador e SuperAdministrador) |
 | `/faturamento-medico` | leitura financeira consolidada a partir dos pacientes |
-| `/historico-faturamento` | histórico mensal, destaques trimestrais, gráficos e arquivos de faturamento |
+| `/historico-faturamento` | histórico mensal, destaques trimestrais, gráficos, arquivos, aba "A receber" (#516) aba "Pago x combinado" (#541 da API) e aba "Extrato" (#543 da API) |
 | `/relatorios` | relatorios analiticos com filtros e exportacao PDF/XLSX |
 | `/tutoriais-interativos` | biblioteca de videos e missoes guiadas |
 | `/grupos-medicos` | grupos de medicos usados em notificacoes da agenda (`/grupos-medicos/novo`, `/grupos-medicos/<id>`) |
 | `/agenda` | agenda e notificacoes internas |
-| `/opcoes` (alias `/configuracoes`) | configurações da conta e monitoramento técnico de erros |
+| `/opcoes` (alias `/configuracoes`) | configurações da conta e monitoramento técnico de erros; `?aba=convenios` (Administrador/SuperAdministrador) define como calcular o valor combinado, o percentual e os preços negociados por convênio (#541 da API) e os dias para recurso de glosa; o grupo Clínica de Configurações define as regras de pendências antes da cirurgia |
 | `/clinicas` | SuperAdministrador: CRUD, identidade visual, troca de clinica e painel de usuarios online (sessoes ativas de todas as clinicas); Administrador: a propria clinica e suas equipes |
 
 ## Perfis e acesso
@@ -184,6 +184,10 @@ O front e apenas UX: a autorizacao e da API (matriz completa em `hemodinks-api/d
 - relatorios analiticos com filtros combinados
 - faturamento medico derivado dos dados de pacientes e procedimentos
 - histórico de faturamento por data de atendimento, com dashboard trimestral, gráfico de barras mensal e barra de participação por trimestre (o trimestre em andamento aparece como parcial)
+- aba "A receber" no histórico (#516): valor consolidado e não pago por faixa de dias desde a consolidação, por convênio, e previsão de entrada pelo prazo médio de pagamento de cada convênio nos últimos 12 meses
+- extrato mensal do médico (#543 da API): faturado, pago, glosado e a receber das cirurgias do mês, com PDF; participações como auxiliar à parte, sem valores; o médico só vê o próprio
+- pago x combinado (#541 da API): compara o valor pago com o preço negociado com o convênio em Faturamento, Histórico e Relatórios (tela, PDF e XLSX), sempre com o modelo de cálculo usado; filtros por situação e por modelo; a Equipe não vê valores negociados
+- carta de recurso de glosa (#542 da API): na ficha do paciente, gera o PDF com os dados da cirurgia e a justificativa do motivo (textos da clínica em Opções → Convênios), montado no navegador e sem cópia guardada; marcar como enviado preenche a data de envio do recurso
 - destaques verde/vermelho para maior e menor faturamento de cada trimestre e composição financeira no accordion mensal
 - tooltips acessíveis nos gráficos e arquivos vinculados por ano/mês
 - grupos medicos usados como destinatarios de notificacao
@@ -303,7 +307,8 @@ Producao: Azure Static Web Apps (deploy pelo CI na `main`). Homologacao: Vercel 
 
 ## Tutoriais interativos
 
-Existem 12 missoes em `src/features/tutorials/configs/` (login e clinica, cadastro de clinica, equipe e identificacao,
+Existem 15 missoes em `src/features/tutorials/configs/` (login e clinica, cadastro de clinica, equipe e identificacao,
 cadastro de paciente, cirurgia, gestao de faturamento, relatorios, exportacao, pesquisa Full-Text, usuarios e perfis,
-troca de clinica, agenda e notificacoes), acessiveis em `/tutoriais-interativos` e pela ajuda contextual. Autoria,
+troca de clinica, agenda e notificacoes; e, so guiadas, sem video: a receber, pago x combinado e regras e precos dos
+convenios), acessiveis em `/tutoriais-interativos` e pela ajuda contextual. Autoria,
 narracao (Azure Speech/Piper), gravacao e publicacao dos videos estao em [TUTORIALS.md](./TUTORIALS.md).

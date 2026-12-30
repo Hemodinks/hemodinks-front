@@ -72,6 +72,15 @@
   background: #09090b;
 }
 
+/* Tutorial só guiado: passo a passo escrito no lugar do vídeo. */
+.tutorial-guide { display: grid; align-content: start; gap: 14px; margin: 0; padding: 22px 24px; list-style: none; counter-reset: guide; border-right: 1px solid var(--line); }
+.tutorial-guide li { position: relative; display: grid; gap: 3px; min-height: 30px; padding-left: 44px; counter-increment: guide; }
+.tutorial-guide li::before { content: counter(guide); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--teal);
+  border-radius: 50%; color: var(--ink); background: color-mix(in srgb, var(--teal) 14%, var(--panel)); font-weight: 800; }
+.tutorial-guide span { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.tutorial-gallery-guide { display: grid; place-items: center; aspect-ratio: 16 / 9; color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, var(--panel)); }
+:root[data-color-style="neutral"] :is(.tutorial-gallery-guide, .tutorial-guide li::before) { background: var(--soft); }
+
 .tutorial-player-info {
   display: flex;
   flex-direction: column;
@@ -192,11 +201,13 @@
 
 @media (max-width: 1100px) {
   .tutorial-player { grid-template-columns: minmax(0, 1fr); }
+  .tutorial-guide { border-right: 0; border-bottom: 1px solid var(--line); }
   .tutorial-playback-rate { margin-top: 0; }
 }
 
 @media (max-width: 760px) {
   .tutorials-library-header,
+  .tutorial-guide,
   .tutorial-player-info { padding: 16px; }
   .tutorial-gallery { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
 }

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { AuthSession } from '../../types';
 import { createEmptyBillingFilters, filterBillingRecords, summarizeBillingRecords } from '../billing/billingUtils';
+import { useAgreedValues } from '../billing/useAgreedValues';
 import { loadReportData } from './reportData';
 import {
   emptyReportFilters,
@@ -32,6 +33,8 @@ export function useReportsPage({ session, companyName, isMedical }: Options) {
     staleTime: 30 * 1000,
   });
 
+  const agreedValues = useAgreedValues(session, appliedFilters.modeloCalculo);
+
   const scopedRecords = useMemo(() => {
     const data = query.data;
     if (!data) return [];
@@ -44,8 +47,9 @@ export function useReportsPage({ session, companyName, isMedical }: Options) {
         currentMedicalUserName: session.user.nome,
       },
     );
-    return enrichReportRecords(billingScope, data.medicalGroups, data.teams);
-  }, [isMedical, query.data, session.user.id, session.user.nome]);
+    return enrichReportRecords(billingScope, data.medicalGroups, data.teams)
+      .map((record) => ({ ...record, agreed: agreedValues.byPatient.get(record.id) }));
+  }, [agreedValues.byPatient, isMedical, query.data, session.user.id, session.user.nome]);
 
   const records = useMemo(
     () => filterReportRecords(scopedRecords, appliedFilters),
@@ -61,7 +65,7 @@ export function useReportsPage({ session, companyName, isMedical }: Options) {
   const visibleStart = records.length ? (visiblePage - 1) * REPORT_PAGE_SIZE + 1 : 0;
   const visibleEnd = Math.min(visiblePage * REPORT_PAGE_SIZE, records.length);
   const visibleRecords = records.slice(visibleStart ? visibleStart - 1 : 0, visibleEnd);
-  const reportExport = useReportExport(records, companyName, session.token, appliedFilters, query.isFetching || query.isError);
+  const reportExport = useReportExport(records, companyName, session.token, appliedFilters, query.isFetching || query.isError || agreedValues.isFetching, agreedValues);
 
   // #292: página além do total volta para a última, na própria renderização.
   const [pagesFor, setPagesFor] = useState(totalPages);
@@ -107,11 +111,12 @@ export function useReportsPage({ session, companyName, isMedical }: Options) {
     totalPages,
     visibleStart,
     visibleEnd,
-    isPending: query.isPending,
-    isFetching: query.isFetching,
+    agreedValues,
+    isPending: query.isPending || (Boolean(appliedFilters.situacaoCombinado) && agreedValues.isPending),
+    isFetching: query.isFetching || agreedValues.isFetching,
     queryError: query.error,
     unavailableCatalogs: query.data?.unavailableCatalogs ?? [],
-    refresh: () => void query.refetch(),
+    refresh: () => { void query.refetch(); agreedValues.refetch(); },
     applyFilters,
     clearFilters,
     removeAppliedFilter,

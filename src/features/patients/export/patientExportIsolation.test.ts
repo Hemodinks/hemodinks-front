@@ -24,7 +24,7 @@ vi.mock('../../../shared/export/reportIdentity', async (original) => ({
 }));
 vi.mock('../../../shared/utils/downloadFile', () => ({ downloadBlob: vi.fn() }));
 
-const identity: ReportIdentity = { clinicName: 'Clínica A', title: 'Pacientes', generatedAt: new Date(),
+const identity: ReportIdentity = { clinicName: 'Clínica A', title: 'Pacientes', generatedAt: new Date('2026-12-10T12:00:00'),
   primaryColor: '#14877D', contextLines: [], logo: null };
 
 describe('isolamento de exportações de pacientes', () => {

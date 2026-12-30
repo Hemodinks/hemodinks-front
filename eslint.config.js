@@ -27,4 +27,16 @@ export default defineConfig(
       'jsx-a11y/label-has-associated-control': ['error', { depth: 3 }],
     },
   },
+  {
+    // #482: "hoje" tirado do relógio real quebrava o CI (UTC) à noite. Em teste, use data fixa ou
+    // vi.setSystemTime; se o dia não importa (ou é local dos dois lados), eslint-disable-next-line com o motivo.
+    // Date.now() para expiração (agora + N minutos) continua livre: não depende de dia nem de fuso.
+    files: ['src/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+        message: 'Teste não deve depender do dia de hoje: use data fixa ou vi.setSystemTime (ou eslint-disable-next-line com o motivo).',
+      }],
+    },
+  },
 );

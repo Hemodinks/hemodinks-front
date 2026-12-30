@@ -38,6 +38,16 @@ export async function mockApi(page: Page, loginSession = session, options: {
       ? { preferences: true, analytics: false }
       : options.privacyPreference,
     privacyPreferencePayload: null as Payload | null,
+    // #519: regras de pendências antes da cirurgia (Opções → Configurações → Clínica).
+    pendenciasCirurgia: { dias: 7, exigirOpme: false, exigirDocumento: false },
+    pendenciasCirurgiaPayload: null as Payload | null,
+    // #417: modelos de mensagem do WhatsApp da clínica e registros do link (sem texto).
+    mensagensWhatsapp: {
+      preOperatorio: 'Olá, {primeiroNome}! Sua cirurgia está marcada para {data} às {hora}, no {hospital}.',
+      posOperatorio: 'Olá, {primeiroNome}! Esperamos que sua recuperação esteja tranquila.',
+      lembreteConsulta: 'Olá, {primeiroNome}! Lembrete da sua consulta em {data} às {hora}, no {hospital}.',
+    },
+    whatsappRegistros: [] as number[],
     clinic: {
       id: 1,
       nome: 'Clínica Hemodinks',
@@ -210,6 +220,25 @@ export async function mockApi(page: Page, loginSession = session, options: {
       });
     }
 
+    if (path === '/api/mensagens-whatsapp') {
+      if (method === 'PUT') state.mensagensWhatsapp = request.postDataJSON() as typeof state.mensagensWhatsapp;
+      return route.fulfill({ json: state.mensagensWhatsapp });
+    }
+
+    const whatsappMatch = path.match(/^\/api\/pacientes\/(\d+)\/whatsapp$/);
+    if (whatsappMatch && method === 'POST') {
+      state.whatsappRegistros.push(Number(whatsappMatch[1]));
+      return route.fulfill({ status: 204, body: '' });
+    }
+
+    if (path === '/api/pendencias-cirurgia/configuracao') {
+      if (method === 'PUT') {
+        state.pendenciasCirurgiaPayload = request.postDataJSON() as Payload;
+        state.pendenciasCirurgia = state.pendenciasCirurgiaPayload as typeof state.pendenciasCirurgia;
+      }
+      return route.fulfill({ json: state.pendenciasCirurgia });
+    }
+
     if (path === '/api/dashboard/notifications') {
       return route.fulfill({ json: [] });
     }
@@ -323,6 +352,23 @@ export async function mockApi(page: Page, loginSession = session, options: {
         ativa: true,
         membros: [{ userId: 1, nome: 'Dra. Ana', email: 'ana@hemodinks.com', perfilId: 2, operadorId: 1, operadorAtivo: true, possuiPin: false, precisaTrocarPin: false }],
       }] });
+    }
+
+    // #541: sem preços cadastrados, nenhuma cirurgia é comparada.
+    if (path === '/api/convenios-procedimentos-precos/') return route.fulfill({ json: [] });
+    // Monitoramento vazio: os tutoriais de Opções abrem direto na seção (antes a página ficava em Configurações).
+    if (path === '/api/monitoramento/erros' && method === 'GET') return route.fulfill({ json: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 } });
+    if (path === '/api/platform/uso-sistema' && method === 'GET') return route.fulfill({ json: {
+      inicio: '2026-11-30', fim: '2026-12-29', inicioAnterior: null, fimAnterior: null, clinicaId: null, hoje: '2026-12-29', retencaoMeses: 12,
+      primeiroRegistro: null, total: 0, totalAnterior: 0, itens: [], porDia: [], clinicas: [],
+    } });
+
+    if (path === '/api/faturamentos-medicos/pago-x-combinado') {
+      return route.fulfill({ json: { modelo: 'percentual-por-convenio', modeloPadrao: 'percentual-por-convenio', percentualPadrao: 50, convenios: [], itens: [],
+        total: { comparadas: 0, abaixoDoCombinado: 0, semPreco: 0, semValorPago: 0, emAberto: 0, combinado: 0, pago: 0, explicadoPorGlosa: 0, semExplicacao: 0, pagoAMais: 0 } } });
+    }
+    if (path === '/api/faturamentos-medicos/pago-x-combinado/configuracao') {
+      return route.fulfill({ json: { modelo: 'percentual-por-convenio', percentualPadrao: 50, convenios: [] } });
     }
 
     if (path === '/api/grupos-medicos/medicos') {

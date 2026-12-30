@@ -5,6 +5,7 @@ import type { PatientListProps } from './patientListTypes';
 type Props = Pick<PatientListProps, 'sortBy' | 'sortDirection' | 'onSortChange'>;
 
 const options: [string, string][] = [
+  ['cadastro', 'Ordem de cadastro'],
   ['nome', 'Paciente'],
   ['data', 'Data da solicitação'],
   ['dataAtendimento', 'Data da consolidação'],

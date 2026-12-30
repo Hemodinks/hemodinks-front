@@ -9,6 +9,7 @@ import { getErrorMessage } from '../../shared/utils/formatters';
 import { SUPPORT_HOURS } from '../../shared/support';
 import type { AuthSession } from '../../types';
 import './support-message.css';
+import { trackUsage } from '../usage/usageTracker';
 
 const TYPES: { value: SupportMessageType; label: string; icon: typeof CircleHelp }[] = [
   { value: 'duvida', label: 'Dúvida', icon: CircleHelp },
@@ -76,6 +77,7 @@ export function SupportMessageDialog({ session, onClose }: Props) {
     setSending(true);
     try {
       await sendSupportMessage({ tipo, assunto: subject, mensagem: body, anexos }, session.token);
+      trackUsage('acao:mensagem-suporte');
       setSent(true);
     } catch (caught) {
       setError(caught instanceof ApiError && caught.status === 429

@@ -9,11 +9,14 @@ import { weatherKind } from './WeatherArt';
 import { alertShortWindow, alertTiming, formatDuration, headlineAlert } from './weatherAlerts';
 import type { AlertaClima } from '../../services/weatherService';
 
-vi.mock('../../services/weatherService', () => ({ getClimaMunicipios: vi.fn(), getClimaPrevisao: vi.fn(), getClimaAlertas: vi.fn() }));
+vi.mock('../../services/weatherService', () => ({
+  getClimaMunicipios: vi.fn(), getClimaPrevisao: vi.fn(), getClimaAlertas: vi.fn(), getClimaCondicaoAtual: vi.fn(),
+}));
 const privacy = vi.hoisted(() => ({ preferences: true }));
 vi.mock('../privacy/ConsentProvider', () => ({ useConsent: () => ({ consent: { preferences: privacy.preferences } }) }));
 
 const STORAGE_KEY = 'hemodinks.weather';
+// eslint-disable-next-line no-restricted-syntax -- dia local dos dois lados (teste e componente no mesmo fuso)
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const forecast = () => ({
   codigo: 3170206, municipio: 'Uberlândia', uf: 'MG', fonte: 'INMET',
@@ -58,9 +61,41 @@ describe('clima no Painel inicial', () => {
     expect(card).toHaveTextContent('mín 20°');
     expect(card).toHaveTextContent('55% a 95%');
     expect(card).toHaveTextContent('Amanhã');
-    expect(card).toHaveTextContent('Fonte: INMET');
+    expect(card).toHaveTextContent('Previsão: INMET');
+    expect(card).not.toHaveTextContent('agora');
     expect(card.querySelector('svg.weather-art.is-cloudy')).not.toBeNull();
     expect(services.getClimaPrevisao).toHaveBeenCalledWith('t', 3170206);
+  });
+
+  it('com medição recente, destaca a temperatura de agora e deixa a previsão embaixo', async () => {
+    storeCity();
+    vi.mocked(services.getClimaPrevisao).mockResolvedValue(forecast());
+    const medidoEm = new Date(Date.now() - 30 * 60_000).toISOString();
+    vi.mocked(services.getClimaCondicaoAtual).mockResolvedValue({ codigo: 3170206, fonte: 'aeroporto', estacao: 'SBUL', local: 'Uberlandia',
+      distanciaKm: 8.2, medidoEm, temperatura: 32.4, umidade: 41 });
+    mount(<DashboardWeather token="t" />);
+    const card = await screen.findByRole('complementary', { name: 'Clima em Uberlândia, MG' });
+    await waitFor(() => expect(card).toHaveTextContent('32°agora'));
+    expect(card).toHaveTextContent('máx 31° · mín 20° previstas');
+    expect(card).toHaveTextContent('Agora: aeroporto de Uberlandia (SBUL), medido às');
+    expect(card).toHaveTextContent('Previsão: INMET');
+    expect(services.getClimaCondicaoAtual).toHaveBeenCalledWith('t', 3170206);
+  });
+
+  it.each([
+    ['medição com mais de 2 horas', () => Promise.resolve({ codigo: 3170206, fonte: 'inmet' as const, estacao: 'A507', local: 'Uberlandia',
+      distanciaKm: 3, medidoEm: new Date(Date.now() - 3 * 60 * 60_000).toISOString(), temperatura: 25, umidade: null })],
+    ['sem medição (404)', () => Promise.reject(new Error('Sem medição recente perto deste município.'))],
+  ])('com %s, mostra só a previsão', async (_caso, resposta) => {
+    storeCity();
+    vi.mocked(services.getClimaPrevisao).mockResolvedValue(forecast());
+    vi.mocked(services.getClimaCondicaoAtual).mockImplementation(resposta);
+    mount(<DashboardWeather token="t" />);
+    const card = await screen.findByRole('complementary', { name: 'Clima em Uberlândia, MG' });
+    await waitFor(() => expect(card).toHaveTextContent('31°máx'));
+    await waitFor(() => expect(services.getClimaCondicaoAtual).toHaveBeenCalled());
+    expect(card).not.toHaveTextContent('agora');
+    expect(card).not.toHaveTextContent('25°');
   });
 
   it('desligado em Opções, não aparece nem consulta a API', () => {
@@ -127,8 +162,14 @@ describe('clima no Painel inicial', () => {
     expect(formatDuration(45 * 60_000)).toBe('45min');
     expect(formatDuration((9 * 60 + 59) * 60_000)).toBe('9h 59min');
     expect(formatDuration(48 * 3_600_000)).toBe('2 dias');
-    expect(headlineAlert([ativoLeve, futuro, ativoGrave], now)?.id).toBe('b');
+    expect(headlineAlert([ativoLeve, ativoGrave], now)?.id).toBe('b');
+    // Mais grave começando nas próximas 24 h passa à frente do que está em vigor.
+    expect(headlineAlert([ativoLeve, futuro, ativoGrave], now)?.id).toBe('c');
     expect(headlineAlert([futuro], now)?.id).toBe('c');
+    // Só se for mais grave e começar em até 24 h.
+    const futuroIgual = alert('d', 2, at(4, 0), at(4, 23, 59));
+    const futuroDistante = alert('e', 3, at(5, 0), at(5, 23, 59));
+    expect(headlineAlert([ativoGrave, futuroIgual, futuroDistante], now)?.id).toBe('b');
     expect(alertShortWindow(ativoLeve, now)).toBe('até 23h59');
     expect(alertShortWindow(ativoGrave, now)).toBe('até amanhã 09h00');
     expect(alertTiming(ativoLeve, now)).toBe('termina em 9h 59min');
@@ -146,6 +187,8 @@ describe('clima no Painel inicial', () => {
 
     const strip = await screen.findByRole('button', { name: /Alerta: Tempestade/ });
     expect(strip).toHaveTextContent('Perigo Potencial');
+    // A máxima é do período previsto, não a temperatura de agora.
+    expect(screen.getByRole('complementary', { name: 'Clima em Uberlândia, MG' })).toHaveTextContent(/Previsão para esta (manhã|tarde|noite)/);
     expect(services.getClimaAlertas).toHaveBeenCalledWith('t', 3170206);
 
     fireEvent.click(screen.getByRole('button', { name: /Ver previsão completa/ }));

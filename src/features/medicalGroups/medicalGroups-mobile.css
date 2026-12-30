@@ -84,6 +84,8 @@
   .medical-group-actions button, .medical-group-actions .primary-action { min-width: 0; width: 100%; padding-inline: 8px; white-space: nowrap; }
   .medical-group-actions .primary-action { color: var(--ink); border: 1px solid color-mix(in srgb, var(--action-primary) 82%, black);
     background: color-mix(in srgb, var(--action-primary) 16%, var(--background)); box-shadow: none; }
+  /* #454: "Cadastrar grupo médico" não cabia em uma linha em 320 px; quebra centralizado em vez de passar da borda. */
+  .medical-group-actions .primary-action { white-space: normal; line-height: 1.15; text-align: center; }
 }
 
 :root[data-color-style="neutral"] .medical-groups-panel .table-tools .medical-groups-new,

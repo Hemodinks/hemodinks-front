@@ -1,5 +1,6 @@
 import type { Alignment, Side } from 'driver.js';
 import type { AppView } from '../../appTypes';
+import type { OptionsSectionId } from '../settings/optionsSections';
 
 export type TutorialStepAction = 'continue' | 'click';
 
@@ -27,6 +28,8 @@ export type TutorialStep = {
   interaction?: TutorialInteraction;
   side?: Side;
   align?: Alignment;
+  // Área que só aparece depois de carregar dados (ex.: ficha aberta na etapa anterior). Padrão: 1,5 s.
+  waitMs?: number;
 };
 
 export type TutorialConfig = {
@@ -36,5 +39,7 @@ export type TutorialConfig = {
   description: string;
   version?: number;
   preflightAllTargets?: boolean;
+  // Tutoriais de Opções: a seção (?aba=) em que começam. O app abre a seção antes do primeiro passo.
+  settingsSection?: OptionsSectionId;
   steps: TutorialStep[];
 };

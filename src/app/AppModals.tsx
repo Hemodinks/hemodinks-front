@@ -14,6 +14,7 @@ import {
 
 type AppModalsProps = {
   session: AuthSession;
+  companyName: string;
   usersDomain: UsersDomainState;
   patientsDomain: PatientsDomainState;
   isAdmin: boolean;
@@ -26,6 +27,8 @@ type AppModalsProps = {
   onOpenObservation: (pacienteId: number) => void;
   onOpenBilling?: () => void;
   onOpenAgenda?: () => void;
+  onOpenPatient?: (pacienteId: number) => void;
+  onOpenDashboard?: () => void;
   onCbhpmSortChange: (field: string) => void;
   onPasswordChanged: (message: string) => void;
   confirmationDialog: ReactNode;
@@ -33,6 +36,7 @@ type AppModalsProps = {
 
 export function AppModals({
   session,
+  companyName,
   usersDomain,
   patientsDomain,
   isAdmin,
@@ -45,6 +49,8 @@ export function AppModals({
   onOpenObservation,
   onOpenBilling,
   onOpenAgenda,
+  onOpenPatient,
+  onOpenDashboard,
   onCbhpmSortChange,
   onPasswordChanged,
   confirmationDialog,
@@ -68,6 +74,8 @@ export function AppModals({
           onOpenObservation={onOpenObservation}
           onOpenBilling={onOpenBilling}
           onOpenAgenda={onOpenAgenda}
+          onOpenPatient={onOpenPatient}
+          onOpenDashboard={onOpenDashboard}
           onClose={onCloseNotifications}
         />
       )}
@@ -94,6 +102,7 @@ export function AppModals({
           onSortChange={onCbhpmSortChange}
           onRefresh={patientsDomain.refreshCbhpm}
           onSelect={patientsDomain.handleSelectCbhpm}
+          exportContext={{ sessionToken: session.token, companyName }}
           onClose={() => patientsDomain.setCbhpmModalOpen(false)}
         />
       )}

@@ -1,10 +1,11 @@
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { ChevronDown, Mail, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { APP_MODULES } from '../shared/navigation/appModules';
 import { SupportMenu } from '../shared/components/SupportMenu';
 import type { AppView } from '../appTypes';
 import type { AuthSession } from '../types';
+import { getVisibleOptionsSections, groupOptionsSections, sendFailuresLabel, useSendFailures24h, type OptionsSectionId } from '../features/settings/optionsSections';
 import './styles/sidebar-modes.css';
 
 type SidebarProps = {
@@ -40,6 +41,9 @@ type SidebarProps = {
   onOpenMedicalGroups: () => void;
   onOpenAgenda: () => void;
   onOpenSettings: () => void;
+  /** Seção de Opções aberta (?aba=) e como abrir outra: com mais de uma seção visível, Opções vira um grupo com submenu. */
+  settingsSection?: OptionsSectionId;
+  onOpenSettingsSection?: (section: OptionsSectionId) => void;
   onOpenClinics: () => void;
   onOpenSupportMessage?: () => void;
   /** Só o menu fixo do desktop recebe: recolhido, mostra apenas os ícones. A gaveta do mobile não usa. */
@@ -80,6 +84,8 @@ export function Sidebar({
   onOpenMedicalGroups,
   onOpenAgenda,
   onOpenSettings,
+  settingsSection,
+  onOpenSettingsSection,
   onOpenClinics,
   onOpenSupportMessage,
   collapsed = false,
@@ -96,6 +102,13 @@ export function Sidebar({
   const isBillingModuleActive = activeView === 'billing' || activeView === 'billingHistory' || activeView === 'reports';
   const canAccessBillingModule = canAccessBilling;
   const [isBillingMenuOpen, setIsBillingMenuOpen] = useState(isBillingModuleActive);
+  const settingsSubmenuId = useId();
+  const isSettingsActive = activeView === 'settings';
+  const [isSettingsMenuOpen, setIsSettingsMenuOpen] = useState(isSettingsActive);
+  const settingsSections = getVisibleOptionsSections(session.user.perfilId);
+  const settingsGroups = groupOptionsSections(settingsSections);
+  const hasSettingsSubmenu = Boolean(onOpenSettingsSection) && settingsSections.length > 1;
+  const sendFailures24h = useSendFailures24h();
 
   // #292: entrar numa tela do faturamento abre o submenu na própria renderização.
   const [menuView, setMenuView] = useState(activeView);
@@ -103,6 +116,7 @@ export function Sidebar({
     setMenuView(activeView);
     if (isBillingModuleActive) setIsBillingMenuOpen(true);
     if (isPatientsModuleActive) setIsPatientsMenuOpen(true);
+    if (isSettingsActive) setIsSettingsMenuOpen(true);
   }
 
   return (
@@ -337,7 +351,58 @@ export function Sidebar({
               <span>{APP_MODULES.clinics.navLabel}</span>
             </button>
           )}
-          {canAccessSettings && (
+          {canAccessSettings && hasSettingsSubmenu && (
+            <div className="side-nav-billing-group side-nav-settings-group">
+              {!collapsed && <button
+                type="button"
+                className={`side-nav-settings side-nav-billing-toggle ${isSettingsActive ? 'active' : ''}`}
+                style={{ '--side-nav-color': APP_MODULES.settings.color } as CSSProperties}
+                aria-expanded={isSettingsMenuOpen}
+                aria-controls={settingsSubmenuId}
+                // Fora de Opções, o clique abre o submenu e já mostra Configurações (como antes do submenu); dentro, só abre e fecha.
+                onClick={() => {
+                  if (isSettingsActive) { setIsSettingsMenuOpen((current) => !current); return; }
+                  setIsSettingsMenuOpen(true);
+                  onOpenSettings();
+                }}
+              >
+                <APP_MODULES.settings.icon size={18} />
+                <span>{APP_MODULES.settings.navLabel}</span>
+                {!isSettingsMenuOpen && sendFailures24h > 0 && <span className="side-nav-count side-nav-alert-count">{badge(sendFailures24h)}</span>}
+                <ChevronDown className={`side-nav-chevron ${isSettingsMenuOpen ? 'is-open' : ''}`} size={17} aria-hidden="true" />
+              </button>}
+              <div id={settingsSubmenuId} className="side-nav-billing-submenu side-nav-settings-submenu" role="group" aria-label="Seções de opções" hidden={!collapsed && !isSettingsMenuOpen}>
+                {settingsGroups.map(({ group, sections }) => (
+                  <Fragment key={group}>
+                    {/* Subtítulo só visual: o nome acessível de cada item já diz a seção. Recolhido, some com os textos. */}
+                    {settingsGroups.length > 1 && <span className="side-nav-subgroup" aria-hidden="true">{group}</span>}
+                    {sections.map((section) => {
+                      const current = isSettingsActive && settingsSection === section.id;
+                      const failures = section.id === 'envios' ? sendFailures24h : 0;
+                      return (
+                        <button
+                          key={section.id}
+                          type="button"
+                          data-tour={`options-tab-${section.id}`}
+                          className={`side-nav-settings side-nav-billing-subitem ${current ? 'active' : ''}`}
+                          style={{ '--side-nav-color': section.tint } as CSSProperties}
+                          aria-current={current ? 'page' : undefined}
+                          aria-label={sendFailuresLabel(section.title, failures)}
+                          title={collapsed || section.label !== section.title ? section.title : undefined}
+                          onClick={() => onOpenSettingsSection?.(section.id)}
+                        >
+                          <section.icon size={16} aria-hidden="true" />
+                          <span>{section.label}</span>
+                          {failures > 0 && <span className="side-nav-count side-nav-alert-count" aria-hidden="true">{badge(failures)}</span>}
+                        </button>
+                      );
+                    })}
+                  </Fragment>
+                ))}
+              </div>
+            </div>
+          )}
+          {canAccessSettings && !hasSettingsSubmenu && (
             <button
               type="button"
               className={`side-nav-settings ${activeView === 'settings' ? 'active' : ''}`}
@@ -364,6 +429,7 @@ export function Sidebar({
           </button>
           <SupportMenu
             triggerClassName="side-nav-support"
+            dataTour="support-menu"
             placement="side"
             sideBoundary=".sidebar-card"
             triggerStyle={{ '--side-nav-color': APP_MODULES.tutorials.color } as CSSProperties}

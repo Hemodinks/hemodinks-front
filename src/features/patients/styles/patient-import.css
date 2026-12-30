@@ -1,0 +1,55 @@
+/* #544: importação de pacientes por planilha. Só tokens do Visual do sistema. */
+.modal-panel.patient-import-modal { width: min(860px, 100%); max-height: min(calc(100dvh - 40px), 920px); padding: 0;
+  display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
+  background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+/* Acima dos botões flutuantes do celular (z-index 30), que cobririam o "Importar". */
+.modal-backdrop.patient-import-backdrop { z-index: 60; }
+.patient-import-header { display: grid; gap: 6px; padding: 18px 22px 14px; border-bottom: 1px solid var(--line); }
+.patient-import-modal .panel-title { gap: 12px; margin: 0; }
+.patient-import-modal h2 { margin: 0; }
+.patient-import-intro { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.patient-import-body { display: grid; align-content: start; gap: 14px; padding: 16px 22px; overflow: auto; }
+.patient-import-body > p { margin: 0; }
+.patient-import-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.patient-import-file { position: relative; display: inline-flex; flex: 1 1 280px; align-items: center; gap: 10px; min-height: 46px;
+  padding: 10px 14px; border: 1px dashed var(--teal); border-radius: 10px; color: var(--text); cursor: pointer;
+  background: color-mix(in srgb, var(--teal) 6%, transparent); font-weight: 700; overflow-wrap: anywhere; }
+.patient-import-file svg { color: var(--teal); flex: 0 0 auto; }
+.patient-import-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.patient-import-file:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+.patient-import-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0; }
+.patient-import-summary > div { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--input-bg); }
+.patient-import-summary > div[data-tone="good"] { box-shadow: inset 4px 0 0 var(--tone-good); }
+.patient-import-summary > div[data-tone="warning"] { box-shadow: inset 4px 0 0 var(--tone-warning); }
+.patient-import-summary dt { color: var(--muted); font-size: .78rem; font-weight: 700; }
+.patient-import-summary dd { margin: 0; font-size: 1.05rem; font-weight: 800; }
+.patient-import-table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.patient-import-table { width: 100%; min-width: 0; border-collapse: collapse; font-size: .86rem; }
+.patient-import-table th, .patient-import-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.patient-import-table th { position: sticky; top: 0; background: var(--panel-strong); color: var(--muted); font-size: .76rem; text-transform: uppercase; }
+.patient-import-table tbody tr:last-child td { border-bottom: 0; }
+.patient-import-table small { display: block; margin-top: 4px; color: var(--muted); font-size: .76rem; }
+.patient-import-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--line); }
+.patient-import-actions > .primary-action { width: auto; margin: 0; }
+.patient-import-table td:first-child { width: 64px; }
+.patient-import-table td { overflow-wrap: anywhere; }
+.patient-import-rules { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.patient-import-only { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; font-size: .86rem; font-weight: 700; }
+.patient-import-only input { width: 18px; height: 18px; margin: 0; accent-color: var(--teal); }
+.patient-list-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; }
+.patient-list-heading .patient-import-trigger { display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 44px; padding: 0 14px; white-space: nowrap; }
+@media (max-width: 640px) {
+  .patient-import-table td:last-child { grid-column: 1 / -1; }
+  .patient-import-header { padding: 14px 16px 12px; }
+  .patient-import-body { padding: 14px 16px; }
+  .patient-import-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .patient-import-table-wrap { overflow: visible; }
+  .patient-import-table .status-pill { width: fit-content; }
+  .patient-import-actions { padding: 12px 16px; }
+  .patient-import-actions > *, .patient-import-actions > .primary-action { flex: 1 1 100%; width: 100%; }
+  .patient-import-table thead { display: none; }
+  .patient-import-table tr { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 8px 10px; padding: 10px; border-bottom: 1px solid var(--line); }
+  .patient-import-table td { padding: 0; border: 0; }
+  .patient-import-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: .72rem; font-weight: 700; }
+}
+.patient-import-table-wrap:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }

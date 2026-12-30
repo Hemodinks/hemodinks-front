@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 type Stat = { label: string; value: number; icon: LucideIcon; color: string; detail?: string; onOpen?: () => void; openLabel?: string };
 export function DashboardStats({ items, loading, available }: { items: Stat[]; loading: boolean; available: boolean }) {
   if (!items.length) return null;
-  return <section className="dashboard-stats" aria-label="Indicadores da clínica" aria-busy={loading}>
+  return <section className="dashboard-stats" data-tour="dashboard-stats" aria-label="Indicadores da clínica" aria-busy={loading}>
     {items.map(({ label, value, detail, color, icon: Icon, onOpen, openLabel }) => {
       const content = <>
         <Icon size={20} aria-hidden="true" />

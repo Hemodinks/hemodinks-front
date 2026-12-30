@@ -5,6 +5,7 @@ import { getPacienteObservacoes } from '../../../services';
 import type { PacienteObservacao } from '../../../types';
 import type { ReportRecord } from '../reportTypes';
 import { sessionEpoch } from '../../../services/sessionEpoch';
+import { trackUsage } from '../../usage/usageTracker';
 
 function slugify(value: string) {
   return value
@@ -24,7 +25,9 @@ export async function exportIndividualBillingPdf(
   companyName: string,
   sessionToken: string,
   shouldContinue?: () => boolean,
+  agreedValueLines: string[] = [],
 ) {
+  trackUsage('acao:exportar-faturamento-individual');
   const record = structuredClone(sourceRecord);
   const epoch = sessionEpoch();
   const isCurrent = () => epoch === sessionEpoch() && (shouldContinue?.() ?? true);
@@ -47,6 +50,6 @@ export async function exportIndividualBillingPdf(
     // A indisponibilidade das conversas não deve impedir a exportação da ficha.
   }
   if (!isCurrent()) return;
-  const document = await createPatientFormPdf(formData, identity, observations);
+  const document = await createPatientFormPdf(formData, identity, observations, agreedValueLines);
   if (isCurrent()) document.save(getIndividualBillingPdfFileName(record));
 }

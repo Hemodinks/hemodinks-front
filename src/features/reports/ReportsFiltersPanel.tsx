@@ -8,6 +8,7 @@ import { PopoverMenu } from '../../shared/components/PopoverMenu';
 import { Button, CheckboxField, DataPanel, IconButton, MultiSelectComboboxField, SelectField } from '../../shared/components/ui';
 import { pluralize } from '../../shared/utils/pluralize';
 import { BILLING_REGIME_FILTER_OPTIONS, BILLING_STATUS_FILTER_OPTIONS } from '../billing/billingPageUtils';
+import { AgreedValueFilterFields } from '../billing/AgreedValueParts';
 import type { ReportOptionKey, ReportOptions } from './reportActiveFilters';
 import type { ReportExportDetailLevel, ReportExportFormat, ReportFilters } from './reportTypes';
 
@@ -27,6 +28,8 @@ type Props = {
   onExport: (format: ReportExportFormat) => void;
   appliedChips: ActiveFilterChip[];
   hasPendingChanges: boolean;
+  /** #541: filtros de pago x combinado; a Equipe não vê valores negociados. */
+  showAgreedValues?: boolean;
 };
 
 const LIST_FIELDS: Record<'team' | 'places', Array<{ key: ReportOptionKey; label: string; all: string }>> = {
@@ -152,6 +155,7 @@ export function ReportsFiltersPanel(props: Props) {
           <SelectField className="filter-field" label="Regime" value={props.filters.regime} onChange={(event) => set({ regime: event.target.value as ReportFilters['regime'] })}>
             {BILLING_REGIME_FILTER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </SelectField>
+          {props.showAgreedValues && <AgreedValueFilterFields filters={props.filters} onChange={set} />}
           <CheckboxField className="billing-checkbox reports-pending-filter" label="Mostrar apenas atendimentos com checklist incompleto"
             checked={props.filters.onlyPendingItems} onCheckedChange={(onlyPendingItems) => set({ onlyPendingItems })} />
         </FilterGroup>

@@ -8,7 +8,9 @@ import type {
   PagedResult,
 } from '../types';
 import { del, get, getBlob, post, put, upload } from './api';
+import type { MotivoDeclinio } from '../shared/surgeryStatus';
 import { buildListQueryParams } from './queryParams';
+import { withUsageSignal } from './usageSignal';
 
 export function getPacientes(token: string, query?: PacienteListQuery) {
   return get<PagedResult<Paciente>>('/api/pacientes/', token, {
@@ -35,12 +37,37 @@ export function getPaciente(id: number, token: string) {
   return get<Paciente>(`/api/pacientes/${id}`, token);
 }
 
+// #544: importação por planilha. A resposta nunca traz CPF; o arquivo é reenviado na confirmação.
+export type ImportacaoPacientesSituacao =
+  'valido' | 'importado' | 'ja-cadastrado' | 'possivel-duplicado' | 'repetido-no-arquivo' | 'invalido';
+
+export type ImportacaoPacientes = {
+  confirmada: boolean;
+  importados: number;
+  resumo: { linhas: number; validas: number; duplicadas: number; invalidas: number };
+  itens: { linha: number; nome: string; situacao: ImportacaoPacientesSituacao; mensagem: string | null }[];
+};
+
+function importacaoBody(file: File) {
+  const body = new FormData();
+  body.append('arquivo', file);
+  return body;
+}
+
+export function previewImportacaoPacientes(token: string, file: File) {
+  return upload<ImportacaoPacientes>('/api/pacientes/importacao/previa', importacaoBody(file), token);
+}
+
+export function confirmImportacaoPacientes(token: string, file: File) {
+  return upload<ImportacaoPacientes>('/api/pacientes/importacao/confirmar', importacaoBody(file), token);
+}
+
 export function createPaciente(payload: PacientePayload, token: string) {
-  return post<Paciente>('/api/pacientes/', payload, token);
+  return withUsageSignal(post<Paciente>('/api/pacientes/', payload, token), 'acao:salvar-paciente');
 }
 
 export function updatePaciente(id: number, payload: PacientePayload, token: string) {
-  return put<Paciente>(`/api/pacientes/${id}`, payload, token);
+  return withUsageSignal(put<Paciente>(`/api/pacientes/${id}`, payload, token), 'acao:salvar-paciente');
 }
 
 // A API inativa o paciente (prontuario e arquivos preservados); so Administrador. Motivo obrigatorio (ate 500).
@@ -56,6 +83,16 @@ export function getPacienteAuditoria(id: number, token: string, page: number, pa
 
 export function reativarPaciente(id: number, token: string, motivo: string) {
   return post<void>(`/api/pacientes/${id}/reativacao`, { motivo }, token);
+}
+
+// "Paciente desistiu": status Declinada (só antes da consolidação). Mesmo acesso de editar o paciente.
+// Com "Outro", a descrição é obrigatória (até 500 caracteres); nos demais motivos não é enviada.
+export function declinarCirurgia(id: number, token: string, motivo: MotivoDeclinio, descricao?: string) {
+  return post<void>(`/api/pacientes/${id}/declinio`, motivo === 'Outro' ? { motivo, descricao } : { motivo }, token);
+}
+
+export function desfazerDeclinioCirurgia(id: number, token: string) {
+  return del<void>(`/api/pacientes/${id}/declinio`, token);
 }
 
 export function uploadPacienteArquivo(id: number, file: File, token: string) {

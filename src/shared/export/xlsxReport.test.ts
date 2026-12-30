@@ -23,7 +23,14 @@ describe('padrão visual do XLSX', () => {
     expect(content).toContain('PartName="/xl/worksheets/sheet2.xml"');
     expect(content).toContain('Nenhuma pendência encontrada');
     expect(content).toContain('localSheetId="1"');
-    expect(content).toContain('xl/media/logo.png');
+    // Toda aba leva a logo, com desenho próprio e uma única imagem no arquivo.
+    for (const sheet of [1, 2]) {
+      expect(content).toContain(`PartName="/xl/drawings/drawing${sheet}.xml"`);
+      expect(content).toContain(`Target="../drawings/drawing${sheet}.xml"`);
+    }
+    expect(content.match(/<drawing r:id="rId1"\/>/g)).toHaveLength(2);
+    // Célula única não pode ser mesclada: o Excel acusa arquivo corrompido.
+    expect(content).not.toMatch(/mergeCell ref="([A-Z]+\d+):\1"/);
   });
   it('inclui identidade, logo, congelamento, filtro, impressão e formatos tipados', async () => {
     const rows = Array.from({ length: 40 }, (_, index) => ({

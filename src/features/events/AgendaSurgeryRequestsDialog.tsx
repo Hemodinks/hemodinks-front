@@ -9,7 +9,7 @@ import { getPacientes } from '../../services';
 import { Modal } from '../../shared/components/Modal';
 import { AlertMessage, IconButton } from '../../shared/components/ui';
 import { getSurgeryTypeLabel } from '../../shared/surgeryType';
-import { getSurgeryStatus } from '../../shared/surgeryStatus';
+import { getSurgeryStatus, getSurgeryStatusLabel } from '../../shared/surgeryStatus';
 import { getErrorMessage } from '../../shared/utils/formatters';
 import { fromDateKey } from './agendaUtils';
 import './agenda-surgeries.css';
@@ -109,7 +109,8 @@ export function AgendaSurgeryRequestsDialog({ session, date, onClose }: Props) {
 function SurgeryCard({ patient, label }: { patient: Paciente; label: string }) {
   const requested = dayKey(patient.data);
   const consolidated = dayKey(patient.dataAtendimento);
-  const done = getSurgeryStatus(patient) === 'Consolidada';
+  const status = getSurgeryStatus(patient);
+  const done = status === 'Consolidada';
   const elapsed = requested && consolidated ? daysBetween(requested, consolidated) : null;
   const type = patient.tipoCirurgia ?? null;
   const TypeIcon = type ? typeIcon[type] : FileClock;
@@ -125,8 +126,8 @@ function SurgeryCard({ patient, label }: { patient: Paciente; label: string }) {
         <h3>{patient.nomePaciente}</h3>
         <div className="agenda-surgery-tags">
           <span className={`agenda-surgery-tag is-type-${type ?? 'none'}`}><TypeIcon size={13} aria-hidden="true" />{getSurgeryTypeLabel(type)}</span>
-          <span className={`agenda-surgery-tag ${done ? 'is-done' : 'is-pending'}`}>
-            {done ? <CheckCircle2 size={13} aria-hidden="true" /> : <Clock3 size={13} aria-hidden="true" />}{done ? 'Consolidada' : 'Não consolidada'}
+          <span className={`agenda-surgery-tag ${done ? 'is-done' : status === 'Declinada' ? 'is-declined' : 'is-pending'}`}>
+            {done ? <CheckCircle2 size={13} aria-hidden="true" /> : <Clock3 size={13} aria-hidden="true" />}{getSurgeryStatusLabel(status)}
           </span>
         </div>
       </div>

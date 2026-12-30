@@ -10,6 +10,7 @@ import {
   getPatientExportFileName,
   pacienteExportColumns,
 } from './patientExportData';
+import { trackUsage } from '../../usage/usageTracker';
 
 type ExportPatientListOptions = {
   format: PacienteExportFormat;
@@ -48,6 +49,7 @@ async function createPatientListPdf(items: Paciente[], identity: ReportIdentity)
 }
 
 export async function exportPatientList({ format, items: sourceItems, companyName, sessionToken, contextLines, shouldContinue }: ExportPatientListOptions) {
+  trackUsage('acao:exportar-lista-pacientes');
   const items = structuredClone(sourceItems);
   const epoch = sessionEpoch();
   const isCurrent = () => epoch === sessionEpoch() && (shouldContinue?.() ?? true);

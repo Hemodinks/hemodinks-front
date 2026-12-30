@@ -3,7 +3,7 @@ import { getTodayPickerValue } from '../../../shared/utils/dateFormatters';
 import { formatPersonName, isValidDate, toDisplayDate } from '../../../shared/utils/formatters';
 import { normalizeCbhpmCodigo } from '../patientUtils';
 import { getSurgeryTypeLabel } from '../../../shared/surgeryType';
-import { deriveSurgeryStatus, getSurgeryStatus, getSurgeryStatusLabel } from '../../../shared/surgeryStatus';
+import { describeSurgeryStatus } from '../../../shared/surgeryStatus';
 
 export type PatientExportColumn<T> = {
   header: string;
@@ -33,7 +33,7 @@ export const pacienteExportColumns: readonly PatientExportColumn<Paciente>[] = [
   { header: 'Ativo', getValue: (paciente) => (paciente.ativo ? 'Sim' : 'Não') },
   { header: 'Arquivos', getValue: (paciente) => String(paciente.arquivosCount ?? paciente.arquivos.length) },
   { header: 'Tipo de cirurgia', getValue: (paciente) => getSurgeryTypeLabel(paciente.tipoCirurgia) },
-  { header: 'Status da cirurgia', getValue: (paciente) => getSurgeryStatusLabel(getSurgeryStatus(paciente)) },
+  { header: 'Status da cirurgia', getValue: (paciente) => describeSurgeryStatus(paciente) },
 ];
 
 export const pacienteFormExportColumns: readonly PatientExportColumn<PacienteFormData>[] = [
@@ -43,7 +43,7 @@ export const pacienteFormExportColumns: readonly PatientExportColumn<PacienteFor
   { header: 'Informações Adicionais', getValue: (form) => form.diagnostico || '-' },
   { header: 'Tratamento médico', getValue: (form) => form.tratamentoMedico || '-' },
   { header: 'CPF', getValue: (form) => form.cpf || '-' },
-  { header: 'E-mail', getValue: (form) => form.email || '-' },
+  { header: 'E-mail', getValue: (form) => form.emailContato || '-' },
   { header: 'Telefone', getValue: (form) => form.telefone || '-' },
   { header: 'Data nascimento', getValue: (form) => toDisplayDate(form.dataNascimento || '') || '-' },
   { header: 'Hospital', getValue: (form) => form.hospital || '-' },
@@ -63,7 +63,7 @@ export const pacienteFormExportColumns: readonly PatientExportColumn<PacienteFor
   { header: 'Paciente ativo', getValue: (form) => (form.ativo ? 'Sim' : 'Não') },
   { header: 'Nova observação', getValue: (form) => form.novaObservacao || '-' },
   { header: 'Tipo de cirurgia', getValue: (form) => getSurgeryTypeLabel(form.tipoCirurgia) },
-  { header: 'Status da cirurgia', getValue: (form) => getSurgeryStatusLabel(deriveSurgeryStatus(form.dataAtendimento && isValidDate(form.dataAtendimento) ? form.dataAtendimento : null)) },
+  { header: 'Status da cirurgia', getValue: (form) => describeSurgeryStatus({ dataAtendimento: form.dataAtendimento && isValidDate(form.dataAtendimento) ? form.dataAtendimento : null, dataDeclinio: form.dataDeclinio, motivoDeclinio: form.motivoDeclinio, descricaoMotivoDeclinio: form.descricaoMotivoDeclinio }) },
 ];
 
 function toExportRow<T>(source: T, columns: readonly PatientExportColumn<T>[]): PatientExportRow {

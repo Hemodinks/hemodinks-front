@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MEDICAL_PROFILE_ID, PATIENT_PROFILE_ID, SUPER_ADMIN_PROFILE_ID, TEAM_PROFILE_ID } from '../../shared/utils/formatters';
+import { ADMIN_PROFILE_ID, MEDICAL_PROFILE_ID, PATIENT_PROFILE_ID, SUPER_ADMIN_PROFILE_ID, TEAM_PROFILE_ID } from '../../shared/utils/formatters';
 import { emptyUserForm, toUserPayload, validateUserForm } from './userUtils';
 
 describe('userUtils', () => {
@@ -53,6 +53,15 @@ describe('userUtils', () => {
 
     expect(validateUserForm(form, true)).toBe('');
     expect(toUserPayload(form).telefone).toBe('');
+  });
+
+  it('aceita usuario sem email e sem telefone, mas recusa valores invalidos', () => {
+    const form = { ...emptyUserForm, nome: 'Ana Souza', perfilId: ADMIN_PROFILE_ID };
+
+    expect(validateUserForm(form)).toBe('');
+    expect(toUserPayload(form)).toMatchObject({ email: '', telefone: '' });
+    expect(validateUserForm({ ...form, email: 'sem-arroba' })).toBe('Informe um email valido.');
+    expect(validateUserForm({ ...form, telefone: '+55 (81) 1234' })).toBe('Informe um celular valido com DDD e 9 digitos.');
   });
 
   it('mantem a validacao quando usuario de equipe informa telefone', () => {

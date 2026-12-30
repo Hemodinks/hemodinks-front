@@ -10,6 +10,7 @@ export const tutorialPronunciations = {
   glosa: 'glósa',
   faturamento: 'faturamento',
   OPME: 'ó pê eme ê',
+  'Pago x combinado': 'Pago versus combinado',
   'Full-Text Search': 'fúl téquisti serch',
 } as const;
 

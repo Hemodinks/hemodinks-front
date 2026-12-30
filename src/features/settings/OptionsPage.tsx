@@ -1,15 +1,22 @@
-import type { ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import type { IdentityChangedHandler } from '../../shared/identityChange';
-import { Activity, History, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import type { Theme } from '../../appTypes';
 import type { AuthSession } from '../../types';
 import { MonitoringPage } from './MonitoringPage';
 import { SystemSettingsPage } from './SystemSettingsPage';
 import { SecurityMonitoringPanel } from './SecurityMonitoringPanel';
+import { SendLogPanel } from './SendLogPanel';
 import { ActiveSessionsPanel } from './ActiveSessionsPanel';
 import { SettingsAuditPanel } from './SettingsAuditPanel';
+import { AgreedValueSettingsPanel } from './AgreedValueSettingsPanel';
+import { AppealTextsPanel } from './AppealTextsPanel';
+import { ConvenioRulesPanel } from './ConvenioRulesPanel';
+import { SystemUsagePanel } from './SystemUsagePanel';
+import { trackScreen } from '../usage/usageTracker';
+import { getResumoRegistrosEnvio, type ResumoRegistrosEnvio, type UsageKey } from '../../services';
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID } from '../../shared/utils/formatterConstants';
+import { getVisibleOptionsSections, publishSendFailures24h, resolveOptionsSection, type OptionsScope, type OptionsSectionId } from './optionsSections';
 import './settings.css';
 import './options-layout.css';
 
@@ -18,49 +25,67 @@ type OptionsPageProps = {
   theme: Theme;
   onThemeChange: (theme: Theme) => void;
   onPasswordChanged: IdentityChangedHandler;
+  // Nome da clínica no cabeçalho da planilha de uso do sistema.
+  companyName?: string;
 };
 
-type OptionsSection = 'configuracoes' | 'auditoria' | 'monitoramento' | 'seguranca' | 'sessoes';
+const SCOPE_TEXT: Record<OptionsScope, string> = {
+  clinica: 'Mostra só a clínica atual.',
+  global: 'Visão global: inclui todas as clínicas da plataforma.',
+};
 
-// Abas num seletor segmentado único (antes quatro botões coloridos). A aba fica no endereço (?aba=) para recarregar
-// ou voltar sem perder o lugar. Monitoramento e Eventos de segurança só aparecem para Administrador e
-// SuperAdministrador (a API já recusa os demais; antes a aba aparecia e mostrava só um erro). Configurações é de todos
-// os perfis com acesso a Opções (todos, menos Paciente); a auditoria de configurações é só de Administrador/SuperAdmin.
+// Uso do sistema: cada aba de Opções conta como uma tela.
+const SECTION_USAGE: Record<OptionsSectionId, UsageKey> = {
+  configuracoes: 'tela:opcoes-configuracoes', convenios: 'tela:opcoes-convenios', auditoria: 'tela:opcoes-auditoria',
+  monitoramento: 'tela:opcoes-monitoramento', seguranca: 'tela:opcoes-seguranca', envios: 'tela:opcoes-envios', sessoes: 'tela:opcoes-sessoes',
+  uso: 'tela:opcoes-uso-sistema',
+};
+
+// As seções ficam no submenu "Opções" do menu principal (optionsSections.ts); aqui só o conteúdo da seção escolhida, na largura toda.
 export function OptionsPage(props: OptionsPageProps) {
   const isSuperAdmin = props.session.user.perfilId === SUPER_ADMIN_PROFILE_ID;
   const isAdministrative = props.session.user.perfilId === ADMIN_PROFILE_ID || isSuperAdmin;
-  const tabs: Array<{ id: OptionsSection; label: string; icon: ReactNode; visible: boolean }> = [
-    { id: 'configuracoes', label: 'Configurações', icon: <SlidersHorizontal size={17} aria-hidden="true" />, visible: true },
-    { id: 'auditoria', label: 'Auditoria de configurações', icon: <History size={17} aria-hidden="true" />, visible: isAdministrative },
-    { id: 'monitoramento', label: 'Monitoramento', icon: <Activity size={17} aria-hidden="true" />, visible: isAdministrative },
-    { id: 'seguranca', label: 'Eventos de segurança', icon: <Shield size={17} aria-hidden="true" />, visible: isAdministrative },
-    { id: 'sessoes', label: 'Sessões ativas', icon: <Users size={17} aria-hidden="true" />, visible: isSuperAdmin },
-  ];
-  const visibleTabs = tabs.filter((tab) => tab.visible);
+  const visibleSections = getVisibleOptionsSections(props.session.user.perfilId);
   const location = useLocation();
-  const navigate = useNavigate();
-  const requested = new URLSearchParams(location.search).get('aba');
-  const section: OptionsSection = visibleTabs.some((tab) => tab.id === requested) ? requested as OptionsSection : 'configuracoes';
-  // Caminho explícito: o AppContent fica numa rota "*", e um destino só com "?aba=" seria resolvido a partir de "/".
-  const select = (id: OptionsSection) => navigate(
-    { pathname: location.pathname, search: id === 'configuracoes' ? '' : `?aba=${id}` }, { replace: true });
+  const section = resolveOptionsSection(location.search, props.session.user.perfilId);
+  useEffect(() => { trackScreen(SECTION_USAGE[section]); }, [section]);
+
+  // Resumo dos envios (7 dias): selo de falhas das últimas 24 h no menu e cartões na seção Envios. Só para quem vê Envios.
+  const [sendSummary, setSendSummary] = useState<ResumoRegistrosEnvio | null>(null);
+  const [summaryReload, setSummaryReload] = useState(0);
+  const token = props.session.token;
+  useEffect(() => {
+    if (!isAdministrative) return undefined;
+    let active = true;
+    Promise.resolve().then(() => getResumoRegistrosEnvio(token))
+      .then(data => { if (active) setSendSummary(data ?? null); }).catch(() => { /* selo é opcional */ });
+    return () => { active = false; };
+  }, [isAdministrative, token, summaryReload]);
+  const reloadSummary = useCallback(() => setSummaryReload(value => value + 1), []);
+  const failures24h = sendSummary?.falhasUltimas24h ?? 0;
+  // Selo de falhas no item Envios do menu principal; some ao sair de Opções.
+  useEffect(() => { publishSendFailures24h(failures24h); }, [failures24h]);
+  useEffect(() => () => publishSendFailures24h(0), []);
+  const current = visibleSections.find((item) => item.id === section);
 
   return (
     <section className="workspace options-workspace">
-      {visibleTabs.length > 1 && <nav className="options-navigation" aria-label="Seções de opções">
-        {visibleTabs.map((tab) => (
-          <button key={tab.id} type="button" className={section === tab.id ? 'active' : ''}
-            aria-current={section === tab.id ? 'page' : undefined} onClick={() => select(tab.id)}>
-            {tab.icon}{tab.label}
-          </button>
-        ))}
-      </nav>}
+      <div className="options-content">
+      {current?.scope && visibleSections.length > 1 && <p className="options-scope-note">{SCOPE_TEXT[current.scope]}</p>}
 
       {section === 'sessoes' ? <ActiveSessionsPanel session={props.session} />
+        : section === 'uso' ? <SystemUsagePanel session={props.session} companyName={props.companyName} />
+        : section === 'convenios' ? <div className="options-convenios">
+            <AgreedValueSettingsPanel session={props.session} />
+            <ConvenioRulesPanel session={props.session} companyName={props.companyName} />
+            <AppealTextsPanel session={props.session} />
+          </div>
         : section === 'auditoria' ? <SettingsAuditPanel session={props.session} />
         : section === 'seguranca' ? <SecurityMonitoringPanel session={props.session} />
+        : section === 'envios' ? <SendLogPanel session={props.session} companyName={props.companyName} summary={sendSummary} onChanged={reloadSummary} />
         : section === 'monitoramento' ? <MonitoringPage session={props.session} />
         : <SystemSettingsPage {...props} />}
+      </div>
     </section>
   );
 }

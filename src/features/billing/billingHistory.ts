@@ -1,5 +1,6 @@
 import type { BillingRecord, BillingSummary } from './billingTypes';
 import { summarizeBillingRecords } from './billingUtils';
+import { getSurgeryStatus } from '../../shared/surgeryStatus';
 
 const MONTH_NAMES = [
   'Janeiro',
@@ -78,7 +79,8 @@ export function buildBillingHistory(records: BillingRecord[]) {
   records.forEach((record) => {
     const period = getYearAndMonth(record);
     if (!period) {
-      recordsWithoutAttendanceDate.push(record);
+      // Declinada não é cadastro a corrigir: a cirurgia não aconteceu e fica fora do histórico sem aviso.
+      if (!record.paciente || getSurgeryStatus(record.paciente) !== 'Declinada') recordsWithoutAttendanceDate.push(record);
       return;
     }
 

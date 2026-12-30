@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { DashboardSurgicalBilling } from '../../types';
@@ -9,7 +9,8 @@ const mensal = Array.from({ length: 12 }, (_, index) => ({
   ano: index < 1 ? 2025 : 2026, mes: ((index + 11) % 12) + 1, cirurgias: index === 11 ? 3 : 1,
   faturado: index === 11 ? 18955.31 : 1000, recebido: index === 11 ? 9000 : 500,
 }));
-const surgical: DashboardSurgicalBilling = { naoConsolidadas: 27, aReceber: 65, valorAReceber: 104571.81, mensal };
+const surgical: DashboardSurgicalBilling = { naoConsolidadas: 27, declinadas: 0, aReceber: 65, valorAReceber: 104571.81, mensal,
+  recursosGlosa: { aVencer: 0, vencidos: 0, itens: [] } };
 
 function renderDashboard(overrides: Partial<React.ComponentProps<typeof DashboardPage>> = {}) {
   const props: React.ComponentProps<typeof DashboardPage> = {
@@ -37,6 +38,17 @@ describe('Painel com indicadores do registro de cirurgia', () => {
     expect(within(stats).getByText(/104\.571,81/)).toBeInTheDocument();
     expect(within(stats).getByText('Não consolidadas')).toBeInTheDocument();
     expect(within(stats).getByText('27')).toBeInTheDocument();
+  });
+
+  it('mostra o card "Declinadas" só quando há desistência', async () => {
+    renderDashboard({ surgicalBilling: surgical });
+    expect(within(screen.getByLabelText('Indicadores da clínica')).queryByText('Declinadas')).not.toBeInTheDocument();
+    cleanup();
+    const props = renderDashboard({ surgicalBilling: { ...surgical, declinadas: 4 } });
+    const stats = screen.getByLabelText('Indicadores da clínica');
+    expect(within(stats).getByText('Declinadas')).toBeInTheDocument();
+    await userEvent.click(within(stats).getByRole('button', { name: /Declinadas/ }));
+    expect(props.onOpenPatientsList).toHaveBeenCalledTimes(1);
   });
 
   it('os cards de cirurgias levam ao módulo certo e não se repetem nas pendências', async () => {
@@ -85,6 +97,6 @@ describe('Painel com indicadores do registro de cirurgia', () => {
     expect(toSurgicalBilling({ usersCount: 0, activeUsersCount: 0, pacientesCount: 0, activePatientsCount: 0,
       pendingPaymentsCount: 0, patientFilesCount: 0, upcomingEventsCount: 0,
       cirurgiasAReceberCount: 2, cirurgiasNaoConsolidadasCount: 1, valorAReceber: null, faturamentoMensal: null }))
-      .toEqual({ aReceber: 2, naoConsolidadas: 1, valorAReceber: 0, mensal: [] });
+      .toEqual({ aReceber: 2, naoConsolidadas: 1, declinadas: 0, valorAReceber: 0, mensal: [], recursosGlosa: { aVencer: 0, vencidos: 0, itens: [] } });
   });
 });

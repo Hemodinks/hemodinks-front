@@ -1,5 +1,5 @@
 import { type Dispatch, type SetStateAction, memo, useCallback, useMemo, useState } from 'react';
-import { CheckCircle2, ChevronLeft, ChevronRight, Minus, Plus, RefreshCw, X } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, FileSpreadsheet, FileText, Minus, Plus, RefreshCw, X } from 'lucide-react';
 import type { CbhpmGeral } from '../../types';
 import type { CbhpmFilters } from '../../appTypes';
 import { Modal } from '../../shared/components/Modal';
@@ -7,6 +7,8 @@ import { SortableTableHeader } from '../../shared/components/SortableTableHeader
 import { AlertMessage, Button, IconButton, TextField } from '../../shared/components/ui';
 import { formatCurrency } from '../../shared/utils/formatters';
 import { normalizeCbhpmCodigo } from './patientUtils';
+import { buildCbhpmQueryFilters } from './cbhpmLookupUtils';
+import { CbhpmExportError, exportCbhpm, type CbhpmExportFormat } from './export/cbhpmExporter';
 import './patients.css';
 
 type CbhpmLookupModalProps = {
@@ -31,6 +33,10 @@ type CbhpmLookupModalProps = {
   onRefresh: () => void;
   // Quantidade de vezes que o procedimento entra no cadastro (1 a 20), de uma vez só.
   onSelect: (procedimento: CbhpmGeral, quantidade?: number) => void;
+  // Escolher um só (Opções → Convênios): sem quantidade e sem cadastro manual.
+  singleChoice?: boolean;
+  // Com sessão, mostra "Exportar PDF/planilha" de tudo o que bate com os filtros e a ordenação.
+  exportContext?: { sessionToken: string; companyName: string };
   onClose: () => void;
 };
 
@@ -55,7 +61,35 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
   onRefresh,
   onSelect,
   onClose,
+  singleChoice = false,
+  exportContext,
 }: CbhpmLookupModalProps) {
+  const [exporting, setExporting] = useState<CbhpmExportFormat | null>(null);
+  const [exportError, setExportError] = useState('');
+  const canExport = Boolean(exportContext) && canConsult && canSearch && !loading && totalItems > 0;
+
+  const handleExport = async (format: CbhpmExportFormat) => {
+    if (!exportContext || exporting) return;
+    setExporting(format);
+    setExportError('');
+    const query = buildCbhpmQueryFilters(filters);
+    const filterLines = [
+      query.codigo ? `Código: ${query.codigo}` : null,
+      query.procedimento ? `Procedimento: ${query.procedimento}` : null,
+      query.porte ? `Porte: ${query.porte}` : null,
+    ].filter((line): line is string => line !== null);
+    try {
+      await exportCbhpm({
+        format, query: { ...query, sortBy, sortDirection },
+        filterLines: filterLines.length ? filterLines : ['Sem filtros: tabela completa'],
+        companyName: exportContext.companyName, sessionToken: exportContext.sessionToken,
+      });
+    } catch (exportFailure) {
+      setExportError(exportFailure instanceof CbhpmExportError ? exportFailure.message : 'Não foi possível gerar o arquivo. Tente novamente.');
+    } finally {
+      setExporting(null);
+    }
+  };
   const [manualValidationError, setManualValidationError] = useState('');
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const quantityOf = (key: string) => quantities[key] ?? 1;
@@ -104,7 +138,8 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
           <div>
             <span className="eyebrow">CBHPM</span>
             <h2 id="cbhpm-title">Selecionar procedimento</h2>
-            <p className="cbhpm-subtitle">Busque por código, nome ou porte. Ajuste a quantidade para incluir o mesmo procedimento mais de uma vez.</p>
+            <p className="cbhpm-subtitle">{singleChoice ? 'Navegue pela lista ou busque por código, nome ou porte.'
+              : 'Busque por código, nome ou porte. Ajuste a quantidade para incluir o mesmo procedimento mais de uma vez.'}</p>
           </div>
           <IconButton label="Fechar seleção de procedimento" title="Fechar" tone="muted" onClick={onClose}>
             <X size={18} />
@@ -150,7 +185,7 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
           </IconButton>
         </div>
 
-        <div className="manual-procedure-row">
+        {!singleChoice && <div className="manual-procedure-row">
           <span className="manual-procedure-hint">Não encontrou? Use o código, o nome e o porte digitados acima.</span>
           <QuantityStepper label="Quantidade do procedimento manual" value={quantityOf('manual')} disabled={!canAddManual}
             onChange={value => changeQuantity('manual', value)} />
@@ -158,7 +193,7 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
             <Plus size={17} />
             Cadastrar manualmente
           </Button>
-        </div>
+        </div>}
 
         {!canConsult && (
           <AlertMessage type="warning">
@@ -168,6 +203,17 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
         {manualValidationError && <AlertMessage type="error">{manualValidationError}</AlertMessage>}
         {shouldShowFilterHint && <AlertMessage type="warning">{filterHint}</AlertMessage>}
         {error && <AlertMessage type="error">{error}</AlertMessage>}
+        {exportError && <AlertMessage type="error">{exportError}</AlertMessage>}
+
+        {exportContext && canConsult && <div className="cbhpm-export-row">
+          <span className="cbhpm-export-hint">Exporta todos os procedimentos da consulta, com os filtros e a ordem atuais.</span>
+          <Button className="export-pdf-btn" onClick={() => void handleExport('pdf')} disabled={!canExport || exporting !== null}>
+            <FileText size={17} aria-hidden="true" />{exporting === 'pdf' ? 'Gerando...' : 'Exportar PDF'}
+          </Button>
+          <Button className="export-xlsx-btn" onClick={() => void handleExport('xlsx')} disabled={!canExport || exporting !== null}>
+            <FileSpreadsheet size={17} aria-hidden="true" />{exporting === 'xlsx' ? 'Gerando...' : 'Exportar planilha'}
+          </Button>
+        </div>}
 
         <div className="table-wrap cbhpm-table-wrap">
           <table className="cbhpm-table">
@@ -177,7 +223,7 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
                 <SortableTableHeader field="procedimento" label="Procedimento" activeField={sortBy} direction={sortDirection} onSortChange={onSortChange} />
                 <SortableTableHeader field="porte" label="Porte" activeField={sortBy} direction={sortDirection} onSortChange={onSortChange} />
                 <SortableTableHeader field="valorreferencia" label="Valor referência" activeField={sortBy} direction={sortDirection} onSortChange={onSortChange} />
-                <th scope="col">Quantidade</th>
+                <th scope="col">{singleChoice ? 'Ação' : 'Quantidade'}</th>
               </tr>
             </thead>
             <tbody>
@@ -196,12 +242,12 @@ export const CbhpmLookupModal = memo(function CbhpmLookupModalContent({
                       <td data-label="Procedimento">{item.procedimento}</td>
                       <td data-label="Porte">{item.porte ? <span className="cbhpm-porte">{item.porte}</span> : '-'}</td>
                       <td data-label="Valor referência" className="cbhpm-value">{formatCurrency(item.valorReferencia)}</td>
-                      <td data-label="Adicionar">
+                      <td data-label={singleChoice ? 'Ação' : 'Adicionar'}>
                         <div className="cbhpm-add">
-                          <QuantityStepper label={`Quantidade de ${codigo}`} value={quantity} onChange={value => changeQuantity(key, value)} />
-                          <Button className="select-procedure-action" onClick={() => onSelect(item, quantity)}>
+                          {!singleChoice && <QuantityStepper label={`Quantidade de ${codigo}`} value={quantity} onChange={value => changeQuantity(key, value)} />}
+                          <Button className="select-procedure-action" aria-label={singleChoice ? `Escolher ${codigo}` : undefined} onClick={() => onSelect(item, quantity)}>
                             <CheckCircle2 size={17} />
-                            {quantity > 1 ? `Adicionar ${quantity}×` : 'Adicionar'}
+                            {singleChoice ? 'Escolher' : quantity > 1 ? `Adicionar ${quantity}×` : 'Adicionar'}
                           </Button>
                         </div>
                       </td>

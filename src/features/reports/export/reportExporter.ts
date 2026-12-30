@@ -6,7 +6,8 @@ import { sessionEpoch } from '../../../services/sessionEpoch';
 import { summarizeBillingRecords } from '../../billing/billingAnalytics';
 import { formatCurrency } from '../../../shared/utils/formatters';
 import type { ReportExportDetailLevel, ReportExportFormat, ReportRecord } from '../reportTypes';
-import { getReportSurgeryTypeRows, reportSurgeryTypeHeaders, getReportExportRows, getReportFileName, getReportPendingRows, reportColumns, reportPendingHeaders } from './reportExportData';
+import { agreedValuePdfColumns, getReportSurgeryTypeRows, reportSurgeryTypeHeaders, getReportColumns, getReportExportRows, getReportFileName, getReportPendingRows, reportColumns, reportPendingHeaders } from './reportExportData';
+import { trackUsage } from '../../usage/usageTracker';
 
 type Options = {
   format: ReportExportFormat;
@@ -15,10 +16,14 @@ type Options = {
   sessionToken?: string;
   contextLines?: string[];
   detailLevel?: ReportExportDetailLevel;
+  /** #541: pago x combinado, em colunas na planilha e em tabela própria no PDF (perfil que vê valores negociados e cálculo concluído). */
+  includeAgreedValues?: boolean;
   shouldContinue?: () => boolean;
 };
 
-async function createReportPdf(records: ReportRecord[], identity: ReportIdentity, detailLevel: ReportExportDetailLevel) {
+const AGREED_TABLE_MIN_HEIGHT = 130;
+
+async function createReportPdf(records: ReportRecord[], identity: ReportIdentity, detailLevel: ReportExportDetailLevel, includeAgreedValues: boolean) {
   const [{ jsPDF }, autoTableModule] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const document = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
   const drawnPages = new Set<number>();
@@ -59,6 +64,22 @@ async function createReportPdf(records: ReportRecord[], identity: ReportIdentity
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
   });
+  if (includeAgreedValues && records.length) {
+    // Título, cabeçalho e a primeira linha juntos: sem espaço, a tabela começa na página seguinte.
+    const previousEnd = (document as typeof document & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+    const fits = previousEnd + AGREED_TABLE_MIN_HEIGHT < document.internal.pageSize.getHeight();
+    if (!fits) document.addPage();
+    autoTableModule.default(document, {
+      head: [[{ content: 'Pago x combinado', colSpan: agreedValuePdfColumns.length }], agreedValuePdfColumns.map((column) => column.header)],
+      body: records.map((record) => agreedValuePdfColumns.map((column) => normalizeReportValue(column.getValue(record)))),
+      startY: fits ? previousEnd + 12 : PDF_REPORT_BODY_START,
+      columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } },
+      ...getPdfReportTableStyles(identity),
+      ...pageHooks(identity),
+      showHead: 'everyPage',
+      rowPageBreak: 'avoid',
+    });
+  }
   autoTableModule.default(document, {
     head: [reportSurgeryTypeHeaders],
     body: getReportSurgeryTypeRows(records).map((row) => reportSurgeryTypeHeaders.map((header) => row[header as keyof typeof row])),
@@ -86,7 +107,8 @@ async function createReportPdf(records: ReportRecord[], identity: ReportIdentity
   return document;
 }
 
-export async function exportReport({ format, records: sourceRecords, companyName, sessionToken, contextLines, detailLevel = 'complete', shouldContinue }: Options) {
+export async function exportReport({ format, records: sourceRecords, companyName, sessionToken, contextLines, detailLevel = 'complete', includeAgreedValues = false, shouldContinue }: Options) {
+  trackUsage('acao:exportar-relatorio');
   const records = structuredClone(sourceRecords);
   const epoch = sessionEpoch();
   const isCurrent = () => epoch === sessionEpoch() && (shouldContinue?.() ?? true);
@@ -108,8 +130,9 @@ export async function exportReport({ format, records: sourceRecords, companyName
   });
   if (!isCurrent()) return;
   if (format === 'xlsx') {
-    const rows = getReportExportRows(records);
-    const blob = createReportXlsxBlob(rows, reportColumns.map((column) => column.header), {
+    const columns = getReportColumns(includeAgreedValues);
+    const rows = getReportExportRows(records, columns);
+    const blob = createReportXlsxBlob(rows, columns.map((column) => column.header), {
       sheetName: 'Atendimentos', identity,
       additionalSheets: [{ sheetName: 'Resumo por tipo de cirurgia', headers: reportSurgeryTypeHeaders, rows: getReportSurgeryTypeRows(records) }, ...(detailLevel === 'complete' ? [{
         sheetName: 'Detalhamento de pendências', headers: reportPendingHeaders,
@@ -119,6 +142,6 @@ export async function exportReport({ format, records: sourceRecords, companyName
     if (isCurrent()) downloadBlob(blob, fileName);
     return;
   }
-  const document = await createReportPdf(records, identity, detailLevel);
+  const document = await createReportPdf(records, identity, detailLevel, includeAgreedValues);
   if (isCurrent()) document.save(fileName);
 }

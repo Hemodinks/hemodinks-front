@@ -114,7 +114,7 @@ describe('App — login, sessão e troca de clínica', () => {
     await user.click(screen.getByRole('button', { name: /^usuários/i }));
     expect(window.location.pathname).toBe('/usuarios');
 
-    const userRow = (await screen.findByText('Ana Hemodinks', {}, { timeout: 5_000 })).closest('tr')!;
+    const userRow = (await screen.findByText('Ana Hemodinks')).closest('tr')!;
     expect(screen.getByAltText('Foto de Ana Hemodinks')).toBeInTheDocument();
     expect(screen.getByAltText('Foto de George Marcone')).toBeInTheDocument();
     expect(within(userRow).queryByText('+55 (81) 99999-9999')).not.toBeInTheDocument();
@@ -229,7 +229,7 @@ describe('App — login, sessão e troca de clínica', () => {
       ? new Promise(() => {})
       : Promise.resolve(paged([baseUser])));
     await user.click(within(screen.getByLabelText('Menu da clínica')).getByRole('button', { name: /^clínicas$/i }));
-    expect(await screen.findByRole('heading', { name: 'Clínicas', level: 1 }, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Clínicas', level: 1 })).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Acessar Clinica Beta' }));
     if (module === 'pacientes') await openPatientsModule(user);
     else await openUsersModule(user);

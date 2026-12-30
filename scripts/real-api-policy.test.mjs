@@ -11,20 +11,20 @@ test('rejects same clinic and non-synthetic identity', () => {
   assert.throws(() => assertSyntheticFixture({ ...fixture, b: fixture.a }));
   assert.throws(() => assertSyntheticFixture({ ...fixture, multiEmail: 'real@example.com' }));
 });
-const complete = { stats: { expected: 9, unexpected: 0, skipped: 0, flaky: 0 }, suites: [{ specs:
-  ['login', 'sessão', 'pacientes', 'multi-clínica', 'IDOR', 'faturamento', 'exportações', 'equipes', 'agenda'].map(name => ({
+const complete = { stats: { expected: 10, unexpected: 0, skipped: 0, flaky: 0 }, suites: [{ specs:
+  ['login', 'sessão', 'pacientes', 'multi-clínica', 'IDOR', 'faturamento', 'exportações', 'equipes', 'agenda', 'declínio'].map(name => ({
     title: `${name}: required`, tests: [{ results: [{ status: 'passed', retry: 0 }] }],
   })),
 }] };
 test('accepts complete suite', () => assertRealApiResults(complete));
-test('rejects nine repeats of only login', () => assert.throws(() => assertRealApiResults({
-  ...complete, suites: [{ specs: Array(9).fill(complete.suites[0].specs[0]) }],
+test('rejects ten repeats of only login', () => assert.throws(() => assertRealApiResults({
+  ...complete, suites: [{ specs: Array(10).fill(complete.suites[0].specs[0]) }],
 })));
 test('rejects hidden retry', () => {
   const retried = structuredClone(complete);
   retried.suites[0].specs[0].tests[0].results[0].retry = 1;
   assert.throws(() => assertRealApiResults(retried));
 });
-for (const stats of [{ expected: 0 }, { expected: 8 }, { expected: 9, skipped: 1 }, { expected: 9, flaky: 1 }, { expected: 9, unexpected: 1 }]) {
+for (const stats of [{ expected: 0 }, { expected: 9 }, { expected: 10, skipped: 1 }, { expected: 10, flaky: 1 }, { expected: 10, unexpected: 1 }]) {
   test(`rejects incomplete or unsuccessful suite ${JSON.stringify(stats)}`, () => assert.throws(() => assertRealApiResults({ stats })));
 }

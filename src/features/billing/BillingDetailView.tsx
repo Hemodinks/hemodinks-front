@@ -4,10 +4,13 @@ import { AlertMessage, Button, DataPanel, IconButton } from '../../shared/compon
 import { formatCurrency, formatPersonName } from '../../shared/utils/formatters';
 import { UserAvatar } from '../users/UserAvatar';
 import { BillingChecklist, BillingProcedureList } from './BillingPageComponents';
+import { AgreedValueSection } from './AgreedValueParts';
+import type { AgreedValues } from './useAgreedValues';
 import type { BillingRecord } from './billingTypes';
 
 type BillingDetailViewProps = {
   record: BillingRecord | null;
+  agreedValues?: AgreedValues;
   authToken: string;
   medicalUserName: string;
   isMedical: boolean;
@@ -21,6 +24,7 @@ type BillingDetailViewProps = {
 
 export function BillingDetailView({
   record,
+  agreedValues,
   authToken,
   medicalUserName,
   isMedical,
@@ -93,6 +97,8 @@ export function BillingDetailView({
                 <div><span>Glosa</span><strong>{record.glosaHasNumericValue ? formatCurrency(record.glosaAmount) : record.glosaRaw || '-'}</strong></div>
                 <div><span>Líquido</span><strong>{record.paymentHasNumericValue || record.glosaHasNumericValue ? formatCurrency(record.netAmount) : '-'}</strong></div>
               </div>
+
+              {agreedValues && <AgreedValueSection values={agreedValues} patientId={record.id} />}
 
               <section className="billing-detail-section">
                 <div className="billing-section-heading">

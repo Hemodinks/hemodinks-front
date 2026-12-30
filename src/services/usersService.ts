@@ -1,6 +1,7 @@
 import type { ChangePasswordPayload, User, UserArquivo, UserListQuery, UserListResult, UserPayload } from '../types';
 import { del, get, getBlob, post, put, upload } from './api';
 import { buildListQueryParams } from './queryParams';
+import { withUsageSignal } from './usageSignal';
 
 export function getUsers(token: string, query?: UserListQuery) {
   return get<UserListResult<User>>('/api/users/', token, {
@@ -17,11 +18,11 @@ export function getUserProfilePhoto(id: number, token: string) {
 }
 
 export function createUser(payload: UserPayload, token: string) {
-  return post<User>('/api/users/', payload, token);
+  return withUsageSignal(post<User>('/api/users/', payload, token), 'acao:salvar-usuario');
 }
 
 export function updateUser(id: number, payload: UserPayload, token: string) {
-  return put<User>(`/api/users/${id}`, payload, token);
+  return withUsageSignal(put<User>(`/api/users/${id}`, payload, token), 'acao:salvar-usuario');
 }
 
 export function deleteUser(id: number, token: string) {

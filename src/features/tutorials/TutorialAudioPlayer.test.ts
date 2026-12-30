@@ -30,6 +30,22 @@ describe('TutorialAudioPlayer', () => {
     expect(failure.states.at(-1)).toBe('error');
   });
 
+  it('trata como interrupção, e não como falha, o áudio parado antes de começar', async () => {
+    for (const action of ['play', 'replay'] as const) {
+      let reject: (error: Error) => void = () => {};
+      const play = vi.fn().mockImplementation(() => new Promise<void>((_, fail) => { reject = fail; }));
+      if (action === 'replay') play.mockResolvedValueOnce(undefined);
+      const { player, states } = harness(play);
+      if (action === 'replay') await player.play('etapa.mp3');
+      const pending = action === 'play' ? player.play('etapa.mp3') : player.replay();
+      player.stop();
+      reject(new DOMException('interrompido', 'AbortError'));
+      await expect(pending).resolves.toBeUndefined();
+      expect(states).not.toContain('error');
+      expect(states.at(-1)).toBe('idle');
+    }
+  });
+
   it('faz preload sem reproduzir', () => {
     const { audio, player } = harness(); player.preload('next.mp3');
     expect(audio.load).toHaveBeenCalled(); expect(audio.play).not.toHaveBeenCalled();

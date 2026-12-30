@@ -21,6 +21,7 @@ export type PatientListProps = {
   /** Clínica e usuário ("clinicaId:userId") dos filtros salvos; ausente, a lista não oferece filtros salvos. */
   savedFiltersScope?: string;
   canCreatePatients: boolean;
+  canImportPatients?: boolean;
   canEditPatients: boolean;
   canDeletePatients: boolean;
   canManageObservacoes: boolean;
@@ -36,9 +37,12 @@ export type PatientListProps = {
   onPageChange: (page: number | ((current: number) => number)) => void;
   onSortChange: (field: string) => void;
   onRefresh: () => void;
+  /** Pacientes importados: volta à página 1, com os cadastrados por último no topo. */
+  onImported: () => void;
   onOpenNewPacienteForm: () => void;
   onExportPacientes: (format: PacienteExportFormat) => void | Promise<void>;
   onEditPaciente: (paciente: Paciente) => void | Promise<void>;
+  onRepetirCirurgia?: (paciente: Paciente) => void;
   onDeletePaciente: (paciente: Paciente) => void | Promise<void>;
   onReativarPaciente: (paciente: Paciente) => void | Promise<void>;
   onOpenPacienteFiles: (paciente: Paciente) => void | Promise<void>;

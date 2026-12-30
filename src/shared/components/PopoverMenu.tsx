@@ -11,6 +11,8 @@ type PopoverMenuProps = {
   triggerStyle?: CSSProperties;
   title?: string;
   disabled?: boolean;
+  /** Âncora dos tutoriais guiados (data-tour) no acionador. */
+  dataTour?: string;
   /** Nome do grupo exibido ao abrir. */
   panelLabel: string;
   panelClassName?: string;
@@ -30,7 +32,7 @@ const MARGIN = 8;
 // Botão com aria-expanded que abre um grupo de ações. O painel sai da árvore local (posição fixa) para não ser
 // cortado por áreas com rolagem, como a tabela. Fecha com Escape, clique fora ou foco saindo; Tab nas pontas
 // devolve o foco ao acionador, já que o painel fica no fim do documento.
-export function PopoverMenu({ label, trigger, triggerClassName, triggerStyle, title, disabled, panelLabel, panelClassName, align = 'end', placement = 'below', sideBoundary, children }: PopoverMenuProps) {
+export function PopoverMenu({ label, trigger, triggerClassName, triggerStyle, title, disabled, dataTour, panelLabel, panelClassName, align = 'end', placement = 'below', sideBoundary, children }: PopoverMenuProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const [container, setContainer] = useState<Element | null>(null);
@@ -98,7 +100,7 @@ export function PopoverMenu({ label, trigger, triggerClassName, triggerStyle, ti
   };
 
   return <>
-    <button type="button" ref={triggerRef} className={triggerClassName} style={triggerStyle} aria-label={label} title={title ?? label}
+    <button type="button" ref={triggerRef} className={triggerClassName} style={triggerStyle} aria-label={label} title={title ?? label} data-tour={dataTour}
       aria-expanded={open} aria-controls={open ? id : undefined} disabled={disabled}
       onClick={(event) => {
         if (open) { close(); return; }

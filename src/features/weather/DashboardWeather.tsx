@@ -3,7 +3,9 @@ import {
   AlertTriangle, ChevronRight, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, CloudSunRain, Droplets, MapPin, Settings2, Sun,
   type LucideIcon,
 } from 'lucide-react';
-import { getClimaAlertas, getClimaPrevisao, type AlertaClima, type PrevisaoClima, type PrevisaoDia } from '../../services';
+import {
+  getClimaAlertas, getClimaCondicaoAtual, getClimaPrevisao, type AlertaClima, type CondicaoAtualClima, type PrevisaoClima, type PrevisaoDia,
+} from '../../services';
 import { useWeatherPreference } from './WeatherPreferenceProvider';
 import { WeatherArt, weatherKind, type WeatherKind } from './WeatherArt';
 import { WeatherForecastDialog } from './WeatherForecastDialog';
@@ -18,10 +20,15 @@ const CACHE_MS = 15 * 60_000;
 const cache = new Map<number, { at: number; data: PrevisaoClima }>();
 const alertsCache = new Map<number, { at: number; data: AlertaClima[] }>();
 type AlertsState = { codigo: number; data: AlertaClima[] | null };
+const nowCache = new Map<number, { at: number; data: CondicaoAtualClima | null }>();
+type NowState = { codigo: number; data: CondicaoAtualClima | null };
+// Medição mais velha que isso não é "agora": o card volta a mostrar só a previsão.
+const NOW_MAX_AGE_MS = 2 * 60 * 60_000;
 
 // Para testes e troca de sessão: descarta previsões e avisos guardados em memória.
-export function clearWeatherCache() { cache.clear(); alertsCache.clear(); }
-const periodLabels: Record<Periodo, string> = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
+export function clearWeatherCache() { cache.clear(); alertsCache.clear(); nowCache.clear(); }
+// "Previsão para esta tarde": o número grande é a máxima prevista do período, não a temperatura de agora.
+const periodForecastLabels: Record<Periodo, string> = { manha: 'Previsão para esta manhã', tarde: 'Previsão para esta tarde', noite: 'Previsão para esta noite' };
 
 export function currentPeriod(date: Date): Periodo {
   const hour = date.getHours();
@@ -34,6 +41,10 @@ const smallIcons: Record<WeatherKind, LucideIcon> = {
 
 const toKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const range = (min: number | null, max: number | null) => min != null && max != null ? `${min}° a ${max}°` : min != null ? `${min}°` : max != null ? `${max}°` : '—';
+const hourMinute = (date: Date) => new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(date).replace(':', 'h');
+const nowPlace = (item: CondicaoAtualClima) => item.fonte === 'inmet'
+  ? `estação ${item.local} do INMET (${item.estacao})`
+  : `aeroporto de ${item.local} (${item.estacao})`;
 const shortWeekday = (key: string) => {
   const [year, month, day] = key.split('-').map(Number);
   return new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(new Date(year, month - 1, day)).replace('.', '');
@@ -45,6 +56,7 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
   const codigo = preference?.enabled ? preference.city?.codigo ?? 0 : 0;
   const [state, setState] = useState<State | null>(null);
   const [alertsState, setAlertsState] = useState<AlertsState | null>(null);
+  const [nowState, setNowState] = useState<NowState | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   // Avisos em paralelo; falha aqui não esconde a previsão.
@@ -61,6 +73,23 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
         setAlertsState({ codigo, data: list });
       })
       .catch(() => { if (active) setAlertsState({ codigo, data: null }); });
+    return () => { active = false; };
+  }, [codigo, token]);
+
+  // Temperatura medida agora, em paralelo; sem medição (404) ou com falha, o card mostra só a previsão.
+  useEffect(() => {
+    if (!codigo) return;
+    const hit = nowCache.get(codigo);
+    let active = true;
+    Promise.resolve()
+      .then(() => hit && Date.now() - hit.at < CACHE_MS ? hit.data : getClimaCondicaoAtual(token, codigo))
+      .then(data => {
+        if (!active) return;
+        const valid = data && typeof data.temperatura === 'number' && data.medidoEm ? data : null;
+        nowCache.set(codigo, { at: hit?.data === data ? hit.at : Date.now(), data: valid });
+        setNowState({ codigo, data: valid });
+      })
+      .catch(() => { if (active) setNowState({ codigo, data: null }); });
     return () => { active = false; };
   }, [codigo, token]);
 
@@ -127,7 +156,11 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
   const headline = alerts ? headlineAlert(alerts, now) : null;
   const extraAlerts = alerts && headline ? alerts.length - 1 : 0;
 
-  const consulted = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(current.at)).replace(':', 'h');
+  const consulted = hourMinute(new Date(current.at));
+  const measured = nowState?.codigo === codigo ? nowState.data : null;
+  const measuredAt = measured ? new Date(measured.medidoEm) : null;
+  const atual = measured && measuredAt && !Number.isNaN(measuredAt.getTime())
+    && now.getTime() - measuredAt.getTime() <= NOW_MAX_AGE_MS ? measured : null;
   const alertDetails = headline
     ? `${headline.severidade}, ${alertShortWindow(headline, now)}${extraAlerts > 0 ? `, mais ${extraAlerts} ${extraAlerts === 1 ? 'aviso' : 'avisos'}` : ''}`
     : '';
@@ -147,15 +180,21 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
     <div className="dashboard-weather-body">
       <div className="dashboard-weather-main">
         <WeatherArt kind={kind} night={night} size={68} />
-        <div className="dashboard-weather-temp">
-          <strong>{max != null ? `${max}°` : '—'}<span>máx</span></strong>
-          <small>{min != null ? `mín ${min}°` : ''}</small>
-        </div>
+        {atual && measuredAt
+          ? <div className="dashboard-weather-temp is-now" title={`Medido às ${hourMinute(measuredAt)} no ${nowPlace(atual)}`}>
+            <strong>{`${Math.round(atual.temperatura)}°`}<span>agora</span><span className="sr-only">, medido às {hourMinute(measuredAt)}</span></strong>
+            <small>{max != null ? `máx ${max}°` : ''}{max != null && min != null ? ' · ' : ''}{min != null ? `mín ${min}°` : ''}
+              {(max != null || min != null) && <span className="sr-only"> previstas</span>}</small>
+          </div>
+          : <div className="dashboard-weather-temp">
+            <strong>{max != null ? `${max}°` : '—'}<span>máx</span>{max != null && <span className="sr-only"> prevista</span>}</strong>
+            <small>{min != null ? `mín ${min}°` : ''}</small>
+          </div>}
         <div className="dashboard-weather-text">
-          <span className="dashboard-weather-place"><MapPin size={13} aria-hidden="true" />{place}</span>
+          <span className="dashboard-weather-place" title={place}><MapPin size={14} aria-hidden="true" /><span>{place}</span></span>
           <p title={resumo}>{resumo}</p>
           <span className="dashboard-weather-meta">
-            {period && <span>{periodLabels[period.periodo]}</span>}
+            {period && <span className="dashboard-weather-period">{periodForecastLabels[period.periodo]}</span>}
             {humidityMin != null && humidityMax != null && <span><Droplets size={12} aria-hidden="true" />{humidityMin}% a {humidityMax}%</span>}
           </span>
         </div>
@@ -174,7 +213,10 @@ export function DashboardWeather({ token, onOpenSettings }: Props) {
     </div>
 
     <div className="dashboard-weather-footer">
-      <span>Fonte: INMET · consultado às {consulted}</span>
+      <span>
+        {atual && measuredAt && <>Agora: {nowPlace(atual)}, medido às {hourMinute(measuredAt)} · </>}
+        Previsão: INMET · consultado às {consulted}
+      </span>
       <button type="button" className="dashboard-weather-more" onClick={() => setDialogOpen(true)}>
         Ver previsão completa<ChevronRight size={15} aria-hidden="true" />
       </button>

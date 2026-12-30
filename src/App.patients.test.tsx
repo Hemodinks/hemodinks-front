@@ -65,7 +65,7 @@ describe('App — pacientes e CBHPM', () => {
 
     await openPatientsModule(user);
 
-    const patientRow = await screen.findByText('Paciente Hemodinks', {}, { timeout: 5_000 });
+    const patientRow = await screen.findByText('Paciente Hemodinks');
     // Observações não lidas aparecem como selo junto ao nome (antes numa coluna própria).
     const observationButton = within(patientRow.closest('tr')!).getByRole('button', { name: /observações não lidas de paciente hemodinks/i });
     expect(within(observationButton).getByText('3')).toBeInTheDocument();
@@ -403,6 +403,7 @@ describe('App — pacientes e CBHPM', () => {
       cpf: '',
       email: '',
       telefone: '',
+      emailContato: '',
       fotoPerfil: null,
       dataNascimento: '1900-01-01',
       hospitalId: null,
@@ -439,6 +440,12 @@ describe('App — pacientes e CBHPM', () => {
       repasseGlosa: 'R$ 174,55',
       statusPago: false,
       dataPagamento: null,
+      dataGlosa: null,
+      prazoRecursoGlosa: null,
+      dataEnvioRecursoGlosa: null,
+      motivoGlosaId: null,
+      motivoGlosa: null,
+      arquivosPendentes: 0,
       ativo: true,
     }, 'jwt-token');
     expect(await screen.findByText('Paciente cadastrado com sucesso.')).toBeInTheDocument();

@@ -11,6 +11,8 @@ type SupportMenuProps = {
   triggerClassName?: string;
   triggerStyle?: CSSProperties;
   title?: string;
+  /** Âncora dos tutoriais guiados (data-tour) no acionador. */
+  dataTour?: string;
   align?: 'start' | 'center' | 'end';
   placement?: 'below' | 'side';
   sideBoundary?: string;
@@ -23,14 +25,14 @@ type SupportMenuProps = {
 
 // Acionador "Falar com o suporte". O painel (escrever email com contexto, copiar o endereço para quem usa webmail
 // e, logado, ver tutoriais) é carregado sob demanda; é pré-carregado alguns segundos depois, sem pesar no início.
-export function SupportMenu({ trigger, triggerClassName, triggerStyle, title, align = 'start', placement, sideBoundary, getContext, onOpenTutorials, onOpenMessageForm }: SupportMenuProps) {
+export function SupportMenu({ trigger, triggerClassName, triggerStyle, title, dataTour, align = 'start', placement, sideBoundary, getContext, onOpenTutorials, onOpenMessageForm }: SupportMenuProps) {
   useEffect(() => {
     const timer = window.setTimeout(() => { void loadPanel(); }, 4000);
     return () => window.clearTimeout(timer);
   }, []);
 
   return (
-    <PopoverMenu label="Falar com o suporte" title={title} trigger={trigger} triggerClassName={triggerClassName} triggerStyle={triggerStyle}
+    <PopoverMenu label="Falar com o suporte" title={title} dataTour={dataTour} trigger={trigger} triggerClassName={triggerClassName} triggerStyle={triggerStyle}
       panelLabel="Suporte" panelClassName="support-menu-panel" align={align} placement={placement} sideBoundary={sideBoundary}>
       <Suspense fallback={<p className="support-menu-loading" role="status">Carregando…</p>}>
         <SupportPanel getContext={getContext} onOpenTutorials={onOpenTutorials} onOpenMessageForm={onOpenMessageForm} />

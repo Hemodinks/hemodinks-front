@@ -213,46 +213,6 @@
   place-items: center;
 }
 
-.billing-history-pie-svg {
-  width: 100%;
-  height: 100%;
-  grid-area: 1 / 1;
-  overflow: visible;
-  transform: rotate(-90deg);
-}
-
-.billing-history-pie-track,
-.billing-history-pie-slice {
-  fill: none;
-  stroke-width: 42;
-}
-
-.billing-history-pie-track {
-  stroke: color-mix(in srgb, var(--line) 58%, transparent);
-}
-
-.billing-history-pie-slice {
-  cursor: help;
-  pointer-events: stroke;
-  transition: filter 160ms ease, opacity 160ms ease, stroke-width 160ms ease;
-}
-
-.billing-history-pie-slice.is-largest { stroke-width: 46; }
-.billing-history-pie-slice.is-muted { opacity: 0.32; }
-.billing-history-pie-slice.is-active { stroke-width: 50; filter: brightness(1.08) drop-shadow(0 4px 6px rgba(15, 23, 42, 0.24)); }
-
-.billing-history-pie-svg:has(.billing-history-pie-slice:hover) .billing-history-pie-slice:not(:hover),
-.billing-history-pie-svg:has(.billing-history-pie-slice:focus) .billing-history-pie-slice:not(:focus) {
-  opacity: 0.48;
-}
-
-.billing-history-pie-slice:hover,
-.billing-history-pie-slice:focus {
-  stroke-width: 48;
-  filter: brightness(1.08) drop-shadow(0 4px 6px rgba(15, 23, 42, 0.24));
-  outline: none;
-}
-
 .billing-history-chart-tooltip.is-pie {
   bottom: calc(100% + 8px);
 }
@@ -275,18 +235,6 @@
   flex: 0 0 auto;
   border-radius: 3px;
 }
-
-.billing-history-pie-total {
-  z-index: 1;
-  grid-area: 1 / 1;
-  display: grid;
-  gap: 4px;
-  color: var(--ink);
-  text-align: center;
-  pointer-events: none;
-}
-
-.billing-history-pie-total small { color: var(--muted); font-size: 0.72rem; font-weight: 800; }
 
 .billing-history-pie-legend { width: 100%; display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .billing-history-pie-legend li { border: 1px solid var(--line); border-radius: 7px; transition: border-color 150ms ease, background 150ms ease; }

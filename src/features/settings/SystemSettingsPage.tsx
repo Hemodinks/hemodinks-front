@@ -16,6 +16,8 @@ import { SettingsSaveProvider, useSettingsSave } from "./SettingsSaveFeedback";
 import { ADMIN_PROFILE_ID, SUPER_ADMIN_PROFILE_ID, TEAM_PROFILE_ID } from "../../shared/utils/formatterConstants";
 import { MfaSettingsPanel } from "./MfaSettingsPanel";
 import { AuditSettingsPanel } from "./AuditSettingsPanel";
+import { SurgeryReadinessSettingsPanel } from "./SurgeryReadinessSettingsPanel";
+import { WhatsappMessagesSettingsPanel } from "./WhatsappMessagesSettingsPanel";
 import { SettingsCardHeading, SettingsGroup } from "./SettingsCardHeading";
 import "./settings.css";
 import "./settings-layout.css";
@@ -56,7 +58,7 @@ function SystemSettingsContent({
       <h2 className="sr-only">Configurações</h2>
       <SettingsGroup id="settings-group-preferences" title="Aparência"
         description="Tema e cores do sistema. Valem só para você, neste navegador.">
-        <div className="settings-group-grid settings-appearance-grid">
+        <div className="settings-group-grid settings-appearance-grid" data-tour="settings-appearance">
           <DataPanel className="system-settings-panel">
             <SettingsCardHeading icon={<Palette size={19} />} eyebrow="Aparência" title="Tema"
               description="Escolha o visual claro ou escuro do sistema." />
@@ -95,7 +97,7 @@ function SystemSettingsContent({
 
       <SettingsGroup id="settings-group-dashboard" title="Painel inicial e ferramentas"
         description="O que aparece no Painel inicial e os atalhos flutuantes. Valem só para você, neste navegador.">
-        <div className="settings-group-grid settings-preferences-grid">
+        <div className="settings-group-grid settings-preferences-grid" data-tour="settings-tools">
           <WeatherSettingsCard token={session.token} />
 
           <NewsSettingsCard />
@@ -115,7 +117,7 @@ function SystemSettingsContent({
 
       {!isTeam && <SettingsGroup id="settings-group-security" title="Segurança da conta"
         description="Senha, verificação em duas etapas e email usado no login.">
-        <div className="settings-group-grid settings-security-grid">
+        <div className="settings-group-grid settings-security-grid" data-tour="settings-account-security">
           <DataPanel className="system-settings-panel system-settings-password-panel">
             <SettingsCardHeading icon={<KeyRound size={19} />} eyebrow="Segurança" title="Alterar senha"
               description="Use uma senha forte, que você não use em outros sites." />
@@ -147,6 +149,8 @@ function SystemSettingsContent({
         <SettingsGroup id="settings-group-clinic" title="Clínica"
           description="Valem para todos os usuários da clínica ativa.">
           <AuditSettingsPanel session={session} />
+          <SurgeryReadinessSettingsPanel session={session} />
+          <WhatsappMessagesSettingsPanel session={session} />
         </SettingsGroup>
       )}
     </section>

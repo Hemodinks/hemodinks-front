@@ -2,6 +2,7 @@ import { getSurgeryTypeLabel } from '../../shared/surgeryType';
 import { getSurgeryStatusLabel } from '../../shared/surgeryStatus';
 import { toDisplayDate } from '../../shared/utils/formatters';
 import { BILLING_REGIME_FILTER_OPTIONS, BILLING_STATUS_FILTER_OPTIONS } from './billingPageUtils';
+import { getAgreedValueChips } from './agreedValue';
 import type { BillingFilters } from './billingTypes';
 
 export type BillingActiveFilter = { key: string; label: string; remove: (current: BillingFilters) => BillingFilters };
@@ -33,6 +34,7 @@ export function getBillingActiveFilters(filters: BillingFilters, { lockedDoctor 
     const label = BILLING_REGIME_FILTER_OPTIONS.find((option) => option.value === filters.regime)?.label ?? filters.regime;
     active.push({ key: 'regime', label: `Regime: ${label}`, remove: (current) => ({ ...current, regime: 'all' }) });
   }
+  for (const chip of getAgreedValueChips(filters)) active.push({ ...chip, remove: (current) => ({ ...current, [chip.key]: '' }) });
   if (filters.competenciaInicio) active.push({ key: 'competenciaInicio', label: `Competência a partir de ${formatCompetencia(filters.competenciaInicio)}`, remove: (current) => ({ ...current, competenciaInicio: '' }) });
   if (filters.competenciaFinal) active.push({ key: 'competenciaFinal', label: `Competência até ${formatCompetencia(filters.competenciaFinal)}`, remove: (current) => ({ ...current, competenciaFinal: '' }) });
   if (filters.paymentStartDate) active.push({ key: 'paymentStartDate', label: `Pagamento a partir de ${toDisplayDate(filters.paymentStartDate) || filters.paymentStartDate}`, remove: (current) => ({ ...current, paymentStartDate: '' }) });

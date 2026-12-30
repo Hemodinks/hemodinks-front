@@ -40,6 +40,15 @@ async function apiLogin(request: APIRequestContext, clinic: Clinic, email = f.si
   return (await response.json()).token as string;
 }
 const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+// CPF com dígitos verificadores válidos, só para cadastros sintéticos.
+function syntheticCpf(seed: number) {
+  const base = String(seed).padStart(9, '0').slice(-9).split('').map(Number);
+  for (const size of [9, 10]) {
+    const sum = base.slice(0, size).reduce((total, digit, index) => total + digit * (size + 1 - index), 0);
+    base.push((sum * 10) % 11 % 10);
+  }
+  return base.join('');
+}
 async function login(page: Page, multi = false) {
   await page.goto('/');
   await page.getByLabel('Email', { exact: true }).fill(multi ? f.multiEmail : f.singleAEmail);
@@ -243,4 +252,50 @@ test('agenda: criação, leitura e exclusão persistem em SQL e a UI mantém esc
   await expect(page.getByText(f.b.eventName, { exact: true })).toHaveCount(0);
   expect((await request.delete(`${f.apiUrl}/api/events/${event.id}`, { headers })).status()).toBe(204);
   expect((await request.get(`${f.apiUrl}/api/events/${event.id}`, { headers })).status()).toBe(404);
+});
+
+test('declínio: "Paciente desistiu" e "Desfazer" pela UI persistem na API real e respeitam a clínica', async ({ page, request }) => {
+  const token = await login(page);
+  const headers = auth(token);
+  // Cirurgia ainda não consolidada (o paciente sintético já nasce consolidado), com um médico sintético da clínica A.
+  const doctor = await request.post(`${f.apiUrl}/api/users/`, { headers, data: { nome: 'Medico E2E Declinio',
+    email: 'medico-declinio@example.invalid', telefone: '+5581990000424', cpf: syntheticCpf(424242), crm: '42424', crmUf: 'PE' } });
+  expect(doctor.status(), await doctor.text()).toBe(201);
+  const created = await request.post(`${f.apiUrl}/api/pacientes/`, { headers,
+    data: { nomePaciente: 'PACIENTE-E2E-DECLINIO', tipoCirurgia: 'Eletiva', medicoUserId: (await doctor.json()).id } });
+  expect(created.status(), await created.text()).toBe(201);
+  const id = (await created.json()).id as number;
+  const detail = async () => (await request.get(`${f.apiUrl}/api/pacientes/${id}`, { headers })).json();
+  const declinedIds = async () => {
+    const body = await (await request.get(`${f.apiUrl}/api/pacientes/?page=1&pageSize=100&statusCirurgia=Declinada`, { headers })).json();
+    return (body.items ?? body).map((item: { id: number }) => item.id);
+  };
+
+  await page.goto(`/pacientes/${id}`);
+  const status = page.locator('.surgery-status-current');
+  await expect(status).toContainText('Não consolidada');
+  await page.getByRole('button', { name: 'Paciente desistiu', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Paciente desistiu da cirurgia?' });
+  await dialog.getByRole('radio', { name: 'Desistência do paciente' }).check();
+  const declined = page.waitForResponse(r => r.url().endsWith(`/api/pacientes/${id}/declinio`) && r.request().method() === 'POST');
+  await dialog.getByRole('button', { name: 'Marcar como declinada' }).click();
+  expect((await declined).status()).toBe(204);
+  await expect(status).toContainText('Declinada');
+  await expect(page.getByLabel('Cirurgias Consolidadas', { exact: true })).toBeDisabled();
+  expect(await detail()).toMatchObject({ statusCirurgia: 'Declinada', motivoDeclinio: 'DesistenciaPaciente' });
+  expect(await declinedIds()).toContain(id);
+
+  // Outra clínica não declina nem desfaz o declínio: 404, sem alterar o registro.
+  const tokenB = await apiLogin(request, f.b, f.singleBEmail);
+  expect((await request.post(`${f.apiUrl}/api/pacientes/${id}/declinio`, { headers: auth(tokenB), data: { motivo: 'Outro' } })).status()).toBe(404);
+  expect((await request.delete(`${f.apiUrl}/api/pacientes/${id}/declinio`, { headers: auth(tokenB) })).status()).toBe(404);
+  expect(await detail()).toMatchObject({ statusCirurgia: 'Declinada' });
+
+  await page.getByRole('button', { name: 'Desfazer', exact: true }).click();
+  const undone = page.waitForResponse(r => r.url().endsWith(`/api/pacientes/${id}/declinio`) && r.request().method() === 'DELETE');
+  await page.getByRole('dialog', { name: 'Desfazer o declínio?' }).getByRole('button', { name: 'Desfazer', exact: true }).click();
+  expect((await undone).status()).toBe(204);
+  await expect(status).toContainText('Não consolidada');
+  expect(await detail()).toMatchObject({ statusCirurgia: 'NaoConsolidada', motivoDeclinio: null });
+  expect(await declinedIds()).not.toContain(id);
 });

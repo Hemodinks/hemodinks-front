@@ -66,7 +66,7 @@ export function MedicalGroupForm({
         </Button>
       </div>
 
-      <form className="stack medical-group-form" onSubmit={onSubmit} onInvalid={focusFirstInvalidFormField}>
+      <form className="stack medical-group-form" data-tour="medical-groups-form" onSubmit={onSubmit} onInvalid={focusFirstInvalidFormField}>
         <fieldset className="form-fieldset medical-group-fieldset" disabled={formLoading}>
           <div className="medical-group-main-fields">
             <TextField
@@ -89,7 +89,7 @@ export function MedicalGroupForm({
             </div>
           </div>
 
-          <section className="medical-group-members-field" aria-labelledby="medical-group-members-title">
+          <section className="medical-group-members-field" data-tour="medical-groups-members" aria-labelledby="medical-group-members-title">
             <div className="medical-group-members-header">
               <span id="medical-group-members-title" className="field-label">Médicos do grupo</span>
               <span className="medical-group-members-count" role="status">
@@ -133,7 +133,7 @@ export function MedicalGroupForm({
 
         {formError && <AlertMessage type="error">{formError}</AlertMessage>}
 
-        <div className="medical-group-actions" role="group" aria-label="Ações do grupo médico">
+        <div className="medical-group-actions" data-tour="medical-groups-save" role="group" aria-label="Ações do grupo médico">
           <Button type="button" variant="ghost" onClick={onClose} disabled={formLoading}>Cancelar</Button>
           <Button variant="primary" type="submit" disabled={formLoading}>
             {editingGroupId ? <Save size={18} /> : <Plus size={18} />}

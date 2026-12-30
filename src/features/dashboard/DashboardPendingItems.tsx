@@ -14,7 +14,7 @@ export function DashboardPendingItems(props: Props) {
     ...(props.canAccessAgenda && props.upcomingEventsCount > 0 ? [{ label: count(props.upcomingEventsCount, 'evento próximo', 'eventos próximos'), icon: CalendarDays, onOpen: props.onOpenAgenda }] : []),
     ...(props.canAccessAgenda && props.unreadAgendaNotificationCount > 0 ? [{ label: count(props.unreadAgendaNotificationCount, 'aviso não lido na agenda', 'avisos não lidos na agenda'), icon: Bell, onOpen: props.onOpenAgenda }] : []),
   ];
-  return <section className="dashboard-section dashboard-pending-section" aria-labelledby="dashboard-pending-title" aria-busy={props.loading}>
+  return <section className="dashboard-section dashboard-pending-section" aria-labelledby="dashboard-pending-title" data-tour="dashboard-pending" aria-busy={props.loading}>
     <h3 id="dashboard-pending-title"><Bell size={21} aria-hidden="true" />Pendências e próximos eventos</h3>
     <div className="dashboard-pending">
       {props.loading ? <div className="dashboard-pending-state" role="status">Carregando pendências…</div>

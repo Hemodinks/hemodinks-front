@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { AgendaEventEmailModal } from './AgendaEventEmailModal';
+import { AgendaWhatsappDialog } from './AgendaWhatsappDialog';
 import { AgendaViewToolbar } from './AgendaViewToolbar';
 import { AgendaPeriodView } from './AgendaPeriodView';
 import { CheckCircle2, Plus, RefreshCw } from 'lucide-react';
@@ -12,6 +13,7 @@ import { AgendaEventForm } from './AgendaEventForm';
 import { useAgendaController } from './useAgendaController';
 import { useSurgeryRequestDays } from './useSurgeryRequestDays';
 import { toDateKey } from './agendaUtils';
+import { getPaciente } from '../../services';
 import './events.css';
 import './agenda-views.css';
 import './agenda-layout.css';
@@ -22,21 +24,28 @@ const AgendaSurgeryRequestsDialog = lazy(() => import('./AgendaSurgeryRequestsDi
 
 // canViewSurgeries: perfil com acesso a Pacientes vê no calendário as cirurgias solicitadas em cada dia.
 // onOpenPatient (#461): abre a ficha do paciente vinculado; só é passado para quem acessa Pacientes.
-type AgendaPageProps = { session: AuthSession; isAdmin: boolean; isMedical: boolean; canViewSurgeries?: boolean; onOpenPatient?: (pacienteId: number) => void };
+// canSendWhatsapp (#417): mensagem no WhatsApp do paciente vinculado (não para o perfil Paciente).
+type AgendaPageProps = { session: AuthSession; isAdmin: boolean; isMedical: boolean; canViewSurgeries?: boolean; canSendWhatsapp?: boolean; onOpenPatient?: (pacienteId: number) => void };
 export { buildEmptyForm } from './agendaUtils';
 
 export function AgendaPage(props: AgendaPageProps) {
   const { session } = props;
   return <AgendaPageContent key={`${session.user.clinicaId}:${session.user.id}:${session.token}`} {...props} />;
 }
-function AgendaPageContent({ session, isAdmin, isMedical, canViewSurgeries = false, onOpenPatient }: AgendaPageProps) {
+function AgendaPageContent({ session, isAdmin, isMedical, canViewSurgeries = false, canSendWhatsapp = false, onOpenPatient }: AgendaPageProps) {
   const [emailEvent, setEmailEvent] = useState<AgendaEvent | null>(null);
+  const [whatsappEvent, setWhatsappEvent] = useState<AgendaEvent | null>(null);
+  const onWhatsapp = canSendWhatsapp ? setWhatsappEvent : undefined;
   const [surgeryDate, setSurgeryDate] = useState<string | null>(null);
   const agenda = useAgendaController({ session, isMedical });
   const monthView = agenda.activeSection === 'calendario' && agenda.view === 'month';
   const surgeries = useSurgeryRequestDays(session, canViewSurgeries && monthView,
     agenda.days.length ? toDateKey(agenda.days[0]) : '', agenda.days.length ? toDateKey(agenda.days[agenda.days.length - 1]) : '');
   const calendar = agenda.activeSection === 'calendario';
+  // #416: mesma regra do "Abrir ficha do paciente": só quem acessa Pacientes lê iniciais e hospital (rota existente).
+  const loadSurgeryContext = onOpenPatient
+    ? (pacienteId: number) => getPaciente(pacienteId, session.token).then(paciente => ({ nomePaciente: paciente.nomePaciente, hospital: paciente.hospital }))
+    : undefined;
   return <section className="workspace agenda-workspace" data-tour="agenda-overview">
     <DataPanel className="agenda-panel">
       <div className="data-header agenda-header">
@@ -65,12 +74,13 @@ function AgendaPageContent({ session, isAdmin, isMedical, canViewSurgeries = fal
         onSelectDate={agenda.handleSelectDate} onOpenDraftForSelectedDate={agenda.openDraftForSelectedDate}
         onCreateOnDate={agenda.openDraftForDate}
         onNotifyEmail={setEmailEvent} onComplete={agenda.handleComplete} onEdit={agenda.handleEdit} onDelete={agenda.handleDelete}
-        onOpenPatient={onOpenPatient}
+        onOpenPatient={onOpenPatient} loadSurgeryContext={loadSurgeryContext} onWhatsapp={onWhatsapp}
         surgeryCounts={canViewSurgeries ? surgeries.counts : undefined} onOpenSurgeries={canViewSurgeries ? setSurgeryDate : undefined}
       /> : <AgendaPeriodView view={agenda.view} visibleMonth={agenda.visibleMonth} selectedDate={agenda.selectedDate}
         todayKey={agenda.todayKey} events={agenda.events} loading={agenda.loading} isAdmin={isAdmin} currentUserId={session.user.id}
         onSelectDate={agenda.handleSelectDate}
-        onNotifyEmail={setEmailEvent} onComplete={agenda.handleComplete} onEdit={agenda.handleEdit} onDelete={agenda.handleDelete} onOpenPatient={onOpenPatient} />}
+        onNotifyEmail={setEmailEvent} onComplete={agenda.handleComplete} onEdit={agenda.handleEdit} onDelete={agenda.handleDelete} onOpenPatient={onOpenPatient}
+        loadSurgeryContext={loadSurgeryContext} onWhatsapp={onWhatsapp} />}
       </> : <AgendaEventForm
         editingEventId={agenda.editingEventId} formData={agenda.formData} formLoading={agenda.formLoading}
         medicalUsers={agenda.medicalUsers} notificationRecipientOptions={agenda.notificationRecipientOptions}
@@ -82,6 +92,7 @@ function AgendaPageContent({ session, isAdmin, isMedical, canViewSurgeries = fal
       />}
     </DataPanel>
     {emailEvent && <AgendaEventEmailModal key={emailEvent.id} event={emailEvent} session={session} onClose={() => setEmailEvent(null)} />}
+    {whatsappEvent && <AgendaWhatsappDialog key={whatsappEvent.id} token={session.token} agendaEvent={whatsappEvent} onClose={() => setWhatsappEvent(null)} />}
     {surgeryDate && <Suspense fallback={null}>
       <AgendaSurgeryRequestsDialog key={surgeryDate} session={session} date={surgeryDate} onClose={() => setSurgeryDate(null)} />
     </Suspense>}

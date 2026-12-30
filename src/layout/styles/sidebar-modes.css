@@ -18,6 +18,7 @@
 :root[data-color-style="neutral"] .side-nav button.active { background: color-mix(in srgb, var(--nav-accent) 20%, transparent); border-color: transparent; border-left-color: var(--nav-accent); font-weight: 800; }
 :root[data-color-style="neutral"] .side-nav button.active > svg { color: var(--nav-accent); }
 :root[data-color-style="neutral"] .side-nav-count { background: var(--soft); color: var(--ink); }
+:root[data-color-style="neutral"] .side-nav .side-nav-alert-count { color: #fff; background: var(--danger, var(--blood)); }
 
 /* Menu flutuante em telas largas: acompanha a rolagem em páginas longas (ex.: Opções) e,
    se for mais alto que a janela, rola por conta própria. Abaixo de 981px o menu é a gaveta. */
@@ -41,3 +42,4 @@
 .sidebar-panel.is-collapsed .side-nav-count { position: absolute; top: 2px; right: 2px; z-index: 1; margin: 0; padding: 0 4px; border: 1px solid var(--line); border-radius: 999px; font-size: .58rem; line-height: 1.35; transform: translate(35%, -25%); pointer-events: none; }
 .sidebar-panel.is-collapsed .side-nav-chevron { display: none; }
 .sidebar-panel.is-collapsed .side-nav-billing-submenu { padding-left: 0; }
+.sidebar-panel.is-collapsed .side-nav-subgroup { display: none; }

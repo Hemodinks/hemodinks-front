@@ -1,0 +1,39 @@
+/* #542: carta de recurso de glosa. Cores só pelo Visual do sistema. */
+.patient-appeal-action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.patient-appeal-action button { width: auto; min-height: 44px; }
+.patient-appeal-action span { flex: 1 1 220px; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+
+.modal-panel.appeal-letter-modal { width: min(680px, 100%); min-width: 0; padding: 0; background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }
+.appeal-letter-heading { display: flex; align-items: center; gap: 12px; padding: 16px 18px 14px; border-bottom: 1px solid var(--line); }
+.appeal-letter-heading > div { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; }
+.appeal-letter-heading h2 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
+.appeal-letter-heading p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.4; }
+.appeal-letter-heading > button { flex: 0 0 44px; width: 44px; min-height: 44px; }
+.appeal-letter-icon { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--teal) 12%, var(--panel)); color: var(--teal); }
+:root[data-color-style="neutral"] .appeal-letter-icon { background: var(--soft); }
+.appeal-letter-body { display: grid; gap: 18px; margin: 0; padding: 16px 18px 18px; }
+.appeal-letter-section { min-width: 0; display: grid; gap: 12px; }
+.appeal-letter-section h3 { margin: 0; font-size: 1rem; }
+.appeal-letter-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+.appeal-letter-data div { min-width: 0; }
+.appeal-letter-data dt { color: var(--muted); font-size: .78rem; font-weight: 700; }
+.appeal-letter-data dd { margin: 2px 0 0; color: var(--ink); font-weight: 700; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+.appeal-letter-note, .appeal-letter-value small, .appeal-letter-counter { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.appeal-letter-value { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); align-items: end; gap: 6px 14px; }
+.appeal-letter-value small { padding-bottom: 12px; }
+.appeal-letter-text { display: grid; gap: 7px; font-size: .9rem; font-weight: 800; }
+.appeal-letter-text textarea { width: 100%; min-width: 0; resize: vertical; font-weight: 500; line-height: 1.55; }
+.appeal-letter-counter { justify-self: end; margin-top: -8px; }
+.appeal-letter-generate { justify-self: end; width: auto; min-height: 44px; }
+.appeal-letter-done { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-weight: 700; line-height: 1.45; }
+.appeal-letter-done svg { flex: none; margin-top: 2px; color: var(--teal); }
+.appeal-letter-sent { padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
+.appeal-letter-sent-row { display: grid; grid-template-columns: minmax(0, 240px) auto; align-items: end; justify-content: start; gap: 12px; }
+.appeal-letter-sent-row > button { width: auto; min-height: 44px; }
+@media (max-width: 560px) {
+  .appeal-letter-heading, .appeal-letter-body { padding-inline: 14px; }
+  .appeal-letter-data, .appeal-letter-value, .appeal-letter-sent-row { grid-template-columns: minmax(0, 1fr); }
+  .appeal-letter-sent-row { justify-content: stretch; }
+  .appeal-letter-value small { padding-bottom: 0; }
+  .patient-appeal-action button, .appeal-letter-generate, .appeal-letter-sent-row > button { width: 100%; }
+}

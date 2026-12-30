@@ -1,44 +1,55 @@
-/* Abas com cor discreta: cada aba define --tab-tint no style. Inativa com fundo leve, ativa um pouco mais forte. */
-.options-navigation button[style*="--tab-tint"],
-.billing-history-tabs button[style*="--tab-tint"],
-.patient-form-tabs button[style*="--tab-tint"] {
-  color: color-mix(in srgb, var(--tab-tint) 70%, var(--ink));
-  background: color-mix(in srgb, var(--tab-tint) 7%, transparent);
-  border-color: color-mix(in srgb, var(--tab-tint) 16%, transparent);
-}
-
-.options-navigation button[style*="--tab-tint"]:hover,
-.billing-history-tabs button[style*="--tab-tint"]:hover,
-.patient-form-tabs button[style*="--tab-tint"]:hover {
-  color: var(--tab-tint);
-  background: color-mix(in srgb, var(--tab-tint) 12%, transparent);
-}
-
-.options-navigation button.active[style*="--tab-tint"],
-.billing-history-tabs button.is-active[style*="--tab-tint"],
-.patient-form-tabs button.is-active[style*="--tab-tint"] {
-  color: var(--tab-tint);
-  background: color-mix(in srgb, var(--tab-tint) 17%, transparent);
-  border-color: color-mix(in srgb, var(--tab-tint) 40%, transparent);
-}
-
-/* Abas sublinhadas (histórico e ficha): borda inferior na cor da aba e cantos de cima arredondados. */
-.billing-history-tabs button[style*="--tab-tint"],
-.patient-form-tabs button[style*="--tab-tint"] {
+/* Padrão único das abas (Histórico e ficha do paciente; Opções usa menu lateral): aba sublinhada, cada uma com a sua cor (--tab-tint,
+   sempre um token do Visual do sistema). Inativa com fundo leve, ativa mais forte com filete inferior na cor da aba.
+   "Cores neutras": fundo neutro; a cor fica só no ícone e no filete da aba ativa. */
+:is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 16px;
   border-radius: 8px 8px 0 0;
   border-width: 0 0 3px;
   border-style: solid;
   border-bottom-color: color-mix(in srgb, var(--tab-tint) 22%, transparent);
+  color: color-mix(in srgb, var(--tab-tint) 70%, var(--ink));
+  background: color-mix(in srgb, var(--tab-tint) 7%, transparent);
+  box-shadow: none;
+  font-weight: 900;
+  cursor: pointer;
 }
 
-.billing-history-tabs button.is-active[style*="--tab-tint"],
-.patient-form-tabs button.is-active[style*="--tab-tint"] {
+:is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] > svg { flex: 0 0 auto; color: var(--tab-tint); }
+
+:is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"]:hover {
+  color: var(--tab-tint);
+  background: color-mix(in srgb, var(--tab-tint) 12%, transparent);
+}
+
+:is(.billing-history-tabs button.is-active, .patient-form-tabs button.is-active)[style*="--tab-tint"] {
+  color: var(--tab-tint);
+  background: color-mix(in srgb, var(--tab-tint) 17%, transparent);
   border-bottom-color: var(--tab-tint);
+  box-shadow: none;
 }
 
 /* No tema escuro a cor clareia para manter contraste. */
-[data-theme="dark"] .options-navigation button[style*="--tab-tint"],
-[data-theme="dark"] .billing-history-tabs button[style*="--tab-tint"],
-[data-theme="dark"] .patient-form-tabs button[style*="--tab-tint"] {
+:root[data-theme="dark"] :is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] {
   color: color-mix(in srgb, var(--tab-tint) 45%, #ffffff);
+}
+
+:root[data-color-style="neutral"] :is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"] {
+  color: var(--muted);
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+:root[data-color-style="neutral"] :is(.billing-history-tabs, .patient-form-tabs) button[style*="--tab-tint"]:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+
+:root[data-color-style="neutral"] :is(.billing-history-tabs button.is-active, .patient-form-tabs button.is-active)[style*="--tab-tint"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-bottom-color: var(--tab-tint);
 }

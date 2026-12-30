@@ -6,8 +6,7 @@
   list-style: none;
 }
 
-.file-list li,
-.attachment-count {
+.file-list li {
   display: inline-flex;
   align-items: center;
 }
@@ -38,12 +37,6 @@
 .icon-button.mini {
   width: 28px;
   min-height: 28px;
-}
-
-.attachment-count {
-  gap: 6px;
-  color: var(--muted);
-  font-weight: 900;
 }
 
 .modal-file-list li {

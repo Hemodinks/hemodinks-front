@@ -67,7 +67,8 @@
     border-color: color-mix(in srgb, #ef4444 45%, var(--line)); background: color-mix(in srgb, #ef4444 10%, var(--background)); }
 
   /* Semana e lista: cabeçalho de dia compacto, fixo logo abaixo da barra enquanto se rola aquele dia. */
-  .agenda-list-groups h3 { margin: 4px 0 0; font-size: .95rem; }
+  /* #450: 8 px embaixo do rótulo; o contorno do dia de hoje (2 px + 2 px de afastamento) encostava em "Hoje". */
+  .agenda-list-groups h3 { margin: 4px 0 8px; font-size: .95rem; }
   .agenda-period-day { min-height: 40px; padding: 8px 10px; font-size: .9rem; font-weight: 800; }
   .agenda-list-day > .agenda-period-day, .agenda-week-day > .agenda-period-day { position: sticky; top: var(--agenda-toolbar-height, 0px); z-index: 3;
     background: linear-gradient(var(--panel-strong), var(--panel-strong)), var(--background); }

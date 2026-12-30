@@ -105,6 +105,23 @@ export function registerCoreWorkflowCases() {
     }
   });
 
+  test('cadastra usuário sem email e sem telefone', async ({ page }, testInfo) => {
+    const apiState = await mockApi(page);
+    await loginViaUi(page, '/usuarios');
+    await page.getByRole('button', { name: 'Novo usuário' }).click();
+    await page.getByLabel('Nome completo').fill('Usuario Sem Contato');
+    await page.getByRole('combobox', { name: /^Perfil/ }).selectOption('1');
+    for (const label of ['Email', 'Telefone']) await expect(page.getByLabel(label)).not.toHaveAttribute('required');
+    for (const width of [1440, 820, 412, 360, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoGlobalHorizontalOverflow(page);
+      await page.screenshot({ path: testInfo.outputPath(`usuario-${width}.png`), fullPage: true });
+    }
+    await page.getByRole('button', { name: 'Cadastrar usuário' }).click();
+    await expect(page.getByText(/Usuário cadastrado/)).toBeVisible();
+    expect(apiState.createdUserPayload).toMatchObject({ nome: 'Usuario Sem Contato', email: '', telefone: '' });
+  });
+
   test('cadastra e edita usuario usando o formulario real', async ({ page }) => {
     const apiState = await mockApi(page);
     await loginViaUi(page, '/usuarios');
